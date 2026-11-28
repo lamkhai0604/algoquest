@@ -22,9 +22,9 @@
     "explanation": "Pulling moves the work to the read path. A user who follows 500 accounts needs 500 reads per open, and with tens of thousands of opens per second that is millions of reads per second."
   },
   {
-    "question": "A post must reach every follower within 20 seconds, and fan-out workers add 50,000 feed entries per second for one post. Above how many followers should an account's posts be pulled instead of pushed?",
-    "options": ["1,000,000", "50,000", "20,000,000", "2,500"],
+    "question": "A post must reach every follower within 20 seconds, of which 5 seconds are kept for queue wait and other work, and fan-out workers add 50,000 feed entries per second for one post. Above how many followers should an account's posts be pulled instead of pushed?",
+    "options": ["750,000", "50,000", "20,000,000", "2,500"],
     "answer": 0,
-    "explanation": "Pushing one post to F followers takes F ÷ 50,000 seconds, which must be at most 20, so F ≤ 20 × 50,000 = 1,000,000. Accounts above that are pulled at read time."
+    "explanation": "The time left for fan-out is 20 − 5 = 15 seconds. Pushing one post to F followers takes F ÷ 50,000 seconds, which must be at most 15, so F ≤ 15 × 50,000 = 750,000. Accounts above that are pulled at read time."
   }
 ]
