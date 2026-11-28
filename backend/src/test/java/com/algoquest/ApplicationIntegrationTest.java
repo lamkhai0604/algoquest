@@ -2,6 +2,7 @@ package com.algoquest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,11 +53,13 @@ class ApplicationIntegrationTest {
   }
 
   @Test
-  void unknownPathReturnsProblemDetail() throws Exception {
+  void aRouteThatIsNotListedIsDeniedWithAProblemDetail() throws Exception {
     mvc.perform(get("/does-not-exist"))
-        .andExpect(status().isNotFound())
+        .andExpect(status().isUnauthorized())
         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-        .andExpect(jsonPath("$.status").value(404))
+        .andExpect(jsonPath("$.status").value(401))
         .andExpect(jsonPath("$.trace").doesNotExist());
+    mvc.perform(post("/actuator/health")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/actuator/info")).andExpect(status().isUnauthorized());
   }
 }

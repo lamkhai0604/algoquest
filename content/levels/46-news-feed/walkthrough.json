@@ -1,7 +1,7 @@
 [
   {
     "title": "Requirements",
-    "body": "A photo app has **100 million daily users**, each opening the feed about **10 times a day**; 10 million posts are made a day, by accounts with 200 followers on average. Requirements: (F1) show posts from followed accounts, newest first, in pages; (F2) users post. (N1) A post reaches every follower's feed within **10 seconds**. (N2) A feed page loads within 200 ms. (N3) Losing one cache node loses no feeds. Fan-out workers can add **100,000 feed entries per second** for one post.",
+    "body": "A photo app has **100 million daily users**, each opening the feed about **10 times a day**; 10 million posts are made a day, by accounts with 200 followers on average. Requirements: (F1) show posts from followed accounts, newest first, in pages; (F2) users post. (N1) A post reaches every follower's feed within **15 seconds**, of which 5 seconds are kept for queue wait and other work. (N2) A feed page loads within 200 ms. (N3) Losing one cache node loses no feeds. Fan-out workers can add **100,000 feed entries per second** for one post.",
     "visual": {
       "cells": [],
       "arch": {
@@ -67,7 +67,7 @@
         },
         {
           "name": "freshness",
-          "value": "within 10 seconds"
+          "value": "within 15 seconds (10 for fan-out)"
         },
         {
           "name": "fan-out speed",
@@ -154,7 +154,7 @@
           "Under a second"
         ],
         "answer": 1,
-        "explanation": "50,000,000 ÷ 100,000 = 500 seconds, about 8 minutes, far beyond the 10-second target, and other posts wait behind it.",
+        "explanation": "50,000,000 ÷ 100,000 = 500 seconds, about 8 minutes, far beyond the 15-second target, and other posts wait behind it.",
         "hides": ["last follower waits"]
       }
     }
@@ -230,7 +230,7 @@
   },
   {
     "title": "API, data and design",
-    "body": "**API:** `post(content)` and `getFeed(cursor)`, which returns a page of posts and the next cursor. **Data:** posts by ID; the follow graph both ways; a **feed cache** with the latest 500 post IDs per user, 8 bytes each: 4,000 bytes × 100 million users = 400 GB, split across nodes by user ID, each with a replica; and the recent post IDs of each large account. **Design:** the post service stores the post and queues it; fan-out workers read the follower list and append the ID to each follower's feed. The feed service reads the cached feed, merges in large accounts' posts, and fetches the content in one batch.",
+    "body": "**API:** `post(content)` and `getFeed(cursor)`, which returns a page of posts and the next cursor. **Data:** posts by ID; the follow graph both ways; a **feed cache** with the latest 500 post IDs per user, 8 bytes each (the same entry also lists the large accounts the user follows, a few dozen bytes more that the sizes below leave out): 4,000 bytes × 100 million users = 400 GB, split across nodes by user ID, each with a replica; and the recent post IDs of each large account. **Design:** the post service stores the post and queues it; fan-out workers read the follower list and append the ID to each follower's feed. The feed service reads the cached feed, merges in large accounts' posts, and fetches the content in one batch.",
     "visual": {
       "cells": [],
       "arch": {
@@ -337,7 +337,7 @@
   },
   {
     "title": "Where to draw the line",
-    "body": "**Hybrid fan-out** pushes for ordinary accounts and pulls for large ones. The line comes from N1: a post must reach every follower within 10 seconds, at 100,000 writes per second, so pushing works up to 10 × 100,000 = **1,000,000 followers**. That is the threshold T. Accounts above it are not pushed: their recent posts sit in the large-posts cache, and followers read them when opening the feed. To avoid switching back and forth, an account moves to pull above 1,000,000 and back to push only below 800,000.",
+    "body": "**Hybrid fan-out** pushes for ordinary accounts and pulls for large ones. The line comes from N1: a post must reach every follower within 15 seconds, and 5 of them are kept for queue wait and other work, so one post's fan-out may take 10 seconds. At 100,000 writes per second, pushing works up to 10 × 100,000 = **1,000,000 followers**. That is the threshold T; it limits one post, so the total fan-out work must also stay under the workers' capacity. Accounts above it are not pushed: their recent posts sit in the large-posts cache, and followers read them when opening the feed. To avoid switching back and forth, an account moves to pull above 1,000,000 and back to push only below 800,000, and readers keep pulling it until the posts the feed keeps (the last 7 days) have been pushed; those accounts count in the read limit too.",
     "visual": {
       "cells": [],
       "arch": {
@@ -421,7 +421,7 @@
       "vars": [
         {
           "name": "freshness",
-          "value": "10 seconds"
+          "value": "15 seconds (10 for fan-out)"
         },
         {
           "name": "writes per second",
@@ -440,7 +440,7 @@
   },
   {
     "title": "Reading a hybrid feed",
-    "body": "A user follows **300 accounts**; **6** of them have more than 1,000,000 followers. Opening the feed reads the user's cached feed, which already holds the posts of the 294 ordinary accounts, plus the recent posts of each of the 6 large accounts. The feed service merges them by time, drops duplicates and unfollowed accounts, and fetches the newest 20 posts in one batch. The lookups run in parallel, so the page stays within 200 ms. How many lookups does this feed open need?",
+    "body": "A user follows **300 accounts**; **6** of them have more than 1,000,000 followers. Opening the feed reads the user's cached feed, which already holds the posts of the 294 ordinary accounts, plus the recent posts of each of the 6 large accounts. The feed service merges them by time, drops duplicates and unfollowed accounts, and fetches the newest 20 posts in one batch. The cache entry names the 6 large accounts, so the 6 lookups run in parallel after it; with the merge and the content fetch counted too, the page stays within 200 ms. How many lookups does this feed open need?",
     "visual": {
       "cells": [],
       "arch": {
@@ -549,7 +549,7 @@
   },
   {
     "title": "Edge cases",
-    "body": "**Inactive followers:** pushing to users who have not opened the app in 30 days wastes writes; skip them and build their feed by pulling when they return, at the cost of a slower first load. **A new follow:** copy the followed account's latest few post IDs into the feed at once, so the next open shows them. **Unfollows and deleted posts:** the feed service filters them out when reading, so the cache can be cleaned later. **An account crossing the threshold:** posts already pushed stay; the merge drops duplicates by post ID.",
+    "body": "**Inactive followers:** pushing to users who have not opened the app in 30 days wastes writes; skip them and build their feed by pulling when they return, at the cost of a slower first load. **A new follow:** copy the followed account's latest few post IDs into the feed at once, so the next open shows them. **Unfollows and deleted posts:** the feed service filters them out when reading, and if filtering leaves too few posts, a background rebuild from the posts store refills the feed, so a page may be short for a moment. **An account crossing the threshold:** posts already pushed stay and the merge drops duplicates by post ID; when an account returns to push, its recent posts are pushed first and readers keep pulling it until that is done, so no post disappears. **Paging:** the cursor is the oldest post's time and ID together, ordered by time and then ID.",
     "visual": {
       "cells": [],
       "arch": {
@@ -647,7 +647,7 @@
   },
   {
     "title": "Failures and summary",
-    "body": "**Fan-out backlog:** if workers fall behind, posts wait in the queue and feeds are older, but reading still works; alert when the oldest queued post is close to the 10-second target. **A cache node fails:** its replica takes over (N3); if both copies are lost, affected feeds are rebuilt by pulling from the posts store at each user's next open. **Summary:** F1 and F2 by the post and feed services; N1 by pushing only below 1,000,000 followers, at most 10 seconds per post; N2 by one cached feed plus a few large accounts, read in parallel; N3 by cache replicas and rebuilding by pull.",
+    "body": "**Fan-out backlog:** if workers fall behind, posts wait in the queue and feeds are older, but reading still works; alert when a post has waited 5 seconds in the queue, the share of the 15-second target kept for waiting. **A cache node fails:** its replica takes over (N3); if both copies are lost, affected feeds are rebuilt by pulling from the posts store at each user's next open. **Summary:** F1 and F2 by the post and feed services; N1 by pushing only below 1,000,000 followers, at most 10 seconds per post plus up to 5 seconds of queue wait and other work; N2 by one cached feed plus a few large accounts, read in parallel; N3 by cache replicas and rebuilding by pull.",
     "visual": {
       "cells": [],
       "arch": {

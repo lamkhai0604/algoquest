@@ -132,3 +132,25 @@ Sau khi HTML đến nơi, hình ảnh và scripts tạo ra các request riêng. 
 **Nên đo gì trước:** thời gian xử lý trên server (bước 4), rồi đến số request riêng cho hình ảnh và scripts. Network chiếm ít thời gian hơn trong ví dụ này; về sau có thể giảm bằng data center gần người dùng hơn hoặc CDN.
 
 **Đáp án:** Phần lớn 800 ms có lẽ nằm ở server work, không phải khoảng cách. Hãy đo thời gian server xử lý trước khi mua thêm phần cứng.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự giải thích từng câu hỏi dưới đây bằng lời của mình, nói thành tiếng hoặc viết vài dòng. Hãy thử trước, rồi so với phần Reference points (các ý chính cần có). Nếu thiếu ý nào, hãy quay lại phần bài học được nhắc đến và thử lại. Đây là phần luyện tập cho bạn: không có điểm và không lưu gì cả.
+
+1. Một trang có thể tải chậm dù application code chạy nhanh. Vì sao?
+2. Một trang tin tức phục vụ độc giả ở Việt Nam từ server ở Frankfurt, và nhóm thêm CDN. Khi cache hit, đoạn đường nào được bỏ qua với tệp đã được cache? Khi cache miss thì có gì thay đổi?
+3. Trang tin đó tải trong 1.2 giây với độc giả ở Việt Nam. Một đồng đội muốn mua database nhanh hơn trước tiên. Vì sao đó chưa phải lựa chọn đầu tiên mạnh nhất từ các dữ kiện này, và bạn sẽ đo gì để chắc chắn?
+4. DNS có phải là một server mà HTTP request đi qua trên đường đến website không?
+5. Trong một mô hình đơn giản cho lần truy cập đầu tiên, trang đến sau 100 + 3 × 30 + 50 + 20 = 260 ms. Server cách người dùng 30 ms. Hãy giải thích từng số hạng.
+6. Một trang công thức nấu ăn dự kiến có 200,000 độc giả, mỗi người mở khoảng 5 trang mỗi ngày, giờ cao điểm gấp 5 lần mức trung bình, và một server xử lý được 200 trang mỗi giây. Vì sao một server đủ chịu tải này? Điều đó có nghĩa là trang vẫn hoạt động nếu server duy nhất bị hỏng không?
+
+### Reference points (các ý chính cần có)
+
+Hãy so sánh sau khi đã thử. Cách diễn đạt có thể khác; ý chính cần khớp.
+
+1. Tổng thời gian gồm cả network, không chỉ server: bước DNS lookup, các round trips để mở kết nối và khoảng cách dữ liệu phải đi (xem Key terms và Complexity).
+2. Khi cache hit, một edge server gần người đọc gửi bản sao của chính nó, nên tệp đó không phải đi từ origin ở xa cho request này. Khi cache miss, edge phải lấy tệp từ origin trước, nên request đó chậm trở lại, và không thể đảm bảo cache hit cho mọi request. Chỉ những gì đã được cache mới bỏ qua origin, nên nhóm phải quyết định tệp nào được cache.
+3. Các dữ kiện chỉ ra khoảng cách và nội dung giống nhau cho mọi độc giả, điều mà CDN giải quyết. Chúng không cung cấp bảng thời gian từng bước, nên chưa loại trừ được vấn đề ở database. Hãy đo từng bước của một request (DNS, kết nối, server work, database query) để xác nhận thời gian đi đâu.
+4. Không. DNS là một bước tra cứu diễn ra trước request: nó đổi tên thành IP address. Sau đó request đi đến địa chỉ đó (có thể qua load balancer), không đi qua DNS resolver.
+5. Tối đa 100 ms cho lần DNS lookup đầu tiên; ba round trips, mỗi lượt 30 ms, hai lượt để mở kết nối (TCP rồi TLS 1.3) và một lượt để gửi request và nhận phản hồi đầu tiên; 50 ms application work; và 20 ms cho một database query. Đây là mô hình đơn giản, nên thời gian thật sẽ khác.
+6. 200,000 × 5 = 1,000,000 trang mỗi ngày. Chia cho khoảng 100,000 giây được khoảng 10 trang mỗi giây ở mức trung bình và khoảng 50 ở giờ cao điểm, thấp hơn nhiều so với 200 đã đo (dùng 86,400 giây được khoảng 12 và 58, cũng đúng). Capacity (sức chứa) không phải là availability (khả năng luôn hoạt động): nếu server duy nhất dừng, không ai được phục vụ, nên server đơn lẻ đó là single point of failure.

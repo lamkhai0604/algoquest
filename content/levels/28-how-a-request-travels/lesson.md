@@ -132,3 +132,25 @@ After the HTML arrives, the images and scripts are separate requests. They make 
 **What to measure first:** the time spent on the server (step 4), and then the number of separate requests for images and scripts. Network time is smaller here, and it can be reduced later with a data center closer to users or a CDN.
 
 **Answer:** Most of the 800 ms is likely server work, not distance. Measure the server part before buying hardware.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. A page can feel slow even when the application code runs quickly. Why?
+2. A news site serves readers in Vietnam from a server in Frankfurt, and the team adds a CDN. On a cache hit, what part of the journey is avoided for the cached file? What changes on a cache miss?
+3. The same news site loads in 1.2 seconds for readers in Vietnam. A teammate wants to buy a faster database first. Why is that not the strongest first choice from these facts, and what would you measure to be sure?
+4. Is DNS a server that your HTTP request passes through on its way to the website?
+5. In a simplified model of a first visit, a page arrives after 100 + 3 × 30 + 50 + 20 = 260 ms. The server is 30 ms away. Explain each term.
+6. A recipe site expects 200,000 readers who open about 5 pages each a day, with a peak 5 times the average, and one server handles 200 pages per second. Why can one server carry this load? Does that mean the site stays available if its only server fails?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. Total time includes the network, not only the server: the DNS lookup, the round trips to open the connection, and the distance the data travels (Key terms; Complexity).
+2. On a hit, an edge server near the reader sends its own copy, so that file does not travel from the faraway origin for this request. On a miss, the edge must first fetch the file from the origin, so that request is slow again, and a hit is not guaranteed for every request. Only what is cached skips the origin, so the team must decide which files are cached.
+3. The facts point to distance and to content that is the same for every reader, which a CDN addresses. They give no timing breakdown, so a database problem is not ruled out. Measure each step of one request (DNS, connection, server work, the database query) to confirm where the time goes.
+4. No. DNS is a lookup that happens before the request: it turns the name into an IP address. The request then goes to that address (possibly through a load balancer), not through the DNS resolver.
+5. Up to 100 ms for the first DNS lookup; three round trips of 30 ms, two to open the connection (TCP, then TLS 1.3) and one to send the request and get the first answer; 50 ms of application work; and 20 ms for one database query. This is a simplified model, so real timings vary.
+6. 200,000 × 5 = 1,000,000 pages a day. Dividing by about 100,000 seconds gives about 10 per second on average and about 50 at peak, far under the measured 200 (using 86,400 seconds gives about 12 and 58, also fine). Capacity is not availability: if the only server stops, nobody is served, so the single server is the single point of failure.
