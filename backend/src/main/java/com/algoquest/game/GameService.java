@@ -7,7 +7,9 @@ import com.algoquest.content.ContentCatalog;
 import com.algoquest.content.ContentViews.LessonView;
 import com.algoquest.content.ContentViews.ProblemView;
 import com.algoquest.content.model.LevelContent;
+import com.algoquest.content.model.LevelInfo;
 import com.algoquest.content.model.Problem;
+import com.algoquest.content.model.Tracks;
 import com.algoquest.content.model.QuickCheckQuestion;
 import com.algoquest.game.AttemptService.AttemptResult;
 import com.algoquest.game.GameViews.ActiveTime;
@@ -96,14 +98,16 @@ public class GameService {
               level.info().title(),
               level.info().summary(),
               level.info().phase(),
+              level.info().track(),
               level.available(),
               all
                   ? LevelState.OPEN
-                  : LevelRules.state(current, number, optional(best.get(number - 1))),
+                  : levelState(current, level.info(), best),
               LevelRules.barXp(current, xp, number),
               XpRules.levelTarget(current, number),
               all || LevelRules.practiceOpen(current, xp, number),
-              LevelRules.hasLevelTest(number) && (all || LevelRules.testOpen(current, xp, number)),
+              Tracks.hasLevelTests(level.info().track())
+                  && (all || LevelRules.testOpen(current, xp, number)),
               playable,
               solved,
               best.get(number)));
@@ -285,11 +289,37 @@ public class GameService {
 
   /** The player's state for a level, from the best test score of the level before it. */
   LevelState state(UUID userId, int level) {
-    if (LevelRules.alwaysOpen(level) || allLevels(userId)) {
+    if (allLevels(userId)) {
       return LevelState.OPEN;
     }
+    LevelInfo info = catalog.level(level).map(LevelContent::info).orElse(null);
+    if (info == null) {
+      return LevelState.LOCKED;
+    }
+    return levelState(rules.current(), info, tests.bestScores(userId));
+  }
+
+  /** The state of a level from the best score of the previous level of the same track (D-088). */
+  private LevelState levelState(GameRules current, LevelInfo info, Map<Integer, Integer> best) {
+    OptionalInt previous = previousInTrack(info);
     return LevelRules.state(
-        rules.current(), level, optional(tests.bestScores(userId).get(level - 1)));
+        current,
+        previous.isEmpty(),
+        previous.isPresent() ? optional(best.get(previous.getAsInt())) : OptionalInt.empty());
+  }
+
+  /** The number of the closest earlier level of the same track, if there is one. */
+  OptionalInt previousInTrack(LevelInfo info) {
+    return catalog.levels().stream()
+        .map(LevelContent::info)
+        .filter(other -> other.track().equals(info.track()) && other.number() < info.number())
+        .mapToInt(LevelInfo::number)
+        .max();
+  }
+
+  /** The track of a level, or null when the level does not exist. */
+  String trackOf(int level) {
+    return catalog.level(level).map(content -> content.info().track()).orElse(null);
   }
 
   /** Whether the player may open every available level for testing (Owner, D-055). */

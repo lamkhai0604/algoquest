@@ -56,6 +56,7 @@ describe("learning path", () => {
       slug: "how-a-request-travels",
       title: "How a Request Travels",
       phase: 4,
+      track: "system-design",
       xp: 0,
     };
     fakeApi({
