@@ -131,7 +131,9 @@ public class TestService {
             }
           }
           LevelContent content = catalog.level(level).orElse(null);
-          if (content == null || !Tracks.hasLevelTests(content.info().track()) || !content.available()) {
+          if (content == null
+              || !Tracks.hasLevelTests(content.info().track())
+              || !content.available()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Not Found", "This level has no test.");
           }
           if (game.state(userId, level) == LevelState.LOCKED) {
