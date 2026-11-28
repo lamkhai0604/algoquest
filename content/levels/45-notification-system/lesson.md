@@ -111,3 +111,25 @@ Providers can call back to say what happened to a message: delivered, opened, bo
 8. **Summary.** F1 and F2 by per-channel queues; F3 by the sender checking preferences at each attempt, also for retries and fallbacks; N1 by priority and a reserved share above the transactional peak; N2 by pacers that count retries; N3 by one claimed attempt per channel, fallbacks only after a reported failure, and provider keys for email, with the stated rare miss for push and the stated exception for SMS codes.
 
 **Answer:** One queue per channel and priority, with a pacer per provider that counts retries and keeps 200 email sends per second for transactional messages, above their 150 peak, so a 10-million-email campaign takes about 3.5 hours without delaying order updates. One notification ID with one claimed attempt per channel, a fallback only after a reported failure, and the attempt key passed to the email provider prevent duplicates. Preferences and quiet hours are checked by the sender just before each attempt, on every retry.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. 10 million emails at 1,000 per second share one provider quota. How long is the campaign, and what happens to "order shipped" emails?
+2. How does reserving 200 per second for transactional email change the campaign time and the urgent emails?
+3. Why must preferences be checked when the message is sent, not when it is queued?
+4. A worker sends a message and crashes before recording "sent". Why is this hard, and which order of steps fits promotions and which fits login codes?
+5. How does a provider idempotency key help, and how does the table still leave a gap?
+6. Why is a push and its fallback email one notification with two attempts?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. 10,000,000 ÷ 1,000 = 10,000 seconds, about 2.8 hours. With no priority, every "order shipped" email waits behind the campaign (Complexity).
+2. The campaign gets 800 per second: 10,000,000 ÷ 800 = 12,500 seconds, about 3.5 hours, and transactional email never waits for it, because 200 per second stays available above their 150 peak (Complexity; Worked example).
+3. A promotion queued at 11 a.m. and sent at 2 p.m. would ignore an unsubscribe at noon. Checking at each attempt, including retries and fallbacks, respects the user's current choice and quiet hours (Common mistakes; Worked example, step 8).
+4. On restart the worker cannot tell whether the provider received the request: sending again may duplicate, not sending may lose it. Record "sending", send, record "sent" may miss the message, which suits promotions where a miss is cheaper than a duplicate. Send then record may send twice, which suits login codes and alerts where a duplicate is cheaper than a miss (Complexity table).
+5. With a provider idempotency key the provider drops a repeat, so it fits any message when the provider supports keys. It only covers requests the provider has seen with the same key, so the system still needs its own attempt records (Complexity table; Worked example, steps 4 and 6).
+6. The fallback email should be claimed only after the provider reported that the push failed, and only if email is allowed; a delivered push means no email. Treating them as separate notifications could send both (Common mistakes).

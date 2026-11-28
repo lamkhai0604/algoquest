@@ -111,3 +111,25 @@ A good service dashboard answers "is it healthy, and if not, where?" in a few se
 5. **Find the slow service.** Checkout's p50 is 100 ms but its p99 is 4,000 ms. The traces kept for slow checkouts show the time is in the Payment service, waiting on the card provider; the logs for those request IDs show retries after timeouts. The fix belongs to SD 11: a shorter timeout and one retry with jitter.
 
 **Answer:** SLI: checkouts that succeed within 2 seconds, at the load balancer. SLO: 99.5% over 30 days for now, about 518,000 bad checkouts allowed, 40% of it used last month. Page when more than 15% of an hour's checkouts are bad; open a ticket when a day's share passes 0.5%. Traces of slow checkouts point to the card provider calls in Payment.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Of 100 checkouts, 90 take 100 ms, 8 take 300 ms and 2 take 4,000 ms. Why is the average of 194 ms misleading, and what would you watch instead?
+2. A page calls 10 services, each slow 1% of the time. How often is the page slow, and what does that say about the tail?
+3. Compare metrics, traces and logs: what question does each answer and what is each one's weakness?
+4. Define an SLI, an SLO and an error budget. With 40 checkouts per second, roughly how many bad checkouts does a 99.9% SLO allow in 30 days?
+5. What is burn rate? If 5% of checkouts go bad against a 99.9% SLO, how long does the budget last?
+6. Why alert on symptoms, and why is an SLO of 100% a mistake?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. Most checkouts are fast, but 2 take 4,000 ms; the average of 194 ms describes neither the typical user nor the slow ones. Watch percentiles such as p50 and p99, where p99 shows the slow tail (Complexity; Common mistakes).
+2. The page is slow whenever any one service is: 1 − 0.99¹⁰ ≈ 0.096, about 10% of pages. A rare slowness in each part becomes common for the user (Complexity).
+3. Metrics tell you that something is wrong and since when; they are small but cannot show which request. Traces show where one request spent its time; they are large and usually sampled, so they may miss a rare case. Logs show what exactly happened in a step; they grow with traffic and are hard to search without a request ID (Complexity table).
+4. An SLI is the measured indicator, such as the share of checkouts that succeed within 2 seconds. An SLO is the target for it. The error budget is what the SLO allows to go wrong: 40 × 2,592,000 ≈ 104 million checkouts a month, so 0.1% is about 104,000 bad ones (Key terms; Complexity).
+5. Burn rate is the share of bad requests divided by the share the SLO allows: 5% ÷ 0.1% = 50, so a 30-day budget lasts 30 ÷ 50 = 0.6 days, about 14 hours (Complexity).
+6. Users feel symptoms, so alerts should fire on what they experience, such as the bad share of checkouts, not on every possible cause. An SLO of 100% leaves no error budget, so every failure, even an unavoidable one, breaks it (Common mistakes; Key terms).
