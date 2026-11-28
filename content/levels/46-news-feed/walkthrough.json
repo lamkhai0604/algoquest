@@ -337,7 +337,7 @@
   },
   {
     "title": "Where to draw the line",
-    "body": "**Hybrid fan-out** pushes for ordinary accounts and pulls for large ones. The line comes from N1: a post must reach every follower within 15 seconds, and 5 of them are kept for queue wait and other work, so one post's fan-out may take 10 seconds. At 100,000 writes per second, pushing works up to 10 × 100,000 = **1,000,000 followers**. That is the threshold T; it limits one post, so the total fan-out work must also stay under the workers' capacity. Accounts above it are not pushed: their recent posts sit in the large-posts cache, and followers read them when opening the feed. To avoid switching back and forth, an account moves to pull above 1,000,000 and back to push only below 800,000, and readers keep pulling it until its recent posts have been pushed.",
+    "body": "**Hybrid fan-out** pushes for ordinary accounts and pulls for large ones. The line comes from N1: a post must reach every follower within 15 seconds, and 5 of them are kept for queue wait and other work, so one post's fan-out may take 10 seconds. At 100,000 writes per second, pushing works up to 10 × 100,000 = **1,000,000 followers**. That is the threshold T; it limits one post, so the total fan-out work must also stay under the workers' capacity. Accounts above it are not pushed: their recent posts sit in the large-posts cache, and followers read them when opening the feed. To avoid switching back and forth, an account moves to pull above 1,000,000 and back to push only below 800,000, and readers keep pulling it until the posts the feed keeps (the last 7 days) have been pushed; those accounts count in the read limit too.",
     "visual": {
       "cells": [],
       "arch": {
