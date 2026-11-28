@@ -100,9 +100,7 @@ public class GameService {
               level.info().phase(),
               level.info().track(),
               level.available(),
-              all
-                  ? LevelState.OPEN
-                  : levelState(current, level.info(), best),
+              all ? LevelState.OPEN : levelState(current, level.info(), best),
               LevelRules.barXp(current, xp, number),
               XpRules.levelTarget(current, number),
               all || LevelRules.practiceOpen(current, xp, number),
