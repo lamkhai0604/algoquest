@@ -8,12 +8,7 @@ import {
   SignInPage,
   useAuth,
 } from "./auth";
-import {
-  AppFooter,
-  AppHeader,
-  LoadingState,
-  WakingServer,
-} from "./components";
+import { AppFooter, AppHeader, LoadingState, WakingServer } from "./components";
 import type { HeaderAccount } from "./components";
 import { hintsLeft, streakDays, totalXp, useGame } from "./game/gameContext";
 import { GameProvider } from "./game/GameProvider";
