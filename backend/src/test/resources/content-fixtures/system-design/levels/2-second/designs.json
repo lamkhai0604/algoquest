@@ -1,7 +1,7 @@
 [
   {
-    "id": "D1-counter",
-    "level": 1,
+    "id": "D2-counter",
+    "level": 2,
     "title": "A Visit Counter",
     "prompt": "Design a service that counts visits to one page and shows the total.",
     "facts": ["About 100 visits per second at peak", "The total may be up to 5 seconds old"],
@@ -24,8 +24,8 @@
     }
   },
   {
-    "id": "D1-routine",
-    "level": 1,
+    "id": "D2-routine",
+    "level": 2,
     "title": "A Visit Counter, Full Routine",
     "prompt": "Design a service that counts visits to one page and shows the total.",
     "facts": ["About 100 visits per second at peak", "The total may be up to 5 seconds old"],
