@@ -77,8 +77,7 @@ class SystemDesignUnlockApiTest {
   @Test
   void finishingTheQuickCheckOpensTheNextLevel() throws Exception {
     quickCheck("[1, 0]");
-    mvc.perform(get("/api/v1/levels").with(player))
-        .andExpect(jsonPath("$[1].state").value("OPEN"));
+    mvc.perform(get("/api/v1/levels").with(player)).andExpect(jsonPath("$[1].state").value("OPEN"));
     mvc.perform(get("/api/v1/levels/2/lesson").with(player)).andExpect(status().isOk());
   }
 }
