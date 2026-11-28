@@ -17,7 +17,7 @@ import game from "./Game.module.css";
 import { translate, useTranslation } from "../i18n";
 import type { Locale } from "../i18n";
 import styles from "./Pages.module.css";
-import { FIRST_SYSTEM_DESIGN_LEVEL, levelLabel } from "../game/levelLabel";
+import { SYSTEM_DESIGN_TRACK, levelLabel } from "../game/levelLabel";
 
 /** The three sections of the Learning Path, in order. */
 const PHASES = [
@@ -68,14 +68,20 @@ function stateLabel(
 const canEnter = (level: Level) => level.available && level.state !== "LOCKED";
 
 /**
- * The level the player should continue: the furthest algorithm level they can enter. System Design
- * levels are open to every player (D-084), so they would otherwise always be the furthest; they are
- * chosen only when no algorithm level can be entered.
+ * The level the player should continue: the one they opened last (T-727), when
+ * they can still enter it. Otherwise the furthest algorithm level they can
+ * enter. System Design levels are open to every player (D-084), so they would
+ * otherwise always be the furthest; they are chosen only when no algorithm
+ * level can be entered.
  */
 function currentLevel(levels: Level[]): Level | undefined {
   const open = levels.filter(canEnter);
+  const lastOpened = open.find((level) => level.lastOpened);
+  if (lastOpened) {
+    return lastOpened;
+  }
   return (
-    open.filter((level) => level.number < FIRST_SYSTEM_DESIGN_LEVEL).at(-1) ??
+    open.filter((level) => level.track !== SYSTEM_DESIGN_TRACK).at(-1) ??
     open.at(-1)
   );
 }

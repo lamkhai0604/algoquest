@@ -7,6 +7,8 @@ export interface Level {
   summary: string;
   /** Learning Path section: 1 Core Foundations, 2 Problem-Solving Patterns, 3 Interview Mastery. */
   phase: number;
+  track: string;
+  lastOpened: boolean;
   available: boolean;
   state: LevelState;
   xp: number;

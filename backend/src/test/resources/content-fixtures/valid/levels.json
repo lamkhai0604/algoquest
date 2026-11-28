@@ -4,13 +4,15 @@
     "slug": "basics",
     "title": "Basics",
     "summary": "First level.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 2,
     "slug": "later",
     "title": "Later",
     "summary": "No content yet.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   }
 ]

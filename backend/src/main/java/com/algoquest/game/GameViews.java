@@ -27,6 +27,7 @@ public final class GameViews {
       String title,
       String summary,
       int phase,
+      String track,
       boolean available,
       LevelState state,
       int xp,
@@ -35,7 +36,8 @@ public final class GameViews {
       boolean testOpen,
       int problems,
       int solved,
-      Integer bestTestScore) {}
+      Integer bestTestScore,
+      boolean lastOpened) {}
 
   /**
    * A problem as the solve page shows it.

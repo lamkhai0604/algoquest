@@ -56,6 +56,8 @@ describe("learning path", () => {
       slug: "how-a-request-travels",
       title: "How a Request Travels",
       phase: 4,
+      track: "system-design",
+      lastOpened: false,
       xp: 0,
     };
     fakeApi({
@@ -70,6 +72,32 @@ describe("learning path", () => {
     expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
       "href",
       "/levels/1",
+    );
+  });
+
+  it("continues at the last opened System Design level", async () => {
+    const sd = {
+      ...LEVELS[0]!,
+      number: 28,
+      slug: "how-a-request-travels",
+      title: "How a Request Travels",
+      phase: 4,
+      track: "system-design",
+      lastOpened: true,
+      xp: 0,
+    };
+    fakeApi({
+      ...routes,
+      "GET /api/v1/levels": () => json(200, [...LEVELS, sd]),
+    });
+    renderSignedInAt("/");
+
+    expect(
+      await screen.findByRole("heading", { name: /How a Request Travels/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "/levels/28",
     );
   });
 
@@ -160,6 +188,22 @@ describe("level page", () => {
     expect(
       fetchFn.mock.calls.some(([url]) =>
         String(url).endsWith("/levels/1/problems?lang=vi"),
+      ),
+    ).toBe(true);
+  });
+
+  it("reports the opened level to the server", async () => {
+    const fetchFn = fakeApi({
+      ...routes,
+      "POST /api/v1/levels/1/opened": () => new Response(null, { status: 204 }),
+    });
+    renderSignedInAt("/levels/1");
+    await screen.findByRole("link", { name: /Max Temperature/ });
+
+    expect(
+      fetchFn.mock.calls.some(
+        ([url, init]) =>
+          String(url).endsWith("/levels/1/opened") && init?.method === "POST",
       ),
     ).toBe(true);
   });

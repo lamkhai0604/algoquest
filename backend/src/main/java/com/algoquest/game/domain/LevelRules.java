@@ -12,38 +12,17 @@ public final class LevelRules {
   private LevelRules() {}
 
   /**
-   * The first System Design level (SD 1). System Design has no level-up tests yet, so every System
-   * Design level is open to every player (D-083, D-084).
+   * The state of a level from the best test score of the previous level of its own track (D-088).
+   * The first level of a track is always open. Best scores only go up, so a level that opened never
+   * closes again.
    */
-  public static final int FIRST_SYSTEM_DESIGN_LEVEL = 28;
-
-  /**
-   * Whether a level has a level-up test. System Design levels have none, so the test card and the
-   * test start are limited to the algorithm levels (D-092).
-   */
-  public static boolean hasLevelTest(int level) {
-    return level < FIRST_SYSTEM_DESIGN_LEVEL;
+  public static LevelState state(boolean firstInTrack, OptionalInt bestPreviousTestScore) {
+    return state(GameRules.DEFAULTS, firstInTrack, bestPreviousTestScore);
   }
 
-  /**
-   * Whether a level is open to every player from the start: Level 1 and every System Design level
-   * (D-083, D-084).
-   */
-  public static boolean alwaysOpen(int level) {
-    return level == 1 || level >= FIRST_SYSTEM_DESIGN_LEVEL;
-  }
-
-  /**
-   * The state of a level from the best test score of the level before it. Level 1 and every System
-   * Design level are always open. Best scores only go up, so a level that opened never closes
-   * again.
-   */
-  public static LevelState state(int level, OptionalInt bestPreviousTestScore) {
-    return state(GameRules.DEFAULTS, level, bestPreviousTestScore);
-  }
-
-  public static LevelState state(GameRules rules, int level, OptionalInt bestPreviousTestScore) {
-    if (alwaysOpen(level)) {
+  public static LevelState state(
+      GameRules rules, boolean firstInTrack, OptionalInt bestPreviousTestScore) {
+    if (firstInTrack) {
       return LevelState.OPEN;
     }
     if (bestPreviousTestScore.isEmpty() || bestPreviousTestScore.getAsInt() < rules.passScore()) {

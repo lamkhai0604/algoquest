@@ -15,6 +15,7 @@ import com.algoquest.game.HintService.Quota;
 import com.algoquest.game.ProfileService.Profile;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Level map, lesson, problem, attempt, hint, and profile endpoints (FR-02 to FR-13). */
@@ -47,6 +49,12 @@ public class PlayController {
   @GetMapping("/levels")
   public List<LevelView> levels(@AuthenticationPrincipal AuthenticatedUser user) {
     return game.levels(user.id());
+  }
+
+  @PostMapping("/levels/{number}/opened")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void opened(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable int number) {
+    game.markOpened(user.id(), number);
   }
 
   @GetMapping("/levels/{number}/lesson")

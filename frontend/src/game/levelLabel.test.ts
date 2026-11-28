@@ -16,10 +16,8 @@ describe("level labels", () => {
 });
 
 describe("hasLevelTest", () => {
-  it("is true for algorithm levels and false for System Design levels", () => {
-    expect(hasLevelTest(1)).toBe(true);
-    expect(hasLevelTest(27)).toBe(true);
-    expect(hasLevelTest(28)).toBe(false);
-    expect(hasLevelTest(46)).toBe(false);
+  it("is true for the algorithms track and false for System Design", () => {
+    expect(hasLevelTest({ track: "algorithms" })).toBe(true);
+    expect(hasLevelTest({ track: "system-design" })).toBe(false);
   });
 });

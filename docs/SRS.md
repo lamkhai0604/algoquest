@@ -49,7 +49,7 @@ Priority uses MoSCoW: **Must**, **Should**, **Could**, **Won't (this release)**.
 
 ### FR-02 — Level map (Must)
 1. Shows all levels in order with name, XP bar (current / target XP), and lock state: **Locked**, **Easy only**, or **Open** (FR-10).
-2. Level 1 starts Open; every other level starts Locked.
+2. The first level of each learning track starts Open; every other level starts Locked (D-088).
 3. Header shows the slogan, total XP, and the current streak.
 
 ### FR-03 — Lessons (Must)
@@ -102,6 +102,7 @@ Priority uses MoSCoW: **Must**, **Should**, **Could**, **Won't (this release)**.
 3. Score < 70: retake later. 70–99: next level becomes **Easy only**. 100: next level becomes **Open**. Once a level is Open it never goes back.
 4. Retakes are unlimited; the best score is kept on the profile.
 5. When time runs out, unanswered problems score 0 and the test is graded.
+6. Unlock and test blocking apply within a track. A running test blocks only the start of another test in the same track. A track may have no level-up tests (System Design, D-092).
 
 ### FR-11 — Hard test mode (Could; placeholder in this release)
 **This release (D-024):** the test page shows a disabled "Hard mode — coming in a later version" option; the rules below apply when it is built.
