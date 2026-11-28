@@ -48,10 +48,10 @@
         "Readers are spread over the day, with a peak of 5 times the average",
         "The database query stays about 20 ms at this load"
       ],
-      "design": "Host one server and its database in Singapore. The browser looks up the site's name with DNS (up to 100 ms the first time, then cached), opens a TCP and TLS 1.3 connection (2 round trips, about 60 ms), and sends the request (1 round trip, about 30 ms). The server spends about 50 ms and reads the recipe with one 20 ms query. The first visit takes about 100 + 60 + 30 + 50 + 20 = 260 ms, inside the 500 ms target; later visits skip DNS and reuse the connection.\nLoad: 200,000 × 5 = 10⁶ pages a day, about 10 per second on average and 50 at peak, well under the measured 200.\nRisk: one server is a single point of failure, accepted at this size.",
+      "design": "Host one server and its database in Singapore. The browser looks up the site's name with DNS (up to 100 ms the first time, then cached), opens a TCP and TLS 1.3 connection (2 round trips, about 60 ms), and sends the request (1 round trip, about 30 ms). The server spends about 50 ms and reads the recipe with one 20 ms query. In this simplified model the first visit takes about 100 + 60 + 30 + 50 + 20 = 260 ms, inside the 500 ms target; later visits skip DNS and reuse the connection.\nLoad: 200,000 × 5 = 10⁶ pages a day, about 10 per second on average and 50 at peak, well under the measured 200.\nRisk: one server is a single point of failure, accepted at this size.",
       "alternatives": [
         "Hosting in Ho Chi Minh City: about 75 ms faster on a first visit, at a higher price",
-        "A second server for redundancy: removes the single point of failure, at the cost of a load balancer and a shared database (SD 2)"
+        "A second server for redundancy: removes the single application server as a point of failure, at the cost of a load balancer and a shared database (SD 2); the load balancer or the shared database can still fail, depending on how they are run"
       ]
     }
   },
