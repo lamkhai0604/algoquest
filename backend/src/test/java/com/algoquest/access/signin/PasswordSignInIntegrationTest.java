@@ -99,7 +99,7 @@ class PasswordSignInIntegrationTest {
         .andExpect(jsonPath("$.password").value(true))
         .andExpect(jsonPath("$.oauth").value(false))
         .andExpect(jsonPath("$.demo").value(false));
-    mvc.perform(get("/oauth2/authorization/google")).andExpect(status().isNotFound());
+    mvc.perform(get("/oauth2/authorization/google")).andExpect(status().isUnauthorized());
     mvc.perform(post("/api/v1/auth/demo")).andExpect(status().isNotFound());
   }
 

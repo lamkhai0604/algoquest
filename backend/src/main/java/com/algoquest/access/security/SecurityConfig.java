@@ -34,7 +34,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Request security (ARCHITECTURE §9.2): API calls need an authenticated user (401 otherwise), and
- * endpoints check named permissions with {@code @PreAuthorize} (403 otherwise). Requests carry the
+ * endpoints check named permissions with {@code @PreAuthorize} (403 otherwise). Any route that is
+ * not listed is denied (T-717). Requests carry the
  * app's bearer token; a session exists only during the provider sign-in redirect.
  */
 @Configuration
@@ -72,7 +73,19 @@ public class SecurityConfig {
           auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/password").permitAll();
           auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/options").permitAll();
           auth.requestMatchers("/api/**").authenticated();
-          auth.anyRequest().permitAll();
+          // Public routes outside the API; everything else is denied (T-717).
+          auth.requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**")
+              .permitAll();
+          // Error pages must stay readable, or every error would turn into a 401.
+          auth.requestMatchers("/error").permitAll();
+          // The test sign-in exists only in the smoke profile; without it the path is a 404.
+          auth.requestMatchers(HttpMethod.GET, "/test-login").permitAll();
+          if (oauthEnabled) {
+            auth.requestMatchers(
+                    HttpMethod.GET, "/oauth2/authorization/*", "/login/oauth2/code/*")
+                .permitAll();
+          }
+          auth.anyRequest().denyAll();
         });
     // Google and GitHub sign-in are off unless OAUTH_SIGNIN_ENABLED is true (D-073).
     if (oauthEnabled) {
