@@ -114,3 +114,25 @@ Trong **two-phase commit**, coordinator trước tiên gửi “prepare”: mỗ
 6. **Saga bị kẹt.** Phần giữ hàng không được dùng trong 10 phút sẽ hết hạn và trả hàng về kho, nên saga bị treo không giấu hàng mãi. Sử dụng và hết hạn là các local transaction cạnh tranh trên dòng reservation: chính xác một bên thắng. Nếu saga bị treo chạy tiếp và Inventory báo reservation đã hết hạn, nó hủy ủy quyền (`order123-void`) rồi hủy đơn. Message đến muộn hoặc lặp lại cho reservation ấy thấy đã hết hạn và không đổi gì.
 
 **Kết quả:** Saga do Order service điều phối: đơn đang chờ kèm outbox, giữ hàng, ủy quyền thẻ, xác nhận rồi email. Mỗi bước là local transaction với idempotency key; thất bại được bù trừ theo thứ tự ngược (giải phóng hàng, hủy ủy quyền, hủy đơn), và bước duy nhất không thể hoàn tác nằm cuối cùng.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao một local transaction không thể bao trùm lưu đơn, giữ hàng và trừ tiền thẻ trong ba service?
+2. Saga và compensating transaction là gì? Vì sao chạy compensation theo thứ tự ngược?
+3. Vì sao ví dụ giữ hàng trước khi trừ tiền, và làm ngược tốn gì?
+4. Transactional outbox giải quyết vấn đề gì, và sau đó vẫn có thể xảy ra gì?
+5. Vì sao compensation phải idempotent, và timeout không chứng minh thất bại?
+6. Cộng luồng bình thường chậm nhất thành 2,620 ms. Phần nào chi phối?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Local transaction chỉ bao trùm một database. Mỗi service sở hữu dữ liệu riêng nên không có một nơi hoàn tác cả ba bước cùng lúc; một số lời gọi như nhà cung cấp thẻ nằm ngoài mọi database (Thuật ngữ chính; Chi phí và ước lượng — bảng).
+2. Saga là workflow các local transaction nối bằng message; khi một bước lỗi, compensating transaction hoàn tác bước trước, như trả hàng đã giữ hoặc hoàn tiền. Chạy ngược vì bước sau có thể phụ thuộc bước trước (Thuật ngữ chính; Chi phí và ước lượng).
+3. Nếu 1% trong 100 đơn mỗi giây lỗi ở bước giữ hàng, đó là 1 saga lỗi mỗi giây. Trừ tiền trước tạo một lượt hoàn tiền mỗi giây với phí và chậm trễ; giữ hàng trước thì các đơn đó không cần hoàn tác gì (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 1).
+4. Lưu dữ liệu rồi publish thành hai bước có thể mất message nếu service crash giữa chừng. Outbox lưu đơn và dòng outbox trong cùng local transaction, relay publish sau. Relay có thể publish một dòng hai lần nên consumer vẫn phải xử lý trùng (Lỗi thường gặp; Chi phí và ước lượng).
+5. Message hoặc compensation có thể được giao nhiều lần, nhưng lặp lại không được hoàn tiền hai lần. Timeout chỉ nghĩa là chưa nhận câu trả lời: bước đó có thể thành công, nên saga kiểm tra trạng thái trước khi hoàn tác (Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 4).
+6. 30 (lưu) + 20 (hàng) + 2,000 (thẻ) + 500 (một lần tra trạng thái sau timeout) + 20 (dùng phần hàng đã giữ) + 10 (xác nhận) + 4 message × 10 = 2,620 ms. Nhà cung cấp thẻ chi phối với 2,000 ms (Ví dụ hoàn chỉnh, bước 5).

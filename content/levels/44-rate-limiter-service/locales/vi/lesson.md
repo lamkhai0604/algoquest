@@ -117,3 +117,25 @@ Sliding counter chỉ giữ hai số mỗi client: số đếm phút này và ph
 8. **Tổng kết.** F1 bằng token bucket; F2 bằng 429 với Retry-After; N1 ở nửa khả năng node; N2 bằng một lời gọi 1 ms; N3 bằng số đếm global, atomic; sự cố store xử lý bằng fail open về per-node limit.
 
 **Kết quả:** Token bucket mỗi key (chứa 20, 100 mỗi phút) trong shared in-memory store, cập nhật bằng một atomic script mỗi request: 50,000 lời gọi mỗi giây, khoảng 100 MB, mỗi lần 1 ms. Số đếm global giữ giới hạn bất kể phân bố request. Store ngừng thì API fail open về per-node limit 5 mỗi phút mỗi key, vì sự cố ngắn không nên từ chối mọi client.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Fixed window cho 100 request mỗi phút. Client đưa qua 200 request trong khoảng một giây thế nào?
+2. Token bucket chứa 20, nạp 100 mỗi phút hoạt động thế nào với client lâu không gửi? Tối đa bao nhiêu trong bất kỳ phút nào?
+3. Hai server cùng đọc count 99 và cùng cho qua một request. Điều gì xảy ra, ví dụ ngăn thế nào?
+4. So sánh per-node limit với global limit trong kho dùng chung. Mỗi cách tốn gì, kho hỏng thì sao?
+5. Tải kho bao nhiêu với 50,000 request mỗi giây, và 1 triệu key cần bao nhiêu memory?
+6. Request bị từ chối nhận gì, và vì sao limiter phải quyết định trước cách xử lý khi kho không trả lời?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Client gửi 100 lúc 0:59.9 và thêm 100 lúc 1:00.0 vì cửa sổ reset: 200 request trong khoảng một giây, gấp đôi giới hạn (Chi phí và ước lượng; Lỗi thường gặp).
+2. Client gửi 20 ngay, rồi khoảng 1.67 mỗi giây. Trong bất kỳ phút nào, tối đa 20 + 100 = 120 (Chi phí và ước lượng).
+3. Đọc rồi ghi thành hai bước khiến cả hai server thấy còn chỗ và cùng ghi 100, nên 101 request qua mà không báo lỗi. Ví dụ dùng một script trong kho để nạp, lấy token và lưu kết quả thành một bước atomic (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 6).
+4. Per-node limit (giới hạn ÷ số server cho mỗi server) không vượt giới hạn và không tốn thêm, nhưng client bị gắn một server chỉ dùng phần của nó. Global limit trong kho chung tốn một lời gọi khoảng 1 ms; khi kho hỏng phải fail open, fail closed hoặc fallback sang per-node limit (Chi phí và ước lượng — bảng).
+5. Một check mỗi request là 50,000 thao tác kho mỗi giây, nửa khả năng node khoảng 100,000 mỗi giây, cộng replica cho failover. Khoảng 100 bytes mỗi key, 1 triệu key tốn khoảng 100 MB (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 2).
+6. Phản hồi 429 kèm `Retry-After`, số giây đến token tiếp theo (Ví dụ hoàn chỉnh, bước 3). Nếu kho timeout và code chỉ ném lỗi, limiter vô tình fail closed và có thể làm API ngừng phục vụ; ví dụ coi kho không trả lời trong 5 ms là không truy cập được rồi fail open sang per-node limit (Lỗi thường gặp; Ví dụ hoàn chỉnh, các bước 7–8).

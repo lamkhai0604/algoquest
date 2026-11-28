@@ -117,3 +117,25 @@ Người phỏng vấn thường gợi ý: hỏi tiếp một phần (“hai đi
 8. **Tổng kết.** F1 đến F3 qua API; N1 bằng 10,000 lần ghi mỗi giây, một phần mười node; N2 bằng outbox relay, trong vài giây khi chạy; N3 bằng rank lookup dưới 1 ms trong budget 200 ms; N4 bằng “chỉ nếu cao hơn” ở cả database và set.
 
 **Kết quả:** Yêu cầu kèm số liệu, rồi khoảng 2,000 lần ghi mỗi giây (10,000 cao điểm) và 5 GB, nên một in-memory sorted set có replica trả hạng trong khoảng 26 bước. Điểm tốt nhất nằm trong database; outbox relay cập nhật set bằng “chỉ nếu cao hơn” để không mất hoặc áp dụng ngược cập nhật. Cache 1 giây phục vụ top 100, giữ danh sách cuối khi dựng lại. Nêu lỗi kèm điều kiện, tổng kết kiểm tra từng yêu cầu.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao bắt đầu phỏng vấn thiết kế bằng làm rõ yêu cầu có số liệu thay vì vẽ hộp?
+2. 10 triệu người chơi chơi 20 trận mỗi ngày. Bao nhiêu điểm mỗi ngày và khoảng bao nhiêu mỗi giây, vì sao làm tròn một ngày thành 100,000 giây?
+3. Ước lượng lưu trữ và bandwidth cho leaderboard (5 GB, 10 KB mỗi danh sách top-100) cho biết gì về thiết kế?
+4. Giải thích latency budget cho “hạng của tôi” với mục tiêu 200 ms.
+5. Nêu sáu bước của quy trình và sai lầm thường gặp ở hai bước.
+6. Vì sao câu trả lời về sự cố phải nêu điều kiện và những gì người dùng thấy thay vì “hệ thống có availability cao”?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Không có quy mô thì không đánh giá được thiết kế: ước lượng và yêu cầu có số liệu quyết định cần một hay nhiều node. Thiết kế trước khi biết quy mô là lỗi thường gặp ở bước đầu (Chi phí và ước lượng — bảng; Lỗi thường gặp).
+2. 10 triệu × 20 = 200 triệu điểm mỗi ngày. Một ngày có 86,400 giây, làm tròn thành 100,000 để tính nhanh, nên trung bình khoảng 2,000 mỗi giây, giả sử cao điểm gấp vài lần (Chi phí và ước lượng).
+3. 50 triệu người chơi × khoảng 100 bytes = 5 GB, đủ nhỏ cho một kho trong memory kèm bản sao; danh sách 10 KB ở 5,000 lượt đọc mỗi giây là 50 MB mỗi giây, cache hoặc CDN tải được. Ước lượng cần dẫn dắt lựa chọn sau đó (Chi phí và ước lượng; Lỗi thường gặp).
+4. Tối đa 100 ms mạng đến và về điện thoại, 10 ms tại load balancer và server, 5 ms trong kho memory, còn khoảng 85 ms dự phòng (Chi phí và ước lượng).
+5. Làm rõ; ước lượng; API và data model; high-level design; deep dive; sự cố và tổng kết. Sai lầm: số liệu không được lựa chọn sau nào dùng đến (ước lượng), dàn trải mọi thứ thay vì đi sâu một phần khó (deep dive) (Chi phí và ước lượng — bảng).
+6. “Availability cao” không có điều kiện thì không kiểm chứng được. Câu trả lời tốt nêu cái gì hỏng, người dùng thấy gì, phục hồi thế nào, như replica tiếp quản trong vài giây (Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 7).

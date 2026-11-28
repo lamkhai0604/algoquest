@@ -111,3 +111,25 @@ Provider có thể callback kết quả message: delivered, opened, bounced. Lư
 8. **Tổng kết.** F1, F2 bằng queue mỗi channel; F3 bằng sender kiểm tra preference mỗi attempt, cả retry, fallback; N1 bằng priority, phần giữ cao hơn đỉnh transactional; N2 bằng pacer tính retry; N3 bằng một attempt nhận quyền mỗi channel, fallback chỉ sau báo lỗi và provider key email, kèm bỏ lỡ hiếm của push và ngoại lệ mã SMS đã nêu.
 
 **Kết quả:** Queue mỗi channel, priority, pacer mỗi provider tính retry, giữ 200 email mỗi giây cho transactional, trên đỉnh 150, nên campaign 10 triệu email mất khoảng 3.5 giờ không làm chậm cập nhật đơn. Notification ID chung, attempt được nhận quyền mỗi channel, fallback chỉ sau báo lỗi và attempt key chuyển email provider ngăn trùng. Sender kiểm tra preference, quiet hours ngay trước mỗi attempt, trên mọi retry.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. 10 triệu email dùng chung provider quota 1,000 mỗi giây. Campaign dài bao lâu, và email “đơn đã gửi” bị ảnh hưởng gì?
+2. Dành 200 mỗi giây cho transactional email thay đổi thời gian campaign và email khẩn thế nào?
+3. Vì sao kiểm tra preference khi gửi message, không phải lúc đưa vào queue?
+4. Worker gửi message rồi crash trước khi ghi “sent”. Vì sao khó xử lý, thứ tự nào hợp với quảng bá, thứ tự nào hợp với mã đăng nhập?
+5. Provider idempotency key giúp gì, và bảng vẫn để lại khoảng trống nào?
+6. Vì sao push và fallback email là một notification với hai attempt?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. 10,000,000 ÷ 1,000 = 10,000 giây, khoảng 2.8 giờ. Không ưu tiên thì mọi email “đơn đã gửi” xếp sau campaign (Chi phí và ước lượng).
+2. Campaign được 800 mỗi giây: 10,000,000 ÷ 800 = 12,500 giây, khoảng 3.5 giờ; transactional email không chờ campaign vì luôn dành 200 mỗi giây, cao hơn peak 150 của chúng (Chi phí và ước lượng; Ví dụ hoàn chỉnh).
+3. Quảng bá vào queue lúc 11 giờ sáng, gửi lúc 2 giờ chiều sẽ bỏ qua việc hủy đăng ký giữa trưa. Kiểm tra ở từng attempt, cả retry và fallback, tôn trọng lựa chọn hiện tại và quiet hours (Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 8).
+4. Khởi động lại, worker không biết provider đã nhận request chưa: gửi lại có thể trùng, không gửi có thể mất. Ghi “sending”, gửi, ghi “sent” có thể bỏ sót, hợp quảng bá khi mất rẻ hơn trùng. Gửi rồi ghi có thể gửi hai lần, hợp mã đăng nhập và cảnh báo khi trùng rẻ hơn mất (Chi phí và ước lượng — bảng).
+5. Với provider idempotency key, provider bỏ lần lặp, phù hợp mọi message khi provider hỗ trợ key. Chỉ bao trùm request provider đã thấy với cùng key, nên hệ thống vẫn cần bản ghi attempt riêng (Chi phí và ước lượng — bảng; Ví dụ hoàn chỉnh, các bước 4 và 6).
+6. Fallback email chỉ được claim sau khi provider báo push thất bại, và chỉ khi email được phép; push giao thành công thì không email. Coi chúng là notification riêng có thể gửi cả hai (Lỗi thường gặp).

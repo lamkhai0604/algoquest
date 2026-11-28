@@ -111,3 +111,25 @@ For each feature:
 5. **Vé của chính người mua.** “Vé của tôi” đọc từ home region của sự kiện, nên khi đến được region đó, khách thấy lượt mua vừa thực hiện. Khi chia cắt, khách ở bên kia được báo “vui lòng thử lại” thay vì danh sách cũ.
 
 **Kết quả:** Vé strongly consistent qua home region theo sự kiện, tốn tối đa một round trip 90 ms, từ chối khoảng 24,000 lượt trong partition 20 phút; bộ đếm người quan tâm eventually consistent, đếm hai region rồi cộng. Cùng trang dùng hai lựa chọn, một cho mỗi tính năng.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao strong consistency tốn thời gian, và tốn bao nhiêu trong ví dụ bán vé?
+2. Network partition buộc hệ thống chọn giữa điều gì?
+3. Trong ứng dụng bán vé, vì sao vé chọn consistency còn bộ đếm “quan tâm” chọn availability?
+4. Với home region theo sự kiện, ai bị từ chối trong partition 20 phút, và bao nhiêu lượt?
+5. Nếu cả hai region tiếp tục bán cùng ghế khi partition thì sao?
+6. Vì sao “last write wins cho mọi thứ” là sai lầm?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Lượt ghi phải được region kia xác nhận cần chờ ít nhất một round trip: với round trip 90 ms và xử lý cục bộ 5 ms, người mua bên kia đại dương chờ khoảng 5 + 90 = 95 ms, người mua cục bộ khoảng 5 ms (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 2).
+2. Trong partition hai bên không liên lạc được, nên phải tiếp tục phục vụ với nguy cơ trả lời khác nhau (availability), hoặc từ chối một số request để giữ một câu trả lời (consistency). CAP là lựa chọn khi partition, không phải luôn “chọn hai trong ba” (Thuật ngữ chính; Lỗi thường gặp).
+3. Cần tránh bán một ghế hai lần, nên từ chối một số lượt mua khi partition. Bộ đếm hơi sai không gây hại, nên mỗi region đếm lượt nhấn và trang hiện tổng, duy trì availability (Chi phí và ước lượng — bảng; Ví dụ hoàn chỉnh, các bước 1 và 4).
+4. Chỉ người mua có home region của sự kiện ở bên kia chỗ đứt bị từ chối: khoảng 10% của 200 = 20 lượt mỗi giây, 20 × 1,200 = 24,000 trong 20 phút, thay vì 96,000 nếu mọi home đều ở một bên (Ví dụ hoàn chỉnh, bước 3).
+5. Mọi ghế cả hai bên cùng bán trở thành conflict cần sửa về sau, như hoàn tiền và xin lỗi (Chi phí và ước lượng).
+6. Last write wins âm thầm bỏ một trong hai lượt ghi xung đột; chấp nhận được với một số dữ liệu nhưng không với tiền, ghế hay dữ liệu mà mất thay đổi gây hại. Cần chọn theo tính năng (Lỗi thường gặp; Chi phí và ước lượng — bảng).

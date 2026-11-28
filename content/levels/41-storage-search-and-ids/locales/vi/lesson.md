@@ -110,3 +110,25 @@ Tìm tài liệu khớp mới là nửa công việc: kết quả tốt nhất p
 4. **C. ID.** Auto-increment trên 8 shard sẽ trùng số. UUID ngẫu nhiên có thể duy nhất, nhưng chỉ sắp theo chúng không liệt kê mới nhất trước; nhóm muốn một ID làm cả hai. Time-ordered ID 64-bit (thời gian mili giây, số máy, bộ đếm) duy nhất qua các server, sắp theo thời gian và cho khoảng 4.1 triệu ID mỗi giây mỗi máy, vượt xa 400.
 
 **Kết quả:** Byte trong object storage, upload trực tiếp với signed URL (nếu không app server phải gánh 1.2 GB mỗi giây); metadata trong shard. Chú thích trong inverted index cập nhật trong vài giây từ database. Time-ordered ID 64-bit tạo ở mỗi server, duy nhất và sắp theo thời gian.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao ảnh đến object storage qua signed upload URL thay vì qua app server? Hãy dùng số liệu.
+2. Video 2 GB gửi nguyên khối, kết nối đứt gần cuối. Multipart upload thay đổi lượng mất thế nào, và gửi nhiều phần cùng lúc có rủi ro gì?
+3. Vì sao `LIKE '%red%'` quét mọi dòng, và inverted index trả lời “red shoes” trong vài mili giây thế nào?
+4. Vì sao search index không phải source of truth, và văn bản phải tokenize trước khi lập index?
+5. Vì sao auto-increment ID không phù hợp trên 8 shard, còn UUID ngẫu nhiên và time-ordered ID được và mất gì?
+6. Các phần 41, 10 và 12 bit của time-ordered ID 64 bit cho gì, và phải chú ý điều gì?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Ở 400 upload mỗi giây, mỗi ảnh 3 MB, chuyển tiếp đưa 400 × 3 MB = 1.2 GB mỗi giây qua app server, vượt 1 GB mỗi giây chúng tải được cho mọi việc. Với signed URL, client gửi bytes thẳng đến object storage, app chỉ kiểm tra quyền và ghi metadata (Chi phí và ước lượng; Ví dụ hoàn chỉnh, các bước 1–2).
+2. Nguyên khối phải gửi lại từ đầu. Chia 20 phần, mỗi phần 100 MB, lỗi chỉ mất tối đa phần 100 MB đang gửi. Gửi 4 phần cùng lúc nhanh hơn nhưng có thể mất đến 400 MB (Chi phí và ước lượng).
+3. Từ có thể ở bất kỳ đâu nên index thường không giúp, database đọc mọi mô tả: 10 triệu sản phẩm khoảng 1 KB là 10 GB mỗi lần tìm. Inverted index ánh xạ mỗi từ đến danh sách ID sản phẩm đã sắp; duyệt đồng thời hai danh sách (chẳng hạn 200,000 và 50,000) mất khoảng 250,000 bước (Chi phí và ước lượng).
+4. Index dựng từ database và có thể dựng lại; coi nó là nguồn sự thật thì mất hoặc chậm index dẫn đến mất dữ liệu. Không tokenize, index chứa cả chú thích thay vì từng từ, nên tìm một từ không thấy gì (Lỗi thường gặp; Thuật ngữ chính).
+5. Auto-increment trên 8 shard lặp số; ID auto-increment công khai còn lộ số dòng. UUID ngẫu nhiên tạo duy nhất ở mọi nơi nhưng dài 16 bytes, không sắp theo thời gian, dòng mới rơi khắp index. Time-ordered ID tạo ở từng server và sắp theo thời gian, nhưng mã máy phải duy nhất và đồng hồ không được lùi (Chi phí và ước lượng — bảng; Lỗi thường gặp).
+6. 41 bit mili giây kéo dài khoảng 69 năm từ mốc bắt đầu; 10 bit đánh số tối đa 1,024 máy; 12 bit bộ đếm cho 4,096 ID mỗi mili giây mỗi máy, khoảng 4.1 triệu mỗi giây. Mã máy phải duy nhất và đồng hồ không được lùi (Chi phí và ước lượng).
