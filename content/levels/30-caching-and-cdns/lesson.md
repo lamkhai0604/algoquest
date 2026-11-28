@@ -149,7 +149,7 @@ Close the lesson and explain each question below in your own words, aloud or in 
 1. Describe cache-aside from the first read of a key to the second. What does the server do on a miss?
 2. Reads arrive at 5,000 per second and the database should take at most 650. What hit rate is needed, and how do you get there?
 3. With a hit of 1 ms, a database read of 20 ms and a 90% hit rate, explain how the average read time comes to 3.0 ms.
-4. When a price changes, why write the database first and then delete the cache entry, instead of the other way around?
+4. When a price changes, why write the database first and then delete the cache entry, instead of updating the cache first?
 5. The business accepts a price up to 60 seconds old. Why is the TTL 55 seconds and not 60?
 6. Name two situations where a cache or CDN must not simply serve a stored copy, or where its absence is dangerous.
 

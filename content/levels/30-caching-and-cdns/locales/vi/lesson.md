@@ -149,7 +149,7 @@ Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằ
 1. Mô tả cache-aside từ lần đọc key đầu tiên đến lần thứ hai. Server làm gì khi miss?
 2. Có 5,000 lượt đọc mỗi giây, database chỉ nên nhận tối đa 650. Cần hit rate bao nhiêu, và tính thế nào?
 3. Với hit mất 1 ms, đọc database mất 20 ms và hit rate 90%, hãy giải thích thời gian đọc trung bình 3.0 ms.
-4. Khi giá thay đổi, vì sao ghi database trước rồi xóa mục cache, thay vì làm ngược lại?
+4. Khi giá thay đổi, vì sao ghi database trước rồi xóa mục cache, thay vì cập nhật cache trước?
 5. Doanh nghiệp chấp nhận giá cũ tối đa 60 giây. Vì sao TTL là 55 giây thay vì 60?
 6. Nêu hai tình huống cache hoặc CDN không được đơn giản phục vụ bản đã lưu, hoặc việc không có cache gây nguy hiểm.
 
