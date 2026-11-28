@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Vì sao chỉ dùng fan-out on write gây vấn đề với tài khoản có 40 triệu người theo dõi?",
+    "options": [
+      "Một bài cần 40 triệu lượt ghi bảng tin, mất nhiều phút và làm chậm các bài khác",
+      "Người theo dõi không đọc được bảng tin của mình",
+      "Cần 40 triệu lượt đọc mỗi lần một người theo dõi mở bảng tin",
+      "Không thể cache bài của large account"
+    ],
+    "answer": 0,
+    "explanation": "Push sao chép ID của bài vào bảng tin từng người theo dõi, nên chi phí tăng theo số người theo dõi. Với 100,000 lượt ghi mỗi giây, 40 triệu lượt ghi mất 400 giây, và các bài khác chờ trong queue phía sau."
+  },
+  {
+    "question": "Vì sao không dùng fan-out on read cho mọi tài khoản?",
+    "options": [
+      "Mỗi lần mở bảng tin phải đọc bài gần đây của mọi tài khoản đang theo dõi, hàng trăm lượt đọc, trong khi lượt mở bảng tin thường xuyên hơn lượt đăng bài rất nhiều",
+      "Mỗi bài sẽ được lưu hai lần",
+      "Large account không thể đăng bài",
+      "Follow graph sẽ quá lớn để lưu"
+    ],
+    "answer": 0,
+    "explanation": "Pull chuyển công việc sang luồng đọc. Người dùng theo dõi 500 tài khoản cần 500 lượt đọc mỗi lần mở; với hàng chục nghìn lượt mở mỗi giây, đó là hàng triệu lượt đọc mỗi giây."
+  },
+  {
+    "question": "Một bài phải đến mọi người theo dõi trong 20 giây, dành 5 giây cho chờ queue và công việc khác; fan-out workers thêm 50,000 mục bảng tin mỗi giây cho một bài. Trên bao nhiêu người theo dõi thì nên pull bài của tài khoản thay vì push?",
+    "options": ["750,000", "50,000", "20,000,000", "2,500"],
+    "answer": 0,
+    "explanation": "Thời gian còn lại cho fan-out là 20 − 5 = 15 giây. Push một bài đến F người theo dõi mất F ÷ 50,000 giây, phải không quá 15, nên F ≤ 15 × 50,000 = 750,000. Tài khoản trên ngưỡng đó dùng pull khi đọc."
+  }
+]
