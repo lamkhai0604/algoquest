@@ -63,6 +63,7 @@ Add a `track` field to each entry of `content/levels.json` (`algorithms`, `syste
 
 ## 5. Risks
 
+- The database allows one unsubmitted test per user. Only the algorithms track has tests today, so this does not matter yet. When a second track gets tests, the unique index must become per user and track, which needs a track column on the tests table.
 - A second track with tests does not exist yet, so the "other track" cases are covered by unit tests with a test catalog, not by the real content.
 - Level-number ordering assumptions elsewhere (`best.get(number - 1)` in `GameService`) must be replaced everywhere; the review lists every use before the change.
 

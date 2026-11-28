@@ -4,6 +4,7 @@ import com.algoquest.content.ContentCatalog;
 import com.algoquest.content.ContentViews.ProblemView;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.content.model.Problem;
+import com.algoquest.content.model.Tracks;
 import com.algoquest.game.TestStore.StoredAnswer;
 import com.algoquest.game.TestStore.StoredTest;
 import com.algoquest.game.domain.LevelRules;
@@ -90,6 +91,12 @@ public class TestService {
     this.transaction = new TransactionTemplate(transactionManager);
   }
 
+  /** Whether two levels belong to the same learning track (D-088). */
+  private boolean sameTrack(int first, int second) {
+    String a = game.trackOf(first);
+    return a != null && a.equals(game.trackOf(second));
+  }
+
   /**
    * Starts a test, or returns the running test of the same level.
    *
@@ -104,7 +111,7 @@ public class TestService {
         status -> {
           StoredTest running = tests.running(userId, clock.instant()).orElse(null);
           if (running != null) {
-            if (running.level() != level) {
+            if (running.level() != level && sameTrack(running.level(), level)) {
               String blockingTitle =
                   catalog
                       .level(running.level())
@@ -119,10 +126,14 @@ public class TestService {
                       "blockingLevel", running.level(),
                       "blockingLevelName", blockingTitle));
             }
-            return view(running);
+            if (running.level() == level) {
+              return view(running);
+            }
           }
           LevelContent content = catalog.level(level).orElse(null);
-          if (!LevelRules.hasLevelTest(level) || content == null || !content.available()) {
+          if (content == null
+              || !Tracks.hasLevelTests(content.info().track())
+              || !content.available()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Not Found", "This level has no test.");
           }
           if (game.state(userId, level) == LevelState.LOCKED) {

@@ -268,7 +268,7 @@ function PracticeStep({ level }: { level: number }) {
                 ? t("lessonMore.practiceOpen")
                 : `${t("lessonMore.practiceOpens")} ${practiceAt} XP.`}
             </li>
-            {hasLevelTest(level) && (
+            {hasLevelTest(info) && (
               <li>
                 {info.testOpen
                   ? t("lessonMore.testOpen")

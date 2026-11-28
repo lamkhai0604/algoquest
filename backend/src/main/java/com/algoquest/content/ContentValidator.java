@@ -10,6 +10,7 @@ import com.algoquest.content.model.PatternChallenge;
 import com.algoquest.content.model.Problem;
 import com.algoquest.content.model.ProblemTranslation;
 import com.algoquest.content.model.QuickCheckQuestion;
+import com.algoquest.content.model.Tracks;
 import com.algoquest.content.model.Visual;
 import com.algoquest.content.model.WalkthroughStep;
 import java.util.ArrayList;
@@ -128,6 +129,13 @@ final class ContentValidator {
       }
       if (blank(level.summary())) {
         problems.add(where + ": summary is missing");
+      }
+      if (!Tracks.known(level.track())) {
+        problems.add(where + ": track must be one of algorithms, system-design");
+      } else if (i > 0
+          && !level.track().equals(levels.get(i - 1).track())
+          && levels.subList(0, i).stream().anyMatch(l -> level.track().equals(l.track()))) {
+        problems.add(where + ": levels of one track must be listed together");
       }
       if (level.phase() < 1 || level.phase() > 4) {
         problems.add(where + ": phase must be 1, 2, 3, or 4");

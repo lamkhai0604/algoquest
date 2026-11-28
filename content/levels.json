@@ -4,321 +4,367 @@
     "slug": "big-o-and-basics",
     "title": "Big-O & Algorithm Basics",
     "summary": "Measure how fast code grows and solve problems with one pass over the data.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 2,
     "slug": "arrays-and-strings",
     "title": "Arrays & Strings",
     "summary": "Index, shift, rotate, and build arrays and strings without wasted copies.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 3,
     "slug": "hashing",
     "title": "Hashing: HashMap & HashSet",
     "summary": "Use hash sets and maps to remember what you have seen and count things in one pass.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 4,
     "slug": "sorting-fundamentals",
     "title": "Sorting Fundamentals",
     "summary": "How common sorts work, what they cost, and when sorting first makes a problem easy.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 5,
     "slug": "linked-lists",
     "title": "Linked Lists",
     "summary": "Rewire nodes with pointers: insert, delete, reverse, and merge.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 6,
     "slug": "stack-queue-deque",
     "title": "Stack, Queue & Deque",
     "summary": "Last-in first-out and first-in first-out order for matching, undo, and scheduling.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 7,
     "slug": "recursion-divide-and-conquer",
     "title": "Recursion & Divide and Conquer",
     "summary": "Solve a problem by solving smaller copies of it and combining the answers.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 8,
     "slug": "trees-and-bst",
     "title": "Trees & Binary Search Trees",
     "summary": "Traverse trees and keep data ordered for fast search, insert, and delete.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 9,
     "slug": "heap-priority-queue",
     "title": "Heap & Priority Queue",
     "summary": "Keep the smallest or largest items at hand for top-k and scheduling problems.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 10,
     "slug": "graph-fundamentals",
     "title": "Graph Fundamentals",
     "summary": "Represent connections with adjacency lists and matrices and visit every vertex.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 11,
     "slug": "bit-manipulation-and-math",
     "title": "Bit Manipulation & Basic Math",
     "summary": "Use binary operations and number facts for compact, fast solutions.",
-    "phase": 1
+    "phase": 1,
+    "track": "algorithms"
   },
   {
     "number": 12,
     "slug": "two-pointers",
     "title": "Two Pointers",
     "summary": "Walk two indexes toward each other or side by side to avoid nested loops.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 13,
     "slug": "sliding-window",
     "title": "Sliding Window",
     "summary": "Keep a moving range over an array or string and update it instead of recomputing.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 14,
     "slug": "prefix-sum",
     "title": "Prefix Sum & Range Queries",
     "summary": "Precompute running totals to answer range questions in constant time.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 15,
     "slug": "binary-search",
     "title": "Binary Search",
     "summary": "Halve the search space each step on sorted data or on the answer itself.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 16,
     "slug": "fast-and-slow-pointers",
     "title": "Fast & Slow Pointers",
     "summary": "Move two pointers at different speeds to find cycles and middles.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 17,
     "slug": "monotonic-stack",
     "title": "Monotonic Stack",
     "summary": "Keep a stack in sorted order to find the next greater or smaller item.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 18,
     "slug": "dfs-and-bfs-patterns",
     "title": "DFS & BFS Patterns",
     "summary": "Choose depth-first or breadth-first search for paths, islands, and levels.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 19,
     "slug": "backtracking",
     "title": "Backtracking",
     "summary": "Build answers step by step and undo choices to explore every option.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 20,
     "slug": "greedy-and-intervals",
     "title": "Greedy & Intervals",
     "summary": "Make the best local choice and reason about overlapping ranges.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 21,
     "slug": "dynamic-programming-fundamentals",
     "title": "Dynamic Programming Fundamentals",
     "summary": "Break a problem into overlapping subproblems and reuse their answers.",
-    "phase": 2
+    "phase": 2,
+    "track": "algorithms"
   },
   {
     "number": 22,
     "slug": "mixed-pattern-problems",
     "title": "Mixed Pattern Problems",
     "summary": "Solve problems without being told which pattern to use.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 23,
     "slug": "dynamic-programming-1d-and-2d",
     "title": "1D & 2D Dynamic Programming",
     "summary": "Fill tables of subproblems for sequences, strings, grids, and knapsack choices.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 24,
     "slug": "graph-and-grid-problems",
     "title": "Graph & Grid Problem Solving",
     "summary": "Model grids and networks as graphs and pick the right search.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 25,
     "slug": "shortest-path-and-topological-sort",
     "title": "Shortest Path & Topological Sort",
     "summary": "Find cheapest routes and order tasks that depend on each other.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 26,
     "slug": "tries",
     "title": "Tries",
     "summary": "Store words letter by letter to answer prefix questions quickly.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 27,
     "slug": "interview-practice",
     "title": "Interview Practice",
     "summary": "Timed challenges, trade-offs, edge cases, and explaining your solution out loud.",
-    "phase": 3
+    "phase": 3,
+    "track": "algorithms"
   },
   {
     "number": 28,
     "slug": "how-a-request-travels",
     "title": "How a Request Travels",
     "summary": "Trace one web request from the browser to the server, and find where its time goes.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 29,
     "slug": "scaling-out-and-load-balancing",
     "title": "Scaling Out and Load Balancing",
     "summary": "Add servers in front of a load balancer, and keep them stateless so any server can answer any request.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 30,
     "slug": "caching-and-cdns",
     "title": "Caching and CDNs",
     "summary": "Keep fast copies of hot data in a cache and files on a CDN, and decide how fresh each copy must be.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 31,
     "slug": "databases-indexes-and-concurrent-writes",
     "title": "Databases, Indexes and Concurrent Writes",
     "summary": "Store data in tables or documents, find rows fast with indexes, and keep two users from buying the same seat.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 32,
     "slug": "apis-and-service-boundaries",
     "title": "APIs and Service Boundaries",
     "summary": "Design REST APIs with the right methods and status codes, page through long lists, push live updates, and split one service into several.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 33,
     "slug": "replication-backup-and-recovery",
     "title": "Replication, Backup and Recovery",
     "summary": "Copy a database to serve more reads and survive a failed server, keep users seeing their own changes, and plan backups that survive mistakes.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 34,
     "slug": "queues-and-asynchronous-work",
     "title": "Queues and Asynchronous Work",
     "summary": "Move slow work out of the request with queues and workers, keep up with the load, and make repeated and failed work safe.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 35,
     "slug": "partitioning-and-consistent-hashing",
     "title": "Partitioning and Consistent Hashing",
     "summary": "Split data across servers when one cannot hold it or take its writes, choose a partition key, and add servers without moving everything.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 36,
     "slug": "consistency-and-availability",
     "title": "Consistency and Availability",
     "summary": "Decide what copies in different regions do when the network between them breaks, and choose consistency or availability for each feature.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 37,
     "slug": "transactions-across-services",
     "title": "Transactions Across Services",
     "summary": "Keep services in step when one action changes several databases: sagas with compensations, the transactional outbox, and why two-phase commit is rare.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 38,
     "slug": "reliability-overload-and-autoscaling",
     "title": "Reliability, Overload and Autoscaling",
     "summary": "Keep a service up under failures and floods: availability in nines, redundancy, timeouts, careful retries, load shedding, graceful degradation and autoscaling.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 39,
     "slug": "observability-and-slos",
     "title": "Observability and SLOs",
     "summary": "See what users feel: logs, metrics and traces, p50 to p99 latency, SLIs, SLOs and error budgets, and alerts that wake someone only when it matters.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 40,
     "slug": "security-for-system-design",
     "title": "Security for System Design",
     "summary": "Put checks and limits in the right place: authentication and authorization, sessions or tokens, sign-in with another site, HTTPS, secrets, least privilege and rate limits on abuse.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 41,
     "slug": "storage-search-and-ids",
     "title": "Storage, Search and IDs",
     "summary": "Three short parts: files in object storage with direct uploads, full-text search with an inverted index, and unique IDs from many servers.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 42,
     "slug": "the-design-interview-method",
     "title": "The Design Interview Method",
     "summary": "The full routine for any design question: clarify, estimate, API, data model, high-level design, deep dive, failures and summary, while thinking aloud and keeping to time.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 43,
     "slug": "url-shortener",
     "title": "URL Shortener",
     "summary": "The first case study: short codes that never collide, redirects that stay fast, and the choice between 301 and 302 for caching, click counts and changing a link.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 44,
     "slug": "rate-limiter-service",
     "title": "Rate Limiter Service",
     "summary": "A case study: token buckets and sliding windows, atomic counts in a shared store, per-node or global limits, and whether to fail open or closed when the store is down.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 45,
     "slug": "notification-system",
     "title": "Notification System",
     "summary": "A case study: push, email and text messages within provider quotas, with no duplicates across retries and fallbacks, and user preferences checked at the moment of sending.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   },
   {
     "number": 46,
     "slug": "news-feed",
     "title": "News Feed",
     "summary": "A case study: a home feed built by pushing posts of ordinary accounts and pulling posts of very large ones, with the follower threshold derived from a freshness target and a read budget.",
-    "phase": 4
+    "phase": 4,
+    "track": "system-design"
   }
 ]

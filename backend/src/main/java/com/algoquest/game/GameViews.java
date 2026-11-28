@@ -27,6 +27,7 @@ public final class GameViews {
       String title,
       String summary,
       int phase,
+      String track,
       boolean available,
       LevelState state,
       int xp,

@@ -323,6 +323,13 @@ class ContentLoaderTest {
   }
 
   @Test
+  void everyLevelNeedsAKnownTrack() throws IOException {
+    replace(dir.resolve("levels.json"), "\"track\": \"algorithms\"", "\"track\": \"oops\"");
+
+    assertThat(problemsAfterLoad()).anyMatch(p -> p.contains("track must be one of"));
+  }
+
+  @Test
   void phasesMustBeValidAndInOrder() throws IOException {
     replace(dir.resolve("levels.json"), "\"phase\": 1", "\"phase\": 3");
 

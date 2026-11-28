@@ -20,7 +20,9 @@ export function levelLabel(number: number): string {
     : `Level ${number}`;
 }
 
-/** System Design levels have no level-up test (D-092). */
-export function hasLevelTest(number: number): boolean {
-  return number < FIRST_SYSTEM_DESIGN_LEVEL;
+export const SYSTEM_DESIGN_TRACK = "system-design";
+
+/** System Design has no level-up tests (D-092); the rule belongs to the track (D-088). */
+export function hasLevelTest(level: { track: string }): boolean {
+  return level.track !== SYSTEM_DESIGN_TRACK;
 }

@@ -12,27 +12,19 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LevelRulesTest {
 
   @Test
-  void levelOneIsAlwaysOpen() {
-    assertThat(LevelRules.state(1, OptionalInt.empty())).isEqualTo(LevelState.OPEN);
+  void theFirstLevelOfATrackIsAlwaysOpen() {
+    assertThat(LevelRules.state(true, OptionalInt.empty())).isEqualTo(LevelState.OPEN);
   }
 
   @ParameterizedTest(name = "best previous test score {0} -> {1}")
   @CsvSource({"0, LOCKED", "69, LOCKED", "70, EASY_ONLY", "99, EASY_ONLY", "100, OPEN"})
   void laterLevelsFollowTheBestPreviousTestScore(int best, LevelState expected) {
-    assertThat(LevelRules.state(4, OptionalInt.of(best))).isEqualTo(expected);
-  }
-
-  @Test
-  void everySystemDesignLevelIsAlwaysOpen() {
-    assertThat(LevelRules.state(28, OptionalInt.empty())).isEqualTo(LevelState.OPEN);
-    assertThat(LevelRules.state(29, OptionalInt.empty())).isEqualTo(LevelState.OPEN);
-    assertThat(LevelRules.state(31, OptionalInt.empty())).isEqualTo(LevelState.OPEN);
-    assertThat(LevelRules.state(27, OptionalInt.empty())).isEqualTo(LevelState.LOCKED);
+    assertThat(LevelRules.state(false, OptionalInt.of(best))).isEqualTo(expected);
   }
 
   @Test
   void aLevelWithNoPreviousTestIsLocked() {
-    assertThat(LevelRules.state(2, OptionalInt.empty())).isEqualTo(LevelState.LOCKED);
+    assertThat(LevelRules.state(false, OptionalInt.empty())).isEqualTo(LevelState.LOCKED);
   }
 
   @Test
