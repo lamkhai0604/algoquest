@@ -1,0 +1,30 @@
+[
+  {
+    "question": "A friend's phone clock is 3 seconds fast, and she answers a message. What keeps her answer after the question on every screen?",
+    "options": [
+      "A sequence number from the one writer that owns the conversation",
+      "Each phone sorting by its own clock",
+      "The server sorting by the time the message was typed",
+      "Deleting the older message"
+    ],
+    "answer": 0,
+    "explanation": "The writer gives 41 to the question and 42 to the answer, and every device sorts by that number. A phone's clock can be seconds off, so a time stamp can put the answer first."
+  },
+  {
+    "question": "A phone has number 41 of a conversation and receives 44 over its connection. What should it do?",
+    "options": [
+      "Fetch 42 and 43 from the store, then show 42, 43 and 44",
+      "Show 44 and ignore the missing numbers",
+      "Ask for the whole conversation again",
+      "Wait until 44 arrives a second time"
+    ],
+    "answer": 0,
+    "explanation": "A jump in the numbers means messages were missed, for example during a short disconnect. The phone fetches the numbers after 41, shows them in order, and ignores any message whose number it already has."
+  },
+  {
+    "question": "At peak 3,000,000 phones are connected and a gateway holds at most 60,000 connections. How many gateways are needed to survive the loss of one?",
+    "options": ["50", "51", "60", "300"],
+    "answer": 1,
+    "explanation": "3,000,000 ÷ 60,000 = 50 gateways hold everyone. To survive the loss of one, 50 must remain after it, so 51 are needed."
+  }
+]

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "P47-order-messages",
+    "level": 47,
+    "title": "Ordering Messages in a Conversation",
+    "statement": "A chat service handles at most 60,000 messages per second at peak. Every device must show a conversation in the same order. A counter service can issue 200,000 numbers per second; a chat partition can number and store 5,000 messages per second for the conversations it owns; the busiest conversation gets 50 messages per second. The team prefers that no single component sees every message.",
+    "examples": [
+      "A friend's phone clock is 3 seconds fast, so a time stamp from her phone would put her answer before the question."
+    ],
+    "constraints": [
+      "Same order on every device",
+      "Peak 60,000 messages per second",
+      "Prefer no component that every message depends on"
+    ],
+    "approaches": [
+      {
+        "id": "o-per-conversation",
+        "name": "Number per conversation from one writer, chosen by a hash of the conversation ID",
+        "hint": "One writer for each conversation",
+        "label": "best",
+        "time": "60,000 ÷ 5,000 = 12 partitions at least; one message waits only for its own conversation's writer",
+        "space": "A last number per conversation",
+        "why": "All messages of a conversation meet one writer, so everyone gets one order and a jump in the numbers shows a missing message; 12 partitions or more carry the peak and the busiest conversation's 50 per second is far below 5,000."
+      },
+      {
+        "id": "o-global-counter",
+        "name": "One counter for all conversations",
+        "hint": "A single source of numbers",
+        "label": "valid",
+        "time": "One lookup per message; 60,000 per second is within the counter's 200,000",
+        "space": "One counter",
+        "why": "It gives one order and fits the rate, but every message of every conversation depends on one component, and a conversation's numbers jump, so a missing message cannot be noticed from a gap, against the stated preference."
+      },
+      {
+        "id": "o-server-time",
+        "name": "Time stamps from the servers, with the message ID as a tie-break",
+        "hint": "Whichever server received it",
+        "label": "valid",
+        "time": "No coordination; each server stamps its own messages",
+        "space": "Time stamp per message",
+        "why": "Everyone sorts by the same pair, so devices agree, but two servers' clocks differ, so close messages can swap after being read, and a missing message leaves no trace."
+      },
+      {
+        "id": "o-phone-clock",
+        "name": "Time stamps from each sender's phone",
+        "hint": "The sender knows when it wrote",
+        "label": "unsuitable",
+        "time": "No coordination",
+        "space": "Time stamp per message",
+        "why": "Phones' clocks differ by seconds, so an answer can sort before its question and the order depends on who is wrong, which breaks the same-order requirement."
+      }
+    ]
+  },
+  {
+    "id": "P47-catch-up",
+    "level": 47,
+    "title": "Catching Up After a Reconnect",
+    "statement": "A phone returns after 6 hours offline. It has 40 conversations; 8 of them received new messages, about 25 each. The server knows each conversation's latest sequence number, a read returns at most 100 messages, and the phone's clock may be wrong. The team prefers the fewest reads.",
+    "examples": [
+      "The phone holds number 120 of a conversation whose latest number is 145: 25 new messages."
+    ],
+    "constraints": [
+      "No message missed or shown twice",
+      "At most 100 messages per read",
+      "Prefer the fewest reads"
+    ],
+    "approaches": [
+      {
+        "id": "c-after-number",
+        "name": "Send the last number held for each conversation and fetch after it only where the latest number is higher",
+        "hint": "Compare numbers, not times",
+        "label": "best",
+        "time": "8 reads of about 25 messages each",
+        "space": "A last number per conversation on the phone",
+        "why": "Only the 8 conversations that changed are read, in 8 reads for about 200 messages, and the numbers give an exact start with no clock involved."
+      },
+      {
+        "id": "c-latest-100",
+        "name": "Fetch the latest 100 messages of every conversation",
+        "hint": "Take a fixed page of each",
+        "label": "valid",
+        "time": "40 reads of up to 100 messages each",
+        "space": "Up to 4,000 messages in memory",
+        "why": "Each conversation has fewer than 100 new messages, so nothing is missed, but 5 times the reads are made and up to 4,000 messages are loaded, most already held."
+      },
+      {
+        "id": "c-by-time",
+        "name": "Ask for messages newer than the time the phone went offline, by its own clock",
+        "hint": "Use the moment of disconnection",
+        "label": "unsuitable",
+        "time": "One read per conversation",
+        "space": "One time stamp",
+        "why": "The phone's clock can be wrong and a message can be stored just before or after the stamp, so messages can be missed or repeated."
+      }
+    ]
+  },
+  {
+    "id": "P47-read-receipts",
+    "level": 47,
+    "title": "Recording Read Receipts",
+    "statement": "Users open a conversation about 3,000 times per second at peak, with 8 unread messages on average. The receipt store takes 30,000 writes per second. The sender must see \"read\" for every message the recipient has viewed, and the team prefers the fewest writes.",
+    "examples": [
+      "A user opens a conversation whose latest message is number 150, having read up to 142: 8 unread messages."
+    ],
+    "constraints": [
+      "\"Read\" only for messages the user has viewed",
+      "At most 30,000 writes per second",
+      "Prefer the fewest writes"
+    ],
+    "approaches": [
+      {
+        "id": "r-marker",
+        "name": "One read marker per user and conversation, set to the highest number viewed",
+        "hint": "One number per person per conversation",
+        "label": "best",
+        "time": "1 write per open, 3,000 per second",
+        "space": "One number per user and conversation",
+        "why": "Every message up to the marker counts as read, so an open costs one write, 3,000 per second, and the unread count is the latest number minus the marker."
+      },
+      {
+        "id": "r-flag",
+        "name": "One read flag per message and user",
+        "hint": "A record for every message",
+        "label": "valid",
+        "time": "8 writes per open on average, 24,000 per second",
+        "space": "One record per message and reader",
+        "why": "It is correct and 24,000 per second is within 30,000, but it makes 8 times the writes of a marker and leaves little room for peaks."
+      },
+      {
+        "id": "r-on-push",
+        "name": "Mark a message read when it is pushed to the phone's connection",
+        "hint": "The moment it arrives",
+        "label": "unsuitable",
+        "time": "1 write per message",
+        "space": "One flag per message",
+        "why": "Arriving on a phone is delivery, not reading: the user may not have opened the conversation, so the sender would be told something untrue."
+      }
+    ]
+  }
+]
