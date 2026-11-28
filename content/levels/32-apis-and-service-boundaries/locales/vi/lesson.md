@@ -145,3 +145,25 @@ Thay đổi **backward-compatible** khi mọi client cũ vẫn hoạt động: t
 5. **Thay đổi sau này.** Ứng dụng thêm trường như giờ đến dự kiến mà không cần version mới. Đổi tên `status` làm hỏng ứng dụng đã cài nên sẽ vào `/v2/`.
 
 **Đáp án:** REST API có resource cho đơn của khách, cursor pagination cho lịch sử, server-sent events cho trạng thái và API gateway trước ba service. Trang gọi Restaurants và Drivers song song, mỗi bên có timeout, nên Drivers chậm khiến trang thiếu thông tin thay vì hỏng.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao `POST /createOrder` là URL chưa tốt, và nên dùng gì để tạo và đọc đơn hàng?
+2. Phản hồi của `POST /orders` bị mất. Client nên làm gì, và vì sao khác với `PUT` hoặc `DELETE`?
+3. Với màn hình đơn hàng trực tiếp, 100,000 khách poll mỗi 5 giây. Chi phí bao nhiêu và nên thay bằng gì?
+4. Vì sao cursor tốt hơn offset cho lịch sử đơn hàng, và cursor có giới hạn gì?
+5. Trang đơn hàng gọi Restaurants (40 ms), Drivers (30 ms), Payments (50 ms). Mất bao lâu khi gọi nối tiếp và song song? Nếu mỗi service trong chuỗi 5 service có availability 99.9% thì sao?
+6. Thay đổi API nào giữ ứng dụng điện thoại cũ hoạt động, và thay đổi nào cần version mới?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Động từ trong URL che khuất resource. Dùng `POST /orders` để tạo và `GET /orders/123` để đọc; HTTP method chính là động từ (Lỗi thường gặp).
+2. Retry `POST` thiếu kiểm soát có thể tạo đơn thứ hai, nên cần idempotency key (SD 7). `PUT`, `DELETE`, `GET` có tính idempotent, gửi lại vẫn để trạng thái như cũ; `DELETE` lần hai có thể trả 404 thay vì 204 nhưng trạng thái vẫn vậy (Lỗi thường gặp; Trường hợp đặc biệt).
+3. 100,000 ÷ 5 = 20,000 request mỗi giây; với khoảng 6 thay đổi trạng thái trong 30 phút giao hàng, khoảng 98% phản hồi là “không đổi”. Server-sent events giữ 100,000 kết nối mở, chỉ gửi khoảng 333 event mỗi giây; chi phí chuyển sang giữ kết nối (Chi phí và giới hạn).
+4. Offset khiến database bước qua mọi dòng bị bỏ qua, nên trang sau chậm dần; thêm hoặc xóa mục làm lệch trang, gây lặp hoặc bỏ sót. Cursor giữ thời gian và id của mục cuối, nên mục mới không đẩy lệch trang sau. Nó không đóng băng danh sách: mục mới xuất hiện khi tải lại (Chi phí và giới hạn; Trường hợp đặc biệt).
+5. Nối tiếp cộng thời gian: 40 + 30 + 50 = 120 ms; song song mất thời gian của bước chậm nhất, 50 ms. Năm service ở 99.9% cho 0.999⁵ ≈ 99.5%, khoảng 3.6 giờ lỗi trong 30 ngày thay vì 43 phút (Chi phí và giới hạn).
+6. Thay đổi backward-compatible: thêm trường phản hồi tùy chọn, tham số tùy chọn hoặc endpoint mới. Xóa hay đổi tên trường, đổi kiểu hoặc bắt buộc tham số trước đây tùy chọn làm hỏng ứng dụng cũ, cần version mới như `/v2/` (Phần mở rộng (tùy chọn): API gateway và thay đổi backward-compatible; Ví dụ có lời giải).

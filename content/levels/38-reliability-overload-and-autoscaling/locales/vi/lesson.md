@@ -122,3 +122,25 @@ Bài này không có code. Dùng **khung thiết kế** sau để duy trì relia
 7. **Tốt hơn nữa.** Biết trước thời gian giảm giá nên nhóm có thể scale lên 10 server trước khi bắt đầu 10 phút và tránh hoàn toàn khoảng trống.
 
 **Kết quả:** Scale lên mức ngân sách 10 server trước giảm giá; nếu tải tăng bất ngờ, tắt gợi ý trong 5 phút chờ server mới (6 × 450 = 2,700 ≥ 2,400). Sau scale, 10 server chạy ở 80% giới hạn. Phần vượt mức bị từ chối sớm, client retry vài lần có jitter.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Tháng 30 ngày có 43,200 phút. 99.9% cho phép downtime bao lâu, và vì sao thành phần nối tiếp giảm availability còn song song tăng nó?
+2. Vì sao lời gọi treo 30 giây có thể dùng hết worker ở 50 request thanh toán mỗi giây?
+3. Ba tầng mỗi tầng thử tối đa 3 lần. Bao nhiêu request có thể xuống tầng cuối, và retry budget làm gì?
+4. Có 2,400 request mỗi giây nhưng server hoàn tất 1,800. Hàng đợi ra sao, và vì sao queue không hấp thụ được quá tải?
+5. Graceful degradation, load shedding và autoscaling khác nhau thế nào? Khi nào dùng mỗi cách?
+6. Vì sao nên tăng lên 10 server trước đợt giảm giá đã biết 10 phút thay vì chờ autoscaling?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. 99.9% cho phép 43.2 phút mỗi tháng. Thành phần đều bắt buộc thì nhân xác suất (0.999 × 0.999 thấp hơn từng phần); thành phần dự phòng chỉ ngừng khi cả hai cùng hỏng: hai server ở 99.9% có 0.001 × 0.001 = 0.000001, nên đạt 99.9999%, giả sử hỏng độc lập (Chi phí và ước lượng).
+2. Worker bận xấp xỉ request mỗi giây × số giây mỗi request, nên 50 × 30 = 1,500 worker bị giữ bởi lời gọi treo. Timeout giải phóng worker (Chi phí và ước lượng; Lỗi thường gặp).
+3. 3 × 3 × 3 = 27 lần cho một hành động người dùng khi lỗi. Retry budget 10% giới hạn tải tăng thêm do retry thay vì để từng tầng nhân lên. Backoff và jitter rải retry theo thời gian (Chi phí và ước lượng; Thuật ngữ chính).
+4. Hàng đợi tăng 2,400 − 1,800 = 600 mỗi giây; sau 10 giây có 6,000 chờ, request mới xếp sau đến khi timeout. Queue chỉ giúp đợt tăng ngắn: quá tải kéo dài khiến mọi người chờ lâu dần (Chi phí và ước lượng — bảng; Ví dụ hoàn chỉnh, bước 2).
+5. Graceful degradation tắt nhẹ công việc tùy chọn cho mọi người (không gợi ý). Load shedding từ chối sớm một phần request với chi phí thấp để người dùng thử lại. Autoscaling thêm server, không cần từ chối khi server đã sẵn sàng, nhưng có scale-out delay và mức tối đa (Chi phí và ước lượng — bảng).
+6. Trong ví dụ, autoscaling bắt đầu sau 1 phút vượt mục tiêu và server mới đến 4 phút sau, khoảng 5 phút chỉ có 6 server. Biết trước đợt giảm giá giúp thêm server trước để tránh khoảng trống này (Ví dụ hoàn chỉnh, các bước 3 và 7).

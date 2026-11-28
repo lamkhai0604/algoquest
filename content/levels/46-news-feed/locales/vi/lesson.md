@@ -114,3 +114,25 @@ Nhiều bảng tin sắp theo thứ hạng thay vì mới nhất trước. Cách
 8. **Tổng kết.** F1 và F2 nhờ post service và feed service; N1 nhờ chỉ push dưới T = 1,000,000, tối đa 10 giây mỗi bài với thời gian chờ queue có giới hạn; N2 nhờ tối đa 26 lượt lookup song song, gộp và lấy theo một batch, khoảng 57 ms; N3 nhờ cache replica và dựng lại bằng pull.
 
 **Đáp án:** Hybrid fan-out với ngưỡng 1,000,000 người theo dõi, suy ra từ mục tiêu độ mới 30 giây trừ thời gian chờ queue và công việc khác, cùng tốc độ 100,000 lượt ghi mỗi giây cho một bài, cho phép tối đa 2,000,000. Dưới ngưỡng, ID bài được push vào bảng tin đã cache của từng người dùng; trên ngưỡng, người theo dõi pull bài gần đây của tài khoản khi đọc. Một lần đọc gộp bảng tin đã cache với tối đa 25 large account, khoảng 26 lượt lookup song song, khoảng 57 ms tính cả gộp và lấy nội dung, đáp ứng 200 ms.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Push bài từ tài khoản 50 triệu người theo dõi ở 100,000 lượt ghi mỗi giây mất bao lâu, và các bài khác ra sao? Vì sao pull cho mọi người cũng gây vấn đề?
+2. Bài phải đến người theo dõi trong 15 giây, dành 5 giây cho queue và công việc khác. Suy ra ngưỡng 1,000,000 người theo dõi thế nào?
+3. Thiết kế hybrid xử lý tài khoản dưới và trên ngưỡng ra sao, đọc bảng tin tốn gì?
+4. Vì sao feed cache giữ ID bài, và kích thước bao nhiêu cho 100 triệu người dùng mỗi ngày, mỗi người 500 ID, mỗi ID 8 bytes?
+5. Vì sao chỉ chuyển tài khoản về push khi dưới 0.8 T, và vẫn cần giới hạn gì?
+6. Vì sao dùng cursor (created_at, post ID) thay offset, và điều gì làm trang thiếu bài?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. 50,000,000 ÷ 100,000 = 500 giây, khoảng 8 phút, mọi bài khác chờ phía sau. Pull cho mọi người khiến người theo dõi 500 tài khoản đọc 500 lần mỗi lượt mở; với 50,000 lượt mở mỗi giây là tối đa 25 triệu lượt đọc mỗi giây (Vấn đề mở đầu; Chi phí và ước lượng).
+2. 15 − 5 = 10 giây cho fan-out một bài, 10 × 100,000 = 1,000,000 người theo dõi là mức push tối đa trong thời gian đó. Giới hạn này cho một bài; tổng công việc fan-out cũng phải nằm trong khả năng workers (Chi phí và ước lượng).
+3. Tài khoản ở hoặc dưới ngưỡng được push vào bảng tin người theo dõi (F lượt ghi, rồi một lookup mỗi lần đọc). Trên ngưỡng dùng pull khi đọc: một lượt ghi mỗi bài, đọc bảng tin tốn 1 + L lookup, L là số large account đang theo dõi (Chi phí và ước lượng — bảng).
+4. Bảng tin giữ ID, nội dung được lấy một lần theo batch, nên sửa và xóa có hiệu lực mọi nơi cùng lúc. 500 × 8 = 4,000 bytes mỗi người, × 100,000,000 = 400 GB, chia theo ID người dùng trên các cache node kèm replica (Lỗi thường gặp; Chi phí và ước lượng).
+5. Tài khoản gần ngưỡng tăng giảm người theo dõi sẽ đổi qua đổi lại nếu chỉ dùng một số. Tài khoản vẫn pull giữa 0.8 T và T tính vào giới hạn đọc, nên phải giới hạn số tài khoản đang theo dõi trên 0.8 T, không chỉ trên T (Lỗi thường gặp).
+6. Bài mới liên tục đến nên offset lệch, gây lặp hoặc bỏ sót; cursor chỉ mục cũ nhất đã hiện. Lọc bài từ tài khoản đã bỏ theo dõi và bài đã xóa có thể làm thiếu một trang vì cache giữ 500 ứng viên, không phải 500 bài đủ điều kiện, cho đến khi tác vụ nền dựng lại bổ sung (Thuật ngữ chính; Trường hợp đặc biệt).

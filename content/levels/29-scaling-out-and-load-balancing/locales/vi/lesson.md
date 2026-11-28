@@ -109,3 +109,25 @@ Load balancer Layer 4 và Layer 7 khác nhau ở thông tin chúng đọc:
 6. So sánh cùng con số với **limit** 300. Mỗi server bận 180 ÷ 300 = 60% thời gian: đó là **utilization (mức sử dụng)**. **Headroom (công suất dự phòng)**, phần còn lại trước khi chạm giới hạn, là 300 − 180 = 120 requests mỗi giây, tức 40% giới hạn tối đa.
 
 **Đáp án:** Dùng 5 servers cho giờ cao điểm và 6 để chịu được một lỗi server. Cần xác nhận bằng load test vì đây là các con số ước lượng.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao server stateless dễ scale out hơn server stateful?
+2. Load balancer Layer 7 đọc được gì mà Layer 4 không đọc, và khi nào cần điều đó?
+3. Health check chỉ xác nhận tiến trình server còn tồn tại. Điều gì có thể xảy ra, và kiểm tra tốt hơn cần cho thấy gì?
+4. Một số request lâu gấp mười lần request khác. Vì sao round robin có thể dồn request chậm vào một server, và cách nào có thể tốt hơn?
+5. Một server đạt giới hạn ở 300 request mỗi giây, tải cao điểm là 900. Vì sao đáp án không đơn giản là 3 server? Hãy giải thích cách tính.
+6. Sau khi đặt sáu server sau load balancer, dịch vụ đã hết single point of failure chưa? Hãy nêu các thành phần vẫn dùng chung.
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Server stateful giữ session của người dùng trong memory riêng, nên chỉ server đó trả lời đúng cho họ; balancer không thể chuyển họ đi nơi khác. Server stateless đọc dữ liệu cần thiết từ kho dùng chung, nên server nào cũng trả lời được và có thể thêm server mới dễ dàng (Thuật ngữ chính; Lỗi thường gặp).
+2. Layer 7 mở HTTP request và đọc path, headers, cookies, nên có thể chuyển `/api` và `/images` đến các server khác nhau. Layer 4 chỉ đọc IP address và port, nhanh hơn và ít xử lý hơn mỗi request nhưng không định tuyến theo nội dung (Chi phí và giới hạn).
+3. Kiểm tra chỉ xác nhận tiến trình còn tồn tại sẽ báo OK dù server không kết nối được database, nên balancer tiếp tục gửi người dùng đến đó. Kiểm tra tốt hơn cần thử những gì server cần để phục vụ request, như dependency mà nó phụ thuộc (Lỗi thường gặp).
+4. Round robin chia đều số request, không chia đều lượng công việc, nên một server có thể nhận nhiều request chậm trong khi server khác rảnh. Least connections thường chia tải này tốt hơn nếu kết nối mở tương ứng với công việc đang xử lý; khi thời gian request gần bằng nhau, round robin cũng tốt tương đương (Lỗi thường gặp).
+5. Server ở giới hạn không còn chỗ cho tải tăng đột ngột, nên dự kiến dùng khoảng 60–70% giới hạn; ở 65% là 300 × 0.65 = 195 request mỗi giây mỗi server. 900 ÷ 195 ≈ 4.6, làm tròn lên 5, cộng một dự phòng thành 6. Khi một server hỏng, 900 ÷ 5 = 180 mỗi server, vẫn dưới 195. Đây là ước lượng cần xác nhận bằng load test (Ví dụ giải chi tiết).
+6. Chưa. Chính load balancer là single point of failure nếu không có dự phòng, và một database dùng chung vẫn giới hạn cả dịch vụ: thêm server phía trước chỉ chuyển bottleneck sang nơi khác (Chi phí và giới hạn; Lỗi thường gặp).

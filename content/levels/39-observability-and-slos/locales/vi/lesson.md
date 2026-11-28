@@ -111,3 +111,25 @@ Dashboard service tốt trả lời “có khỏe không, nếu không thì ở 
 5. **Tìm service chậm.** p50 checkout là 100 ms nhưng p99 là 4,000 ms. Trace giữ cho checkout chậm cho thấy thời gian nằm ở Payment service, chờ card provider; log cùng request ID cho thấy retry (thử lại) sau timeout. Cách sửa thuộc SD 11: timeout ngắn hơn và một retry có jitter (độ lệch ngẫu nhiên thêm vào thời gian chờ).
 
 **Kết quả:** SLI: checkout thành công trong 2 giây, ở load balancer. SLO: tạm thời 99.5% trong 30 ngày, cho khoảng 518,000 checkout xấu, tháng trước dùng 40%. Page khi hơn 15% checkout trong một giờ xấu; tạo ticket khi tỷ lệ ngày vượt 0.5%. Trace checkout chậm chỉ ra lời gọi card provider trong Payment.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Trong 100 lượt thanh toán, 90 mất 100 ms, 8 mất 300 ms và 2 mất 4,000 ms. Vì sao trung bình 194 ms gây hiểu lầm, và nên theo dõi gì?
+2. Trang gọi 10 service, mỗi service chậm 1% số lần. Trang chậm thường xuyên thế nào, và điều đó nói gì về tail?
+3. So sánh metric, trace và log: mỗi loại trả lời câu hỏi nào và có điểm yếu gì?
+4. Định nghĩa SLI, SLO và error budget. Với 40 lượt thanh toán mỗi giây, SLO 99.9% cho phép khoảng bao nhiêu lượt không đạt trong 30 ngày?
+5. Burn rate là gì? Nếu 5% lượt thanh toán không đạt với SLO 99.9%, ngân sách kéo dài bao lâu?
+6. Vì sao cảnh báo theo triệu chứng, và vì sao SLO 100% là sai lầm?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Phần lớn thanh toán nhanh nhưng 2 lượt mất 4,000 ms; trung bình 194 ms không đại diện người dùng thông thường hay nhóm chậm. Theo dõi percentile như p50 và p99, trong đó p99 cho thấy tail chậm (Chi phí và ước lượng; Lỗi thường gặp).
+2. Trang chậm khi bất kỳ service nào chậm: 1 − 0.99¹⁰ ≈ 0.096, khoảng 10% trang. Chậm hiếm ở từng phần trở thành phổ biến với người dùng (Chi phí và ước lượng).
+3. Metric cho biết có vấn đề và từ khi nào; nhỏ nhưng không chỉ ra request nào. Trace cho thấy thời gian một request nằm ở đâu; lớn và thường lấy mẫu nên có thể bỏ lỡ trường hợp hiếm. Log cho biết cụ thể điều gì xảy ra ở một bước; tăng theo traffic, khó tìm nếu thiếu request ID (Chi phí và ước lượng — bảng).
+4. SLI là chỉ số đo được, như tỷ lệ thanh toán thành công trong 2 giây. SLO là mục tiêu của nó. Error budget là mức SLO cho phép không đạt: 40 × 2,592,000 ≈ 104 triệu lượt mỗi tháng, nên 0.1% là khoảng 104,000 lượt không đạt (Thuật ngữ chính; Chi phí và ước lượng).
+5. Burn rate là tỷ lệ request không đạt chia cho tỷ lệ SLO cho phép: 5% ÷ 0.1% = 50, nên ngân sách 30 ngày kéo dài 30 ÷ 50 = 0.6 ngày, khoảng 14 giờ (Chi phí và ước lượng).
+6. Người dùng cảm nhận triệu chứng, nên cảnh báo theo trải nghiệm như tỷ lệ thanh toán không đạt, không theo mọi nguyên nhân có thể. SLO 100% không để lại error budget nên mọi lỗi, kể cả không thể tránh, đều vi phạm (Lỗi thường gặp; Thuật ngữ chính).

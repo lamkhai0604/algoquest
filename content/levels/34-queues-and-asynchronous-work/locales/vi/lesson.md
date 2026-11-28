@@ -121,3 +121,25 @@ Phần lớn broker chỉ giữ thứ tự trong một queue hoặc một phần
 6. **Back-pressure.** Nếu backlog email vượt 100,000 message, cửa hàng ngừng gửi email tiếp thị dùng chung worker, để email xác nhận vẫn được gửi.
 
 **Kết quả:** Trang lưu đơn và phát một sự kiện, trả lời khoảng 35 ms. Ba queue subscriber với 58, 29 và 15 worker xử lý hóa đơn, email và gọi kho; idempotency key giúp message lặp không gây tác dụng thêm; backoff retry kéo dài hơn sự cố 10 phút, message còn lỗi đến dead-letter queue.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Khách chờ khoảng 35 ms thay vì 1,430 ms. Mỗi con số từ đâu, và điều gì đã đổi?
+2. Một hóa đơn mất 0.8 giây, có 50 đơn mỗi giây. Bao nhiêu worker bận, và nếu chỉ có 30 thì sao?
+3. Vì sao worker chỉ acknowledge message sau khi xong việc, và vì sao công việc phải an toàn khi lặp lại?
+4. So sánh queue, publish-subscribe và event log: ai nhận mỗi message, và điều gì xảy ra sau xử lý?
+5. Lời gọi lỗi rồi retry sau 1, 2, 4, 8 và 16 giây. Cách này gọi là gì, tổng chờ bao lâu và xử lý message vẫn lỗi thế nào?
+6. Email backlog vượt 100,000 message trong đợt giảm giá. Back-pressure là gì và ví dụ xử lý thế nào?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. 35 ms gồm 30 ms lưu đơn cộng khoảng 5 ms đưa message vào queue. Trước đây mất 30 + 400 + 800 + 200 = 1,430 ms để lưu, gửi email, tạo hóa đơn và gọi kho hàng. Công việc chậm chuyển sang worker chạy sau khi trả lời (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 1).
+2. Một worker hoàn tất 1 ÷ 0.8 = 1.25 hóa đơn mỗi giây, nên 50 ÷ 1.25 = 40 worker bận liên tục (58 để giữ ở hoặc dưới 70%). Với 30 worker, capacity là 37.5 mỗi giây, backlog tăng 12.5 mỗi giây: 7,500 hóa đơn chờ sau đợt giảm giá 10 phút (Chi phí và ước lượng).
+3. Nếu acknowledge trước rồi crash, message mất và công việc không được làm. Acknowledge sau tạo at-least-once delivery: message có thể đến hai lần, nên công việc cần idempotency key để lặp lại không gây tác động lần hai (Thuật ngữ chính; Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 4).
+4. Queue đưa mỗi message đến một worker, xóa sau ack (job). Publish-subscribe cho mỗi subscriber một bản, xóa khỏi queue của từng subscriber sau ack (nhiều service phản ứng với một event). Event log cho mỗi consumer đọc tại offset riêng, giữ message đến hết retention để replay lịch sử (Chi phí và ước lượng — bảng).
+5. Đó là retry với exponential backoff: 1 + 2 + 4 + 8 + 16 = 31 giây chờ, cộng thời gian các lời gọi lỗi. Message vẫn lỗi đi vào dead-letter queue thay vì retry mãi (Chi phí và ước lượng; Thuật ngữ chính).
+6. Back-pressure là giảm hoặc dừng công việc mới khi consumer không theo kịp. Trong ví dụ, cửa hàng dừng email marketing dùng chung worker để email xác nhận đơn vẫn được gửi (Thuật ngữ chính; Ví dụ hoàn chỉnh, bước 6).
