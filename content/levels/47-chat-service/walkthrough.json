@@ -179,7 +179,7 @@
   },
   {
     "title": "Whose clock?",
-    "body": "Phones' clocks can differ by seconds. A friend's phone is **3 seconds fast** and she answers a message: stamped by her clock, her answer sorts before the question on every screen. Server clocks differ too, by smaller amounts, and neither kind of stamp shows that a message is missing. The fix is a **sequence number** from the one writer that owns the conversation: 41, 42, 43. Every device sorts by it, and a jump from 41 to 44 shows that two messages are missing.",
+    "body": "Phones' clocks can differ by seconds. A friend's phone is **3 seconds fast** and she writes a question; a friend with a correct clock answers it 1 second later. The answer's time stamp is 2 seconds earlier than the question's, so it sorts above the question on every screen. Server clocks differ too, by smaller amounts, and neither kind of stamp shows that a message is missing. The fix is a **sequence number** from the one writer that owns the conversation: 41, 42, 43. Every device sorts by it, and a jump from 41 to 44 shows that two messages are missing.",
     "visual": {
       "cells": [],
       "arch": {
@@ -396,7 +396,7 @@
   },
   {
     "title": "Reconnect and catch-up",
-    "body": "A gateway holding **100,000 connections** fails. Each phone reconnects and sends its last number for every conversation; the server returns the messages after it. Live messages are applied by number: the next one is shown, a higher one first fetches the gap, and one the phone already has is ignored. If all 100,000 phones retry in the same second, that is a **reconnect storm**. With a random delay of 0 to 20 seconds, about how many attempts per second reach the other gateways?",
+    "body": "A gateway holding **100,000 connections** fails. Each phone reconnects and sends its last number for every conversation; the server returns the messages after it. Live messages are applied by number: the next one is shown, a higher one first fetches the gap, and one the phone already has is ignored. If all 100,000 phones retry in the same second, that is a **reconnect storm**. With a random delay of 0 to 20 seconds, about how many attempts per second reach the other gateways on average?",
     "visual": {
       "cells": [],
       "arch": {
@@ -454,7 +454,7 @@
         },
         {
           "name": "attempts per second",
-          "value": "5,000"
+          "value": "5,000 on average"
         },
         {
           "name": "catch-up",
@@ -462,17 +462,17 @@
         }
       ],
       "predict": {
-        "question": "A gateway holding 100,000 connections fails, and each phone reconnects after a random delay of 0 to 20 seconds. About how many connection attempts per second arrive?",
+        "question": "A gateway holding 100,000 connections fails, and each phone reconnects after a random delay of 0 to 20 seconds. About how many connection attempts per second arrive on average?",
         "options": ["100,000", "20,000", "5,000", "500"],
         "answer": 2,
-        "explanation": "100,000 ÷ 20 = 5,000 attempts per second, instead of 100,000 in a single second. The length of the window is limited by what the other gateways accept, by the spare reads of the store, and by the time allowed for catch-up.",
+        "explanation": "100,000 ÷ 20 = 5,000 attempts per second on average, instead of 100,000 in a single second. The delay smooths the load but caps no single second: queues at the gateways and the store bound each wait, and the window is limited by the spare reads and by the time allowed for catch-up.",
         "hides": ["attempts per second"]
       }
     }
   },
   {
     "title": "Sent, delivered, read",
-    "body": "Receipts are two numbers per user and conversation, not a flag per message: the **delivered number** (the highest number the device reported receiving) and the **read marker** (the highest number the user has viewed). Sent is the server's answer after storing. The unread count is the latest number minus the read marker. A friend opens a conversation with **150 unread messages**. How many receipt writes does one read marker need?",
+    "body": "Receipts are two numbers per user and conversation, not a flag per message: the **delivered number** (the highest number below which the device holds every message) and the **read marker** (the newest number shown when the user opens the conversation; opening marks everything up to it as read). Markers only move forward. Sent is the server's answer after storing. The unread count is the latest number minus the read marker. A friend opens a conversation with **150 unread messages**. How many receipt writes does one read marker need?",
     "visual": {
       "cells": [],
       "arch": {
@@ -534,7 +534,7 @@
   },
   {
     "title": "Failures and summary",
-    "body": "**Failures.** A gateway is lost: its phones reconnect after a random delay and catch up. A chat service node is lost: its replica reads the highest stored number of each conversation, continues after it, and the old node is fenced so it cannot store more. A presence entry is old: the push fails, the message stays stored and the phone catches up. **Summary.** F1 and F2 by one writer per conversation and sequence numbers; F3 by client message IDs, catch-up by number and the gap rule; F4 by a delivered number and a read marker; N1 by a short measured path; N2 by a bounded reconnect window; N3 by storing, with a second copy, before answering.",
+    "body": "**Failures.** A gateway is lost: its phones reconnect after a random delay and catch up. A chat service node is lost: its replica reads the highest stored number of each conversation and continues after it; a number that was never stored was never pushed or answered, so reusing it leaves no hole, and the old node is fenced so it cannot store more. A presence entry is old: the push fails, the message stays stored and the phone catches up. **Summary.** F1 and F2 by one writer per conversation and sequence numbers; F3 by client message IDs, catch-up by number and the gap rule; F4 by a delivered number and a read marker; N1 by a short measured path; N2 by queues and a bounded reconnect window; N3 by storing, with a second copy, before answering.",
     "visual": {
       "cells": [],
       "arch": {
@@ -583,7 +583,7 @@
       "vars": [
         {
           "name": "writer lost",
-          "value": "replica continues after the highest number"
+          "value": "replica continues after the highest stored number"
         },
         {
           "name": "old presence",
