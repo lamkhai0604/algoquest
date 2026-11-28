@@ -68,12 +68,18 @@ function stateLabel(
 const canEnter = (level: Level) => level.available && level.state !== "LOCKED";
 
 /**
- * The level the player should continue: the furthest algorithm level they can enter. System Design
- * levels are open to every player (D-084), so they would otherwise always be the furthest; they are
- * chosen only when no algorithm level can be entered.
+ * The level the player should continue: the one they opened last (T-727), when
+ * they can still enter it. Otherwise the furthest algorithm level they can
+ * enter. System Design levels are open to every player (D-084), so they would
+ * otherwise always be the furthest; they are chosen only when no algorithm
+ * level can be entered.
  */
 function currentLevel(levels: Level[]): Level | undefined {
   const open = levels.filter(canEnter);
+  const lastOpened = open.find((level) => level.lastOpened);
+  if (lastOpened) {
+    return lastOpened;
+  }
   return (
     open.filter((level) => level.track !== SYSTEM_DESIGN_TRACK).at(-1) ??
     open.at(-1)

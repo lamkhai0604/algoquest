@@ -11,6 +11,7 @@ import {
   LoadingState,
 } from "../components";
 import { useGame } from "../game/gameContext";
+import { useReportOpened } from "../game/useReportOpened";
 import pages from "../pages/Pages.module.css";
 import { useTranslation } from "../i18n";
 import { QuickNotes } from "../notes/QuickNotes";
@@ -399,6 +400,7 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
 export function LessonPage() {
   const { t, locale } = useTranslation();
   const number = Number(useParams().number);
+  useReportOpened(number);
   const canKeepNotes = useCanKeepNotes();
   const { state, reload } = useApiGet<Lesson>(
     `/api/v1/levels/${number}/lesson?lang=${locale}`,

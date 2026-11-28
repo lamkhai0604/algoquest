@@ -36,7 +36,8 @@ public final class GameViews {
       boolean testOpen,
       int problems,
       int solved,
-      Integer bestTestScore) {}
+      Integer bestTestScore,
+      boolean lastOpened) {}
 
   /**
    * A problem as the solve page shows it.
