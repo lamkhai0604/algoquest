@@ -29,7 +29,7 @@
         "label": "valid",
         "time": "Push at most 4 seconds; reads pull at most 18 accounts",
         "space": "Feeds hold posts of accounts up to 200,000 followers",
-        "why": "Pushes finish in 200,000 ÷ 50,000 = 4 seconds and reads pull at most 18 accounts, within 20, so both limits hold, but reads do up to three times the pulls of the 1,000,000 line, against the stated preference."
+        "why": "Pushes finish in 200,000 ÷ 50,000 = 4 seconds and reads pull at most 18 accounts, within 20, so both limits hold, but reads do up to three times the pulls of the 750,000 line, against the stated preference."
       },
       {
         "id": "t-5m",
