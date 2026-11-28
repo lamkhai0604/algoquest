@@ -67,8 +67,7 @@ class PasswordSignInIntegrationTest {
     return signInFrom("127.0.0.1", email, password);
   }
 
-  private ResultActions signInFrom(String address, String email, String password)
-      throws Exception {
+  private ResultActions signInFrom(String address, String email, String password) throws Exception {
     return mvc.perform(
         post("/api/v1/auth/password")
             .with(
