@@ -8,6 +8,7 @@ const level = (number: number, title: string, rest: Partial<Level>): Level => ({
   summary: `Summary of ${title}.`,
   phase: 1,
   track: "algorithms",
+  lastOpened: false,
   available: true,
   state: "LOCKED",
   xp: 0,

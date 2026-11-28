@@ -20,6 +20,7 @@ import { LevelNotes } from "../notes/LevelNotes";
 import { useCanKeepNotes } from "../notes/useCanKeepNotes";
 import styles from "./Pages.module.css";
 import { hasLevelTest, levelLabel } from "../game/levelLabel";
+import { useReportOpened } from "../game/useReportOpened";
 
 function ProblemStatus({ problem }: { problem: ProblemItem }) {
   const { t } = useTranslation();
@@ -118,6 +119,7 @@ function PracticeRound({
 export function LevelPage() {
   const { t, locale } = useTranslation();
   const number = Number(useParams().number);
+  useReportOpened(number);
   const { levels, rules } = useGame();
   const canKeepNotes = useCanKeepNotes();
   const problems = useApiGet<ProblemItem[]>(

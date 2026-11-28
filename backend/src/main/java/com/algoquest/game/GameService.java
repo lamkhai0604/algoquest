@@ -77,6 +77,7 @@ public class GameService {
     Map<Integer, Integer> best = tests.bestScores(userId);
     GameRules current = rules.current();
     boolean all = allLevels(userId);
+    int lastOpened = progress.lastOpenedLevel(userId).orElse(-1);
     List<LevelView> result = new ArrayList<>();
     for (LevelContent level : catalog.levels()) {
       int number = level.info().number();
@@ -108,7 +109,8 @@ public class GameService {
                   && (all || LevelRules.testOpen(current, xp, number)),
               playable,
               solved,
-              best.get(number)));
+              best.get(number),
+              number == lastOpened));
     }
     return result;
   }
@@ -276,6 +278,16 @@ public class GameService {
       throw forbidden("Solve the problem before this one first.");
     }
     return problem;
+  }
+
+  /** Remembers the level the player opened last, for the Continue card (T-727). */
+  @Transactional
+  public void markOpened(UUID userId, int level) {
+    if (catalog.level(level).isEmpty()) {
+      throw new ApiException(HttpStatus.NOT_FOUND, "Not Found", "This level does not exist.");
+    }
+    requireUnlocked(userId, level);
+    progress.setLastOpenedLevel(userId, level);
   }
 
   /** Throws 403 unless the player has unlocked this level (any state but locked). */

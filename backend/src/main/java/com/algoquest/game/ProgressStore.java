@@ -5,7 +5,9 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,6 +23,25 @@ public class ProgressStore {
   public ProgressStore(JdbcTemplate jdbc, Clock clock) {
     this.jdbc = jdbc;
     this.clock = clock;
+  }
+
+  /** The level the user opened last, if any (T-727). */
+  public OptionalInt lastOpenedLevel(UUID userId) {
+    List<Integer> rows =
+        jdbc.queryForList(
+            "select level from last_opened_level where user_id = ?", Integer.class, userId);
+    return rows.isEmpty() ? OptionalInt.empty() : OptionalInt.of(rows.get(0));
+  }
+
+  /** Remembers the level the user opened last (T-727). */
+  public void setLastOpenedLevel(UUID userId, int level) {
+    jdbc.update(
+        "insert into last_opened_level (user_id, level, opened_at) values (?, ?, ?)"
+            + " on conflict (user_id) do update set level = excluded.level,"
+            + " opened_at = excluded.opened_at",
+        userId,
+        level,
+        Timestamp.from(clock.instant()));
   }
 
   /** The user's progress on every problem they have solved, keyed by problem ID. */
