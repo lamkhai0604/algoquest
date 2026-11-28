@@ -1,0 +1,11 @@
+{
+  "question": "Một dịch vụ giao bản tin của câu lạc bộ đến 200 thành viên và báo toàn quốc đến 50 triệu độc giả. Dịch vụ có thể bỏ báo vào khoảng 100,000 hộp thư mỗi giờ. Nên giao từng loại thế nào?",
+  "options": [
+    "Bỏ bản tin câu lạc bộ vào hộp thư từng thành viên, còn độc giả báo đến quầy lấy",
+    "Bỏ cả hai loại vào hộp thư của mọi độc giả",
+    "Yêu cầu mọi người đến quầy lấy cả hai loại",
+    "Giao báo toàn quốc trước rồi đến bản tin"
+  ],
+  "answer": 0,
+  "explanation": "Bỏ báo vào 50 triệu hộp thư mất 500 giờ, nên báo toàn quốc được đưa đến quầy. Bắt thành viên câu lạc bộ đến quầy lấy bản tin chỉ có 200 bản tạo thêm chuyến đi không cần thiết. Push loại nhỏ và pull loại lớn, như bảng tin hybrid."
+}
