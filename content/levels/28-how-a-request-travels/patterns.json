@@ -19,7 +19,7 @@
         "label": "best",
         "time": "About 20–50 ms to a nearby edge when it already has a copy (cache hit; approximate)",
         "space": "Copies at edge locations",
-        "why": "Most bytes are identical for every reader, so edge copies remove the long trip for most requests. Article text still comes from Frankfurt when the edge has no copy, so the content must be cached correctly."
+        "why": "Images and static files are identical for every reader, so edge copies of them remove the long trip for those files. Article text still comes from Frankfurt unless it is cached too, so the team must choose what is cached and for how long."
       },
       {
         "id": "move",
@@ -37,7 +37,7 @@
         "label": "unsuitable",
         "time": "No change to the trip across the world",
         "space": "Same data",
-        "why": "The database is not the slow part of this problem. The distance between the reader and the server is."
+        "why": "From the supplied facts, the likely cost is the distance between the reader and the server and content that is the same for every reader, not the database. No timing breakdown is given, so the team should still measure each step to confirm."
       }
     ]
   },
