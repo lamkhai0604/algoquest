@@ -114,3 +114,25 @@ Many feeds are ranked rather than newest first. A common shape: gather a few hun
 8. **Summary.** F1 and F2 by the post and feed services; N1 by pushing only below T = 1,000,000, at most 10 seconds per post, with a bounded queue wait; N2 by at most 26 parallel lookups, merging and one batch fetch, about 57 ms; N3 by cache replicas and rebuild by pulling.
 
 **Answer:** Hybrid fan-out with a threshold of 1,000,000 followers, derived from the 30-second freshness target minus the queue wait and other work, and 100,000 writes per second for one post, which allows at most 2,000,000. Below it, post IDs are pushed into per-user cached feeds; above it, followers pull the account's recent posts at read time. A feed read merges one cached feed with at most 25 large accounts, about 26 parallel lookups, about 57 ms with merging and fetching, within 200 ms.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Pushing a post from an account with 50 million followers at 100,000 writes per second takes how long, and what happens to other posts? Why is pulling for everyone also a problem?
+2. A post must reach followers within 15 seconds, with 5 seconds for queue wait and other work. How does that give a threshold of 1,000,000 followers?
+3. What does the hybrid design do for accounts below and above the threshold, and what does a feed read cost?
+4. Why does the feed cache keep post IDs, and how large is it for 100 million daily users with 500 IDs of 8 bytes each?
+5. Why does the design switch an account back to push only below 0.8 T, and what must still be bounded?
+6. Why use a cursor of (created_at, post ID) instead of an offset, and what can leave a page short?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. 50,000,000 ÷ 100,000 = 500 seconds, about 8 minutes, and every other post waits behind it. Pulling for everyone makes a user who follows 500 accounts do 500 reads per feed open; at 50,000 opens per second that is up to 25 million reads per second (Problem hook; Complexity).
+2. 15 − 5 = 10 seconds for one post's fan-out, and 10 × 100,000 = 1,000,000 followers is the most that can be pushed in that time. This limits one post; the total fan-out work must also stay under what the workers can do (Complexity).
+3. Accounts at or below the threshold are pushed into followers' feeds (F writes, then one lookup per read). Accounts above it are pulled at read time: one write per post, and a feed read costs 1 + L lookups, where L is the number of large accounts followed (Complexity table).
+4. Feeds keep post IDs and the posts are fetched once in a batch, so edits and deletions show everywhere at once. 500 × 8 = 4,000 bytes per user, × 100,000,000 = 400 GB, spread across cache nodes by user ID with replicas (Common mistakes; Complexity).
+5. An account near the threshold that gains and loses followers would switch back and forth if it used one number. The accounts still pulled between 0.8 T and T count toward the read limit, so the number of followed accounts above 0.8 T must be bounded, not only above T (Common mistakes).
+6. New posts keep arriving, so an offset shifts and items repeat or are skipped; the cursor names the oldest entry shown. Filtering unfollows and deleted posts can leave fewer than a page because the cache holds 500 candidates, not 500 eligible posts, until a background rebuild refills it (Key terms; Edge cases).

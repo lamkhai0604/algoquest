@@ -124,3 +124,25 @@ Databases offer several **isolation levels**, which say how much transactions ru
 5. **Counting seats left.** Seats left = seats in the hall − sold rows for the concert. For a hall of 1,500 seats this counts at most 1,500 rows through the index, fast enough for one request, and the result can be cached for a few seconds (SD 3) because the page only shows an estimate. The purchase itself never relies on the cached count.
 
 **Answer:** A unique constraint on `(concert_id, seat_number)` makes double booking impossible and gives the index the page needs. Purchases are plain inserts that either succeed or are rejected; the displayed count may be a few seconds old, but the database decides every sale.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. A lookup by an indexed column takes about 1 ms and the same lookup without an index takes seconds. What does the index do, and why does a B-tree need only 3 or 4 steps for 10 million rows?
+2. Two buyers both read "seats left = 1" and both write 0. What went wrong, and how does a conditional update or a unique constraint fix it?
+3. A conditional update reports 0 rows changed. Is that an error? What should the application do?
+4. Compare pessimistic and optimistic concurrency. When would you prefer each?
+5. An index on `email` exists, but a search for emails ending with `@gmail.com` is still slow. Why?
+6. Why not put an index on every column?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. The index maps a column's values to rows, so the database does not read the whole table. A B-tree node holds hundreds of keys, so with about 300 per node, three levels reach 300 × 300 × 300 = 27,000,000 entries, more than 10 million; a lookup reads about 3 or 4 pages (Key terms; Complexity).
+2. Checking and then writing in two steps leaves a gap in which a second buyer reads the old value. A conditional update (`WHERE seats_left > 0`) or a unique constraint on `(concert_id, seat_number)` makes the check and the write one step inside the database, so only one buyer succeeds (Common mistakes; Worked example).
+3. It is not a database error: it means the condition no longer held, for example the seat is gone. The application must tell the user clearly instead of treating the purchase as done (Edge cases).
+4. Pessimistic locking locks the row first so others wait; it suits rows that many users change, because retries would waste work, but locks must be held briefly or the waiting transaction can time out. Optimistic concurrency does not lock and checks a version when writing; it suits rows that rarely conflict, and it fails often when many users change the same row (Key terms; Edge cases).
+5. An index is sorted from the first letter, so it helps a search by the start of a value, not by its end. The database falls back to a full table scan (Edge cases).
+6. Each insert writes the row plus one entry in every index, so a table with five indexes does about six pieces of work per new row. Writes slow down and storage grows, for queries that may never run (Complexity; Common mistakes).

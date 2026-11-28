@@ -110,3 +110,25 @@ Finding the matching documents is only half of search: the best ones must come f
 4. **C. IDs.** Auto-increment on 8 shards would repeat numbers. Random UUIDs would be unique, but sorting by them alone would not list the newest first, and the team wants one ID that does both. A time-ordered 64-bit ID (time in milliseconds, machine number, counter) is unique across servers, sorts by time and allows about 4.1 million IDs per second per machine, far above 400.
 
 **Answer:** Bytes in object storage, uploaded directly with a signed URL (the app servers would otherwise carry 1.2 GB per second); metadata in the shards. Captions in an inverted index updated within seconds from the database. Time-ordered 64-bit IDs, made on each server, unique and sorted by time.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why do the photos go to object storage with a signed upload URL instead of through the app servers? Use the numbers.
+2. A 2 GB video is sent in one piece and the connection breaks near the end. How does multipart upload change the loss, and what is the risk of sending several parts at once?
+3. Why does `LIKE '%red%'` scan every row, and how does an inverted index answer "red shoes" in a few milliseconds?
+4. Why is the search index not the source of truth, and why must text be tokenized before indexing?
+5. Why do auto-increment IDs fail across 8 shards, and what do random UUIDs and time-ordered IDs each give up or gain?
+6. What do the 41, 10 and 12 bits of a 64-bit time-ordered ID give you, and what must you watch out for?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. At 400 uploads per second of 3 MB, relaying would put 400 × 3 MB = 1.2 GB per second through the app servers, above the 1 GB per second they can carry for everything. With a signed URL the client sends the bytes directly to object storage and the app only checks rights and records metadata (Complexity; Worked example, steps 1–2).
+2. One piece starts again from zero. In 20 parts of 100 MB a failure costs at most the 100 MB part in flight. With 4 parts in flight at once it is faster, but up to 400 MB is at risk (Complexity).
+3. The word can be anywhere in the text, so a normal index cannot help and the database reads every description: with 10 million products of about 1 KB, 10 GB per search. An inverted index maps each word to a sorted list of product IDs, and walking the two lists (say 200,000 and 50,000) together takes about 250,000 steps (Complexity).
+4. The index is built from the database and can be rebuilt from it; if it is treated as the truth, losing or lagging it loses data. Without tokenizing, the index has whole captions, not words, so a search for one word finds nothing (Common mistakes; Key terms).
+5. Auto-increment on 8 shards would repeat numbers, and a public auto-increment ID shows how many rows exist. Random UUIDs are unique from anywhere but are 16 bytes, do not sort by time, and new rows land all over the index. Time-ordered IDs are made by each server and sort by time, but machine numbers must be unique and clocks must not jump back (Complexity table; Common mistakes).
+6. 41 bits of milliseconds last about 69 years from the start date; 10 bits number up to 1,024 machines; 12 bits of counter allow 4,096 IDs per millisecond per machine, about 4.1 million per second. Machine numbers must be unique and clocks must not go backwards (Complexity).

@@ -107,3 +107,25 @@ Layer 4 and Layer 7 load balancers differ in what they read:
 6. Read the same number against the **limit** of 300. Each server is busy 180 ÷ 300 = 60% of the time: that is its **utilization**. The **headroom**, what is left before the limit, is 300 − 180 = 120 requests per second, or 40% of the limit.
 
 **Answer:** Run 5 servers for the peak and 6 to survive one failure. Confirm with a load test, because these numbers are estimates.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why is a stateless server easier to scale out than a stateful one?
+2. What does a Layer 7 load balancer read that a Layer 4 balancer does not, and when would you need it?
+3. A health check only confirms that the server process exists. What can go wrong, and what would a better check show?
+4. Some requests take ten times longer than others. Why can round robin pile slow requests on one server, and what might work better?
+5. One server reaches its limit at 300 requests per second and peak traffic is 900. Why is the answer not simply 3 servers? Walk through the count.
+6. After you put six servers behind a load balancer, is the service free of single points of failure? Name what is still shared.
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A stateful server keeps a user's session in its own memory, so only that server can answer that user correctly and the balancer cannot send the user elsewhere. A stateless server reads what it needs from a shared store, so any server can answer and a new one can be added freely (Key terms; Common mistakes).
+2. Layer 7 opens the HTTP request and reads the path, headers and cookies, so it can send `/api` and `/images` to different servers. Layer 4 reads only the IP address and port, which is faster with less work per request but cannot route by content (Complexity).
+3. A check that only confirms the process exists says OK for a server that cannot reach its database, so the balancer keeps sending users to it. A better check exercises what the server needs to serve a request, such as a dependency it relies on (Common mistakes).
+4. With round robin each server gets the same number of requests, not the same amount of work, so one server can collect several slow requests while others sit idle. Least connections often spreads such work better, as long as an open connection means work in progress; when requests take about the same time, round robin is just as good (Common mistakes).
+5. A server at its limit has no room for a spike, so plan for about 60–70% of the limit; at 65% that is 300 × 0.65 = 195 requests per second per server. 900 ÷ 195 ≈ 4.6, rounded up to 5, plus one spare gives 6. With one server down, 900 ÷ 5 = 180 per server, still under 195. These numbers are estimates to confirm with a load test (Worked example).
+6. No. The load balancer itself is a single point of failure unless it is redundant, and one shared database still limits the whole service: adding servers in front of it only moves the bottleneck (Complexity; Common mistakes).

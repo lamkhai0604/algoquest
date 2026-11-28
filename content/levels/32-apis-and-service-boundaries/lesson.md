@@ -145,3 +145,25 @@ A change is **backward-compatible** when every old client still works: adding an
 5. **Future changes.** The app adds fields such as an estimated arrival time without a new version. Renaming `status` would break apps already installed, so it would go into `/v2/`.
 
 **Answer:** A REST API with resources for customers' orders, cursor pagination for the history, server-sent events for the live status, and an API gateway in front of three services. The order page calls Restaurants and Drivers in parallel with a timeout each, so a slow Drivers service makes the page less complete, not broken.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why is `POST /createOrder` a poor URL, and what would you use for creating and reading an order?
+2. The response to `POST /orders` is lost. What should the client do, and why is it different for `PUT` or `DELETE`?
+3. For the live order screen, 100,000 customers poll every 5 seconds. What does that cost, and what would you use instead?
+4. Why is a cursor better than an offset for the order history, and what are the cursor's limits?
+5. The order page calls Restaurants (40 ms), Drivers (30 ms) and Payments (50 ms). How long does it take in a chain and in parallel? What if each of 5 services in a chain is available 99.9%?
+6. Which API changes keep old phone apps working, and which need a new version?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A verb in the URL hides the resource. Use `POST /orders` to create and `GET /orders/123` to read; the HTTP method is the verb (Common mistakes).
+2. Retrying a `POST` blindly can create a second order, so it needs an idempotency key (SD 7). `PUT`, `DELETE` and `GET` are idempotent, so sending them again leaves the same state; a second `DELETE` may return 404 instead of 204, but the state is still the same (Common mistakes; Edge cases).
+3. 100,000 ÷ 5 = 20,000 requests per second, and with about 6 status changes in a 30-minute delivery, about 98% of the answers say "no change". Server-sent events keep 100,000 connections open and send only about 333 events per second; the cost moves to holding connections (Complexity).
+4. An offset makes the database step past all skipped rows, so later pages get slower, and new or deleted items shift the pages so items repeat or are skipped. A cursor holds the time and id of the last item, so new items do not shift later pages. It does not freeze the list: new items appear on refresh (Complexity; Edge cases).
+5. In a chain the times add: 40 + 30 + 50 = 120 ms; in parallel they take the slowest, 50 ms. Five services at 99.9% give 0.999⁵ ≈ 99.5%, about 3.6 hours of failures in 30 days instead of 43 minutes (Complexity).
+6. Backward-compatible changes: adding an optional response field, an optional parameter or a new endpoint. Removing or renaming a field, changing its type, or making an optional parameter required breaks old apps and goes into a new version such as `/v2/` (Extension; Worked example).

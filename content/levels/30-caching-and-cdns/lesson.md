@@ -141,3 +141,25 @@ Example with c = 1 ms, d = 20 ms and h = 90% (0.9):
 6. **Check the empty cache.** After a cache restart, all 5,000 reads per second would miss, five times the database limit. Plan for it: keep a second cache server that holds a copy of the same data and switch to it, and if both are empty, let only about 650 reads per second through to the database (the rest get a short "try again" page) until the popular products are cached again.
 
 **Answer:** Cache-aside with key `product:<id>`, a TTL of 55 seconds, and a delete on every price change. The database stays within its budget if the hit rate is at least 87%, and an empty cache is handled by a copy on a second cache server and by limiting database reads while it refills.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Describe cache-aside from the first read of a key to the second. What does the server do on a miss?
+2. Reads arrive at 5,000 per second and the database should take at most 650. What hit rate is needed, and how do you get there?
+3. With a hit of 1 ms, a database read of 20 ms and a 90% hit rate, explain how the average read time comes to 3.0 ms.
+4. When a price changes, why write the database first and then delete the cache entry, instead of the other way around?
+5. The business accepts a price up to 60 seconds old. Why is the TTL 55 seconds and not 60?
+6. Name two situations where a cache or CDN must not simply serve a stored copy, or where its absence is dangerous.
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. The server checks the cache first. On a miss it reads the database, returns the value and stores it in the cache with a TTL, so the next read of the same key is a hit (Key terms).
+2. Only misses reach the database. 650 ÷ 5,000 = 13% misses, so the hit rate must be at least 87%. A page with a few hundred popular products usually does better, but it has to be measured (Worked example, steps 2–3).
+3. A hit costs 1 ms and happens 90% of the time: 0.9 × 1 = 0.9 ms. A miss costs the lookup plus the database read, 1 + 20 = 21 ms, and happens 10% of the time: 0.1 × 21 = 2.1 ms. The sum is 3.0 ms, against 20 ms with no cache (Complexity).
+4. If the database write then fails, a cache updated first would show a value that was never saved. Writing the database first and then deleting the entry means the next read loads the saved value (Common mistakes).
+5. A TTL counts from when the entry is stored, and a slow read can store a value that was read up to 2 seconds earlier, so the oldest price a user can see is TTL + 2 seconds. 55 + 2 = 57 stays under 60 (Edge cases; Worked example, step 4).
+6. A page that differs for each user, such as "my orders", must not be cached and shown to someone else, and data that must be exact, such as an account balance, should not come from a cache that may be stale. A cache that restarts empty sends every read to the database, five times its limit in the example, so the plan needs a second cache copy and a limit on database reads while it refills (Common mistakes; Worked example, step 6).

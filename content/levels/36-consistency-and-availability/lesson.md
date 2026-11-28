@@ -111,3 +111,25 @@ For each feature:
 5. **Each buyer's own tickets.** "My tickets" is read from the event's home region, so whenever that region can be reached, a buyer sees the purchase they just made. During a partition, a buyer across the break gets "try again shortly" for this page rather than an old list.
 
 **Answer:** Tickets are strongly consistent through a home region per event, which costs at most one 90 ms round trip and refuses about 24,000 attempts in a 20-minute partition; the interested counter is eventually consistent, counted in both regions and summed. The same page uses two different choices, one per feature.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why does strong consistency cost time, and how much in the ticket example?
+2. What does a network partition force a system to choose between?
+3. In the ticket app, why do tickets choose consistency while the "interested" counter chooses availability?
+4. With a home region per event, who is refused during a 20-minute partition, and how many attempts?
+5. What goes wrong if both regions keep selling the same seats during a partition?
+6. Why is "last write wins for everything" a mistake?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A write that must be confirmed by the other region waits at least one round trip: with a 90 ms round trip and 5 ms of local work, a buyer across the ocean waits about 5 + 90 = 95 ms, while a local buyer waits about 5 ms (Complexity; Worked example, step 2).
+2. During a partition the two sides cannot talk, so each must either keep serving, risking different answers on each side (availability), or refuse some requests to keep one answer (consistency). CAP is this choice during a partition, not "pick two of three" all the time (Key terms; Common mistakes).
+3. Selling a seat twice is the harm to avoid, so some purchases are refused during a partition. A slightly wrong counter is harmless, so each region counts clicks and the page shows the sum, staying available (Complexity table; Worked example, steps 1 and 4).
+4. Only buyers whose event's home region is across the break are refused: about 10% of 200 = 20 attempts per second, 20 × 1,200 = 24,000 over 20 minutes, instead of 96,000 if every event's home were on one side (Worked example, step 3).
+5. Every seat that both sides sell becomes a conflict to fix afterwards, such as a refund and an apology (Complexity).
+6. Last write wins silently discards one of two conflicting writes, which is acceptable for some data but not for money, seats or other data where losing a change causes harm; the choice should depend on the feature (Common mistakes; Complexity table).
