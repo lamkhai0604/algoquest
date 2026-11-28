@@ -2,6 +2,8 @@ package com.algoquest.game;
 
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -38,5 +40,12 @@ public class QuickCheckStore {
             userId,
             level);
     return count != null && count > 0;
+  }
+
+  /** The levels where the player finished the quick check. */
+  public Set<Integer> doneLevels(UUID userId) {
+    return new HashSet<>(
+        jdbc.queryForList(
+            "select level from quick_check where user_id = ?", Integer.class, userId));
   }
 }
