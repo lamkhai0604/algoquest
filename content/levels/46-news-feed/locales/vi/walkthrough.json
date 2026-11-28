@@ -1,0 +1,751 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Ứng dụng ảnh có **100 triệu người dùng mỗi ngày**, mỗi người mở bảng tin khoảng **10 lần mỗi ngày**; mỗi ngày có 10 triệu bài đăng, từ các tài khoản có trung bình 200 người theo dõi. Yêu cầu: (F1) hiện bài từ các tài khoản đang theo dõi, mới nhất trước, có phân trang; (F2) người dùng đăng bài. (N1) Bài đăng đến bảng tin của mọi người theo dõi trong **15 giây**, trong đó dành 5 giây cho thời gian chờ queue và công việc khác. (N2) Trang bảng tin tải trong 200 ms. (N3) Mất một cache node không làm mất bảng tin nào. Fan-out workers có thể thêm **100,000 mục bảng tin mỗi giây** cho một bài đăng.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [3, 5]
+        ],
+        "path": [0, 1, 2, 3, 5]
+      },
+      "vars": [
+        {
+          "name": "daily users",
+          "value": "100 triệu"
+        },
+        {
+          "name": "feed opens",
+          "value": "10 mỗi người mỗi ngày"
+        },
+        {
+          "name": "posts",
+          "value": "10 triệu mỗi ngày"
+        },
+        {
+          "name": "freshness",
+          "value": "trong 15 giây (10 cho fan-out)"
+        },
+        {
+          "name": "fan-out speed",
+          "value": "100,000 mỗi giây cho một bài"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Push cho mọi tài khoản?",
+    "body": "Với **fan-out on write**, ID của mỗi bài đăng được thêm vào bảng tin đã cache của từng người theo dõi. Trung bình là 10,000,000 × 200 = 2 tỷ lượt ghi mỗi ngày, khoảng 20,000 mỗi giây: hệ thống đáp ứng được. Rồi một ca sĩ có **50 triệu người theo dõi** đăng ảnh. Với 100,000 lượt ghi mỗi giây cho một bài đăng, mất bao lâu để người theo dõi cuối cùng thấy bài?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4,
+            "note": "50 M người theo dõi"
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1,
+            "state": "hot"
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [3, 5]
+        ],
+        "path": [1, 2, 3, 5]
+      },
+      "vars": [
+        {
+          "name": "followers",
+          "value": "50 triệu"
+        },
+        {
+          "name": "writes per second",
+          "value": "100,000"
+        },
+        {
+          "name": "last follower waits",
+          "value": "500 s, khoảng 8 phút"
+        }
+      ],
+      "predict": {
+        "question": "Một tài khoản có 50 triệu người theo dõi đăng bài. Fan-out workers thêm 100,000 mục bảng tin mỗi giây cho một bài đăng. Khoảng bao lâu thì bảng tin của người theo dõi cuối cùng có bài?",
+        "options": [
+          "Khoảng 50 giây",
+          "Khoảng 8 phút",
+          "Khoảng 80 phút",
+          "Dưới một giây"
+        ],
+        "answer": 1,
+        "explanation": "50,000,000 ÷ 100,000 = 500 giây, khoảng 8 phút, vượt xa mục tiêu 15 giây; các bài khác còn phải chờ phía sau.",
+        "hides": ["last follower waits"]
+      }
+    }
+  },
+  {
+    "title": "Pull cho mọi tài khoản?",
+    "body": "Với **fan-out on read**, không sao chép gì khi đăng bài; khi mở bảng tin, hệ thống đọc các bài mới nhất của từng tài khoản đang theo dõi rồi gộp lại. Số lượt mở bảng tin: 100,000,000 × 10 = 1 tỷ mỗi ngày, khoảng 10,000 mỗi giây, và khoảng **50,000 mỗi giây ở mức cao điểm 5×**. Người dùng theo dõi **500 tài khoản** cần 500 lượt đọc mỗi lần mở. Nếu lần mở nào cũng như vậy, kho dữ liệu nhận bao nhiêu lượt đọc mỗi giây ở giờ cao điểm?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8,
+            "note": "500 tài khoản"
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0,
+            "state": "hot"
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [1, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "feed opens at peak",
+          "value": "50,000 mỗi giây"
+        },
+        {
+          "name": "accounts followed",
+          "value": "500"
+        },
+        {
+          "name": "reads per second",
+          "value": "25 triệu"
+        }
+      ],
+      "predict": {
+        "question": "Giờ cao điểm có 50,000 lượt mở bảng tin mỗi giây, mỗi người dùng theo dõi 500 tài khoản. Với fan-out on read, kho dữ liệu nhận bao nhiêu lượt đọc mỗi giây?",
+        "options": ["50,000", "500", "25 triệu", "2.5 tỷ"],
+        "answer": 2,
+        "explanation": "50,000 × 500 = 25,000,000 lượt đọc mỗi giây. Lượt đọc thường xuyên hơn lượt đăng rất nhiều, nên pull cho mọi tài khoản chuyển lượng công việc khổng lồ sang luồng bận nhất.",
+        "hides": ["reads per second"]
+      }
+    }
+  },
+  {
+    "title": "API, dữ liệu và thiết kế",
+    "body": "**API:** `post(content)` và `getFeed(cursor)`, trả về một trang bài đăng cùng cursor tiếp theo. **Dữ liệu:** bài đăng theo ID; follow graph theo cả hai chiều; **feed cache** giữ 500 ID bài đăng mới nhất cho mỗi người dùng, mỗi ID 8 bytes (cùng mục cache đó còn liệt kê các large account mà người dùng theo dõi, thêm vài chục bytes chưa được tính trong các kích thước dưới đây): 4,000 bytes × 100 triệu người dùng = 400 GB, chia theo ID người dùng trên nhiều node, mỗi node có một replica; và ID bài đăng gần đây của từng large account. **Thiết kế:** post service lưu bài rồi đưa vào queue; fan-out workers đọc danh sách người theo dõi và thêm ID vào bảng tin từng người. Feed service đọc bảng tin đã cache, gộp bài của các large account, rồi lấy nội dung theo một batch.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Bài TK lớn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [4, 5],
+          [4, 6],
+          [0, 7],
+          [7, 6],
+          [7, 8],
+          [7, 2]
+        ],
+        "path": [0, 7, 6],
+        "flows": [
+          {
+            "path": [0, 1, 3, 4, 6]
+          },
+          {
+            "path": [7, 8]
+          },
+          {
+            "path": [7, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "API",
+          "value": "post, getFeed(cursor)"
+        },
+        {
+          "name": "feed cache",
+          "value": "500 ID mỗi người dùng"
+        },
+        {
+          "name": "cache size",
+          "value": "400 GB"
+        },
+        {
+          "name": "large accounts",
+          "value": "ID bài đăng gần đây"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Đặt ngưỡng ở đâu?",
+    "body": "**Hybrid fan-out** dùng push cho tài khoản thông thường và pull cho large account. Ngưỡng xuất phát từ N1: bài đăng phải đến mọi người theo dõi trong 15 giây, dành 5 giây cho thời gian chờ queue và công việc khác, nên fan-out của một bài được dùng 10 giây. Với 100,000 lượt ghi mỗi giây, push đáp ứng được đến 10 × 100,000 = **1,000,000 người theo dõi**. Đó là ngưỡng T; ngưỡng này giới hạn một bài, nên tổng công việc fan-out cũng phải nằm trong khả năng xử lý của workers. Tài khoản trên ngưỡng không dùng push: bài gần đây nằm trong cache bài của large account, người theo dõi đọc chúng khi mở bảng tin. Để tránh đổi qua đổi lại, tài khoản chuyển sang pull khi vượt 1,000,000 và chỉ quay lại push khi xuống dưới 800,000; người đọc tiếp tục pull đến khi các bài mà bảng tin giữ lại (7 ngày gần nhất) đã được push; những tài khoản đó cũng được tính vào giới hạn đọc.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1,
+            "note": "≤ 1 M người theo dõi"
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Bài TK lớn",
+            "x": 9,
+            "y": 8,
+            "note": "> 1 M người theo dõi"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [4, 5],
+          [4, 6],
+          [0, 7],
+          [7, 6],
+          [7, 8],
+          [7, 2]
+        ],
+        "path": [1, 3, 4, 6],
+        "flows": [
+          {
+            "path": [7, 8]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "freshness",
+          "value": "15 giây (10 cho fan-out)"
+        },
+        {
+          "name": "writes per second",
+          "value": "100,000"
+        },
+        {
+          "name": "threshold",
+          "value": "1,000,000 người theo dõi"
+        },
+        {
+          "name": "back to push",
+          "value": "dưới 800,000"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Đọc bảng tin hybrid",
+    "body": "Một người dùng theo dõi **300 tài khoản**; **6** tài khoản có hơn 1,000,000 người theo dõi. Khi mở bảng tin, hệ thống đọc bảng tin đã cache của người dùng, vốn đã chứa bài của 294 tài khoản thông thường, cùng bài gần đây của từng tài khoản trong 6 large account. Feed service gộp theo thời gian, bỏ bài trùng và bài từ tài khoản đã bỏ theo dõi, rồi lấy 20 bài mới nhất theo một batch. Mục cache liệt kê 6 large account, nên sau khi đọc mục này, 6 lượt lookup chạy song song; tính cả gộp và lấy nội dung, trang vẫn đáp ứng 200 ms. Lần mở bảng tin này cần bao nhiêu lượt lookup?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8,
+            "note": "Gộp theo thời gian"
+          },
+          {
+            "kind": "cache",
+            "label": "Bài TK lớn",
+            "x": 9,
+            "y": 8,
+            "note": "6 tài khoản"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [4, 5],
+          [4, 6],
+          [0, 7],
+          [7, 6],
+          [7, 8],
+          [7, 2]
+        ],
+        "path": [0, 7, 6],
+        "flows": [
+          {
+            "path": [7, 8]
+          },
+          {
+            "path": [7, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "accounts followed",
+          "value": "300"
+        },
+        {
+          "name": "large accounts",
+          "value": "6"
+        },
+        {
+          "name": "lookups",
+          "value": "7"
+        }
+      ],
+      "predict": {
+        "question": "Với thiết kế hybrid, người dùng theo dõi 300 tài khoản, 6 tài khoản trên ngưỡng. Một lần mở bảng tin cần bao nhiêu lượt lookup trước khi lấy nội dung bài đăng?",
+        "options": ["1", "7", "300", "306"],
+        "answer": 1,
+        "explanation": "Một lượt lookup cho bảng tin đã cache, vốn chứa bài của 294 tài khoản thông thường, cộng một lượt cho từng tài khoản trong 6 large account: tổng cộng 7, thay vì 300 khi chỉ dùng pull.",
+        "hides": ["lookups"]
+      }
+    }
+  },
+  {
+    "title": "Trường hợp đặc biệt",
+    "body": "**Người theo dõi không hoạt động:** push cho người không mở ứng dụng trong 30 ngày gây lãng phí lượt ghi; bỏ qua họ và dựng bảng tin bằng pull khi họ quay lại, đổi lại lần tải đầu chậm hơn. **Lượt theo dõi mới:** sao chép ngay ID của vài bài mới nhất từ tài khoản vừa theo dõi vào bảng tin để lần mở tiếp theo thấy chúng. **Bỏ theo dõi và xóa bài:** feed service lọc chúng khi đọc; nếu còn quá ít bài sau lọc, tác vụ nền dựng lại bảng tin từ kho bài đăng, nên một trang có thể tạm thời có ít bài. **Tài khoản vượt ngưỡng:** bài đã push vẫn ở lại và bước gộp loại trùng theo ID; khi tài khoản trở lại push, bài gần đây được push trước và người đọc tiếp tục pull đến khi xong, nên không bài nào biến mất. **Phân trang:** cursor chứa cả thời gian và ID của bài cũ nhất, sắp theo thời gian rồi ID.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5,
+            "note": "Bỏ người ngừng dùng"
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Bài TK lớn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [4, 5],
+          [4, 6],
+          [0, 7],
+          [7, 6],
+          [7, 8],
+          [7, 2]
+        ],
+        "path": [4, 5],
+        "flows": [
+          {
+            "path": [4, 6]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "inactive",
+          "value": "bỏ qua, pull khi quay lại"
+        },
+        {
+          "name": "new follow",
+          "value": "sao chép vài ID gần đây"
+        },
+        {
+          "name": "unfollow, delete",
+          "value": "lọc khi đọc"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sự cố và tổng kết",
+    "body": "**Fan-out tồn đọng:** nếu workers xử lý không kịp, bài chờ trong queue và bảng tin cũ hơn, nhưng vẫn đọc được; cảnh báo khi bài đã chờ 5 giây trong queue, phần ngân sách của mục tiêu 15 giây dành cho chờ đợi. **Cache node hỏng:** replica tiếp quản (N3); nếu mất cả hai bản sao, bảng tin bị ảnh hưởng được dựng lại bằng pull từ kho bài đăng khi từng người dùng mở lần tiếp theo. **Tổng kết:** F1 và F2 nhờ post service và feed service; N1 nhờ chỉ push dưới 1,000,000 người theo dõi, tối đa 10 giây mỗi bài cộng tối đa 5 giây chờ queue và công việc khác; N2 nhờ một bảng tin đã cache cộng vài large account, đọc song song; N3 nhờ cache replica và dựng lại bằng pull.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Ứng dụng",
+            "x": 0,
+            "y": 7
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ đăng bài",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "db",
+            "label": "Kho bài đăng",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "kind": "queue",
+            "label": "Queue fan-out",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Workers fan-out",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "kind": "db",
+            "label": "Đồ thị theo dõi",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache bảng tin",
+            "x": 10,
+            "y": 0,
+            "note": "Replica tiếp quản",
+            "state": "down"
+          },
+          {
+            "kind": "server",
+            "label": "Dịch vụ bảng tin",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Bài TK lớn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [4, 5],
+          [4, 6],
+          [0, 7],
+          [7, 6],
+          [7, 8],
+          [7, 2]
+        ],
+        "path": [0, 7, 6],
+        "flows": [
+          {
+            "path": [7, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "backlog",
+          "value": "bảng tin cũ hơn, vẫn đọc được"
+        },
+        {
+          "name": "cache node lost",
+          "value": "replica, rồi dựng lại bằng pull"
+        },
+        {
+          "name": "N1",
+          "value": "chỉ push đến 1 M người theo dõi"
+        },
+        {
+          "name": "N2",
+          "value": "1 + large account, song song"
+        }
+      ]
+    }
+  }
+]
