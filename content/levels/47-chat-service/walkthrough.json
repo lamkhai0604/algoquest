@@ -1,0 +1,603 @@
+[
+  {
+    "title": "Requirements",
+    "body": "A messenger has **100 million daily users**, **20 million** of them connected at peak, each sending about **40 messages a day**. Requirements: (F1) send and receive text in direct chats and groups; (F2) every device shows a conversation in the same order; (F3) after a reconnect a phone catches up with no loss and no copy; (F4) sent, delivered and read receipts. (N1) An online recipient gets a message within 500 ms. (N2) After a gateway fails, every phone is caught up within 30 seconds. (N3) A message is not lost once its sender has the answer. A gateway holds **100,000 connections**; one chat partition numbers and stores **5,000 messages per second**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Friend's phone",
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [4, 5]
+        ],
+        "path": [0, 1, 2, 4, 5]
+      },
+      "vars": [
+        {
+          "name": "daily users",
+          "value": "100 million"
+        },
+        {
+          "name": "connected at peak",
+          "value": "20 million"
+        },
+        {
+          "name": "messages",
+          "value": "40 per user a day"
+        },
+        {
+          "name": "gateway",
+          "value": "100,000 connections"
+        },
+        {
+          "name": "one partition",
+          "value": "5,000 messages per second"
+        }
+      ]
+    }
+  },
+  {
+    "title": "One message, end to end",
+    "body": "The message goes **sender's phone → Gateway A → chat service**. The chat service gives it the next number of its conversation, stores it in the **message store** with a copy on a second node, and only then answers the sender: sent. Next it asks the **presence store** which gateway holds the friend's connection, sends the message to Gateway B, and Gateway B pushes it to the friend's phone. If the friend has no connection, the message stays stored and the **notifier** sends a push notice.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Friend's phone",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "db",
+            "label": "Receipt store",
+            "x": 10,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Notifier",
+            "x": 9,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [5, 6],
+          [2, 7],
+          [2, 8]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [2, 4]
+          },
+          {
+            "path": [2, 5, 6]
+          },
+          {
+            "path": [2, 8]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "answer to sender",
+          "value": "after the store has it"
+        },
+        {
+          "name": "delivery path",
+          "value": "presence lookup, then Gateway B"
+        },
+        {
+          "name": "no connection",
+          "value": "stays stored, push notice"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Whose clock?",
+    "body": "Phones' clocks can differ by seconds. A friend's phone is **3 seconds fast** and she answers a message: stamped by her clock, her answer sorts before the question on every screen. Server clocks differ too, by smaller amounts, and neither kind of stamp shows that a message is missing. The fix is a **sequence number** from the one writer that owns the conversation: 41, 42, 43. Every device sorts by it, and a jump from 41 to 44 shows that two messages are missing.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "note": "next number: 42"
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "phone clock",
+          "value": "3 seconds fast"
+        },
+        {
+          "name": "order by",
+          "value": "sequence number"
+        },
+        {
+          "name": "numbers",
+          "value": "1, 2, 3, ... per conversation"
+        }
+      ]
+    }
+  },
+  {
+    "title": "One writer per conversation",
+    "body": "To keep one writer per conversation, the chat service is split into **partitions**, and a conversation goes to the partition chosen by a hash of its ID (SD 8). All its messages meet the same writer, which gives `last number + 1`. Messages: 100,000,000 × 40 = 4 billion a day, 40,000 per second on average and **120,000 per second at a 3× peak**. One partition numbers and stores 5,000 per second. How many partitions are needed at least?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "note": "hash(conversation)"
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "messages at peak",
+          "value": "120,000 per second"
+        },
+        {
+          "name": "one partition",
+          "value": "5,000 per second"
+        },
+        {
+          "name": "partitions",
+          "value": "24 at least, 32 with room"
+        }
+      ],
+      "predict": {
+        "question": "At peak 120,000 messages arrive per second, and one partition numbers and stores 5,000 per second. At least how many partitions does the chat service need?",
+        "options": ["6", "24", "120", "240"],
+        "answer": 1,
+        "explanation": "120,000 ÷ 5,000 = 24 partitions at least. A conversation sends far fewer than 5,000 messages per second, so one writer per conversation can number all of them; 32 partitions leave room.",
+        "hides": ["partitions"]
+      }
+    }
+  },
+  {
+    "title": "Delivering to the other phone",
+    "body": "After the store has the message, the chat service looks up the recipient in the **presence store**: a hit names Gateway B, which pushes the message over the open connection. A miss, or an old entry, loses nothing, because the message is already stored: the phone finds it at its next catch-up, and the **notifier** sends a push notice to a user with no connection (SD 18). A group of 500 members means up to 499 deliveries for one write. The connection is only the fast path; the store is the truth.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Friend's phone",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "db",
+            "label": "Receipt store",
+            "x": 10,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Notifier",
+            "x": 9,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [5, 6],
+          [2, 7],
+          [2, 8]
+        ],
+        "path": [2, 4],
+        "flows": [
+          {
+            "path": [2, 5, 6]
+          },
+          {
+            "path": [2, 8]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "group of 500",
+          "value": "up to 499 deliveries"
+        },
+        {
+          "name": "connection",
+          "value": "the fast path"
+        },
+        {
+          "name": "store",
+          "value": "the truth"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Reconnect and catch-up",
+    "body": "A gateway holding **100,000 connections** fails. Each phone reconnects and sends its last number for every conversation; the server returns the messages after it. Live messages are applied by number: the next one is shown, a higher one first fetches the gap, and one the phone already has is ignored. If all 100,000 phones retry in the same second, that is a **reconnect storm**. With a random delay of 0 to 20 seconds, about how many attempts per second reach the other gateways?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6,
+            "state": "down",
+            "note": "100,000 lost"
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "lost connections",
+          "value": "100,000"
+        },
+        {
+          "name": "random delay",
+          "value": "0 to 20 seconds"
+        },
+        {
+          "name": "attempts per second",
+          "value": "5,000"
+        },
+        {
+          "name": "catch-up",
+          "value": "messages after the last number"
+        }
+      ],
+      "predict": {
+        "question": "A gateway holding 100,000 connections fails, and each phone reconnects after a random delay of 0 to 20 seconds. About how many connection attempts per second arrive?",
+        "options": ["100,000", "20,000", "5,000", "500"],
+        "answer": 2,
+        "explanation": "100,000 ÷ 20 = 5,000 attempts per second, instead of 100,000 in a single second. The length of the window is limited by what the other gateways accept, by the spare reads of the store, and by the time allowed for catch-up.",
+        "hides": ["attempts per second"]
+      }
+    }
+  },
+  {
+    "title": "Sent, delivered, read",
+    "body": "Receipts are two numbers per user and conversation, not a flag per message: the **delivered number** (the highest number the device reported receiving) and the **read marker** (the highest number the user has viewed). Sent is the server's answer after storing. The unread count is the latest number minus the read marker. A friend opens a conversation with **150 unread messages**. How many receipt writes does one read marker need?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Friend's phone",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Receipt store",
+            "x": 10,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "unread messages",
+          "value": "150"
+        },
+        {
+          "name": "one flag per message",
+          "value": "150 writes"
+        },
+        {
+          "name": "writes with a read marker",
+          "value": "1"
+        }
+      ],
+      "predict": {
+        "question": "A user opens a conversation with 150 unread messages. How many receipt writes does a single read marker need?",
+        "options": ["1", "2", "150", "300"],
+        "answer": 0,
+        "explanation": "One write sets the read marker to the latest number, and every message up to it counts as read. A flag per message would need 150 writes.",
+        "hides": ["writes with a read marker"]
+      }
+    }
+  },
+  {
+    "title": "Failures and summary",
+    "body": "**Failures.** A gateway is lost: its phones reconnect after a random delay and catch up. A chat service node is lost: its replica reads the highest stored number of each conversation, continues after it, and the old node is fenced so it cannot store more. A presence entry is old: the push fails, the message stays stored and the phone catches up. **Summary.** F1 and F2 by one writer per conversation and sequence numbers; F3 by client message IDs, catch-up by number and the gap rule; F4 by a delivered number and a read marker; N1 by a short measured path; N2 by a bounded reconnect window; N3 by storing, with a second copy, before answering.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Sender's phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "state": "down",
+            "note": "replica takes over"
+          },
+          {
+            "kind": "db",
+            "label": "Message store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "writer lost",
+          "value": "replica continues after the highest number"
+        },
+        {
+          "name": "old presence",
+          "value": "message stays stored"
+        },
+        {
+          "name": "N2",
+          "value": "random delay, then catch-up"
+        },
+        {
+          "name": "N3",
+          "value": "stored before the answer"
+        }
+      ]
+    }
+  }
+]
