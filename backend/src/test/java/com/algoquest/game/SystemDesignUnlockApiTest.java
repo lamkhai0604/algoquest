@@ -64,7 +64,7 @@ class SystemDesignUnlockApiTest {
         .andExpect(jsonPath("$[0].state").value("OPEN"))
         .andExpect(jsonPath("$[0].testOpen").value(false))
         .andExpect(jsonPath("$[1].state").value("LOCKED"));
-    mvc.perform(get("/api/v1/levels/2/lesson").with(player)).andExpect(status().isNotFound());
+    mvc.perform(get("/api/v1/levels/2/lesson").with(player)).andExpect(status().isForbidden());
   }
 
   @Test
