@@ -1,0 +1,18 @@
+[
+  {
+    "number": 1,
+    "slug": "first",
+    "title": "First",
+    "summary": "First System Design level.",
+    "phase": 1,
+    "track": "system-design"
+  },
+  {
+    "number": 2,
+    "slug": "second",
+    "title": "Second",
+    "summary": "Second System Design level.",
+    "phase": 1,
+    "track": "system-design"
+  }
+]

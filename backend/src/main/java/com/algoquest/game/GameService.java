@@ -75,6 +75,7 @@ public class GameService {
     Map<Integer, Integer> xpByLevel = progress.xpByLevel(userId);
     Map<String, ProblemProgress> byProblem = progress.byProblem(userId);
     Map<Integer, Integer> best = tests.bestScores(userId);
+    Set<Integer> checked = quickChecks.doneLevels(userId);
     GameRules current = rules.current();
     boolean all = allLevels(userId);
     int lastOpened = progress.lastOpenedLevel(userId).orElse(-1);
@@ -101,7 +102,7 @@ public class GameService {
               level.info().phase(),
               level.info().track(),
               level.available(),
-              all ? LevelState.OPEN : levelState(current, level.info(), best),
+              all ? LevelState.OPEN : levelState(current, level.info(), best, checked),
               LevelRules.barXp(current, xp, number),
               XpRules.levelTarget(current, number),
               all || LevelRules.practiceOpen(current, xp, number),
@@ -306,12 +307,23 @@ public class GameService {
     if (info == null) {
       return LevelState.LOCKED;
     }
-    return levelState(rules.current(), info, tests.bestScores(userId));
+    return levelState(
+        rules.current(), info, tests.bestScores(userId), quickChecks.doneLevels(userId));
   }
 
-  /** The state of a level from the best score of the previous level of the same track (D-088). */
-  private LevelState levelState(GameRules current, LevelInfo info, Map<Integer, Integer> best) {
+  /**
+   * The state of a level from the previous level of the same track (D-088). Tracks with level tests
+   * use the best test score. Tracks without them (System Design, D-092) open the next level once
+   * the player has finished the quick check of the previous one (D-093).
+   */
+  private LevelState levelState(
+      GameRules current, LevelInfo info, Map<Integer, Integer> best, Set<Integer> checked) {
     OptionalInt previous = previousInTrack(info);
+    if (!Tracks.hasLevelTests(info.track())) {
+      return previous.isEmpty() || checked.contains(previous.getAsInt())
+          ? LevelState.OPEN
+          : LevelState.LOCKED;
+    }
     return LevelRules.state(
         current,
         previous.isEmpty(),
