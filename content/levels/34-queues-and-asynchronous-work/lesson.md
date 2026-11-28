@@ -121,3 +121,25 @@ Most brokers keep order only within one queue or one part of a log. To keep the 
 6. **Back-pressure.** If the email backlog passes 100,000 messages, the shop stops sending marketing emails, which share those workers, so confirmations still go out.
 
 **Answer:** The order page saves the order and publishes one event, answering in about 35 ms. Three subscriber queues with 58, 29 and 15 workers handle invoices, emails and warehouse calls; idempotency keys make repeated messages harmless; backoff retries outlast a 10-minute outage, and messages that still fail land in a dead-letter queue.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. The customer waits about 35 ms instead of 1,430 ms. Where does each number come from, and what changed?
+2. One invoice takes 0.8 seconds and 50 orders arrive per second. How many workers are busy, and what happens with only 30?
+3. Why must the worker acknowledge a message only after the work is done, and why must the work then be safe to repeat?
+4. Compare a queue, publish-subscribe and an event log: who gets each message and what happens after it is processed?
+5. A call fails and is retried after 1, 2, 4, 8 and 16 seconds. What is this called, how long does it wait in total, and what happens to a message that still fails?
+6. The email backlog passes 100,000 messages during a sale. What is back-pressure, and what does the example do?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. 35 ms is 30 ms to save the order plus about 5 ms to put one message on the queue. The old time was 30 + 400 + 800 + 200 = 1,430 ms for saving, the email, the invoice and the warehouse call. The slow work moved to workers that run after the answer (Complexity; Worked example, step 1).
+2. One worker finishes 1 ÷ 0.8 = 1.25 invoices per second, so 50 ÷ 1.25 = 40 workers are busy all the time (58 to stay at or below 70%). With 30 workers capacity is 37.5 per second, so the backlog grows by 12.5 per second: 7,500 waiting invoices after a 10-minute sale (Complexity).
+3. If it acknowledges first and then crashes, the message is gone and the work is never done. Acknowledging after the work gives at-least-once delivery, which means a message can arrive twice, so the work needs an idempotency key so that a repeat has no second effect (Key terms; Common mistakes; Worked example, step 4).
+4. A queue gives each message to one worker and deletes it after the ack (jobs). Publish-subscribe gives every subscriber a copy, deleted from each subscriber's queue after its ack (several services react to one event). An event log lets every consumer read at its own offset and keeps messages until the retention time ends, so history can be replayed (Complexity table).
+5. This is retry with exponential backoff: 1 + 2 + 4 + 8 + 16 = 31 seconds of waiting, plus the failed calls themselves. A message that still fails goes to the dead-letter queue instead of being retried forever (Complexity; Key terms).
+6. Back-pressure means slowing or stopping new work when consumers cannot keep up. In the example the shop stops sending marketing emails, which share those workers, so order confirmations still go out (Key terms; Worked example, step 6).

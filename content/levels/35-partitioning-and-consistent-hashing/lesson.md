@@ -117,3 +117,25 @@ A query by a field other than the partition key, such as "orders by status", has
 6. **Each shard** has a synchronous follower and backups (SD 6). Searching all messages of one user would ask all shards; the app does not need it yet.
 
 **Answer:** Hash-partition messages by `conversation_id` with consistent hashing and virtual nodes, starting at 10 shards and growing to about 16 within a year as storage, not writes, sets the count. A conversation's messages stay on one shard, no single conversation exceeds a shard's limit, and adding a server moves only about one key in N + 1.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Storage needs 5 TB and writes are 30,000 per second, with 1 TB and 5,000 writes per second per shard. How many shards, and why does the larger answer win?
+2. Compare range partitioning with hash partitioning for new messages that arrive in time order.
+3. Why does going from 6 to 7 shards with hash mod N move most keys, and what does consistent hashing with virtual nodes change?
+4. One large seller makes 20% of 30,000 writes per second. Why do more shards not help, and what does the lesson suggest?
+5. A chat app reads "the latest 50 messages of one conversation". Which partition key fits and why?
+6. Name two mistakes that come from choosing the partition key badly.
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. Storage needs 5 TB ÷ 1 TB = 5 shards and writes need 30,000 ÷ 5,000 = 6. Every shard must satisfy both limits, so the larger answer, 6, wins, plus room for growth (Complexity).
+2. Range partitioning by time puts every new write on the newest shard, so load is uneven. Hash partitioning spreads keys evenly, but a range query then has to ask every shard (Common mistakes; Complexity table; Worked example, step 3).
+3. With hash mod N a key stays only if its hash gives the same remainder for N and N + 1, true for about 1 key in 7, so about 6 in 7 move. Consistent hashing with virtual nodes moves only about 1/(N+1) of the keys, taken evenly from all servers (Complexity; Worked example, step 5).
+4. 20% of 30,000 is 6,000 writes per second on one key, above the 5,000 one shard can take, so the hot key overloads its shard however many shards exist. The lesson's answer is to split the key itself across several keys (Complexity; Common mistakes).
+5. `conversation_id`: reads ask for one conversation's latest messages, so with messages stored by conversation and time, a read touches one shard (Worked example, steps 2–3).
+6. Partitioning by a key that all new writes share creates a hot partition, and choosing a key that queries do not use makes every query ask all shards. Partitioning too early, before the data needs it, is another (Common mistakes).

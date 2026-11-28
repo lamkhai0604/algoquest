@@ -113,3 +113,25 @@ A **signed URL** lets a user download a file straight from storage: the app chec
 6. **Transport and secrets.** HTTPS from the app to the load balancer and between all services; the database password is in the secret store, readable only by the services that need it, and each service's database user has only the rights it needs.
 
 **Answer:** Fix authorization with an ownership check on every request. Use sessions in the shared store (5% of its capacity), deleted on logout or block, so blocks take effect at once. Hash passwords slowly (about 5 cores at peak), limit failed logins to 5 per account per 15 minutes, use HTTPS everywhere, and keep secrets in a secret store with least privilege.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. What is the difference between authentication and authorization? Which one fixes the problem of a user reading someone else's order?
+2. Compare a session in a shared store with a 15-minute access token. What does each cost and how fast does a block take effect?
+3. A user is blocked at 10:00 and holds a token valid until 10:15. What can happen, and what are the options to shorten it?
+4. Why should a password hash be slow? How many CPU cores does a 100 ms hash use at 50 logins per second?
+5. With 5 failed attempts allowed per account every 15 minutes, how many guesses can an attacker make in a day against one account? Why is this still not enough alone?
+6. Name two mistakes about secrets or database access, and how the lesson avoids them.
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. Authentication checks who you are; authorization checks what you may do. An ownership check on every request, comparing the order's `customer_id` with the logged-in user, is authorization and fixes the problem; no choice of sessions or tokens does (Key terms; Worked example, step 1).
+2. A session costs one lookup per request: at 5,000 requests per second a store handling 100,000 lookups per second is 5% busy, and a block takes effect at once. A token costs no lookup, only a signature check, but it cannot be called back, so a block waits for it to expire (Complexity table).
+3. The user can keep using the token until 10:15. A shorter token, such as 1 minute with refresh, shortens that to about a minute but adds a refresh lookup each minute; sessions in a shared store take effect at once (Complexity table).
+4. A slow hash makes guessing expensive for an attacker and costs a real login little. At 50 logins per second a 100 ms hash keeps 50 × 0.1 = 5 CPU cores busy (Complexity; Common mistakes).
+5. 5 attempts per 15 minutes is 5 × 96 = 480 tries a day per account. A list of common passwords against many accounts, each tried a few times, still works, so the example adds a limit per network address and a total cap on password checks (Complexity; Worked example, steps 4–5).
+6. Secrets in code or config files can leak with the code, and one all-powerful database user turns any flaw into full access. The lesson keeps the database password in a secret store readable only by the services that need it, and applies least privilege (Common mistakes; Worked example, step 6).

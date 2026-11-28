@@ -126,3 +126,25 @@ There is no code in this level. Use this **design template** for copies of your 
 6. **Restore time.** 400,000 MB ÷ 200 MB/s = 2,000 s ≈ 33 minutes, plus replaying up to a day of log, measured at about 15 minutes: about 48 minutes. That leaves about 12 minutes of the 1-hour RTO for starting the server, checks and reopening, which is tight. A restore test each month measures the whole recovery, and if it passes 1 hour the team takes full backups more often to shorten the replay.
 
 **Answer:** One leader for writes and fresh reads, 6 read replicas (7 with a spare), one of them synchronous for failover, and nightly backups with log archiving every 30 seconds in another region. The replicas handle load and server failures; only the backups could have brought back the deleted orders.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why are replicas not backups? Give one case a replica survives and one it does not.
+2. A server handles 3,000 queries per second and is kept at 70%. The leader sends 800 writes per second to each replica. How many reads can one replica serve, and what happens if writes grow to 2,100 per second?
+3. After a customer places an order, their order page shows an old state. Explain what happened and how read-your-writes fixes it.
+4. What is the difference between synchronous and asynchronous replication in cost and in lost data when the leader fails?
+5. With a replication lag of 3 seconds at 200 writes per second, how many confirmed writes can an asynchronous failover lose?
+6. Explain RPO and RTO using the restore of a 400 GB backup at 200 MB per second.
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A replica survives a failed server, because it can be promoted by failover. It does not survive a mistaken delete, because the delete is copied to it; a backup with log archiving can restore to a point before the mistake (Complexity table; Common mistakes).
+2. 70% of 3,000 is 2,100 queries per second. Each replica applies 800 writes, leaving 2,100 − 800 = 1,300 for reads. If writes reach 2,100, replicas have no room for reads at all, so more replicas cannot fix a write limit (Complexity).
+3. A replica applies writes with a delay (replication lag), so it can still hold the old data when the customer reads. Read-your-writes sends that customer's own reads to the leader, or to a replica known to be caught up, for a while after they write; the team in the example also removes replicas more than 10 seconds behind (Key terms; Worked example, steps 1 and 3).
+4. A synchronous follower must confirm each write before it counts, which adds a round trip: about 0.5 ms in the same data center and 100 ms or more across an ocean, and it can stall writes if that follower stops answering. In exchange, a confirmed write is not lost when the synchronous follower is promoted. An asynchronous follower is faster, but writes it has not received are lost on failover (Complexity).
+5. Up to 3 × 200 = 600 confirmed writes can be lost, because they reached the leader but not yet the follower that was promoted (Complexity).
+6. Restoring takes 400,000 MB ÷ 200 MB/s = 2,000 seconds, about 33 minutes, before replaying the log, so the RTO (how long recovery may take) must be checked against a real restore. The RPO (how much data may be lost) is set by how often the log is archived: every 30 seconds in the example means at most about 30 seconds of orders (Complexity; Worked example, steps 5–6).

@@ -126,3 +126,25 @@ Bài này không có code. Dùng **khung thiết kế** sau cho các bản sao d
 6. **Thời gian restore.** 400,000 MB ÷ 200 MB/s = 2,000 s ≈ 33 phút, cộng phát lại tối đa một ngày nhật ký, đo được khoảng 15 phút: tổng khoảng 48 phút. Còn khoảng 12 phút trong RTO 1 giờ để khởi động server, kiểm tra và mở lại dịch vụ, khá sát. Mỗi tháng thử restore để đo toàn bộ quá trình; nếu vượt 1 giờ, nhóm làm full backup thường xuyên hơn để rút ngắn phát lại.
 
 **Kết quả:** Một leader cho lệnh ghi và đọc cần dữ liệu mới, 6 read replica (7 nếu có dự phòng), trong đó một replica synchronous để failover, cùng backup hằng đêm và log archiving mỗi 30 giây ở region khác. Replica xử lý tải và sự cố server; chỉ backup mới có thể lấy lại những đơn hàng đã xóa.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Vì sao replica không phải backup? Nêu một sự cố replica chịu được và một sự cố không chịu được.
+2. Server xử lý 3,000 query mỗi giây, duy trì ở 70%. Leader gửi 800 lượt ghi mỗi giây đến từng replica. Một replica phục vụ được bao nhiêu lượt đọc, và nếu ghi tăng lên 2,100 mỗi giây thì sao?
+3. Sau khi khách đặt hàng, trang đơn hàng hiện trạng thái cũ. Giải thích nguyên nhân và cách read-your-writes xử lý.
+4. Synchronous và asynchronous replication khác gì về chi phí và dữ liệu mất khi leader hỏng?
+5. Replication lag 3 giây ở tốc độ 200 lượt ghi mỗi giây: asynchronous failover có thể mất bao nhiêu lượt ghi đã xác nhận?
+6. Giải thích RPO và RTO qua việc khôi phục backup 400 GB ở tốc độ 200 MB mỗi giây.
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Replica chịu được server hỏng vì có thể được promote qua failover. Nó không chịu được xóa nhầm vì lệnh xóa cũng được sao chép; backup cùng log archiving cho phép khôi phục về trước sai sót (Chi phí và ước lượng — bảng; Lỗi thường gặp).
+2. 70% của 3,000 là 2,100 query mỗi giây. Mỗi replica áp dụng 800 lượt ghi, còn 2,100 − 800 = 1,300 cho đọc. Nếu ghi đạt 2,100 thì không còn chỗ cho đọc; thêm replica không sửa được giới hạn ghi (Chi phí và ước lượng).
+3. Replica áp dụng ghi có độ trễ (replication lag), nên có thể vẫn giữ dữ liệu cũ khi khách đọc. Read-your-writes chuyển lượt đọc của chính khách đến leader hoặc replica đã xác nhận bắt kịp trong một thời gian sau ghi; nhóm trong ví dụ cũng loại replica chậm hơn 10 giây (Thuật ngữ chính; Ví dụ hoàn chỉnh, các bước 1 và 3).
+4. Synchronous follower phải xác nhận từng lượt ghi trước khi tính là hoàn tất, thêm một round trip: khoảng 0.5 ms trong cùng data center, 100 ms trở lên xuyên đại dương; có thể chặn ghi nếu follower không trả lời. Đổi lại, lượt ghi đã xác nhận không mất khi promote synchronous follower. Asynchronous follower nhanh hơn nhưng lượt ghi nó chưa nhận sẽ mất khi failover (Chi phí và ước lượng).
+5. Có thể mất tối đa 3 × 200 = 600 lượt ghi đã xác nhận vì chúng đến leader nhưng chưa đến follower được promote (Chi phí và ước lượng).
+6. Khôi phục mất 400,000 MB ÷ 200 MB/s = 2,000 giây, khoảng 33 phút, trước khi replay log; nên phải kiểm tra RTO (thời gian khôi phục cho phép) bằng lần restore thật. RPO (lượng dữ liệu có thể mất) phụ thuộc chu kỳ archive log: mỗi 30 giây trong ví dụ nghĩa là tối đa khoảng 30 giây đơn hàng (Chi phí và ước lượng; Ví dụ hoàn chỉnh, các bước 5–6).

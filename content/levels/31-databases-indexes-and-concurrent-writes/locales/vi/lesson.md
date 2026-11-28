@@ -124,3 +124,25 @@ Database cung cấp các **isolation level**, quy định các transaction đồ
 5. **Đếm ghế còn lại.** Ghế còn lại = số ghế trong hội trường − số row đã bán cho buổi đó. Hội trường 1,500 ghế cần đếm tối đa 1,500 row qua index, đủ nhanh cho một request; có thể cache (bộ nhớ đệm) kết quả vài giây (SD 3) vì trang chỉ cho ước lượng. Giao dịch mua không bao giờ dựa vào số đếm cache.
 
 **Đáp án:** Unique constraint trên `(concert_id, seat_number)` ngăn bán trùng và cung cấp index trang cần. Mua là các lần chèn thành công hoặc bị từ chối; số đếm hiển thị có thể cũ vài giây, nhưng database quyết định từng lần bán.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Lookup theo cột có index mất khoảng 1 ms, không có index mất nhiều giây. Index làm gì, và vì sao B-tree chỉ cần 3 hoặc 4 bước cho 10 triệu dòng?
+2. Hai người mua cùng đọc “seats left = 1” rồi cùng ghi 0. Sai ở đâu, và conditional update hoặc unique constraint sửa thế nào?
+3. Conditional update báo thay đổi 0 dòng. Đây có phải lỗi không? Ứng dụng nên làm gì?
+4. So sánh pessimistic và optimistic concurrency. Khi nào nên chọn mỗi cách?
+5. Có index trên `email`, nhưng tìm email kết thúc bằng `@gmail.com` vẫn chậm. Vì sao?
+6. Vì sao không tạo index cho mọi cột?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Index ánh xạ giá trị cột đến dòng, nên database không đọc cả bảng. Một node B-tree giữ hàng trăm key; khoảng 300 mỗi node thì ba tầng đến được 300 × 300 × 300 = 27,000,000 mục, hơn 10 triệu; lookup đọc khoảng 3 hoặc 4 page (Thuật ngữ chính; Chi phí và giới hạn).
+2. Kiểm tra rồi ghi thành hai bước để lại khoảng trống cho người thứ hai đọc giá trị cũ. Conditional update (`WHERE seats_left > 0`) hoặc unique constraint trên `(concert_id, seat_number)` gộp kiểm tra và ghi thành một bước trong database, nên chỉ một người mua thành công (Lỗi thường gặp; Ví dụ có lời giải).
+3. Không phải lỗi database: điều kiện không còn đúng, chẳng hạn ghế đã hết. Ứng dụng phải báo rõ thay vì coi việc mua đã hoàn tất (Trường hợp đặc biệt).
+4. Pessimistic locking khóa dòng trước để người khác chờ; phù hợp dòng nhiều người sửa vì retry lãng phí công việc, nhưng phải giữ khóa ngắn để transaction đang chờ không timeout. Optimistic concurrency không khóa mà kiểm tra version khi ghi; phù hợp khi ít conflict, nhưng thất bại thường xuyên nếu nhiều người sửa cùng dòng (Thuật ngữ chính; Trường hợp đặc biệt).
+5. Index sắp từ chữ đầu tiên, nên hỗ trợ tìm theo đầu giá trị, không phải cuối. Database quay về full — bảng scan (Trường hợp đặc biệt).
+6. Mỗi insert ghi dòng cùng một mục trong từng index, nên bảng có năm index làm khoảng sáu phần công việc cho một dòng mới. Ghi chậm và tốn lưu trữ cho truy vấn có thể không bao giờ chạy (Chi phí và giới hạn; Lỗi thường gặp).

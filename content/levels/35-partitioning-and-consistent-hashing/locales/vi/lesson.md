@@ -117,3 +117,25 @@ Query theo trường khác partition key, như “đơn theo trạng thái”, c
 6. **Mỗi shard** có synchronous follower và backup (SD 6). Tìm mọi message của một người dùng phải hỏi mọi shard; ứng dụng chưa cần chức năng này.
 
 **Kết quả:** Hash-partition message theo `conversation_id` bằng consistent hashing và virtual node, bắt đầu 10 shard rồi tăng đến khoảng 16 trong năm vì lưu trữ, không phải tải ghi, quyết định số lượng. Message của một cuộc trò chuyện ở cùng shard, không cuộc trò chuyện riêng lẻ nào vượt giới hạn shard, và thêm một server chỉ di chuyển khoảng một khóa trong N + 1.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Cần lưu 5 TB và ghi 30,000 mỗi giây, mỗi shard có 1 TB và 5,000 lượt ghi mỗi giây. Cần bao nhiêu shard, vì sao chọn kết quả lớn hơn?
+2. So sánh range partitioning và hash partitioning cho message mới đến theo thứ tự thời gian.
+3. Vì sao từ 6 lên 7 shard với hash mod N làm chuyển phần lớn key, và consistent hashing với virtual node thay đổi gì?
+4. Một người bán lớn tạo 20% của 30,000 lượt ghi mỗi giây. Vì sao thêm shard không giúp, và bài học đề xuất gì?
+5. Ứng dụng chat đọc “50 message mới nhất của một cuộc trò chuyện”. Partition key nào phù hợp và vì sao?
+6. Nêu hai sai lầm do chọn partition key không phù hợp.
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Lưu trữ cần 5 TB ÷ 1 TB = 5 shard, ghi cần 30,000 ÷ 5,000 = 6. Mỗi shard phải thỏa cả hai giới hạn, nên chọn số lớn hơn là 6, cộng chỗ cho tăng trưởng (Chi phí và ước lượng).
+2. Range partitioning theo thời gian dồn mọi lượt ghi mới vào shard mới nhất, gây lệch tải. Hash partitioning chia đều key, nhưng range query phải hỏi mọi shard (Lỗi thường gặp; Chi phí và ước lượng — bảng; Ví dụ hoàn chỉnh, bước 3).
+3. Với hash mod N, key chỉ ở lại nếu hash cho cùng số dư với N và N + 1, khoảng 1 key trong 7, nên khoảng 6 trong 7 chuyển đi. Consistent hashing với virtual node chỉ chuyển khoảng 1/(N+1) số key, lấy đều từ các server (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 5).
+4. 20% của 30,000 là 6,000 lượt ghi mỗi giây trên một key, vượt 5,000 mà một shard chịu được; hot key làm quá tải shard dù có bao nhiêu shard. Bài học chia chính key đó thành nhiều key (Chi phí và ước lượng; Lỗi thường gặp).
+5. `conversation_id`: đọc message mới nhất của một cuộc trò chuyện; lưu theo cuộc trò chuyện và thời gian giúp mỗi lần đọc chỉ chạm một shard (Ví dụ hoàn chỉnh, các bước 2–3).
+6. Chia theo key mà mọi lượt ghi mới đều dùng tạo hot partition; chọn key mà truy vấn không dùng khiến mọi truy vấn hỏi mọi shard. Chia quá sớm trước khi dữ liệu cần cũng là sai lầm (Lỗi thường gặp).

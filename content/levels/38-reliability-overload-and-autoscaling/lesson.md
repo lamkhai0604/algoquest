@@ -122,3 +122,25 @@ A **circuit breaker** sits in front of calls to one dependency and has three sta
 7. **Better still.** The sale time is known, so the team can scale to 10 servers 10 minutes before it starts and avoid the gap entirely.
 
 **Answer:** Scale to the budget of 10 servers before the sale; if the jump comes unannounced, turn off recommendations for the 5 minutes until new servers arrive (6 × 450 = 2,700 ≥ 2,400). After scaling, 10 servers run at 80% of their limit. Anything beyond that is refused early, and clients retry a few times with jitter.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. A 30-day month has 43,200 minutes. How much downtime does 99.9% allow, and why do parts in series lower availability while parts in parallel raise it?
+2. Why can a call that hangs for 30 seconds exhaust the workers at 50 payment requests per second?
+3. Three layers each try up to 3 times. How many requests can reach the bottom layer, and what does a retry budget do?
+4. 2,400 requests per second arrive and the servers finish 1,800. What happens to the line, and why does a queue not absorb overload?
+5. What is the difference between graceful degradation, load shedding and autoscaling? When does each apply?
+6. Why should the team scale to 10 servers 10 minutes before a known sale instead of waiting for autoscaling?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. 99.9% allows 43.2 minutes a month. Parts that are all needed multiply (0.999 × 0.999 is lower than either), while parts that back each other up are down only if both are: two servers at 99.9% give 0.001 × 0.001 = 0.000001, so 99.9999%, assuming they fail independently (Complexity).
+2. Busy workers are about requests per second × seconds each request takes, so 50 × 30 = 1,500 workers would be held by hanging calls. A timeout releases the worker (Complexity; Common mistakes).
+3. 3 × 3 × 3 = 27 times for one user action while it is failing. A retry budget of 10% caps the extra load that retries may add, instead of letting each layer multiply it. Backoff and jitter spread the retries in time (Complexity; Key terms).
+4. The line grows by 2,400 − 1,800 = 600 per second; after 10 seconds 6,000 are waiting and each new request waits behind them until it times out. A queue only helps for short bursts: for sustained overload everyone waits more and more (Complexity table; Worked example, step 2).
+5. Graceful degradation turns off optional work for everyone, mildly (no recommendations). Load shedding refuses a share of requests early and cheaply, and those users try again. Autoscaling adds servers, so nobody is refused once they arrive, but it has a scale-out delay and a maximum (Complexity table).
+6. In the example autoscaling starts after 1 minute above target and new servers arrive 4 minutes later, about 5 minutes with only 6 servers. A known sale lets the team add servers beforehand and avoid that gap (Worked example, steps 3 and 7).

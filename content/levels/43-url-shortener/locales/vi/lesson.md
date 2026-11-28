@@ -120,3 +120,25 @@ Ghi database mỗi redirect thêm việc vào đường nhanh nhất. Thay vào 
 8. **Tổng kết.** F1 bằng code ngẫu nhiên; N3 bằng unique key; F2, N2 bằng redirect đã đo trong 30 ms với CDN trả đa số; F3 bằng 302 với cache time ngắn; F4 bằng click event đếm theo batch.
 
 **Kết quả:** Code base62 ngẫu nhiên bảy ký tự, insert dưới unique primary key từ chối bản trùng hiếm và retry. Redirect dùng 302 với shared-cache time ngắn, để đếm lượt bấm và đổi đích trong 5 phút. CDN và link cache giữ redirect nhanh, database được shard cho 3 TB qua 5 năm.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Hệ thống rút gọn xử lý khoảng bao nhiêu lượt tạo và redirect mỗi giây, tính từ 100 triệu link mỗi tháng thế nào?
+2. Vì sao dùng bảy ký tự base62? Xác suất collision ra sao ở cuối vòng đời hệ thống?
+3. So sánh mã ngẫu nhiên, counter dạng base62 và hash link dài. Mỗi cách được gì, rủi ro gì?
+4. Vì sao kiểm tra trước rồi insert sau không an toàn, và ví dụ làm gì thay thế?
+5. So sánh 301 và 302 cho nhóm này. Cách nào phù hợp và vì sao?
+6. Mất link cache thì tải nào đến database, và thiết kế xử lý ra sao?
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. 100,000,000 ÷ 2,600,000 giây ≈ 40 lượt tạo mỗi giây. Với 100 lượt mở mỗi link là 10 tỷ redirect mỗi tháng, khoảng 3,900 mỗi giây, có thể 20,000 ở cao điểm (Chi phí và ước lượng).
+2. Sáu ký tự cho 62⁶ ≈ 57 tỷ mã; bảy cho 62⁷ ≈ 3.5 nghìn tỷ, nên 6 tỷ link dùng dưới 0.2%. Cuối vòng đời, mã ngẫu nhiên mới trùng mã cũ với xác suất 6 ÷ 3,500 ≈ 0.17%, khoảng 1 trong 580, nên phải xử lý trùng (Chi phí và ước lượng).
+3. 7 ký tự ngẫu nhiên: hiếm collision, unique key phát hiện rồi retry, không đoán được. Counter base62: không collision nhưng đoán được nếu không xáo trộn, có thể lộ số link. Hash link dài: cùng link cho cùng mã, hiếm collision và xử lý được, chẳng hạn thêm salt (Chi phí và ước lượng — bảng; Lỗi thường gặp).
+4. Giữa kiểm tra và insert, request khác có thể chiếm mã. Ví dụ insert thẳng, để unique primary key từ chối trùng rồi thử mã mới (Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 6).
+5. 301 với max-age dài cho browser dùng lại redirect không hỏi server, nên server chỉ thấy lượt nhấn đầu và khó đổi đích đáng tin cậy. Nhóm cần đếm lượt nhấn và thay đổi trong 5 phút, nên dùng 302 với thời gian cache ngắn tại CDN (Chi phí và ước lượng — các bảng; Ví dụ hoàn chỉnh, bước 6).
+6. Redirect xuống database: toàn bộ 2,000 server redirect mỗi giây trong ví dụ cho đến khi cache nạp lại, nên thiết kế dự trù tải và giới hạn lượng đến database (Chi phí và ước lượng; Ví dụ hoàn chỉnh, bước 7).

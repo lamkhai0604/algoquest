@@ -141,3 +141,25 @@ Ví dụ với c = 1 ms, d = 20 ms và h = 90% (0.9):
 6. **Kiểm tra cache rỗng.** Sau khi cache khởi động lại, cả 5,000 lần đọc mỗi giây đều miss, gấp năm lần giới hạn database. Lên kế hoạch: giữ cache server thứ hai có bản sao cùng dữ liệu và chuyển sang nó; nếu cả hai rỗng, chỉ cho khoảng 650 lần đọc mỗi giây đến database (phần còn lại nhận trang "thử lại" ngắn) đến khi các sản phẩm phổ biến được đưa vào cache trở lại.
 
 **Đáp án:** Cache-aside với khóa `product:<id>`, TTL 55 giây, và xóa mục sau mỗi lần thay đổi giá. Database ở trong ngân sách nếu hit rate ít nhất 87%; cache rỗng được xử lý bằng bản sao trên cache server thứ hai và bằng cách giới hạn số lần đọc database trong lúc nạp lại.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Mô tả cache-aside từ lần đọc key đầu tiên đến lần thứ hai. Server làm gì khi miss?
+2. Có 5,000 lượt đọc mỗi giây, database chỉ nên nhận tối đa 650. Cần hit rate bao nhiêu, và tính thế nào?
+3. Với hit mất 1 ms, đọc database mất 20 ms và hit rate 90%, hãy giải thích thời gian đọc trung bình 3.0 ms.
+4. Khi giá thay đổi, vì sao ghi database trước rồi xóa mục cache, thay vì cập nhật cache trước?
+5. Doanh nghiệp chấp nhận giá cũ tối đa 60 giây. Vì sao TTL là 55 giây thay vì 60?
+6. Nêu hai tình huống cache hoặc CDN không được đơn giản phục vụ bản đã lưu, hoặc việc không có cache gây nguy hiểm.
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Server kiểm tra cache trước. Khi miss, nó đọc database, trả giá trị và lưu vào cache với TTL, để lần đọc cùng key tiếp theo là hit (Thuật ngữ chính).
+2. Chỉ miss đến database. 650 ÷ 5,000 = 13% miss, nên hit rate phải ít nhất 87%. Trang có vài trăm sản phẩm phổ biến thường tốt hơn, nhưng phải đo (Ví dụ có lời giải, các bước 2–3).
+3. Hit mất 1 ms, xảy ra 90%: 0.9 × 1 = 0.9 ms. Miss mất thời gian lookup cộng đọc database, 1 + 20 = 21 ms, xảy ra 10%: 0.1 × 21 = 2.1 ms. Tổng là 3.0 ms, so với 20 ms khi không cache (Chi phí và giới hạn).
+4. Nếu ghi database sau đó thất bại, cache cập nhật trước sẽ hiện giá trị chưa từng được lưu. Ghi database trước rồi xóa mục cache giúp lần đọc sau nạp giá trị đã lưu (Lỗi thường gặp).
+5. TTL tính từ lúc lưu mục cache; lượt đọc chậm có thể lưu giá trị đã đọc trước đó tối đa 2 giây, nên giá cũ nhất người dùng thấy là TTL + 2 giây. 55 + 2 = 57 vẫn dưới 60 (Trường hợp đặc biệt; Ví dụ có lời giải, bước 4).
+6. Trang khác nhau theo người dùng, như “đơn hàng của tôi”, không được cache rồi hiện cho người khác; dữ liệu phải chính xác như số dư không nên lấy từ cache có thể cũ. Cache khởi động lại rỗng sẽ chuyển mọi lượt đọc xuống database, gấp năm lần giới hạn trong ví dụ, nên cần bản cache thứ hai và giới hạn lượt đọc database trong lúc nạp lại (Lỗi thường gặp; Ví dụ có lời giải, bước 6).

@@ -114,3 +114,25 @@ In **two-phase commit**, the coordinator first sends "prepare": each participant
 6. **Stuck sagas.** A reservation that is not used within 10 minutes expires and returns the stock, so a stalled saga cannot hide items forever. Using and expiring are competing local transactions on the reservation row: exactly one wins. If a stalled saga resumes and Inventory answers that its reservation expired, it voids the authorization (`order123-void`) and cancels the order. A late or repeated message for that reservation finds it expired and changes nothing.
 
 **Answer:** An orchestrated saga run by the Order service: pending order with an outbox, stock reservation, card authorization, confirmation, then the email. Each step is a local transaction with an idempotency key; failures are undone in reverse (release stock, void the authorization, cancel the order), and the only step that cannot be undone comes last.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why can one local transaction not cover saving an order, reserving stock and charging a card in three services?
+2. What is a saga, and what is a compensating transaction? Why run compensations in reverse order?
+3. Why does the example reserve stock before charging the card, and what does it cost to do it the other way?
+4. What problem does the transactional outbox solve, and what can still happen after it?
+5. Why must a compensation be idempotent, and why is a timeout not proof of failure?
+6. Add up the slowest normal path of 2,620 ms. Which part dominates?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A local transaction covers one database. Each service owns its data, so there is no single place that can undo all three steps together, and some calls (a card provider) are outside any database (Key terms; Complexity table).
+2. A saga is a workflow of local transactions linked by messages; when a step fails, compensating transactions undo the earlier steps, such as releasing stock or refunding. They run in reverse because each later step may depend on the earlier ones (Key terms; Complexity).
+3. If 1% of 100 orders per second fail at the stock step, that is 1 failed saga per second. With the charge first, each one is a refund per second with fees and delay; with the stock first, nothing needs undoing for those orders (Complexity; Worked example, step 1).
+4. Saving data and then publishing in two separate steps can lose the message if the service crashes between them. The outbox saves the order and an outbox row in one local transaction, and a relay publishes it later. The relay can publish a row twice, so consumers still need to cope with duplicates (Common mistakes; Complexity).
+5. A message or compensation can be delivered more than once, and repeating it must not refund twice. A timeout only means no answer arrived: the step may have succeeded, so the saga checks the status before undoing it (Common mistakes; Worked example, step 4).
+6. 30 (save) + 20 (stock) + 2,000 (card) + 500 (one status lookup after a timeout) + 20 (use the reservation) + 10 (confirm) + 4 messages × 10 = 2,620 ms. The card provider's 2,000 ms dominates (Worked example, step 5).

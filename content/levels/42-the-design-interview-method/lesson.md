@@ -117,3 +117,25 @@ Interviewers usually give hints: a follow-up question about one part ("what happ
 8. **Summary.** F1 to F3 by the API; N1 by 10,000 writes per second, a tenth of one node; N2 by the outbox relay, within seconds while it runs; N3 by a rank lookup under 1 ms in a 200 ms budget; N4 by "only if higher" in both the database and the set.
 
 **Answer:** Requirements with numbers, then about 2,000 writes per second (10,000 peak) and 5 GB, so one in-memory sorted set with a replica answers ranks in about 26 steps. Best scores live in the database, and an outbox relay updates the set with "only if higher", so no update is lost or applied backwards. A 1-second cache serves the top 100, with the last list kept for rebuilds. Failures are stated with conditions, and the summary checks each requirement.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. Why start a design interview by clarifying requirements with numbers instead of drawing boxes?
+2. 10 million players play 20 games a day. How many scores a day and about how many per second, and why round a day to 100,000 seconds?
+3. What do the storage and bandwidth estimates for the leaderboard (5 GB, 10 KB per top-100 list) tell you about the design?
+4. Walk through the latency budget for "my rank" with a 200 ms target.
+5. Name the six steps of the routine and the typical mistake in two of them.
+6. Why must a failure answer name a condition and what users see, instead of "it's highly available"?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. Without scale the design has no way to be judged: an estimate and requirements with numbers decide whether one node or many are needed. Designing before knowing the scale is the typical mistake in the first step (Complexity table; Common mistakes).
+2. 10 million × 20 = 200 million scores a day. A day has 86,400 seconds, rounded to 100,000 for quick sums, so about 2,000 per second on average, with peaks assumed at a few times that (Complexity).
+3. 50 million players × about 100 bytes = 5 GB, small enough for one in-memory store with a copy; a 10 KB list at 5,000 reads per second is 50 MB per second, which a cache or CDN can carry. The estimates should drive later choices (Complexity; Common mistakes).
+4. Up to 100 ms of network to and from the phone, 10 ms at the load balancer and server, and 5 ms in the in-memory store leaves about 85 ms to spare (Complexity).
+5. Clarify; estimate; API and data model; high-level design; deep dive; failures and summary. Typical mistakes: numbers that no later choice uses (estimate), spreading thin over everything instead of one hard part (deep dive) (Complexity table).
+6. "Highly available" with no condition cannot be checked. A good answer says what fails, what users see and how it recovers, such as the replica taking over within seconds (Common mistakes; Worked example, step 7).

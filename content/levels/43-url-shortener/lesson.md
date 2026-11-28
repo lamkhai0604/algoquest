@@ -120,3 +120,25 @@ Writing to the database on every redirect would add work to the fastest path. In
 8. **Summary.** F1 by random codes; N3 by the unique key; F2 and N2 by measured redirects within 30 ms with the CDN answering most; F3 by 302 with short cache times; F4 by click events counted in batches.
 
 **Answer:** Seven-character random base62 codes, inserted under a unique primary key that rejects the rare repeat, with a retry. Redirects use 302 with short shared-cache times, so clicks are counted and destinations can change within 5 minutes. A CDN and a link cache keep redirects fast, and the database is sharded for 3 TB over 5 years.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. About how many creations and redirects per second does the shortener handle, and how do the numbers follow from 100 million links a month?
+2. Why use seven base62 characters? What happens to the collision chance late in the system's life?
+3. Compare random codes, a counter in base62 and a hash of the long link. What does each give and what does each risk?
+4. Why does checking first and inserting later fail, and what does the example do instead?
+5. Compare 301 and 302 for this team. Which one fits and why?
+6. A link cache is lost. What reaches the database and what does the design do about it?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. 100,000,000 ÷ 2,600,000 seconds ≈ 40 creations per second. At 100 opens per link that is 10 billion redirects a month, about 3,900 per second, perhaps 20,000 at peak (Complexity).
+2. Six characters give 62⁶ ≈ 57 billion codes; seven give 62⁷ ≈ 3.5 trillion, so 6 billion links use under 0.2%. Late in life a new random code repeats an old one with chance 6 ÷ 3,500 ≈ 0.17%, about 1 in 580, so repeats must be handled (Complexity).
+3. Random 7 characters: rare collisions, caught by the unique key and retried, not guessable. A counter in base62: no collisions but guessable unless shuffled, and it can leak how many links exist. A hash of the long link: the same link gets the same code, collisions are rare and resolved, for example with a salt (Complexity table; Common mistakes).
+4. Between the check and the insert another request can take the same code. The example inserts the row directly and lets the unique primary key reject a repeat, then tries a new code (Common mistakes; Worked example, step 6).
+5. A 301 with a long max-age lets the browser reuse the redirect without asking, so the server sees only the first click and the destination cannot be changed reliably. The team needs click counts and changes within 5 minutes, so it uses 302 with short cache times at the CDN (Complexity tables; Worked example, step 6).
+6. Redirects then go to the database: all 2,000 server redirects per second in the example, until the cache refills, so the design plans for that load and limits what reaches the database (Complexity; Worked example, step 7).

@@ -113,3 +113,25 @@ Bài này không có code. Dùng **khung thiết kế** sau để bảo vệ m�
 6. **Truyền dữ liệu và secret.** HTTPS từ app tới load balancer và giữa mọi service; password database nằm trong secret store, chỉ service cần mới đọc được, user database mỗi service chỉ có quyền cần thiết.
 
 **Kết quả:** Sửa authorization bằng kiểm tra quyền sở hữu mỗi request. Dùng session trong shared store (5% khả năng), xóa khi logout hoặc chặn để chặn có hiệu lực ngay. Hash password chậm (khoảng 5 core cao điểm), giới hạn đăng nhập thất bại 5 mỗi tài khoản mỗi 15 phút, HTTPS mọi nơi, secret trong secret store với least privilege.
+
+## [check-your-understanding] Nắm vững kiến thức
+
+Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằng lời của mình, bằng cách nói thành tiếng hoặc viết vài dòng. Thử trả lời trước, rồi so sánh với phần Điểm đối chiếu. Nếu còn thiếu ý, hãy xem lại phần bài học được nhắc đến rồi thử lại. Đây là phần tự luyện: câu trả lời không được chấm điểm hay lưu lại.
+
+1. Authentication và authorization khác nhau thế nào? Cách nào sửa việc người dùng đọc đơn hàng của người khác?
+2. So sánh session trong kho dùng chung với access token 15 phút. Mỗi cách tốn gì, lệnh chặn có hiệu lực nhanh ra sao?
+3. Người dùng bị chặn lúc 10:00 nhưng có token hợp lệ đến 10:15. Điều gì có thể xảy ra, và rút ngắn bằng cách nào?
+4. Vì sao password hash nên chậm? Hash 100 ms dùng bao nhiêu CPU core ở 50 lượt đăng nhập mỗi giây?
+5. Cho phép 5 lần thử thất bại mỗi tài khoản mỗi 15 phút, kẻ tấn công đoán được bao nhiêu lần mỗi ngày trên một tài khoản? Vì sao riêng giới hạn này chưa đủ?
+6. Nêu hai sai lầm về secret hoặc truy cập database, và bài học tránh chúng thế nào.
+
+### Điểm đối chiếu
+
+Hãy so sánh sau khi đã thử trả lời. Bạn có thể diễn đạt khác, miễn là giải thích đúng các ý chính.
+
+1. Authentication kiểm tra bạn là ai; authorization kiểm tra bạn được làm gì. Kiểm tra chủ sở hữu trên mọi request, so `customer_id` của đơn với người đăng nhập, là authorization và sửa vấn đề; chọn session hay token đều không tự sửa được (Thuật ngữ chính; Ví dụ hoàn chỉnh, bước 1).
+2. Session tốn một lookup mỗi request: với 5,000 request mỗi giây trên kho xử lý 100,000 lookup mỗi giây là bận 5%, lệnh chặn có hiệu lực ngay. Token không lookup, chỉ kiểm tra chữ ký, nhưng không thu hồi được nên chặn phải chờ token hết hạn (Chi phí và ước lượng — bảng).
+3. Người dùng tiếp tục dùng token đến 10:15. Token ngắn hơn, như 1 phút kèm refresh, rút xuống khoảng một phút nhưng thêm refresh lookup mỗi phút; session trong kho dùng chung có hiệu lực ngay (Chi phí và ước lượng — bảng).
+4. Hash chậm khiến đoán mật khẩu tốn kém cho kẻ tấn công nhưng chi phí nhỏ cho đăng nhập thật. Ở 50 lượt mỗi giây, hash 100 ms giữ 50 × 0.1 = 5 CPU core bận (Chi phí và ước lượng; Lỗi thường gặp).
+5. 5 lần mỗi 15 phút là 5 × 96 = 480 lần mỗi ngày mỗi tài khoản. Thử vài mật khẩu phổ biến trên rất nhiều tài khoản vẫn hiệu quả, nên ví dụ thêm giới hạn theo địa chỉ mạng và tổng số lượt kiểm tra mật khẩu (Chi phí và ước lượng; Ví dụ hoàn chỉnh, các bước 4–5).
+6. Secret trong code hoặc file config có thể lộ cùng code; một database user toàn quyền biến mọi lỗ hổng thành truy cập toàn bộ. Bài học giữ mật khẩu database trong secret store chỉ service cần mới đọc được, và áp dụng least privilege (Lỗi thường gặp; Ví dụ hoàn chỉnh, bước 6).

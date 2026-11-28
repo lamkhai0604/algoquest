@@ -117,3 +117,25 @@ The sliding counter keeps only two numbers per client: this minute's count and l
 8. **Summary.** F1 by the token bucket; F2 by 429 with Retry-After; N1 at half a node's capacity; N2 by one 1 ms call; N3 by the global, atomic count; store outages handled by failing open to per-node limits.
 
 **Answer:** A token bucket per key (room for 20, 100 per minute) kept in a shared in-memory store, updated by one atomic script per request: 50,000 calls per second, about 100 MB, 1 ms each. The global count holds however requests are spread. If the store is down, the API fails open to per-node limits of 5 per minute per key, because a short outage should not refuse every client.
+
+## Check Your Understanding
+
+Close the lesson and explain each question below in your own words, aloud or in a few lines. Try first, then compare with the reference points. If a point is missing, go back to the section it names and try again. This is practice for you: nothing here is scored or stored.
+
+1. A fixed window allows 100 requests per minute. How can a client get 200 requests through in about a second?
+2. How does a token bucket with room for 20 and a refill of 100 per minute behave for a client that has been quiet? What is the most it gets in any minute?
+3. Two servers read a count of 99 at the same moment and both allow a request. What happened, and how does the example prevent it?
+4. Compare a per-node limit with a global limit in a shared store. What does each cost and what happens when the store is down?
+5. What does the store load come to at 50,000 requests per second, and how much memory do 1 million keys need?
+6. What should a refused request get back, and why must the limiter decide in advance what to do when the store does not answer?
+
+### Reference points
+
+Compare after you have tried. Your wording can differ; the reasoning should match.
+
+1. A client can send 100 at 0:59.9 and 100 more at 1:00.0, because the window resets: 200 requests within about a second, twice the limit (Complexity; Common mistakes).
+2. It can send 20 at once, then about 1.67 per second. Over any minute it gets at most 20 + 100 = 120 (Complexity).
+3. A read, then a write, in two steps lets both servers see room and both write 100, so 101 got through, and nothing reports an error. The example uses one script in the store that refills, takes a token and saves the result as one atomic step (Complexity; Worked example, step 6).
+4. A per-node limit (limit ÷ servers each) never passes the limit and costs nothing extra, but a client stuck to one server can use only its share. A global limit in a shared store costs one store call, about 1 ms, and when the store is down the limiter must fail open, fail closed or fall back to per-node limits (Complexity table).
+5. One check per request means 50,000 store operations per second, half of what a node handling about 100,000 per second can take, plus a replica for failover. At about 100 bytes per key, 1 million keys take about 100 MB (Complexity; Worked example, step 2).
+6. A 429 response with `Retry-After`, the seconds until the next token (Worked example, step 3). If the store times out and the code simply throws an error, the limiter has failed closed by accident and may take the API down; the example treats a store that has not answered in 5 ms as unreachable and fails open to per-node limits (Common mistakes; Worked example, steps 7–8).
