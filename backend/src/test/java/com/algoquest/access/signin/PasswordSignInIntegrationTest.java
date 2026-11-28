@@ -64,8 +64,17 @@ class PasswordSignInIntegrationTest {
   }
 
   private ResultActions signIn(String email, String password) throws Exception {
+    return signInFrom("127.0.0.1", email, password);
+  }
+
+  private ResultActions signInFrom(String address, String email, String password) throws Exception {
     return mvc.perform(
         post("/api/v1/auth/password")
+            .with(
+                request -> {
+                  request.setRemoteAddr(address);
+                  return request;
+                })
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
   }
@@ -129,6 +138,42 @@ class PasswordSignInIntegrationTest {
 
     clock.advance(PasswordSignInController.WINDOW.plus(Duration.ofSeconds(1)));
     signIn("owner@example.com", "test-only-password-123").andExpect(status().isOk());
+  }
+
+  @Test
+  void lockingOneAccountLeavesTheOtherAccountSignedInOk() throws Exception {
+    for (int i = 0; i < PasswordSignInController.MAX_FAILURES; i++) {
+      signInFrom("10.0.0." + i, "owner@example.com", "wrong-password-" + i)
+          .andExpect(status().isUnauthorized());
+    }
+    signInFrom("10.1.1.1", "owner@example.com", "test-only-password-123")
+        .andExpect(status().isTooManyRequests());
+    signInFrom("10.1.1.1", "guest@algoquest.app", "guest-only-password-456")
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  void oneAddressTryingManyUnknownEmailsIsBlocked() throws Exception {
+    for (int i = 0; i < PasswordSignInController.MAX_FAILURES_PER_ADDRESS; i++) {
+      signInFrom("10.2.2.2", "nobody" + i + "@example.com", "wrong-password-0000")
+          .andExpect(status().isUnauthorized());
+    }
+    signInFrom("10.2.2.2", "guest@algoquest.app", "guest-only-password-456")
+        .andExpect(status().isTooManyRequests());
+    signInFrom("10.3.3.3", "guest@algoquest.app", "guest-only-password-456")
+        .andExpect(status().isOk());
+  }
+
+  @Test
+  void aSuccessfulSignInKeepsOtherAccountsLockedOut() throws Exception {
+    for (int i = 0; i < PasswordSignInController.MAX_FAILURES; i++) {
+      signInFrom("10.0.0." + i, "guest@algoquest.app", "wrong-password-" + i)
+          .andExpect(status().isUnauthorized());
+    }
+    signInFrom("10.4.4.4", "owner@example.com", "test-only-password-123")
+        .andExpect(status().isOk());
+    signInFrom("10.4.4.4", "guest@algoquest.app", "guest-only-password-456")
+        .andExpect(status().isTooManyRequests());
   }
 
   private String bearer(String email, String password) throws Exception {
