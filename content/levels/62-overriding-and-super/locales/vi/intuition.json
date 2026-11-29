@@ -1,0 +1,11 @@
+{
+  "question": "Method subclass định ghi đè `int attack()` nhưng viết `int Attack()`. Không `@Override` thì sao?",
+  "options": [
+    "Vẫn ghi đè gốc",
+    "Biên dịch thành method riêng, `attack()` gốc vẫn chạy",
+    "Không biên dịch",
+    "Sập lúc chạy"
+  ],
+  "answer": 1,
+  "explanation": "Java phân biệt hoa thường, `Attack()` là method khác. Không `@Override` thì không có yêu cầu kiểm tra; có `@Override` sẽ báo lỗi."
+}

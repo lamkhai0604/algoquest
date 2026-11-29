@@ -1,0 +1,11 @@
+{
+  "question": "Cặp nào qua IS-A, inheritance phù hợp?",
+  "options": [
+    "`Car` và `Wheel`",
+    "`Warrior` và `GameCharacter`",
+    "`BankAccount` và `Customer`",
+    "`Sword` và `GameCharacter`"
+  ],
+  "answer": 1,
+  "explanation": "Chiến binh là nhân vật. Xe có bánh, tài khoản có khách, nhân vật có kiếm: quan hệ có-một, dùng composition."
+}

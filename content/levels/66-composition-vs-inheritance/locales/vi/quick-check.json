@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Vì sao `GameCharacter` đổi đòn bằng `equip(new Bow())`?",
+    "options": [
+      "`equip` tạo subclass",
+      "Field `weapon` được thay, `attack()` chuyển tới object mới",
+      "Java sao vũ khí cũ",
+      "`attack()` static"
+    ],
+    "answer": 1,
+    "explanation": "Hành vi từ object được giữ, thay object là đổi hành vi."
+  },
+  {
+    "question": "Rủi ro chính khi `weapon` là `null`, `attack()` chạy?",
+    "options": [
+      "Trả 0",
+      "`NullPointerException`",
+      "Lỗi biên dịch",
+      "Tự tạo vũ khí"
+    ],
+    "answer": 1,
+    "explanation": "Không object để gọi `damage()`. Class thật ngăn bằng kiểm tra trong `equip` và constructor."
+  },
+  {
+    "question": "3 loại nhân vật, 4 vũ khí, composition với interface `Weapon` cần mấy class?",
+    "options": ["12", "7", "4", "3"],
+    "answer": 1,
+    "explanation": "3 class nhân vật cộng 4 vũ khí là 7. Kế thừa cần mỗi tổ hợp một class, 12."
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "title": "Gốc abstract",
+    "body": "`abstract class GameCharacter` giữ field chung `name`, abstract method `attack()` không thân, method hoàn chỉnh `report()` dùng nó.",
+    "code": "abstract class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    abstract int attack();\n\n    String report() {\n        return name + \" hits for \" + attack();\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Mage extends GameCharacter {\n    Mage(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 15;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter[] party = { new Warrior(\"Bron\"), new Mage(\"Ilyra\") };\n        for (GameCharacter c : party) {\n            System.out.println(c.report());\n        }\n    }\n}",
+    "lines": [1, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "abstract method",
+          "value": "attack()"
+        },
+        {
+          "name": "finished method",
+          "value": "report()"
+        },
+        {
+          "name": "shared field",
+          "value": "name"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Subclass cụ thể",
+    "body": "`Warrior extends GameCharacter` ghi đè `attack()` có thân trả 12. Giờ tạo bằng `new` được.",
+    "lines": [15, 22],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Warrior.attack()",
+          "value": "12"
+        },
+        {
+          "name": "can instantiate",
+          "value": "có"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Subclass khác",
+    "body": "`Mage` cung cấp `attack()` trả 15. Cả hai dùng lại `name`, `report()`.",
+    "lines": [26, 33],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Mage.attack()",
+          "value": "15"
+        },
+        {
+          "name": "reuses",
+          "value": "name, report()"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán template method",
+    "body": "Mảng giữ chiến binh, pháp sư qua `GameCharacter`. `report()` viết một lần ở gốc. Dự đoán dòng hai.",
+    "lines": [39, 41],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "Bron hits for 12"
+        },
+        {
+          "name": "line 2",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Vòng in gì cho pháp sư?",
+        "options": [
+          "Ilyra hits for 12",
+          "Ilyra hits for 15",
+          "Ilyra hits for 0",
+          "Không biên dịch vì `report()` gọi abstract method"
+        ],
+        "answer": 1,
+        "explanation": "`report()` gọi `attack()`, chọn `Mage.attack()`: 15. Gọi abstract method từ method hoàn chỉnh hợp lệ; object cụ thể luôn có thân method đó.",
+        "hides": ["line 2"]
+      }
+    }
+  },
+  {
+    "title": "Điều trình biên dịch buộc",
+    "body": "`new GameCharacter(\"X\")` không biên dịch vì abstract. Concrete subclass không có `attack()` cũng vậy. Hai lỗi phát hiện trước chạy.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "new GameCharacter(...)",
+          "value": "lỗi biên dịch"
+        },
+        {
+          "name": "missing attack()",
+          "value": "lỗi biên dịch"
+        },
+        {
+          "name": "found at",
+          "value": "lúc biên dịch"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Viết `new GameCharacter(\"X\")` cho abstract class thì sao?",
+    "options": [
+      "Biên dịch, tạo nhân vật thường",
+      "Lỗi biên dịch",
+      "Chạy, tấn công 0",
+      "Lỗi lúc chạy"
+    ],
+    "answer": 1,
+    "explanation": "Abstract class không tạo instance. Trình biên dịch báo trước khi chạy."
+  },
+  {
+    "question": "Concrete subclass kế thừa `abstract int attack();`, không ghi đè. Kết quả?",
+    "options": [
+      "Biên dịch, `attack()` trả 0",
+      "Lỗi biên dịch trừ khi subclass cũng abstract",
+      "Lỗi lúc gọi `attack()`",
+      "Method bị xóa"
+    ],
+    "answer": 1,
+    "explanation": "Concrete class phải có thân mọi abstract method kế thừa, nếu không cũng khai báo `abstract`."
+  },
+  {
+    "question": "Trong mẫu, `report()` được gọi là gì?",
+    "options": [
+      "Method overloading",
+      "Template method: code hoàn chỉnh gọi bước abstract",
+      "Static method",
+      "Constructor"
+    ],
+    "answer": 1,
+    "explanation": "Gốc cố định thứ tự, để subclass cung cấp `attack()`: ý tưởng template method."
+  }
+]

@@ -1,0 +1,118 @@
+[
+  {
+    "title": "Hợp đồng vũ khí",
+    "body": "`Weapon` cam kết `damage()`. `Sword` trả 10, `Bow` trả 7. Mỗi vũ khí là class nhỏ.",
+    "code": "interface Weapon {\n    int damage();\n}\n\nclass Sword implements Weapon {\n    public int damage() {\n        return 10;\n    }\n}\n\nclass Bow implements Weapon {\n    public int damage() {\n        return 7;\n    }\n}\n\nclass GameCharacter {\n    String name;\n    Weapon weapon;\n\n    GameCharacter(String name, Weapon weapon) {\n        this.name = name;\n        this.weapon = weapon;\n    }\n\n    int attack() {\n        return weapon.damage();\n    }\n\n    void equip(Weapon weapon) {\n        this.weapon = weapon;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter hero = new GameCharacter(\"Bron\", new Sword());\n        System.out.println(hero.attack());\n        hero.equip(new Bow());\n        System.out.println(hero.attack());\n    }\n}",
+    "lines": [1, 13],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Sword.damage()",
+          "value": "10"
+        },
+        {
+          "name": "Bow.damage()",
+          "value": "7"
+        },
+        {
+          "name": "contract",
+          "value": "Weapon"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Nhân vật giữ vũ khí",
+    "body": "`GameCharacter` có field `Weapon weapon`. `attack()` chuyển yêu cầu: `weapon.damage()`. Nhân vật không biết loại vũ khí.",
+    "lines": [17, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "field",
+          "value": "weapon (Weapon)"
+        },
+        {
+          "name": "attack()",
+          "value": "chuyển tới weapon"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Bắt đầu với kiếm",
+    "body": "`new GameCharacter(\"Bron\", new Sword())` tạo nhân vật có kiếm. `attack()` trả 10.",
+    "lines": [37, 38],
+    "visual": {
+      "cells": ["Bron", "Sword"],
+      "vars": [
+        {
+          "name": "hero.weapon",
+          "value": "Sword"
+        },
+        {
+          "name": "hero.attack()",
+          "value": "10"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["hero"],
+      "columnLabels": ["name", "weapon"]
+    }
+  },
+  {
+    "title": "Dự đoán sau equip",
+    "body": "`equip(new Bow())` thay field. Dự đoán đòn thứ hai.",
+    "lines": [39, 40],
+    "visual": {
+      "cells": ["Bron", "Bow"],
+      "vars": [
+        {
+          "name": "hero.weapon",
+          "value": "Bow"
+        },
+        {
+          "name": "hero.attack()",
+          "value": "?"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["hero"],
+      "columnLabels": ["name", "weapon"],
+      "predict": {
+        "question": "`hero.attack()` trả gì sau `hero.equip(new Bow())`?",
+        "options": [
+          "10, vì tạo nhân vật có kiếm",
+          "7, vì field giờ giữ cung",
+          "17, vì cộng sát thương",
+          "0, vì `equip` gỡ vũ khí"
+        ],
+        "answer": 1,
+        "explanation": "`equip` gán field, kiếm cũ không dùng, `attack()` chuyển tới cung: 7. Không cộng hai giá trị.",
+        "hides": ["hero.attack()"]
+      }
+    }
+  },
+  {
+    "title": "So thiết kế",
+    "body": "Kế thừa: 3 nhân vật, 4 vũ khí cần 12 class, không đổi vũ khí lúc chạy. Composition: 3 + 4 = 7 class, vũ khí là field thay được.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "inheritance",
+          "value": "3 × 4 = 12 class"
+        },
+        {
+          "name": "composition",
+          "value": "3 + 4 = 7 class"
+        },
+        {
+          "name": "weapon swap at run time",
+          "value": "chỉ với composition"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao vòng `GameCharacter[]` gọi `attack()` không cần biết subclass?",
+    "options": [
+      "Mọi subclass chung tên method, object chạy bản riêng",
+      "Vòng đổi mọi object thành lớp gốc",
+      "`attack()` là static",
+      "Mảng sao object"
+    ],
+    "answer": 0,
+    "explanation": "Mọi phần tử là `GameCharacter`, lời gọi biên dịch; lúc chạy class thực tế chọn bản. Không chuyển đổi, `attack()` không static."
+  },
+  {
+    "question": "Tại `(Archer) party[0]` khi `party[0]` là `Warrior` thì sao?",
+    "options": [
+      "Trả `null`",
+      "Biên dịch, nhưng chạy ném `ClassCastException`",
+      "Không biên dịch",
+      "Biến chiến binh thành cung thủ"
+    ],
+    "answer": 1,
+    "explanation": "Ép kiểu kiểm tra lúc chạy theo class thực tế. Trình biên dịch chấp nhận vì `Archer` là subclass `GameCharacter`."
+  },
+  {
+    "question": "Cách an toàn nhất gọi `aimedShot()` trên biến `GameCharacter` tên `c`?",
+    "options": [
+      "`c.aimedShot()`",
+      "`if (c instanceof Archer) { ((Archer) c).aimedShot(); }`",
+      "`(Archer) c.aimedShot()`",
+      "`c.attack().aimedShot()`"
+    ],
+    "answer": 1,
+    "explanation": "Kiểm tra class thực tế rồi ép. Lựa chọn đầu không biên dịch; thứ ba ép kết quả lời gọi, không phải biến."
+  }
+]

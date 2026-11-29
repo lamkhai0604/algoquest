@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Hai hợp đồng nhỏ",
+    "body": "`Healer` cam kết method `heal`. `Flyer` cam kết `altitude`. Không cái nào có thân hoặc field.",
+    "code": "interface Healer {\n    int heal(GameCharacter target);\n}\n\ninterface Flyer {\n    String altitude();\n}\n\nabstract class GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n}\n\nclass Cleric extends GameCharacter implements Healer {\n    Cleric(String name) {\n        super(name, 80);\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.health = target.health + 25;\n        return target.health;\n    }\n}\n\nclass Griffin extends GameCharacter implements Flyer, Healer {\n    Griffin(String name) {\n        super(name, 100);\n    }\n\n    @Override\n    public String altitude() {\n        return \"high\";\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.health = target.health + 5;\n        return target.health;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Cleric cleric = new Cleric(\"Mira\");\n        Griffin griffin = new Griffin(\"Aero\");\n        Healer[] healers = { cleric, griffin };\n        GameCharacter hurt = new Cleric(\"Tom\");\n        hurt.health = 10;\n        for (Healer h : healers) {\n            System.out.println(h.heal(hurt));\n        }\n        Flyer f = griffin;\n        System.out.println(f.altitude());\n    }\n}",
+    "lines": [1, 6],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Healer",
+          "value": "heal(target)"
+        },
+        {
+          "name": "Flyer",
+          "value": "altitude()"
+        },
+        {
+          "name": "fields",
+          "value": "không có"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Triển khai interface",
+    "body": "`Cleric extends GameCharacter implements Healer`. Cung cấp `heal` có thân `public`, thêm 25 máu đích, trả máu mới.",
+    "lines": [19, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Cleric.heal",
+          "value": "thêm 25"
+        },
+        {
+          "name": "modifier",
+          "value": "public"
+        },
+        {
+          "name": "also extends",
+          "value": "GameCharacter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Triển khai hai interface",
+    "body": "`Griffin` implements `Flyer`, `Healer`. Hồi chỉ thêm 5. Một class, hai vai trò.",
+    "lines": [31, 44],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Griffin roles",
+          "value": "Flyer, Healer"
+        },
+        {
+          "name": "Griffin.heal",
+          "value": "thêm 5"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Duyệt kiểu interface",
+    "body": "`Healer[] healers` giữ giáo sĩ, sư tử đầu chim. Đích `hurt` có 10 máu. Dự đoán giá trị in thứ hai.",
+    "lines": [52, 56],
+    "visual": {
+      "cells": ["10", "35", "40"],
+      "vars": [
+        {
+          "name": "after cleric",
+          "value": "35"
+        },
+        {
+          "name": "after griffin",
+          "value": "?"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["start", "after cleric", "after griffin"],
+      "columnLabels": ["hurt.health"],
+      "predict": {
+        "question": "Sau sư tử đầu chim hồi máu, vòng in gì?",
+        "options": ["15", "35", "40", "30"],
+        "answer": 2,
+        "explanation": "Giáo sĩ tăng từ 10 lên 35. Sư tử đầu chim thêm 5, thành 40. Không bắt đầu lại từ 10, 35 là dòng trước.",
+        "hides": ["after griffin"]
+      }
+    }
+  },
+  {
+    "title": "Dùng vai trò kia",
+    "body": "`Flyer f = griffin;` chỉ dùng hợp đồng `Flyer`. `f.altitude()` trả `high`. Cùng object là `Healer` ở chỗ này, `Flyer` ở chỗ khác.",
+    "lines": [58, 59],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "f.altitude()",
+          "value": "high"
+        },
+        {
+          "name": "static type of f",
+          "value": "Flyer"
+        }
+      ]
+    }
+  }
+]

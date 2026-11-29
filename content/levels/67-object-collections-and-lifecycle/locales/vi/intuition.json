@@ -1,0 +1,11 @@
+{
+  "question": "For-each trên `party` gọi `party.remove(c)` khi `c` chết. Có thể xảy ra gì?",
+  "options": [
+    "Chạy, cách khuyến nghị",
+    "`ConcurrentModificationException` vì danh sách đổi khi vòng đang đọc",
+    "Lỗi biên dịch",
+    "Xóa âm thầm, vòng tiếp tục đúng"
+  ],
+  "answer": 1,
+  "explanation": "For-each không cho đổi danh sách khi duyệt. Duyệt lùi bằng chỉ số hoặc xóa sau vòng an toàn."
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "title": "Danh sách nhân vật",
+    "body": "`List<GameCharacter> party = new ArrayList<>();` tạo danh sách rỗng. `add` thêm reference cuối. Thêm ba lần có Bron, Sera, Ilyra, `size()` là 3.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    boolean isAlive() {\n        return health > 0;\n    }\n\n    void takeDamage(int amount) {\n        health = Math.max(0, health - amount);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<GameCharacter> party = new ArrayList<>();\n        party.add(new GameCharacter(\"Bron\", 30));\n        party.add(new GameCharacter(\"Sera\", 15));\n        party.add(new GameCharacter(\"Ilyra\", 40));\n        System.out.println(party.size());\n        for (GameCharacter c : party) {\n            c.takeDamage(20);\n        }\n        for (int i = party.size() - 1; i >= 0; i--) {\n            if (!party.get(i).isAlive()) {\n                party.remove(i);\n            }\n        }\n        System.out.println(party.size());\n        for (GameCharacter c : party) {\n            System.out.println(c.name + \" \" + c.health);\n        }\n    }\n}",
+    "lines": [24, 28],
+    "visual": {
+      "cells": ["Bron 30", "Sera 15", "Ilyra 40"],
+      "vars": [
+        {
+          "name": "size",
+          "value": "3"
+        },
+        {
+          "name": "element type",
+          "value": "GameCharacter"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["index 0", "index 1", "index 2"],
+      "columnLabels": ["character"]
+    }
+  },
+  {
+    "title": "Mỗi người nhận 20 sát thương",
+    "body": "For-each thăm theo thứ tự, gọi `takeDamage(20)`. Sera còn 0 vì `Math.max(0, ...)` ngăn âm.",
+    "lines": [29, 30],
+    "visual": {
+      "cells": ["Bron 10", "Sera 0", "Ilyra 20"],
+      "vars": [
+        {
+          "name": "Bron",
+          "value": "10"
+        },
+        {
+          "name": "Sera",
+          "value": "0"
+        },
+        {
+          "name": "Ilyra",
+          "value": "20"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["index 0", "index 1", "index 2"],
+      "columnLabels": ["character"]
+    }
+  },
+  {
+    "title": "Xóa người chết, đi lùi",
+    "body": "Bắt đầu chỉ số cuối. Chỉ số 2 sống, 1 chết nên `remove(1)`, 0 sống. Đi lùi không dịch phần tử chưa kiểm tra. Dự đoán kích thước.",
+    "lines": [32, 37],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "removed index",
+          "value": "1"
+        },
+        {
+          "name": "size after",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Sau vòng xóa, `party.size()` in gì?",
+        "options": [
+          "3, vì remove không đổi danh sách",
+          "2, vì xóa nhân vật chết",
+          "1, vì xóa hai nhân vật",
+          "0, vì kết thúc vòng"
+        ],
+        "answer": 1,
+        "explanation": "Chỉ Sera chết, xóa một phần tử: 3 − 1 = 2. `remove` thu nhỏ, Bron, Ilyra sống.",
+        "hides": ["size after"]
+      }
+    }
+  },
+  {
+    "title": "Đọc phần còn lại",
+    "body": "Còn Bron 10, Ilyra 20. Object Sera không còn trong danh sách; không gì khác tham chiếu thì Java giải phóng sau.",
+    "lines": [29, 39],
+    "visual": {
+      "cells": ["Bron 10", "Ilyra 20"],
+      "vars": [
+        {
+          "name": "remaining",
+          "value": "Bron, Ilyra"
+        },
+        {
+          "name": "Sera",
+          "value": "không còn truy cập được"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["index 0", "index 1"],
+      "columnLabels": ["character"],
+      "reads": [0, 1]
+    }
+  },
+  {
+    "title": "Milestone: mô phỏng",
+    "body": "Kết hợp Module 2: abstract class có state private, subclass, interface (`Healer`), `attack()` đa hình, hai danh sách. Mỗi vòng anh hùng sống đánh quái sống đầu, quái đánh anh hùng sống đầu, giáo sĩ hồi máu. In `Heroes win` sau bốn vòng.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\ninterface Healer {\n    int heal(GameCharacter target);\n}\n\nabstract class GameCharacter {\n    private final String name;\n    private int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    int getHealth() {\n        return health;\n    }\n\n    boolean isAlive() {\n        return health > 0;\n    }\n\n    void takeDamage(int amount) {\n        health = Math.max(0, health - amount);\n    }\n\n    void restore(int amount) {\n        if (isAlive()) {\n            health = health + amount;\n        }\n    }\n\n    abstract int attack();\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name, 100);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Mage extends GameCharacter {\n    Mage(String name) {\n        super(name, 60);\n    }\n\n    @Override\n    int attack() {\n        return 18;\n    }\n}\n\nclass Cleric extends GameCharacter implements Healer {\n    Cleric(String name) {\n        super(name, 70);\n    }\n\n    @Override\n    int attack() {\n        return 6;\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.restore(20);\n        return target.getHealth();\n    }\n}\n\nclass Monster extends GameCharacter {\n    private final int power;\n\n    Monster(String name, int health, int power) {\n        super(name, health);\n        this.power = power;\n    }\n\n    @Override\n    int attack() {\n        return power;\n    }\n}\n\npublic class Main {\n    static GameCharacter firstAlive(List<GameCharacter> side) {\n        for (GameCharacter c : side) {\n            if (c.isAlive()) {\n                return c;\n            }\n        }\n        return null;\n    }\n\n    static int countAlive(List<GameCharacter> side) {\n        int count = 0;\n        for (GameCharacter c : side) {\n            if (c.isAlive()) {\n                count = count + 1;\n            }\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        List<GameCharacter> heroes = new ArrayList<>();\n        heroes.add(new Warrior(\"Bron\"));\n        heroes.add(new Mage(\"Ilyra\"));\n        Cleric cleric = new Cleric(\"Mira\");\n        heroes.add(cleric);\n        List<GameCharacter> monsters = new ArrayList<>();\n        monsters.add(new Monster(\"Goblin\", 40, 9));\n        monsters.add(new Monster(\"Ogre\", 90, 20));\n\n        int round = 1;\n        while (firstAlive(heroes) != null && firstAlive(monsters) != null) {\n            for (GameCharacter hero : heroes) {\n                GameCharacter target = firstAlive(monsters);\n                if (hero.isAlive() && target != null) {\n                    target.takeDamage(hero.attack());\n                }\n            }\n            for (GameCharacter monster : monsters) {\n                GameCharacter target = firstAlive(heroes);\n                if (monster.isAlive() && target != null) {\n                    target.takeDamage(monster.attack());\n                }\n            }\n            if (cleric.isAlive() && firstAlive(heroes) != null) {\n                cleric.heal(firstAlive(heroes));\n            }\n            System.out.println(\"Round \" + round + \": \" + countAlive(heroes) + \" heroes, \"\n                + countAlive(monsters) + \" monsters\");\n            round = round + 1;\n        }\n        System.out.println(firstAlive(heroes) == null ? \"Monsters win\" : \"Heroes win\");\n    }\n}",
+    "lines": [125, 144],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rounds",
+          "value": "4"
+        },
+        {
+          "name": "winner",
+          "value": "Heroes"
+        },
+        {
+          "name": "kind of program",
+          "value": "mô phỏng Java thông thường"
+        }
+      ]
+    }
+  }
+]

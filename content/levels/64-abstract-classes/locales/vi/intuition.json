@@ -1,0 +1,11 @@
+{
+  "question": "Mô tả nào phù hợp dùng abstract class?",
+  "options": [
+    "Gốc có field chung, code hoàn chỉnh, một bước khác theo subclass",
+    "Gốc thường được dùng riêng bằng `new`",
+    "Class chỉ có static method",
+    "Class mọi class khác phải extends"
+  ],
+  "answer": 0,
+  "explanation": "Phù hợp ý tưởng có state chung, vài bước mở. Dùng độc lập nên là concrete, class chỉ static không cần kế thừa."
+}

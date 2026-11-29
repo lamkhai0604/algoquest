@@ -1,0 +1,11 @@
+{
+  "question": "Biến `GameCharacter` giữ `Archer`. Gọi `c.attack()` thì `attack()` nào chạy?",
+  "options": [
+    "Gốc vì biến `GameCharacter`",
+    "Bản `Archer` vì Java chọn theo class thực tế",
+    "Không bản nào, trình biên dịch ngăn",
+    "Cả hai lần lượt"
+  ],
+  "answer": 1,
+  "explanation": "Dynamic dispatch chọn bản ghi đè theo object thật lúc chạy. Kiểu biến chỉ quyết định code được viết."
+}
