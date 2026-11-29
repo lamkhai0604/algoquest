@@ -6,10 +6,10 @@
     "explanation": "0.8 × 3 = 2.4 Mbps, so the 2.5 Mbps rendition is just too high (it needs 3.125 Mbps) and 1 Mbps is the highest that fits. The margin keeps the buffer from draining when the speed varies."
   },
   {
-    "question": "50,000 viewers at peak receive 3 Mbps on average, the CDN answers 90% of requests, and an origin server sends 3 Gbps with the busiest at 1.2 times the average. How many origin servers survive the loss of one?",
+    "question": "50,000 viewers at peak receive 3 Mbps on average, the CDN serves 90% of the bytes, and an origin server sends 3 Gbps with the busiest at 1.2 times the average. How many origin servers survive the loss of one?",
     "options": ["5", "6", "7", "8"],
     "answer": 2,
-    "explanation": "50,000 × 3 Mbps = 150 Gbps; 10% = 15 Gbps reach the origin. 1.2 × 15 ÷ (n − 1) ≤ 3 gives n − 1 ≥ 6, so 7 servers. Six would carry the load but not survive a loss."
+    "explanation": "50,000 × 3 Mbps = 150 Gbps; 10% of the bytes = 15 Gbps reach the origin. 1.2 × 15 ÷ (n − 1) ≤ 3 gives n − 1 ≥ 6, so 7 servers. Six would carry the load but not survive a loss."
   },
   {
     "question": "Why must every segment of every rendition start with a keyframe and be cut at the same time boundaries?",

@@ -193,7 +193,7 @@
   },
   {
     "title": "Cần bao nhiêu memory?",
-    "body": "Index giữ **8 triệu** query được tìm ít nhất 3 lần trong 30 ngày gần nhất. Chúng chung prefix: trie có **60 triệu node**, mỗi node **40 bytes** (8 tham chiếu ứng viên và liên kết con). Khi chuyển, server giữ snapshot cũ lẫn mới, cần chỗ cho hai bản; server có 8 GB cho index.",
+    "body": "Index giữ **8 triệu** query có điểm ít nhất 3, trong đó điểm là số lần tìm trong 24 giờ gần nhất. Chúng chung prefix: trie có **60 triệu node**, mỗi node **40 bytes** (8 tham chiếu ứng viên và liên kết con). Khi chuyển, server giữ snapshot cũ lẫn mới, cần chỗ cho hai bản; server có 8 GB cho index.",
     "visual": {
       "cells": [],
       "arch": {
