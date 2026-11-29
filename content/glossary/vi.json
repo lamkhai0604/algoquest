@@ -1477,6 +1477,46 @@
           "firstLevel": 46
         },
         {
+          "term": "sequence number",
+          "vi": "số thứ tự của tin nhắn trong cuộc trò chuyện",
+          "firstLevel": 47
+        },
+        {
+          "term": "client message ID",
+          "vi": "mã tin nhắn do ứng dụng tạo",
+          "firstLevel": 47
+        },
+        {
+          "term": "connection gateway",
+          "vi": "máy chủ giữ các kết nối mở với điện thoại",
+          "firstLevel": 47
+        },
+        {
+          "term": "presence store",
+          "vi": "nơi lưu người dùng đang nối vào máy chủ nào",
+          "firstLevel": 47
+        },
+        {
+          "term": "catch-up",
+          "vi": "tải phần tin nhắn còn thiếu sau khi nối lại",
+          "firstLevel": 47
+        },
+        {
+          "term": "read marker",
+          "vi": "mốc cho biết đã đọc đến tin nhắn nào",
+          "firstLevel": 47
+        },
+        {
+          "term": "read receipt",
+          "vi": "báo đã đọc",
+          "firstLevel": 47
+        },
+        {
+          "term": "reconnect storm",
+          "vi": "nhiều thiết bị cùng nối lại một lúc",
+          "firstLevel": 47
+        },
+        {
           "term": "design scope",
           "vi": "phạm vi thiết kế",
           "firstLevel": 42

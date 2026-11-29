@@ -1,0 +1,11 @@
+{
+  "question": "Four friends write in one shared trip logbook, and a clerk numbers every line as it is written. One friend was away for a week. What is the quickest way for her to catch up?",
+  "options": [
+    "Ask the clerk for every line after the last number she saw",
+    "Read the whole logbook from the first line",
+    "Ask each friend what they wrote",
+    "Ask for every line written since her watch said 9:00 last Monday"
+  ],
+  "answer": 0,
+  "explanation": "The numbers belong to the logbook, so \"after line 41\" means the same to everyone. Her watch can be wrong and the other friends' watches differ, so asking by time can miss lines, and reading everything wastes the work she already did. A chat app asks for the messages after its last sequence number."
+}
