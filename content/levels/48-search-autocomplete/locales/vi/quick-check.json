@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Người dùng gõ \"h\", database cửa hàng phải trả 5 query tốt nhất bắt đầu bằng nó hàng triệu lần mỗi ngày. Thiết kế nào trả trong vài mili giây?",
+    "options": [
+      "Trie trong memory giữ ứng viên tốt nhất ở mỗi node",
+      "Database query với LIKE 'h%' trên mỗi phím gõ",
+      "Đọc mọi query đã lưu rồi sắp theo số đếm",
+      "Yêu cầu gõ ba chữ rồi quét"
+    ],
+    "answer": 0,
+    "explanation": "Ứng viên xếp một lần khi dựng snapshot; lookup đi một node mỗi ký tự rồi đọc danh sách đã lưu. Quét hoặc LIKE query chạm hàng triệu dòng với prefix ngắn trên mỗi phím gõ."
+  },
+  {
+    "question": "15,000 request mỗi giây đến server, mỗi server chịu 5,000, máy bận nhất nhận 1.2 lần trung bình. Cần bao nhiêu server để chịu mất một?",
+    "options": ["3", "4", "5", "6"],
+    "answer": 2,
+    "explanation": "Với 4, mất một còn 3, bận nhất nhận 1.2 × 15,000 ÷ 3 = 6,000, vượt 5,000. Với 5 còn bốn, bận nhất nhận 1.2 × 15,000 ÷ 4 = 4,500, trong 5,000."
+  },
+  {
+    "question": "Index snapshot mới dựng mỗi 10 phút. Vì sao server cần memory cho hai snapshot?",
+    "options": [
+      "Trả từ bản cũ khi nạp bản mới, rồi chuyển một bước",
+      "Giữ một bản cho prefix lẻ, một cho prefix chẵn",
+      "Trie phải lưu hai lần để an toàn",
+      "So hai câu trả lời cho mọi request"
+    ],
+    "answer": 0,
+    "explanation": "Request tiếp tục đến khi sao chép, snapshot cũ được dùng đến khi bản mới đầy đủ và đã kiểm tra. Server chuyển một bước rồi giải phóng bản cũ hoặc giữ để chuyển lại."
+  }
+]
