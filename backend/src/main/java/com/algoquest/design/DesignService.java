@@ -54,8 +54,13 @@ public class DesignService {
     this.clock = clock;
   }
 
-  /** A prompt in a level's list, with this player's best total score, if any. */
-  public record PromptSummary(String id, String title, Integer bestScore) {}
+  /**
+   * A prompt in a level's list, with this player's best total score, if any. {@code passedFirstTry}
+   * is null until the player has answered; it tells whether the first graded answer met the pass
+   * standard, which is what counts toward the readiness of a mock track (T-756).
+   */
+  public record PromptSummary(
+      String id, String title, String form, Integer bestScore, Boolean passedFirstTry) {}
 
   /** What a player sees before answering: no criteria, no full-mark designs, no reference. */
   public record PromptView(
@@ -90,8 +95,12 @@ public class DesignService {
                 () -> new ApiException(HttpStatus.NOT_FOUND, "Not Found", "Level not found."));
     game.requireUnlocked(userId, level);
     Map<String, Integer> best = store.bestScores(userId);
+    Map<String, Boolean> firstTry = store.firstTryPasses(userId);
     return content.designs().stream()
-        .map(d -> new PromptSummary(d.id(), d.title(), best.get(d.id())))
+        .map(
+            d ->
+                new PromptSummary(
+                    d.id(), d.title(), d.formOrDefault(), best.get(d.id()), firstTry.get(d.id())))
         .toList();
   }
 

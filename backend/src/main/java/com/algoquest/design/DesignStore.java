@@ -100,6 +100,26 @@ public class DesignStore {
     return best;
   }
 
+  /**
+   * Whether the player's first graded answer to each prompt met the pass standard of the rubric
+   * (T-756): 70 of 100 points and at least half of the points in every category.
+   */
+  public Map<String, Boolean> firstTryPasses(UUID userId) {
+    Map<String, Boolean> passed = new HashMap<>();
+    jdbc.query(
+        "select distinct on (prompt_id) prompt_id, ("
+            + TOTAL
+            + " >= 70 and score_requirements * 2 >= 20 and score_estimation * 2 >= 15"
+            + " and score_design * 2 >= 25 and score_data * 2 >= 20"
+            + " and score_tradeoffs * 2 >= 20) as passed from design_attempt"
+            + " where user_id = ? order by prompt_id, created_at asc",
+        rs -> {
+          passed.put(rs.getString("prompt_id"), rs.getBoolean("passed"));
+        },
+        userId);
+    return passed;
+  }
+
   /** The newest answers from every player, for the Owner's review (newest first). */
   public List<StoredDesign> recent(int limit) {
     return jdbc.query(
