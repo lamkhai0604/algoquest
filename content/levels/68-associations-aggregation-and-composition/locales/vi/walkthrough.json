@@ -1,0 +1,128 @@
+[
+  {
+    "title": "Thành phần tồn tại độc lập",
+    "body": "`Player` là lớp thông thường. `Team` giữ danh sách cầu thủ nhưng không tự tạo họ: cầu thủ được đưa vào qua `add`. Đây là aggregation.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Player {\n    private final String name;\n\n    Player(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n}\n\nclass Team {\n    private final String name;\n    private final List<Player> players = new ArrayList<>();\n\n    Team(String name) {\n        this.name = name;\n    }\n\n    void add(Player player) {\n        players.add(player);\n    }\n\n    int size() {\n        return players.size();\n    }\n}\n\nclass OrderLine {\n    private final String item;\n    private final int quantity;\n    private final long unitCents;\n\n    OrderLine(String item, int quantity, long unitCents) {\n        this.item = item;\n        this.quantity = quantity;\n        this.unitCents = unitCents;\n    }\n\n    long totalCents() {\n        return quantity * unitCents;\n    }\n}\n\nclass Order {\n    private final List<OrderLine> lines = new ArrayList<>();\n\n    void addLine(String item, int quantity, long unitCents) {\n        lines.add(new OrderLine(item, quantity, unitCents));\n    }\n\n    long totalCents() {\n        long total = 0;\n        for (OrderLine line : lines) {\n            total = total + line.totalCents();\n        }\n        return total;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Player mai = new Player(\"Mai\");\n        Team reds = new Team(\"Reds\");\n        Team blues = new Team(\"Blues\");\n        reds.add(mai);\n        blues.add(mai);\n        reds = null;\n        System.out.println(blues.size() + \" \" + mai.getName());\n\n        Order order = new Order();\n        order.addLine(\"pen\", 3, 150);\n        order.addLine(\"book\", 1, 1200);\n        System.out.println(order.totalCents());\n    }\n}",
+    "lines": [16, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "relationship",
+          "value": "Team tập hợp Player"
+        },
+        {
+          "name": "players created by",
+          "value": "mã bên ngoài"
+        },
+        {
+          "name": "sharing",
+          "value": "được phép"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một cầu thủ, hai đội",
+    "body": "`mai` được thêm vào `reds` và `blues`. Hai danh sách giữ tham chiếu tới cùng đối tượng. Dự đoán `blues.size()` sau `reds = null`.",
+    "lines": [67, 73],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "reds",
+          "value": "đã bỏ"
+        },
+        {
+          "name": "blues.size()",
+          "value": "?"
+        },
+        {
+          "name": "mai",
+          "value": "vẫn tồn tại"
+        }
+      ],
+      "predict": {
+        "question": "Sau `reds = null`, chương trình in gì cho `blues.size()` và tên cầu thủ?",
+        "options": [
+          "`0 null`, vì cầu thủ bị xóa cùng đội",
+          "`1 Mai`, vì đội còn lại và cầu thủ không bị ảnh hưởng",
+          "`2 Mai`, vì cả hai đội vẫn có cô ấy",
+          "Ném ngoại lệ"
+        ],
+        "answer": 1,
+        "explanation": "Gán `reds` thành `null` chỉ bỏ tham chiếu tới đội đầu. `blues` vẫn có một cầu thủ, và `mai` vẫn được tham chiếu từ `blues`. Aggregation cho thành phần tồn tại lâu hơn một tổng thể.",
+        "hides": ["blues.size()"]
+      }
+    }
+  },
+  {
+    "title": "Thành phần do tổng thể tạo",
+    "body": "`Order.addLine` tự gọi `new OrderLine(...)` rồi lưu lại. Mã bên ngoài không bao giờ thấy các đối tượng dòng hàng. Đây là composition.",
+    "lines": [33, 33],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "OrderLine created by",
+          "value": "Order.addLine"
+        },
+        {
+          "name": "shared",
+          "value": "không"
+        },
+        {
+          "name": "relationship",
+          "value": "Order sở hữu OrderLine"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cộng tổng đơn hàng",
+    "body": "Thêm hai dòng: 3 bút giá 150 và 1 sách giá 1200. Đơn hàng cộng qua danh sách của chính nó.",
+    "lines": [75, 78],
+    "visual": {
+      "cells": ["pen", "450", "book", "1200"],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "450"
+        },
+        {
+          "name": "line 2",
+          "value": "1200"
+        },
+        {
+          "name": "order.totalCents()",
+          "value": "1650"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["line 1", "line 2"],
+      "columnLabels": ["item", "total cents"],
+      "reads": [1, 3]
+    }
+  },
+  {
+    "title": "Chọn theo vòng đời",
+    "body": "Hỏi: “Nếu tổng thể mất đi, thành phần có nên mất theo không?” Đội và cầu thủ: không, nên là aggregation. Đơn hàng và dòng hàng: có, nên là composition. Thành viên và sách mượn chỉ biết nhau: association.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Team - Player",
+          "value": "aggregation"
+        },
+        {
+          "name": "Order - OrderLine",
+          "value": "composition"
+        },
+        {
+          "name": "Member - Book",
+          "value": "association"
+        }
+      ]
+    }
+  }
+]

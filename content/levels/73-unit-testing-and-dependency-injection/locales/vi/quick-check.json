@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Ba phần của unit test là gì?",
+    "options": [
+      "Biên dịch, liên kết, chạy",
+      "Arrange, act, assert",
+      "Đọc, ghi, xóa",
+      "Mở, đóng, lưu"
+    ],
+    "answer": 1,
+    "explanation": "Chuẩn bị dữ liệu, chạy mã, kiểm tra kết quả."
+  },
+  {
+    "question": "`FakeNotifier` làm gì?",
+    "options": [
+      "Gửi email thật",
+      "Ghi lại lời gọi để kiểm thử xem xét mà không gửi gì",
+      "Xóa dữ liệu",
+      "Làm ví chạy nhanh hơn"
+    ],
+    "answer": 1,
+    "explanation": "Fake thay đối tượng phụ thuộc thật và giữ bản ghi."
+  },
+  {
+    "question": "Một dòng kiểm thử in `FAIL alert sent once: expected 1 but was 0`. Nghĩa là gì?",
+    "options": [
+      "Cảnh báo đã gửi hai lần",
+      "Không có cảnh báo nào được gửi dù mong đợi một lần",
+      "Số dư sai",
+      "Kiểm thử đạt"
+    ],
+    "answer": 1,
+    "explanation": "`expected 1 but was 0` nghĩa là notifier không nhận lời gọi nào."
+  }
+]

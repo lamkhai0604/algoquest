@@ -1,0 +1,11 @@
+{
+  "question": "Mô tả nào là dấu hiệu cohesion thấp?",
+  "options": [
+    "Tên lớp cần chữ “và”, như “tính và in và lưu”",
+    "Lớp có một việc và tên rõ ràng",
+    "Lớp triển khai interface",
+    "Lớp có trường private"
+  ],
+  "answer": 0,
+  "explanation": "Nếu lớp làm nhiều việc không liên quan, nó có nhiều lý do thay đổi. Một việc rõ ràng, interface hay trường private không phải dấu hiệu cohesion thấp."
+}

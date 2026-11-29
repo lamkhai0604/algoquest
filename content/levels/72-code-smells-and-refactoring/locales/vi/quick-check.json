@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Code smell là gì?",
+    "options": [
+      "Lỗi biên dịch",
+      "Dấu hiệu trong mã cho thấy thiết kế có thể yếu và cần xem xét",
+      "Ngoại lệ lúc chạy",
+      "Quy tắc định dạng"
+    ],
+    "answer": 1,
+    "explanation": "Smell là gợi ý, không phải lỗi."
+  },
+  {
+    "question": "Thay đổi nào là refactoring?",
+    "options": [
+      "Thêm kiểu vận chuyển mới cho khách chọn",
+      "Thay chuỗi kiểm tra bằng các lớp `Shipping` nhưng giữ nguyên mọi kết quả",
+      "Đổi giá giao nhanh",
+      "Sửa tổng tiền sai"
+    ],
+    "answer": 1,
+    "explanation": "Refactoring giữ hành vi. Các thay đổi khác đổi điều chương trình thực hiện."
+  },
+  {
+    "question": "Vì sao trả `-1` cho loại không xác định là smell?",
+    "options": [
+      "Vì chậm",
+      "Vì đó là giá trị mang ý nghĩa ngầm mà bên gọi có thể quên kiểm tra",
+      "Vì dùng `long`",
+      "Vì dùng `String`"
+    ],
+    "answer": 1,
+    "explanation": "Một số đặc biệt mang ý nghĩa chỉ tác giả biết."
+  }
+]

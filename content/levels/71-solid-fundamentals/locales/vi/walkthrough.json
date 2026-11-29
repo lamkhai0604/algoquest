@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Hợp đồng nhỏ",
+    "body": "`DiscountPolicy` là điểm mở rộng: một phương thức chuyển giá thành giá mới. Bên gọi chỉ phụ thuộc interface này.",
+    "code": "interface DiscountPolicy {\n    long apply(long priceCents);\n}\n\nclass NoDiscount implements DiscountPolicy {\n    public long apply(long priceCents) {\n        return priceCents;\n    }\n}\n\nclass PercentOff implements DiscountPolicy {\n    private final int percent;\n\n    PercentOff(int percent) {\n        this.percent = percent;\n    }\n\n    public long apply(long priceCents) {\n        return priceCents * (100 - percent) / 100;\n    }\n}\n\nclass FlatOff implements DiscountPolicy {\n    private final long offCents;\n\n    FlatOff(long offCents) {\n        this.offCents = offCents;\n    }\n\n    public long apply(long priceCents) {\n        return Math.max(0, priceCents - offCents);\n    }\n}\n\nclass Checkout {\n    private final DiscountPolicy policy;\n\n    Checkout(DiscountPolicy policy) {\n        this.policy = policy;\n    }\n\n    long total(long priceCents) {\n        return policy.apply(priceCents);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Checkout(new NoDiscount()).total(2000));\n        System.out.println(new Checkout(new PercentOff(25)).total(2000));\n        System.out.println(new Checkout(new FlatOff(500)).total(2000));\n        System.out.println(new Checkout(new FlatOff(5000)).total(2000));\n    }\n}",
+    "lines": [1, 2],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "extension point",
+          "value": "DiscountPolicy"
+        },
+        {
+          "name": "methods",
+          "value": "apply(price)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Mỗi chính sách là một lớp nhỏ",
+    "body": "`NoDiscount`, `PercentOff` và `FlatOff` triển khai hợp đồng, mỗi lớp có một quy tắc. Mỗi lớp có một lý do thay đổi (SRP).",
+    "lines": [5, 35],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "NoDiscount",
+          "value": "price"
+        },
+        {
+          "name": "PercentOff(25)",
+          "value": "price * 75 / 100"
+        },
+        {
+          "name": "FlatOff(500)",
+          "value": "price - 500, ít nhất 0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Checkout phụ thuộc vào interface",
+    "body": "`Checkout` nhận `DiscountPolicy` và gọi `policy.apply`. Nó không nhắc tên chính sách cụ thể (DIP), nên không phải sửa khi thêm chính sách mới (OCP).",
+    "lines": [35, 43],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Checkout depends on",
+          "value": "DiscountPolicy"
+        },
+        {
+          "name": "edits for a new policy",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán giảm giá",
+    "body": "`main` chạy bốn lần thanh toán với giá 2000. Dự đoán lần thứ ba và thứ tư.",
+    "lines": [49, 52],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "NoDiscount",
+          "value": "2000"
+        },
+        {
+          "name": "PercentOff(25)",
+          "value": "1500"
+        },
+        {
+          "name": "FlatOff(500)",
+          "value": "?"
+        },
+        {
+          "name": "FlatOff(5000)",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`FlatOff(500)` và `FlatOff(5000)` trả gì cho giá 2000?",
+        "options": [
+          "1500 và -3000",
+          "1500 và 0",
+          "1500 và 1500",
+          "2000 và 2000"
+        ],
+        "answer": 1,
+        "explanation": "`FlatOff(500)` cho 2000 − 500 = 1500. `FlatOff(5000)` sẽ cho −3000, nhưng `Math.max(0, ...)` giữ giá ở 0.",
+        "hides": ["FlatOff(500)", "FlatOff(5000)"]
+      }
+    }
+  },
+  {
+    "title": "Liskov: lớp con phá cam kết",
+    "body": "`Account.withdraw` từ chối số tiền vượt số dư. `OverdraftAccount` ghi đè và chấp nhận. Phương thức `spend(Account)` trông đợi cam kết lớp cha; với `OverdraftAccount`, nó in `true -200` thay vì `false 300`.",
+    "code": "class Account {\n    protected long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n}\n\nclass OverdraftAccount extends Account {\n    OverdraftAccount(long balanceCents) {\n        super(balanceCents);\n    }\n\n    @Override\n    boolean withdraw(long amountCents) {\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n}\n\npublic class Main {\n    static void spend(Account account) {\n        boolean ok = account.withdraw(500);\n        System.out.println(ok + \" \" + account.balanceCents);\n    }\n\n    public static void main(String[] args) {\n        spend(new Account(300));\n        spend(new OverdraftAccount(300));\n    }\n}",
+    "lines": [17, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "base promise",
+          "value": "từ chối chi vượt số dư"
+        },
+        {
+          "name": "subclass",
+          "value": "chấp nhận chi vượt số dư"
+        },
+        {
+          "name": "spend result",
+          "value": "true -200"
+        }
+      ]
+    }
+  }
+]

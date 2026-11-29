@@ -1900,6 +1900,81 @@
           "term": "list",
           "vi": "danh sách có thứ tự, có thể thêm và xóa phần tử",
           "firstLevel": 67
+        },
+        {
+          "term": "association",
+          "vi": "liên kết giữa các đối tượng",
+          "firstLevel": 68
+        },
+        {
+          "term": "aggregation",
+          "vi": "tập hợp các đối tượng tồn tại độc lập",
+          "firstLevel": 68
+        },
+        {
+          "term": "UML",
+          "vi": "ngôn ngữ mô hình hóa thống nhất",
+          "firstLevel": 69
+        },
+        {
+          "term": "class diagram",
+          "vi": "sơ đồ lớp",
+          "firstLevel": 69
+        },
+        {
+          "term": "cohesion",
+          "vi": "mức gắn kết nội bộ của lớp",
+          "firstLevel": 70
+        },
+        {
+          "term": "coupling",
+          "vi": "mức phụ thuộc giữa các lớp",
+          "firstLevel": 60
+        },
+        {
+          "term": "refactoring",
+          "vi": "tái cấu trúc mà giữ nguyên hành vi",
+          "firstLevel": 70
+        },
+        {
+          "term": "code smell",
+          "vi": "dấu hiệu thiết kế mã có vấn đề",
+          "firstLevel": 72
+        },
+        {
+          "term": "unit test",
+          "vi": "kiểm thử đơn vị",
+          "firstLevel": 73
+        },
+        {
+          "term": "dependency injection",
+          "vi": "truyền đối tượng phụ thuộc từ bên ngoài",
+          "firstLevel": 73
+        },
+        {
+          "term": "Single Responsibility",
+          "vi": "mỗi lớp một lý do thay đổi",
+          "firstLevel": 71
+        },
+        {
+          "term": "Open/Closed",
+          "vi": "mở rộng mà không sửa mã đang hoạt động",
+          "firstLevel": 71
+        },
+        {
+          "term": "Liskov Substitution",
+          "vi": "lớp con giữ cam kết của lớp cha",
+          "firstLevel": 71
+        },
+        {
+          "term": "Interface Segregation",
+          "vi": "tách interface nhỏ, chuyên trách",
+          "firstLevel": 71
+        },
+        {
+          "term": "Dependency Inversion",
+          "vi": "phụ thuộc vào trừu tượng",
+          "firstLevel": 71
         }
       ]
     }

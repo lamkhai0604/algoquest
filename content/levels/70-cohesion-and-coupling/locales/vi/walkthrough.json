@@ -1,0 +1,123 @@
+[
+  {
+    "title": "Một lớp, ba việc",
+    "body": "`ReportBad.run()` cộng doanh thu, định dạng văn bản và ghi kết quả. Đổi một trong các việc này đều phải sửa lớp này.",
+    "code": "class ReportBad {\n    long[] salesCents = { 1200, 800, 500 };\n\n    String run() {\n        long total = 0;\n        for (long s : salesCents) {\n            total = total + s;\n        }\n        String text = \"Total: \" + total / 100 + \".\" + String.format(\"%02d\", total % 100);\n        System.out.println(\"saved: \" + text);\n        return text;\n    }\n}\n\nclass SalesTotal {\n    long total(long[] salesCents) {\n        long total = 0;\n        for (long s : salesCents) {\n            total = total + s;\n        }\n        return total;\n    }\n}\n\nclass MoneyFormat {\n    String format(long cents) {\n        return \"Total: \" + cents / 100 + \".\" + String.format(\"%02d\", cents % 100);\n    }\n}\n\ninterface Output {\n    void write(String text);\n}\n\nclass ConsoleOutput implements Output {\n    public void write(String text) {\n        System.out.println(\"saved: \" + text);\n    }\n}\n\nclass Report {\n    private final SalesTotal calculator = new SalesTotal();\n    private final MoneyFormat formatter = new MoneyFormat();\n    private final Output output;\n\n    Report(Output output) {\n        this.output = output;\n    }\n\n    String run(long[] salesCents) {\n        String text = formatter.format(calculator.total(salesCents));\n        output.write(text);\n        return text;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new ReportBad().run());\n        System.out.println(new Report(new ConsoleOutput()).run(new long[] { 1200, 800, 500 }));\n    }\n}",
+    "lines": [1, 11],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "jobs in run()",
+          "value": "3"
+        },
+        {
+          "name": "reasons to change",
+          "value": "3"
+        },
+        {
+          "name": "cohesion",
+          "value": "thấp"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Mỗi việc một lớp",
+    "body": "`SalesTotal` chỉ cộng. `MoneyFormat` chỉ định dạng số cent thành văn bản. Mỗi lớp dễ đặt tên và thay đổi riêng.",
+    "lines": [15, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "SalesTotal",
+          "value": "cộng"
+        },
+        {
+          "name": "MoneyFormat",
+          "value": "định dạng"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phụ thuộc vào interface",
+    "body": "`Output` là interface, `ConsoleOutput` là một lớp triển khai. `Report` giữ `Output`, nên không biết đang ghi ra console. Dự đoán đầu ra sau refactoring.",
+    "lines": [31, 53],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Report depends on",
+          "value": "Output (interface)"
+        },
+        {
+          "name": "real output",
+          "value": "ConsoleOutput"
+        },
+        {
+          "name": "refactored result",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Cùng dữ liệu chạy qua `ReportBad` và `Report`. Hai đầu ra so với nhau thế nào?",
+        "options": [
+          "Khác nhau vì thiết kế mới thêm `Output`",
+          "Giống hệt: cả hai có `saved: Total: 25.00` và `Total: 25.00`",
+          "Chỉ bản đầu in dòng `saved:`",
+          "Bản sau không biên dịch nếu thiếu tệp"
+        ],
+        "answer": 1,
+        "explanation": "Refactoring đổi cấu trúc nhưng giữ hành vi. `Report` vẫn định dạng 2500 cent thành `25.00` và ghi qua `ConsoleOutput`, in cùng dòng `saved:`.",
+        "hides": ["refactored result"]
+      }
+    }
+  },
+  {
+    "title": "So sánh đầu ra",
+    "body": "`main` chạy hai phiên bản với cùng dữ liệu. Hai cặp dòng giống hệt, là phép kiểm tra hành vi được giữ nguyên.",
+    "lines": [57, 59],
+    "visual": {
+      "cells": ["25.00", "25.00"],
+      "vars": [
+        {
+          "name": "old output",
+          "value": "saved: Total: 25.00, Total: 25.00"
+        },
+        {
+          "name": "new output",
+          "value": "saved: Total: 25.00, Total: 25.00"
+        },
+        {
+          "name": "behavior",
+          "value": "giữ nguyên"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["ReportBad", "Report"],
+      "columnLabels": ["total"]
+    }
+  },
+  {
+    "title": "Thay đổi giờ chỉ ở một chỗ",
+    "body": "Để ghi tệp, thêm lớp triển khai `Output` rồi cấp cho `Report`. `Report`, `SalesTotal` và `MoneyFormat` giữ nguyên. Số lớp phải sửa giảm từ cả phần báo cáo xuống không lớp hiện có nào.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "classes edited for a new output",
+          "value": "0"
+        },
+        {
+          "name": "classes added",
+          "value": "1"
+        },
+        {
+          "name": "coupling",
+          "value": "thấp"
+        }
+      ]
+    }
+  }
+]

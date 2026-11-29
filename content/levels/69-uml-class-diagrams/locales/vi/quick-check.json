@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Trong hộp lớp, `- balance: long` có nghĩa gì?",
+    "options": [
+      "Trường public tên `balance`",
+      "Trường private tên `balance`, kiểu `long`",
+      "Phương thức tên `balance`",
+      "Bộ đếm static"
+    ],
+    "answer": 1,
+    "explanation": "`-` đánh dấu thành viên private, tiếp theo là tên và kiểu."
+  },
+  {
+    "question": "Số lượng liên kết `0..*` có nghĩa gì?",
+    "options": [
+      "Đúng không đối tượng",
+      "Từ không đến nhiều đối tượng",
+      "Đúng một đối tượng",
+      "Có thể không có, nhưng nhiều nhất một"
+    ],
+    "answer": 1,
+    "explanation": "`0..*` nghĩa là số lượng bất kỳ từ không trở lên."
+  },
+  {
+    "question": "Cách dùng sơ đồ lớp nào phù hợp nhất?",
+    "options": [
+      "Liệt kê mọi dòng mã",
+      "Thống nhất các lớp chính và quan hệ giữa chúng",
+      "Thay thế kiểm thử",
+      "Thể hiện thứ tự gọi phương thức"
+    ],
+    "answer": 1,
+    "explanation": "Sơ đồ lớp thể hiện cấu trúc. Thứ tự lời gọi thuộc các sơ đồ khác; sơ đồ lớp không thay thế mã hoặc kiểm thử."
+  }
+]

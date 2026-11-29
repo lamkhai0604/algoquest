@@ -1,0 +1,11 @@
+{
+  "question": "Cần quy tắc giảm giá mới. Thiết kế nào theo Open/Closed Principle?",
+  "options": [
+    "Thêm trường hợp vào chuỗi `if / else if` trong `Checkout`",
+    "Thêm lớp mới triển khai `DiscountPolicy`",
+    "Sao chép `Checkout` rồi sửa bản sao",
+    "Sửa `PercentOff` để xử lý cả hai quy tắc"
+  ],
+  "answer": 1,
+  "explanation": "Open/Closed nghĩa là mở rộng bằng cách thêm, thay vì sửa mã đang hoạt động. Lớp mới triển khai interface làm được điều này."
+}

@@ -1,0 +1,6 @@
+{
+  "question": "Một `Playlist` giữ các bài hát; cùng bài hát có thể ở nhiều playlist và vẫn ở thư viện khi xóa playlist. Đây là quan hệ gì?",
+  "options": ["Composition", "Aggregation", "Kế thừa", "Không có quan hệ"],
+  "answer": 1,
+  "explanation": "Bài hát dùng chung và tồn tại lâu hơn playlist, nên là aggregation. Composition đòi hỏi bài hát chỉ thuộc playlist này."
+}
