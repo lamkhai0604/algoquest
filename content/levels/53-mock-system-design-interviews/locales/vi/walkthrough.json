@@ -353,7 +353,7 @@
   },
   {
     "title": "Phút 35–40: sự cố",
-    "body": "Database ngừng: đọc trả danh sách cuối, đăng thất bại, giáo viên retry sau. Queue ngừng: bài đăng được lưu với `pushed = false`, sweeper đưa vào queue khi nó trở lại, nên push trễ nhưng không mất. Một server ngừng: server kia gánh 20 mỗi giây dễ dàng. Cache mất: phép đọc tiếp nạp lại, trung bình khoảng 5 lượt đọc mỗi giây. Mỗi sự cố có điều kiện và điều người dùng thấy.",
+    "body": "Database ngừng: đọc trả danh sách cuối, đăng bài lỗi và giáo viên thử lại sau. Một sender ngừng: message của nó quay lại queue và sender khởi động lại trong 30 giây, nên push mất tối đa 90 giây. Một server hỏng sau khi lưu bài và trước khi đưa vào queue: dòng có `pushed = false` và sweeper đưa vào queue trong 10 giây, nên push mất tối đa 70 giây. Một server ngừng: server còn lại gánh 20 mỗi giây dễ dàng. Mất cache: lần đọc kế tiếp nạp lại, trung bình khoảng 5 lượt đọc mỗi giây. Mỗi lỗi có điều kiện và điều người dùng thấy.",
     "visual": {
       "cells": [],
       "arch": {
