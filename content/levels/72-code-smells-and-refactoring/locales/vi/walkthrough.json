@@ -94,7 +94,7 @@
   },
   {
     "title": "So sánh và dọn mã",
-    "body": "Hai phiên bản đều in 3500. Trong bản cũ, `\"drone\"` trả `-1`; trong bản mới không thể tạo loại không xác định. Cấu trúc tốt hơn, kết quả không đổi.",
+    "body": "Hai phiên bản đều in 3500. Trong bản cũ, `\"drone\"` trả `-1`; trong bản mới không có lớp `Shipping` nào cho loại đó, nên phải xử lý ở chỗ chuyển chuỗi thành đối tượng. Cấu trúc tốt hơn, kết quả không đổi với đầu vào này.",
     "lines": [61, 64],
     "visual": {
       "cells": ["3500", "3500"],

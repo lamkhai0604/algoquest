@@ -117,7 +117,7 @@ public class Main {
 -1
 ```
 
-`OrderBefore` chọn vận chuyển bằng chuỗi điều kiện và trả `-1` cho loại không xác định. `OrderAfter` giữ đối tượng `Shipping`, mỗi loại là một lớp nhỏ. Với giá 2000 và giao nhanh, cả hai phiên bản đều cho 2000 + 1500 = 3500. Loại không xác định `"drone"` ở bản cũ âm thầm trả `-1`; trong bản mới thậm chí không thể biểu diễn loại như vậy.
+`OrderBefore` chọn vận chuyển bằng chuỗi điều kiện và trả `-1` cho loại không xác định. `OrderAfter` giữ đối tượng `Shipping`, mỗi loại là một lớp nhỏ. Với giá 2000 và giao nhanh, cả hai phiên bản đều cho 2000 + 1500 = 3500. Loại không xác định `"drone"` ở bản cũ âm thầm trả `-1`; trong bản mới không có lớp `Shipping` nào cho `"drone"`, nên không thể tạo loại đó nếu chưa viết thêm lớp. Chuỗi do người dùng nhập vẫn phải được chuyển thành đối tượng `Shipping`, và chính bước chuyển đó xử lý chuỗi không xác định (như factory ở OOP 21).
 
 ## [complexity] Chi phí và giới hạn
 
@@ -148,7 +148,7 @@ Chi phí là công thay đổi và nguy cơ làm hỏng chức năng. Giảm r�
 2. Kiểm tra trước: chạy mã cũ với `express`, giá 2000. Kết quả 2000 + 1500 = 3500.
 3. Bước 1: thêm `interface Shipping { long cost(); }` và một lớp cho mỗi loại.
 4. Bước 2: để `OrderAfter` giữ `Shipping` và tính `priceCents + shipping.cost()`.
-5. Chạy lại: 3500. Cùng kết quả, nên bước này an toàn.
+5. Chạy lại: 3500. Cùng kết quả với đầu vào này, nên bước này có vẻ an toàn. Kiểm tra đầy đủ hơn cũng sẽ chạy `standard` và `pickup`.
 6. Trường hợp `-1` không còn: không có cách yêu cầu loại không xác định.
 
 **Đáp án.** `3500` trước và sau. Cấu trúc tốt hơn, kết quả giữ nguyên.

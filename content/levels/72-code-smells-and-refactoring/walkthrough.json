@@ -94,7 +94,7 @@
   },
   {
     "title": "Compare and clean up",
-    "body": "Both versions print 3500. In the old version `\"drone\"` returns `-1`; in the new version an unknown kind cannot be created. The structure improved and the answer stayed the same.",
+    "body": "Both versions print 3500. In the old version `\"drone\"` returns `-1`; in the new version no `Shipping` class exists for it, so it must be handled where text is converted to an object. The structure improved and the answer stayed the same for this input.",
     "lines": [61, 64],
     "visual": {
       "cells": ["3500", "3500"],
