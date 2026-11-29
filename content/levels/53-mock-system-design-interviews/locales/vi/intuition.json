@@ -1,0 +1,11 @@
+{
+  "question": "Ngày thi lái xe, giám khảo chọn tuyến, bạn lái trong thời gian cố định, vượt đèn đỏ khiến trượt ngay, đỗ xe chưa tốt chỉ mất điểm. Những phần nào của mock thiết kế hệ thống tương ứng?",
+  "options": [
+    "Unseen prompt, thời gian cố định, vi phạm hard requirement khiến tổng điểm bị giới hạn",
+    "Đề tự chọn, không giới hạn thời gian, không có hậu quả khi bỏ lỡ mục tiêu",
+    "Đề đã thấy, thời gian cố định, thêm thành phần nào cũng được điểm",
+    "Đề tự chọn, thời gian cố định, tổng cao thì đạt dù một hạng mục trống"
+  ],
+  "answer": 0,
+  "explanation": "Đề chưa từng làm, thời gian cố định, vi phạm hard requirement khiến tổng tối đa 60. Các lựa chọn khác mô tả bài dễ hơn mock: đề tự chọn, không giới hạn thời gian, được điểm vì thêm thành phần hoặc đạt dù hạng mục trống."
+}

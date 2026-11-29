@@ -1,0 +1,534 @@
+[
+  {
+    "title": "Phút 0–5: yêu cầu",
+    "body": "Đề bài: **bảng thông báo trường học** cho 3,000 học sinh và 150 giáo viên. Nêu yêu cầu có số liệu: (F1) giáo viên đăng; (F2) học sinh xem 50 mới nhất; (F3) học sinh nhận push. (N1) Bài mới hiển thị trong **1 phút**. (N2) Push tới 3,000 điện thoại trong **2 phút**. (N3) Bảng tiếp tục hiển thị thông báo tối đa **10 phút** khi database ngừng. Phạm vi: một service với cache, database và queue; không phụ huynh, không trả lời. Bắt đầu đồng hồ.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "students",
+          "value": "3,000"
+        },
+        {
+          "name": "teachers",
+          "value": "150"
+        },
+        {
+          "name": "visible within",
+          "value": "1 min"
+        },
+        {
+          "name": "push within",
+          "value": "2 min"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phút 5–10: ước lượng",
+    "body": "Đọc: 3,000 × 5 = 15,000 lượt mở mỗi ngày; 60% trong 30 phút trước lớp là 9,000 ÷ 1,800 s = 5 mỗi giây, cao điểm ngắn gấp 4 là **20 yêu cầu mỗi giây**. Một server xử lý 300, nên một đủ, server thứ hai để failover. Ghi: 150 × 4 = 600 bài mỗi ngày. Lưu trữ: 600 × 2 KB × 180 ngày = 216 MB. Push: 3,000 ÷ 50 mỗi giây = 60 s.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "peak reads",
+          "value": "20 mỗi giây"
+        },
+        {
+          "name": "server limit",
+          "value": "300 mỗi giây"
+        },
+        {
+          "name": "posts a day",
+          "value": "600"
+        },
+        {
+          "name": "storage",
+          "value": "216 MB"
+        }
+      ],
+      "predict": {
+        "question": "3,000 học sinh mở bảng 5 lần mỗi ngày, 60% lượt mở trong 30 phút (1,800 giây), cao điểm ngắn gấp 4 trung bình. Cao điểm là bao nhiêu yêu cầu mỗi giây?",
+        "options": ["5", "20", "50", "300"],
+        "answer": 1,
+        "explanation": "3,000 × 5 × 0.6 = 9,000 lượt mở ÷ 1,800 s = trung bình 5 mỗi giây; cao điểm 4 × 5 = 20 mỗi giây, thấp hơn nhiều so với 300 một server xử lý được.",
+        "hides": ["peak reads"]
+      }
+    }
+  },
+  {
+    "title": "Phút 10–17: API và dữ liệu",
+    "body": "`POST /announcements {text}` trả 201; `GET /announcements?limit=50` trả 50 mới nhất. Một bảng: `announcements(id, teacher_id, text, created_at, pushed)` có index trên `created_at`, nên lấy 50 mới nhất là một phép đọc qua index. Cờ `pushed` ghi nhận push message đã được đưa vào queue chưa.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "index",
+          "value": "created_at"
+        },
+        {
+          "name": "rows a year",
+          "value": "108,000"
+        },
+        {
+          "name": "query",
+          "value": "50 mới nhất"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phút 17–25: thiết kế tổng quan",
+    "body": "Điện thoại → load balancer → hai server → một database có replica. Cache 50 mới nhất thành một mục trong 30 giây, xóa cache mỗi bài đăng, nên N1 đạt với khoảng dự phòng lớn. Bài đăng lưu dòng có `pushed = false`, thêm message vào queue; sender lấy message ở 50 mỗi giây. Không thêm thành phần khác: thêm hộp không được điểm.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6,
+            "note": "50 mới nhất, 30 s"
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 2, 4],
+        "flows": [
+          {
+            "path": [1, 3, 6]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "cache",
+          "value": "30 s, xóa khi đăng"
+        },
+        {
+          "name": "servers",
+          "value": "2"
+        },
+        {
+          "name": "queue",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phút 25–35: deep dive",
+    "body": "Hard requirement là N3: đọc tiếp tục trong 10 phút khi database ngừng. Mỗi server giữ danh sách cuối đã phục vụ thành bản sao không hết hạn. Database không trả lời thì server trả bản đó, nên đọc tiếp tục miễn server còn chạy. Đăng bài trả lỗi trong sự cố; chấp nhận được vì N3 nói về đọc. Push cần 3,000 ÷ 50 = **60 s**, đáp ứng N2.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 6, 7]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "last list",
+          "value": "giữ không hết hạn"
+        },
+        {
+          "name": "push time",
+          "value": "60 s"
+        },
+        {
+          "name": "reads continue",
+          "value": "10 min"
+        }
+      ],
+      "predict": {
+        "question": "3,000 push message được đưa vào queue cùng lúc, sender xử lý 50 message mỗi giây. Bao lâu điện thoại cuối nhận thông báo?",
+        "options": ["15 s", "60 s", "150 s", "3,000 s"],
+        "answer": 1,
+        "explanation": "3,000 ÷ 50 = 60 giây, trong 2 phút (120 s) N2 cho phép.",
+        "hides": ["push time"]
+      }
+    }
+  },
+  {
+    "title": "Phút 35–40: sự cố",
+    "body": "Database ngừng: đọc trả danh sách cuối, đăng thất bại, giáo viên retry sau. Queue ngừng: bài đăng được lưu với `pushed = false`, sweeper đưa vào queue khi nó trở lại, nên push trễ nhưng không mất. Một server ngừng: server kia gánh 20 mỗi giây dễ dàng. Cache mất: phép đọc tiếp nạp lại, trung bình khoảng 5 lượt đọc mỗi giây. Mỗi sự cố có điều kiện và điều người dùng thấy.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 3, 5]
+      },
+      "vars": [
+        {
+          "name": "database down",
+          "value": "đọc tiếp tục"
+        },
+        {
+          "name": "queue down",
+          "value": "push trễ, không mất"
+        },
+        {
+          "name": "server down",
+          "value": "bên kia gánh 20 mỗi giây"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phút 40–45: tổng kết và kiểm tra",
+    "body": "F1 và F2 nhờ API và index; F3 nhờ queue và sender; N1 nhờ xóa cache mỗi bài đăng; N2 nhờ gửi trong 60 s; N3 nhờ danh sách cuối ở mỗi server. Hai phút cuối, đọc lại ba hard requirement và đối chiếu thiết kế: mỗi yêu cầu có số liệu hoặc cơ chế. Không có thành phần để thể hiện.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "N1",
+          "value": "xóa cache khi đăng"
+        },
+        {
+          "name": "N2",
+          "value": "60 s"
+        },
+        {
+          "name": "N3",
+          "value": "giữ danh sách cuối"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sau mock: điểm và đề tiếp theo",
+    "body": "Tự chấm từng hạng mục trước khi đọc feedback: yêu cầu 20, ước lượng 15, thiết kế tổng quan 25, dữ liệu và mở rộng 20, đánh đổi và sự cố 20. Mock đạt từ 70 **và** ít nhất một nửa từng hạng mục, vi phạm hard requirement khiến tổng tối đa 60. Nếu không đạt, đọc feedback và thiết kế tham khảo, rồi thử **unseen prompt khác** cùng track. Sau ba lần đạt trong một track, bạn sẵn sàng cho track đó.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "pass",
+          "value": "70 và nửa mỗi hạng mục"
+        },
+        {
+          "name": "broken hard requirement",
+          "value": "tối đa 60"
+        },
+        {
+          "name": "ready",
+          "value": "đạt 3 unseen prompt"
+        }
+      ]
+    }
+  }
+]
