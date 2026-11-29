@@ -1,0 +1,11 @@
+{
+  "question": "Chương trình giữ một số nhiệt độ, có một thao tác đổi sang Fahrenheit. Thiết kế tốt nhất là gì?",
+  "options": [
+    "Code thường hoặc hàm là đủ vì không có nhóm dữ liệu và quy tắc cần bảo vệ",
+    "Bắt buộc class vì mọi chương trình Java phải dùng object",
+    "Hai class, một cho số và một cho thao tác",
+    "Một object mỗi chữ số nhiệt độ"
+  ],
+  "answer": 0,
+  "explanation": "Một giá trị, một thao tác không có state cần quy tắc riêng, hàm rõ và đúng. File Java có class chứa code, không nghĩa là thiết kế cần object miền nghiệp vụ. Chia số hay chữ số thành class chỉ thêm thành phần."
+}

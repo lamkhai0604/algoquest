@@ -1,0 +1,11 @@
+{
+  "question": "Method nhận tham số `Account`, chạy `acct = new Account(999);`. Thay đổi gì cho bên gọi?",
+  "options": [
+    "Biến bên gọi tới tài khoản mới",
+    "Không gì: chỉ bản reference riêng của method đổi",
+    "Tài khoản cũ bị xóa ngay",
+    "Số dư bên gọi thành 999"
+  ],
+  "answer": 1,
+  "explanation": "Java sao reference vào tham số. Gán lại chỉ đổi bản sao. Biến bên gọi và object cũ giữ nguyên."
+}

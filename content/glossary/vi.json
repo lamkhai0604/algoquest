@@ -1802,6 +1802,56 @@
           "firstLevel": 53
         }
       ]
+    },
+    {
+      "group": "Object-oriented programming",
+      "terms": [
+        {
+          "term": "class",
+          "vi": "lớp (bản mô tả để tạo đối tượng)",
+          "firstLevel": 54
+        },
+        {
+          "term": "object",
+          "vi": "đối tượng (gồm dữ liệu và hành vi)",
+          "firstLevel": 54
+        },
+        {
+          "term": "reference",
+          "vi": "tham chiếu (giá trị dùng để tìm đến đối tượng)",
+          "firstLevel": 55
+        },
+        {
+          "term": "field",
+          "vi": "trường dữ liệu của đối tượng",
+          "firstLevel": 54
+        },
+        {
+          "term": "method",
+          "vi": "phương thức",
+          "firstLevel": 54
+        },
+        {
+          "term": "constructor",
+          "vi": "hàm khởi tạo",
+          "firstLevel": 57
+        },
+        {
+          "term": "encapsulation",
+          "vi": "đóng gói (giữ dữ liệu và quy tắc thay đổi trong lớp)",
+          "firstLevel": 58
+        },
+        {
+          "term": "alias",
+          "vi": "bí danh (tham chiếu khác tới cùng đối tượng)",
+          "firstLevel": 59
+        },
+        {
+          "term": "static member",
+          "vi": "thành viên thuộc lớp, dùng chung giữa các đối tượng",
+          "firstLevel": 60
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Constructor chạy khi nào?",
+    "options": [
+      "Mỗi lần gọi method",
+      "Một lần, khi `new` tạo object",
+      "Chỉ lúc chương trình bắt đầu",
+      "Khi không còn dùng object"
+    ],
+    "answer": 1,
+    "explanation": "`new` tạo object, chạy constructor khớp một lần. Method chạy khi gọi, không có gì ở đây chạy khi bỏ object."
+  },
+  {
+    "question": "Vì sao `new Account()` không biên dịch sau khi viết `Account(long balanceCents)`?",
+    "options": [
+      "Constructor không được có tham số",
+      "Java bỏ constructor rỗng mặc định khi bạn viết constructor bất kỳ",
+      "`new` cần kiểu trả về",
+      "Thiếu `this`"
+    ],
+    "answer": 1,
+    "explanation": "Constructor rỗng mặc định chỉ có khi không viết constructor nào. Viết một thì chỉ gọi được constructor đã viết."
+  },
+  {
+    "question": "Dòng nào lưu argument vào field?",
+    "options": [
+      "`balanceCents = balanceCents;`",
+      "`this.balanceCents = balanceCents;`",
+      "`balanceCents == balanceCents;`",
+      "`this = balanceCents;`"
+    ],
+    "answer": 1,
+    "explanation": "`this.balanceCents` là field, `balanceCents` là tham số. Dòng đầu tự gán tham số, dòng thứ ba chỉ so sánh, dòng thứ tư không hợp lệ."
+  }
+]

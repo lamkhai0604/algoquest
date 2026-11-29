@@ -1,0 +1,20 @@
+[
+  {
+    "question": "Trong mẫu, `car2.speed` giữ gì sau `car1.speed = 50;`?",
+    "options": ["50", "0", "null", "Chưa được định nghĩa"],
+    "answer": 1,
+    "explanation": "`car2` tham chiếu object khác có `speed` chưa gán, giữ mặc định `0`. Mỗi object có field riêng."
+  },
+  {
+    "question": "Cái nào là class, không phải object?",
+    "options": ["`car1`", "`new Car()`", "`Car`", "`car2.color`"],
+    "answer": 2,
+    "explanation": "`Car` là bản thiết kế. `new Car()` tạo object, `car1` là biến reference, `car2.color` là field của object."
+  },
+  {
+    "question": "Mặc định field `String` chưa gán là gì?",
+    "options": ["Chuỗi rỗng", "`0`", "`null`", "Văn bản `\"String\"`"],
+    "answer": 2,
+    "explanation": "Field kiểu object mặc định `null`, không có object. Chuỗi rỗng là object thật, khác `null`; `0` là mặc định field số."
+  }
+]

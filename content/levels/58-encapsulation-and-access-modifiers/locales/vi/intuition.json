@@ -1,0 +1,11 @@
+{
+  "question": "Code ngoài cần thêm tiền vào `BankAccount` có `balanceCents` private. Làm thế nào?",
+  "options": [
+    "Viết `account.balanceCents = account.balanceCents + 100`",
+    "Gọi `account.deposit(100)`, kiểm tra giá trị trả",
+    "Tạo `BankAccount` thứ hai, sao field",
+    "Đổi field thành `public`"
+  ],
+  "answer": 1,
+  "explanation": "Class giữ quy tắc, code ngoài phải qua `deposit` kiểm tra số tiền. Ghi trực tiếp field private không biên dịch; public bỏ bảo vệ."
+}

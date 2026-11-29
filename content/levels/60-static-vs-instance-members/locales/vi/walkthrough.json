@@ -1,0 +1,153 @@
+[
+  {
+    "title": "Một bộ đếm chung",
+    "body": "`issued` là `static`, nên một bản. `number`, `owner` là instance field, mỗi vé có riêng.",
+    "code": "class Ticket {\n    static int issued = 0;\n    int number;\n    String owner;\n\n    Ticket(String owner) {\n        issued = issued + 1;\n        this.number = issued;\n        this.owner = owner;\n    }\n\n    static int totalIssued() {\n        return issued;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Ticket t1 = new Ticket(\"Mai\");\n        Ticket t2 = new Ticket(\"Long\");\n        System.out.println(t1.number + \" \" + t1.owner);\n        System.out.println(t2.number + \" \" + t2.owner);\n        System.out.println(Ticket.totalIssued());\n    }\n}",
+    "lines": [1, 4],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "issued",
+          "value": "static (dùng chung)"
+        },
+        {
+          "name": "number",
+          "value": "riêng mỗi vé"
+        },
+        {
+          "name": "owner",
+          "value": "riêng mỗi vé"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Constructor tăng bộ đếm",
+    "body": "Mỗi `new Ticket(...)` thêm 1 vào `issued`, sao giá trị mới vào `number` của object. Dự đoán `issued` sau hai vé.",
+    "lines": [6, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "issued",
+          "value": "?"
+        },
+        {
+          "name": "t1.number",
+          "value": "1"
+        },
+        {
+          "name": "t2.number",
+          "value": "2"
+        }
+      ],
+      "predict": {
+        "question": "Sau hai lời gọi `new Ticket(...)`, `issued` là gì?",
+        "options": [
+          "1, vì mỗi vé có bộ đếm riêng",
+          "2, vì bộ đếm dùng chung",
+          "0, vì static field không bao giờ đổi",
+          "Tùy tên chủ"
+        ],
+        "answer": 1,
+        "explanation": "Một `issued` cho class, hai constructor đều tăng, thành 2. Mỗi vé chỉ giữ `number` riêng. Static field đổi được, tên chủ không liên quan.",
+        "hides": ["issued"]
+      }
+    }
+  },
+  {
+    "title": "Field mỗi object riêng biệt",
+    "body": "`t1` giữ 1 và Mai, `t2` giữ 2 và Long. Hai dòng `println` đọc field riêng.",
+    "lines": [19, 22],
+    "visual": {
+      "cells": ["1", "Mai", "2", "Long"],
+      "vars": [
+        {
+          "name": "t1",
+          "value": "1 Mai"
+        },
+        {
+          "name": "t2",
+          "value": "2 Long"
+        },
+        {
+          "name": "issued",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["t1", "t2"],
+      "columnLabels": ["number", "owner"],
+      "reads": [0, 1, 2, 3]
+    }
+  },
+  {
+    "title": "Gọi static method qua class",
+    "body": "`Ticket.totalIssued()` không cần object. Đọc bộ đếm chung, trả 2. Trước dấu chấm là tên class.",
+    "lines": [12, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Ticket.totalIssued()",
+          "value": "2"
+        },
+        {
+          "name": "object needed",
+          "value": "không"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Lỗi: field riêng lại static",
+    "body": "Nếu `owner` là `static`, mọi vé chỉ có một `owner`. Constructor thứ hai ghi đè đầu, hai vé in `Long`. Static nghĩa là dùng chung; chỉ dùng cho thông tin cấp class.",
+    "code": "class Ticket {\n    static String owner;\n    Ticket(String o) { owner = o; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Ticket a = new Ticket(\"Mai\");\n        Ticket b = new Ticket(\"Long\");\n        System.out.println(a.owner);\n        System.out.println(b.owner);\n    }\n}",
+    "lines": [2, 3],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "owner",
+          "value": "static (một bản)"
+        },
+        {
+          "name": "a.owner",
+          "value": "Long"
+        },
+        {
+          "name": "b.owner",
+          "value": "Long"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Milestone: BankAccount",
+    "body": "Module 1 kết thúc với `BankAccount` dùng constructor, field `private`, `final`, bộ đếm static, validation trả `false`, kiểm tra `null`. Chuyển tiền trong `main` in `true`, `false`, `false`.",
+    "code": "class BankAccount {\n    private static long nextId = 1;\n    private static int accountsOpened = 0;\n\n    private final long id;\n    private final String owner;\n    private long balanceCents;\n\n    BankAccount(String owner, long openingCents) {\n        this.id = nextId;\n        nextId = nextId + 1;\n        accountsOpened = accountsOpened + 1;\n        this.owner = owner;\n        this.balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    boolean transferTo(BankAccount target, long amountCents) {\n        if (target == null || target == this) {\n            return false;\n        }\n        if (!withdraw(amountCents)) {\n            return false;\n        }\n        target.deposit(amountCents);\n        return true;\n    }\n\n    long getId() {\n        return id;\n    }\n\n    String getOwner() {\n        return owner;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n\n    static int getAccountsOpened() {\n        return accountsOpened;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount anna = new BankAccount(\"Anna\", 10000);\n        BankAccount ben = new BankAccount(\"Ben\", 2500);\n        System.out.println(anna.getId() + \" \" + anna.getOwner() + \" \" + anna.getBalanceCents());\n        System.out.println(ben.getId() + \" \" + ben.getOwner() + \" \" + ben.getBalanceCents());\n        System.out.println(anna.transferTo(ben, 4000));\n        System.out.println(anna.transferTo(ben, 9000));\n        System.out.println(anna.transferTo(null, 100));\n        System.out.println(anna.getBalanceCents() + \" \" + ben.getBalanceCents());\n        System.out.println(BankAccount.getAccountsOpened());\n    }\n}",
+    "lines": [33, 42],
+    "visual": {
+      "cells": ["6000", "6500"],
+      "vars": [
+        {
+          "name": "anna after transfers",
+          "value": "6000"
+        },
+        {
+          "name": "ben after transfers",
+          "value": "6500"
+        },
+        {
+          "name": "accounts opened",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["Anna", "Ben"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0, 1]
+    }
+  }
+]

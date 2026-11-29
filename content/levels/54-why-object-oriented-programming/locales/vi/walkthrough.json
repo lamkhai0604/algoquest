@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Bắt đầu bằng biến riêng",
+    "body": "Hai khách, hai biến: `balanceAnna` và `balanceBen`. Hàm `deposit` nhận số dư, trả số dư mới. Cách này hoạt động tốt cho hai khách.",
+    "code": "public class Main {\n    static long deposit(long balanceCents, long amountCents) {\n        return balanceCents + amountCents;\n    }\n\n    public static void main(String[] args) {\n        long balanceAnna = 0;\n        long balanceBen = 0;\n        balanceAnna = deposit(balanceAnna, 5000);\n        balanceBen = deposit(balanceBen, 1200);\n        System.out.println(\"Anna: \" + balanceAnna);\n        System.out.println(\"Ben: \" + balanceBen);\n    }\n}",
+    "lines": [7, 8],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceAnna",
+          "value": "0"
+        },
+        {
+          "name": "balanceBen",
+          "value": "0"
+        },
+        {
+          "name": "style",
+          "value": "biến riêng và một hàm"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Gọi hàm cho Anna",
+    "body": "`deposit(balanceAnna, 5000)` trả 5,000, chương trình lưu lại vào `balanceAnna`. Bên gọi chịu trách nhiệm truyền đúng biến, lưu kết quả đúng chỗ.",
+    "lines": [9, 9],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceAnna",
+          "value": "5000"
+        },
+        {
+          "name": "balanceBen",
+          "value": "0"
+        },
+        {
+          "name": "style",
+          "value": "biến riêng và một hàm"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán khi ngân hàng lớn lên",
+    "body": "Ngân hàng theo dõi thêm hạn mức, tên cho mỗi khách, có 50 khách. Nghĩ số biến bản thủ tục cần và rủi ro trước khi xem đáp án.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "customers",
+          "value": "50"
+        },
+        {
+          "name": "variables per customer",
+          "value": "3"
+        },
+        {
+          "name": "variables in total",
+          "value": "150"
+        }
+      ],
+      "predict": {
+        "question": "Có 50 khách, mỗi người 3 phần dữ liệu, rủi ro chính của 150 biến riêng là gì?",
+        "options": [
+          "Chương trình chậm vì biến chậm",
+          "Hàm có thể nhận dữ liệu thuộc các khách khác nhau mà không báo lỗi",
+          "Java không cho hơn 100 biến",
+          "Không còn lưu tiền bằng `long` được"
+        ],
+        "answer": 1,
+        "explanation": "Dữ liệu một khách không gắn với nhau, truyền số dư Anna cùng hạn mức Ben vẫn biên dịch và chạy. Tốc độ không đổi, Java cho nhiều biến hơn, `long` vẫn dùng được.",
+        "hides": ["variables in total"]
+      }
+    }
+  },
+  {
+    "title": "Nhóm dữ liệu và thao tác trong class",
+    "body": "`BankAccount` có field `balanceCents`, method `deposit`. Mỗi `new BankAccount()` tạo object có field riêng. \"Số dư của ai?\" được trả lời bằng object nhận lời gọi.",
+    "code": "class BankAccount {\n    long balanceCents;\n\n    void deposit(long amountCents) {\n        balanceCents = balanceCents + amountCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount anna = new BankAccount();\n        BankAccount ben = new BankAccount();\n        anna.deposit(5000);\n        ben.deposit(1200);\n        System.out.println(\"Anna: \" + anna.balanceCents);\n        System.out.println(\"Ben: \" + ben.balanceCents);\n    }\n}",
+    "lines": [1, 7],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "class",
+          "value": "BankAccount"
+        },
+        {
+          "name": "field",
+          "value": "balanceCents"
+        },
+        {
+          "name": "method",
+          "value": "deposit"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dùng hai object",
+    "body": "`anna` và `ben` là hai object riêng. `anna.deposit(5000)` chỉ đổi field Anna, `ben.deposit(1200)` chỉ đổi field Ben. Kết quả giống bản thủ tục.",
+    "lines": [11, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "anna.balanceCents",
+          "value": "5000"
+        },
+        {
+          "name": "ben.balanceCents",
+          "value": "1200"
+        },
+        {
+          "name": "output",
+          "value": "Anna: 5000, Ben: 1200"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cân nhắc trade-off",
+    "body": "Bản object thêm dòng và thuật ngữ, công việc vẫn như nhau. Có lợi khi dữ liệu mỗi khách nhiều phần và quy tắc. Hai số, một thao tác thì bản thủ tục tốt; nhận ra vậy cũng là hiểu OOP.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "benefit",
+          "value": "dữ liệu và quy tắc cùng chỗ"
+        },
+        {
+          "name": "cost",
+          "value": "thêm phần phải học và viết"
+        },
+        {
+          "name": "small program",
+          "value": "hàm là đủ"
+        }
+      ]
+    }
+  }
+]

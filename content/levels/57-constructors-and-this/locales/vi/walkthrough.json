@@ -1,0 +1,121 @@
+[
+  {
+    "title": "Constructor có tên bị che",
+    "body": "`BrokenAccount` có tham số constructor tên `balanceCents`. Trong constructor, tên đó nghĩa là tham số, che field.",
+    "code": "class BrokenAccount {\n    long balanceCents;\n\n    BrokenAccount(long balanceCents) {\n        balanceCents = balanceCents;\n    }\n}\n\nclass Account {\n    long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BrokenAccount broken = new BrokenAccount(2500);\n        Account fixed = new Account(2500);\n        System.out.println(broken.balanceCents);\n        System.out.println(fixed.balanceCents);\n    }\n}",
+    "lines": [1, 7],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "field",
+          "value": "balanceCents"
+        },
+        {
+          "name": "parameter",
+          "value": "balanceCents"
+        },
+        {
+          "name": "name in constructor",
+          "value": "tham số"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Tạo tài khoản lỗi",
+    "body": "`new BrokenAccount(2500)` tạo object có field `0`, rồi chạy constructor với argument 2500. `balanceCents = balanceCents;` tự sao tham số. Dự đoán field trước khi xem.",
+    "lines": [19, 19],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "argument",
+          "value": "2500"
+        },
+        {
+          "name": "parameter",
+          "value": "2500"
+        },
+        {
+          "name": "field",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Sau `new BrokenAccount(2500)`, field `balanceCents` giữ gì?",
+        "options": [
+          "2500, vì đã truyền argument",
+          "0, vì phép gán chỉ đổi tham số",
+          "null, vì constructor không trả gì",
+          "Không biên dịch được"
+        ],
+        "answer": 1,
+        "explanation": "Tham số che field, nên `balanceCents = balanceCents;` tự gán tham số. Field giữ mặc định `0`. Code biên dịch, field `long` không bao giờ `null`.",
+        "hides": ["field"]
+      }
+    }
+  },
+  {
+    "title": "Đọc field object lỗi",
+    "body": "`broken.balanceCents` đọc field vẫn là `0`. Không báo lỗi, nên dễ bỏ sót.",
+    "lines": [21, 21],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "broken.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "error",
+          "value": "không có"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sửa bằng this",
+    "body": "`this.balanceCents` chỉ field object đang tạo, `balanceCents` vế phải là tham số. Argument được lưu.",
+    "lines": [9, 15],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "this.balanceCents",
+          "value": "field"
+        },
+        {
+          "name": "balanceCents",
+          "value": "tham số"
+        },
+        {
+          "name": "assignment",
+          "value": "tham số vào field"
+        }
+      ]
+    }
+  },
+  {
+    "title": "So kết quả",
+    "body": "`fixed.balanceCents` in 2500, còn `broken.balanceCents` in 0. Chỉ khác từ `this`.",
+    "lines": [20, 22],
+    "visual": {
+      "cells": ["0", "2500"],
+      "vars": [
+        {
+          "name": "broken",
+          "value": "0"
+        },
+        {
+          "name": "fixed",
+          "value": "2500"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["broken", "fixed"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0, 1]
+    }
+  }
+]
