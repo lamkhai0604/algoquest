@@ -1,0 +1,63 @@
+[
+  {
+    "id": "D40-app-login",
+    "title": "Đăng nhập cho app mua sắm di động",
+    "prompt": "Thiết kế người dùng app mua sắm đăng nhập, giữ đăng nhập, cách kiểm tra mỗi request và chống đoán mật khẩu.",
+    "facts": [
+      "Khoảng 1 triệu người dùng, tối đa 100,000 hoạt động cùng lúc; tối đa 5,000 API request mỗi giây trên 12 server",
+      "Đăng nhập cao điểm 50 lần kiểm tra mật khẩu mỗi giây gồm thất bại; login service có thể từ chối vượt cap tổng trước hashing",
+      "Kho dùng chung trong bộ nhớ lookup khoảng 1 ms, xử lý tối đa 100,000 lookup mỗi giây",
+      "Có password hash chậm với salt, chỉnh khoảng 100 ms CPU; login server tổng 8 CPU core cho hashing",
+      "Người phải chờ có thể đăng nhập bằng link dùng một lần gửi email",
+      "Yêu cầu: server từ chối mọi request người bị block trên mọi điện thoại trong 1 phút; khi đăng xuất một điện thoại, từ chối credential cũ của điện thoại đó trong 1 phút",
+      "Yêu cầu: giữ đăng nhập 30 ngày trừ khi đăng xuất hoặc bị block",
+      "Yêu cầu: chỉ đọc/sửa đơn hàng và địa chỉ của chính mình",
+      "Yêu cầu: đoán mật khẩu tối đa 500 lượt mỗi tài khoản mỗi ngày; sau thất bại, một lần chờ tối đa 15 phút, lượt bị từ chối không kéo dài"
+    ],
+    "scope": [
+      "Đăng nhập, giữ đăng nhập, kiểm tra request",
+      "Thanh toán và nhà thẻ ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Điện thoại giữ session ID hoặc token trong secure storage của máy",
+        "Mọi lưu lượng dùng HTTPS"
+      ],
+      "design": "Login service kiểm tra rate limit và cap tổng 60 lần kiểm tra mật khẩu mỗi giây trước, rồi so mật khẩu với hash chậm có salt khoảng 100 ms: 5 trên 8 core ở đỉnh 50, tối đa 6 dưới cap.\nSau đó tạo session: ID ngẫu nhiên trong kho dùng chung 30 ngày, gia hạn khi người dùng hoạt động, gửi tới app qua HTTPS.\nMỗi request lookup session: 5,000 lookup mỗi giây, 5% của 100,000 kho. Logout xóa session điện thoại đó; block xóa mọi session người đó, nên quyền kết thúc ở request tiếp theo, trong dưới 1 phút.\nMọi request đơn hàng hoặc địa chỉ kiểm tra trên server rằng thuộc người dùng của session; khác thì từ chối.\nĐăng nhập lỗi giới hạn 5 mỗi tài khoản mỗi 15 phút, 480 mỗi ngày, dưới 500. Chờ hết sau 15 phút, lượt bị từ chối không kéo dài; người thật liên tục gặp chờ khi bị đoán tiếp dùng link email. Thêm giới hạn địa chỉ mạng bên trên.",
+      "alternatives": [
+        "Access token ngắn và refresh token: phần lớn request không lookup, khoảng 1,700 refresh mỗi giây, quyền kết thúc trong 1 phút",
+        "Rejected: access token hiệu lực 30 ngày không lookup vì người bị block còn truy cập tới 30 ngày",
+        "Rejected: khóa tài khoản vĩnh viễn sau 5 lỗi vì bất kỳ ai cũng khóa được tài khoản người khác"
+      ]
+    }
+  },
+  {
+    "id": "D40-partner-api",
+    "title": "API cho công ty đối tác",
+    "prompt": "Nhà bán sỉ mở API cho 50 công ty đối tác đọc đơn hàng riêng. Thiết kế cách đối tác chứng minh danh tính, chỉ xem dữ liệu của mình và không làm chậm đối tác khác.",
+    "facts": [
+      "50 công ty đối tác, mỗi bên chỉ cần đọc đơn riêng",
+      "Đã đo: đối tác gửi tối đa 30 request mỗi giây; API server xử lý tổng khoảng 3,000 request mỗi giây",
+      "Đơn mọi đối tác trong một database hiện tại, mỗi đơn có cột partner_id; ngân sách cũng cho chạy tới 60 database nhỏ riêng",
+      "API server đếm request mỗi đối tác trong kho dùng chung, nên giới hạn áp dụng trên mọi server và mọi key của đối tác",
+      "Đối tác gọi từ server riêng, không từ browser",
+      "Yêu cầu: đối tác không bao giờ đọc đơn của bên khác, kể cả một query bị sai; mã chung nhận diện đối tác và áp dụng isolation được tin cậy và review",
+      "Yêu cầu: thay key đối tác không ngừng lời gọi của họ",
+      "Yêu cầu: đối tác gửi quá nhiều không làm chậm bên khác",
+      "Yêu cầu: key lộ chỉ truy cập đơn bên đó, chỉ đọc"
+    ],
+    "scope": ["Đối tác truy cập đơn hàng", "Cách tạo đơn ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Đối tác giữ key bí mật trên server riêng",
+        "Chép đơn vào database đối tác theo kịp trong vài phút"
+      ],
+      "design": "Mỗi đối tác nhận API key qua kênh an toàn; API chỉ lưu hash. Có thể bật hai key mỗi bên, nên thêm key mới, chuyển sang rồi xóa key cũ mà không ngừng.\nAPI nhận diện đối tác chỉ từ key, không từ partner ID request. Mọi query qua data layer chung luôn thêm partner_id = đối tác gọi, nên không query riêng nào quên; API kết nối bằng database user chỉ đọc đơn.\nMỗi đối tác giới hạn 50 request mỗi giây, đếm trong kho chung trên cả hai key và mọi API server: trên mức 30 đã đo, 50 × 50 = 2,500 tổng, dưới 3,000 server xử lý; một đối tác không làm chậm bên khác kể cả đổi key.\nKey lộ chỉ cấp đọc đơn của đối tác đó, thay ngay được.",
+      "alternatives": [
+        "Database riêng mỗi đối tác: isolation mạnh nhất, 50 trên 60 database, thêm công vận hành",
+        "Rejected: tin partner_id mỗi request gửi vì bất kỳ đối tác nào cũng hỏi đơn bên khác",
+        "Rejected: một key chung cho mọi đối tác vì lộ sẽ hở tất cả, không giới hạn riêng được"
+      ]
+    }
+  }
+]

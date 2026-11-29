@@ -1,0 +1,54 @@
+[
+  {
+    "id": "D35-link-shortener",
+    "title": "Lưu hàng tỉ short link",
+    "prompt": "Link shortener đổi địa chỉ web dài thành mã ngắn như `sho.rt/aB3kZ9q`. Mở short link tra mã rồi chuyển hướng. Thiết kế cách lưu link trên nhiều server.",
+    "facts": [
+      "Khoảng 3 tỉ link, mỗi link khoảng 500 bytes, thêm khoảng 2,000 link mỗi giây",
+      "Cao điểm: khoảng 200,000 lookup link mỗi giây; mọi lookup đều có mã",
+      "Mã gồm 7 ký tự ngẫu nhiên nên mã mới trải đều trên mọi mã có thể",
+      "Đo lưu lượng lookup: link bận nhất tối đa 2,000 lookup mỗi giây; khi chia đều link qua shard (bằng hash hoặc range mã bằng nhau), shard bận nhất tối đa 1.25 lần lookup trung bình",
+      "Đã đo: một shard (leader và hai read replica) giữ khoảng 500 GB, phục vụ an toàn khoảng 25,000 lookup mỗi giây và 5,000 lần ghi mỗi giây",
+      "Mục tiêu: chuẩn bị gấp đôi link và lookup hiện tại mà không xáo trộn lại toàn bộ dữ liệu"
+    ],
+    "scope": ["Lưu và lookup link", "Tạo mã và analytics ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Lưu lượng lookup giữ hình dạng đã đo khi tăng",
+        "Mỗi shard có replica và backup riêng"
+      ],
+      "design": "Link hash-partition theo mã bằng consistent hashing, khoảng 100 virtual node mỗi shard. Mọi lookup có mã nên đọc đúng một shard.\nKích thước: 3 × 10⁹ × 500 bytes = 1.5 TB, tương đương 3 shard; lookup: shard bận nhất nhận 1.25 lần trung bình, nên 1.25 × 200,000 ÷ 25,000 = 10 shard; ghi cần dưới một shard. Vì vậy hiện cần 10 shard, mỗi shard một leader và hai read replica (đã tính trong 25,000).\nTăng trưởng: gấp đôi tới 20 shard bằng cách thêm từng server; mỗi máy mới nhận khoảng 1/(N+1) link, một ít từ mỗi shard, thay vì 10 trên 11 mà hash mod N sẽ chuyển.\nLink bận nhất 2,000 lookup mỗi giây vẫn vừa shard của nó.",
+      "alternatives": [
+        "Range partitioning theo mã: hoạt động vì mã ngẫu nhiên, với kế hoạch tách range",
+        "Rejected: hash mod N, vì thêm shard làm chuyển phần lớn link"
+      ]
+    }
+  },
+  {
+    "id": "D35-sensor-readings",
+    "title": "Số đo từ 100,000 sensor",
+    "prompt": "Công ty thu nhiệt độ từ 100,000 sensor trong tòa nhà. Người dùng xem số đo một sensor trong ngày qua; job đêm tính trung bình từng giờ cho mọi sensor. Thiết kế cách lưu số đo trên nhiều server.",
+    "facts": [
+      "Mỗi sensor gửi một số đo mỗi 10 giây; mỗi số đo khoảng 100 bytes",
+      "Giữ số đo một năm",
+      "Đã đo: một shard giữ khoảng 4 TB, nhận an toàn khoảng 3,000 lần ghi mỗi giây",
+      "Mục tiêu: query một sensor một ngày đọc một shard; giới hạn lưu trữ và ghi phải giữ suốt năm",
+      "Sensor id cấp tuần tự khi lắp; tòa nhà mới thêm khoảng 10,000 sensor mỗi năm, lắp đều trong năm"
+    ],
+    "scope": [
+      "Lưu số đo và hai loại query",
+      "Cảnh báo và dashboard ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Số đo đến đều theo thời gian",
+        "Mỗi shard có replica và backup riêng"
+      ],
+      "design": "Số đo partition theo hash sensor id bằng consistent hashing, bên trong shard lưu theo sensor và thời gian.\nGhi: 100,000 sensor ÷ 10 s = 10,000 số đo mỗi giây, cuối năm 11,000, mà 4 shard có thể nhận. Lưu trữ: sensor hiện tại tạo khoảng 31.5 TB mỗi năm; 10,000 sensor mới lắp đều thêm khoảng 1.6 TB, tổng khoảng 33.1 TB: 9 shard loại 4 TB, khoảng 3.7 TB mỗi shard. Vì vậy dùng 9 shard ngay từ đầu.\nQuery một sensor một ngày (khoảng 8,640 số đo) đọc một shard. Job trung bình ban đêm đọc cả 9 shard, là scatter-gather.\nPartition theo thời gian dồn cả 10,000 lần ghi mỗi giây vào shard mới nhất.",
+      "alternatives": [
+        "Range sensor id có range cho sensor mới: thêm một shard nhưng range có thể theo tòa nhà",
+        "Rejected: partition theo thời gian vì shard mới nhất nhận mọi lần ghi"
+      ]
+    }
+  }
+]

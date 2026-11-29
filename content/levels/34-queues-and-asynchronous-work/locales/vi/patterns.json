@@ -1,0 +1,113 @@
+[
+  {
+    "id": "P34-sync-or-queue",
+    "title": "Xác nhận đơn hàng nhanh",
+    "statement": "Người dùng phải nhận id đơn đã lưu trước khi request đặt hàng kết thúc, trong 200 ms. Email, PDF hóa đơn và thông báo kho có thể làm sau. Giả định ở tải đã nêu: lưu đơn 30 ms, enqueue bền vững một sự kiện 5 ms, email 400 ms, tạo hóa đơn 800 ms, báo kho 200 ms. Thời gian đã gồm overhead liên quan tới ngân sách phản hồi đơn giản này. Request chỉ thành công sau khi lưu đơn và lưu sự kiện. Producer có cơ chế phục hồi được cung cấp, hoàn tất publish nếu crash giữa lưu và enqueue; triển khai cơ chế ngoài phạm vi. Lời gọi downstream hỗ trợ idempotency key ổn định; kho hóa đơn có thể đảm bảo mỗi đơn một hóa đơn. Luồng request nào phù hợp nhất?",
+    "examples": [
+      "Khách cần id đơn thật đã lưu ngay, nhưng email có thể nhận sau."
+    ],
+    "constraints": [
+      "Trả id đơn đã lưu trong 200 ms theo thời gian vận hành khỏe đã cho.",
+      "Trước xác nhận thành công, lưu đơn và enqueue bền vững công việc downstream.",
+      "Đảm bảo cuối cùng chạy email, hóa đơn và báo kho; redelivery không được làm lặp tác động."
+    ],
+    "approaches": [
+      {
+        "id": "required-now-optional-later",
+        "name": "Lưu đơn, publish sự kiện rồi trả lời; consumer downstream độc lập xử lý sau",
+        "hint": "Tách xác nhận khỏi tác động làm sau",
+        "why": "Phản hồi có id đã lưu khi cả hai bước bắt buộc xong: 35 ms trong 200 ms. Mỗi subscriber downstream có bản sự kiện riêng, dùng key ổn định theo đơn và chỉ acknowledge sau khi tác động thành công. Cách này bỏ lời gọi chậm khỏi luồng phản hồi, vẫn giữ công việc và làm redelivery vô hại. Cơ chế phục hồi producer được cấp bao phủ khoảng trống lưu/publish."
+      },
+      {
+        "id": "all-sequential",
+        "name": "Lưu đơn, thực hiện email, hóa đơn và báo kho tuần tự rồi mới trả lời",
+        "hint": "Xong từng bước trước khi trả về",
+        "why": "Ngay cả không retry, 1,430 ms vượt yêu cầu phản hồi 200 ms. Làm việc tùy chọn trong lúc khách đợi không đáp ứng hạn."
+      },
+      {
+        "id": "queue-entire-request",
+        "name": "Enqueue toàn bộ job tạo đơn, lập tức trả biên nhận job trước khi lưu đơn",
+        "hint": "Để worker tạo đơn sau",
+        "why": "Trả nhanh nhưng chỉ là biên nhận job, không phải id đơn đã lưu. Chưa lưu đơn trước khi báo thành công, vi phạm yêu cầu xác nhận rõ ràng. Queue phù hợp việc tùy chọn ở đây, không phải kết quả lưu bắt buộc."
+      }
+    ]
+  },
+  {
+    "id": "P34-retry-policy",
+    "title": "Đối tác phục hồi sau hai phút",
+    "statement": "Một job trong queue phải gọi API đối tác. Bài chỉ xét job đang chờ này; không job khác dùng ngân sách request tới đối tác của client. Sự cố tạm bắt đầu ở lần thử đầu, kéo dài tối đa 120 giây, sau đó thử sẽ thành công. Mỗi lần thử xong trong 20 ms. Phải tự động hoàn thành thành công trong 300 giây từ lần đầu. Đối tác cho client tối đa một lần thử mỗi giây. Worker dùng cùng idempotency key được đối tác hỗ trợ cho mọi lần thử, giữ message tới thành công hoặc hạn cuối. Nếu lỗi bất ngờ vượt giả định, dừng tự động ở 300 giây, giữ job trong dead-letter queue và báo người xử lý; ngoại lệ không tính là gửi thành công. Chọn chính sách retry.",
+    "examples": [
+      "Đối tác từ chối lần đầu nhưng đã phục hồi chậm nhất ở 120 giây."
+    ],
+    "constraints": [
+      "Theo giả định sự cố có giới hạn, hoàn thành thành công trong 300 giây.",
+      "Không gửi hai lần thử cách nhau dưới một giây cho client này.",
+      "Dùng cùng idempotency key, chỉ acknowledge sau thành công, giữ lỗi quá hạn bất ngờ để điều tra."
+    ],
+    "approaches": [
+      {
+        "id": "bounded-backoff",
+        "name": "Retry với thời gian chờ 1, 2, 4, 8, 16 giây rồi tối đa 30 giây, thêm jitter có giới hạn; dừng ở hạn cuối",
+        "hint": "Giãn lần thử nhưng giới hạn thời gian tới cơ hội tiếp",
+        "why": "Dùng jitter không âm, tổng chờ tối đa 30 giây và không dưới 1 giây. Các lần thử giữ ngân sách đối tác. Sau phục hồi ở tối đa 120 giây, lần tiếp xong chậm nhất 120 + 0.02 + 30 + 0.02 = 150.04 giây, dưới 300. Giữ key và chỉ acknowledge thành công; nếu chạm hạn ngoại lệ, đưa job vào dead-letter queue và cảnh báo. Backoff phục hồi sớm hơn một lần ngủ dài mà không dồn dập gọi đối tác."
+      },
+      {
+        "id": "immediate-retries",
+        "name": "Retry ngay sau mỗi lần thất bại, không chờ hoặc hạn cuối",
+        "hint": "Thử lại ngay khi lời gọi trả về",
+        "why": "Với thất bại 20 ms, chính sách cho 50 lần thử mỗi giây, vượt giới hạn 1. Còn bỏ qua hạn cuối và xử lý dead-letter bắt buộc. Retry nhanh không làm đối tác đang ngừng phục hồi."
+      },
+      {
+        "id": "fixed-wait",
+        "name": "Sau thất bại đầu chờ 180 giây rồi retry; giữ key và cùng quy tắc hạn cuối",
+        "hint": "Chừa cửa sổ phục hồi cố định dài",
+        "why": "Đến lần retry, sự cố giới hạn 120 giây đã hết. Hoàn thành ở 180.04 giây dưới 300, các lần thử cách nhau hơn 1 giây. Key ổn định, acknowledge sau thành công và dead-letter khi quá hạn đáp ứng mọi yêu cầu cố định. Đơn giản hơn nhưng chủ ý đợi thêm nếu phục hồi sớm."
+      },
+      {
+        "id": "no-retry",
+        "name": "Acknowledge job ngay lần thất bại đầu và ghi lỗi để xem sau",
+        "hint": "Giữ worker rảnh sau lời gọi thất bại",
+        "why": "Đối tác có thể phục hồi trong 120 giây nhưng chính sách không tự thử lại. Acknowledge job thất bại loại cơ hội gửi, nên không đảm bảo hoàn thành trong 300 giây và không giữ job cho luồng retry/dead-letter được yêu cầu."
+      }
+    ]
+  },
+  {
+    "id": "P34-fan-out",
+    "title": "Một sự kiện đơn hàng, ba service độc lập",
+    "statement": "Mọi sự kiện order-placed phải tới email, kho và analytics độc lập. Analytics phải dựng lại báo cáo từ mọi sự kiện tạo trong 7 ngày trước, kể cả đã xử lý. Giả định: event log giữ đủ sự kiện 14 ngày, đủ công suất cho tải và thời gian dựng lại, không xóa sớm sau consumer đọc. Mỗi service giữ tiến độ riêng. Với phương án pub/sub, subscription độc lập là durable nhưng message đã acknowledge bị xóa nếu không có log giữ riêng. Consumer dùng key ổn định để redelivery vô hại. Thiết kế broker nào phù hợp nhất?",
+    "examples": [
+      "Email đã xử lý sự kiện; sau đó analytics cần replay cùng sự kiện cho báo cáo tuần."
+    ],
+    "constraints": [
+      "Gửi mọi sự kiện tới cả ba service; một service không được lấy mất bản duy nhất của service khác.",
+      "Cho analytics replay mọi sự kiện 7 ngày trước, kể cả đã xử lý.",
+      "Mỗi service theo dõi tiến độ độc lập, redelivery vô hại."
+    ],
+    "approaches": [
+      {
+        "id": "retained-log",
+        "name": "Publish một lần vào event log giữ lại; cấp consumer offset riêng cho mỗi service",
+        "hint": "Vị trí độc lập trên cùng lịch sử được giữ",
+        "why": "Mỗi service đọc stream tại vị trí riêng, không tranh một delivery. Mười bốn ngày retention đủ lịch sử 7 ngày, analytics replay không đổi offset khác. Key ổn định bảo vệ tác động khi đọc lại record. Đáp ứng mọi yêu cầu mà không cần broker fan-out riêng."
+      },
+      {
+        "id": "pubsub-with-history",
+        "name": "Pub/sub có subscription email và kho riêng, cộng event log giữ 14 ngày cho analytics",
+        "hint": "Fan-out công việc trực tiếp và giữ lịch sử analytics",
+        "why": "Email và kho đều nhận bản riêng; subscriber analytics ghi mọi sự kiện vào log giữ lại trước acknowledge, dùng event key ổn định chống log trùng. Analytics xử lý và replay với offset riêng. Mười bốn ngày đủ 7 ngày. Đáp ứng mọi yêu cầu nhưng thêm bước subscription-to-log tăng việc vận hành so với đọc trực tiếp một log."
+      },
+      {
+        "id": "shared-queue",
+        "name": "Đưa mỗi sự kiện một lần vào queue chung cho worker email, kho và analytics",
+        "hint": "Phân phối delivery giữa worker sẵn sàng",
+        "why": "Queue giao một delivery cho một worker, không cấp bản riêng cho mỗi service. Email có thể nhận sự kiện mà kho và analytics không nhận, vi phạm fan-out. Message đã acknowledge cũng không có lịch sử giữ lại để dựng lại."
+      },
+      {
+        "id": "pubsub-only",
+        "name": "Publish vào ba subscriber queue độc lập, xóa từng bản sau acknowledge, không log giữ lại",
+        "hint": "Cho mỗi service delivery trực tiếp riêng",
+        "why": "Đáp ứng fan-out trực tiếp nhưng xóa message đã xong. Analytics không đọc lại được sự kiện đã acknowledge trong 7 ngày trước, nên không đáp ứng replay."
+      }
+    ]
+  }
+]

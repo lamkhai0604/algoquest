@@ -1,0 +1,109 @@
+[
+  {
+    "id": "P30-product-page",
+    "title": "Trang sản phẩm đông người xem",
+    "statement": "Trang sản phẩm của cửa hàng nhận 5,000 lượt đọc mỗi giây lúc cao điểm. Database phục vụ khoảng 1,000 lượt đọc mỗi giây và không thể nâng cấp trong quý này. Chi tiết sản phẩm đổi vài lần mỗi ngày; chấp nhận giá cũ tối đa 60 giây. Thử nghiệm với cache đã có dữ liệu đo được hit rate khoảng 90% với TTL 55 giây, dù có xóa mục cache ở vài lần đổi mỗi ngày hay không; mọi lần đọc database, kể cả lưu kết quả vào cache, đều xong trong 2 giây. Luồng đọc nào phù hợp nhất?",
+    "examples": [
+      "Phần lớn lượt đọc hỏi vài trăm sản phẩm phổ biến",
+      "Thay đổi giá phải đến người dùng trong 60 giây"
+    ],
+    "constraints": [
+      "Database vẫn ở khoảng 1,000 lượt đọc mỗi giây",
+      "Dữ liệu có thể cũ tối đa 60 giây",
+      "Lượt đọc chậm có thể lưu giá trị đã cũ tối đa 2 giây"
+    ],
+    "approaches": [
+      {
+        "id": "no-cache",
+        "name": "Đọc database với mọi request và thêm server phía trước",
+        "hint": "Thêm server, vẫn cùng database",
+        "why": "Thêm server chỉ gửi thêm lượt đọc vào cùng database, vốn chỉ phục vụ khoảng 1,000 mỗi giây. Điểm nghẽn vẫn còn."
+      },
+      {
+        "id": "cache-ttl-delete",
+        "name": "Cache-aside với TTL 55 giây, xóa mục cache khi có thay đổi",
+        "hint": "Đọc nhanh, cập nhật mới sau thay đổi",
+        "why": "Phần lớn lượt đọc thành cache hit, nên database vẫn trong giới hạn. Xóa khi thay đổi thường cho thấy giá mới ngay; kể cả race với lượt đọc chậm, giá trị cũ tối đa 55 + 2 = 57 giây, nên luôn giữ quy tắc 60 giây."
+      },
+      {
+        "id": "cache-ttl-only",
+        "name": "Cache-aside với TTL 55 giây, không xóa khi thay đổi",
+        "hint": "Để mục cache tự hết hạn",
+        "why": "Cách này đáp ứng cả hai: giá trị cũ tối đa 55 + 2 = 57 giây. Đơn giản hơn, nhưng người dùng thấy giá cũ tới 57 giây sau mỗi thay đổi; xóa khi thay đổi thường tránh được điều đó."
+      },
+      {
+        "id": "cache-forever",
+        "name": "Cache-aside không TTL và không xóa",
+        "hint": "Cache một lần, giữ mãi",
+        "why": "Giá đã đổi không bao giờ rời cache, vi phạm quy tắc 60 giây."
+      }
+    ]
+  },
+  {
+    "id": "P30-balance",
+    "title": "Hiển thị số dư tài khoản",
+    "statement": "Ứng dụng ngân hàng hiển thị số dư tài khoản. Ngay sau chuyển tiền, số dư trên màn hình phải chính xác. Có khoảng 300 lượt đọc số dư mỗi giây, database xử lý dễ dàng. Tên hồ sơ và thiết lập cạnh số dư hiếm khi đổi. Nhóm nên cache gì?",
+    "examples": ["Người dùng gửi tiền rồi mở màn hình số dư một giây sau"],
+    "constraints": [
+      "Số dư phải chính xác ngay sau thay đổi",
+      "Database dư công suất cho 300 lượt đọc mỗi giây"
+    ],
+    "approaches": [
+      {
+        "id": "cache-balance-5min",
+        "name": "Cache số dư với TTL 5 phút",
+        "hint": "Ít đọc database hơn",
+        "why": "Người dùng có thể thấy số dư cũ tới 5 phút sau chuyển tiền, vi phạm yêu cầu đầu."
+      },
+      {
+        "id": "cache-settings-only",
+        "name": "Đọc số dư từ database; chỉ cache tên hồ sơ và thiết lập ít thay đổi",
+        "hint": "Cache phần có thể hơi cũ",
+        "why": "Số dư luôn chính xác và database đủ công suất. Cache phần hiếm thay đổi vẫn tiết kiệm công ở nơi dữ liệu hơi cũ không gây hại."
+      },
+      {
+        "id": "no-cache",
+        "name": "Không cache gì trên màn hình này",
+        "hint": "Giữ đơn giản",
+        "why": "Cách này đáp ứng cả hai vì database dễ xử lý 300 lượt đọc mỗi giây. Nó bỏ qua khoản tiết kiệm nhỏ ở phần thiết lập vốn có thể cache an toàn."
+      }
+    ]
+  },
+  {
+    "id": "P30-images",
+    "title": "Ảnh sản phẩm trên toàn thế giới",
+    "statement": "Cửa hàng đặt server tại Virginia, USA, bán hàng toàn cầu. Ảnh sản phẩm mỗi tấm 200 đến 500 KB, giống nhau cho mọi người, chỉ đổi khi người bán tải ảnh mới. Đo với người dùng châu Á: round trip tới Virginia khoảng 230 ms, origin server trả request ảnh trong khoảng 50 ms và chỉ bận 20%; CDN edge server ở các thành phố châu Á cách khoảng 20–50 ms và trả ảnh đã giữ trong dưới 10 ms. Trong bài này, edge giữ bản sao suốt TTL. Yêu cầu: khi ảnh đã được yêu cầu trong một region, các request sau ở region đó phải bắt đầu nhận dữ liệu trong 200 ms chừng nào bản sao tại đó còn mới; request đầu hoặc đầu tiên sau khi bản sao hết hạn có thể chậm hơn. Sau khi người bán tải ảnh mới, trang sản phẩm tải sau hơn một giờ phải hiển thị ảnh đó. Server dựng trang sản phẩm cho từng request và CDN không cache trang. Nên phục vụ ảnh thế nào?",
+    "examples": ["Người dùng ở Hanoi mở trang sản phẩm có 8 ảnh"],
+    "constraints": [
+      "Request sau trong region bắt đầu nhận dữ liệu trong 200 ms khi bản sao của region còn mới",
+      "Request đầu trong region hoặc đầu sau khi hết hạn có thể chậm hơn",
+      "Trang tải sau hơn một giờ từ lúc tải ảnh lên phải hiển thị ảnh mới"
+    ],
+    "approaches": [
+      {
+        "id": "bigger-origin",
+        "name": "Chuyển ảnh sang server nhanh hơn ở Virginia",
+        "hint": "Tăng sức mạnh tại origin",
+        "why": "Không có bản sao ở châu Á, nên mọi request sau trong region vẫn đi tới Virginia: ít nhất một round trip 230 ms, vi phạm quy tắc 200 ms cho request sau. Origin chỉ bận 20%, nên server nhanh hơn cũng không giúp."
+      },
+      {
+        "id": "cdn-short-ttl",
+        "name": "Phục vụ ảnh qua CDN với TTL một giờ",
+        "hint": "Kiểm tra lại ở request tiếp theo sau khi hết hạn",
+        "why": "Cách này đáp ứng mọi yêu cầu. Sau request đầu, edge giữ ảnh một giờ, nên request sau bắt đầu nhận dữ liệu trong khoảng 30–60 ms. Khi bản sao hết hạn, request tiếp hỏi Virginia (round trip 230 ms cộng khoảng 50 ms), được phép chậm như vậy, và lấy ảnh mới nếu có. Ảnh phổ biến vì thế được kiểm tra tại origin khoảng mỗi giờ một lần trên mỗi edge, kể cả chưa đổi; ảnh không ai yêu cầu không gây kiểm tra."
+      },
+      {
+        "id": "cdn-versioned",
+        "name": "Phục vụ ảnh qua CDN với TTL dài, đặt tên tệp mới cho mỗi ảnh mới",
+        "hint": "Tên mới là bản sao mới",
+        "why": "Request sau trong region đến từ edge gần đó trong khoảng 30–60 ms. Mỗi lần tải ảnh mới có tên tệp mới, như photo-42-v2.jpg, là key mới trên CDN; trang sản phẩm dựng mới cho từng request liên kết tới tên đó ngay, nên đáp ứng quy tắc một giờ. Request đầu cho photo-42-v2.jpg ở mỗi region được phép chậm hơn (khoảng 230 + 50 ms cộng hành trình tới edge); sau đó edge phục vụ các request tiếp. Ảnh không đổi giữ TTL dài và hiếm khi cần kiểm tra origin."
+      },
+      {
+        "id": "server-memory",
+        "name": "Giữ ảnh trong bộ nhớ server ở Virginia",
+        "hint": "Cache tại origin",
+        "why": "Cách này bỏ lượt đọc đĩa ở Virginia, nhưng vẫn không có bản sao tại châu Á: mỗi request sau cần ít nhất một round trip 230 ms, vi phạm quy tắc 200 ms cho request sau."
+      }
+    ]
+  }
+]

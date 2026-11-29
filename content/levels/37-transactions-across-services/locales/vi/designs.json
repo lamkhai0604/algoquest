@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D37-trip-booking",
+    "title": "Đặt chuyến đi bằng một lần bấm",
+    "prompt": "Website du lịch bán chuyến đi gồm vé máy bay, khách sạn và xe thuê, mỗi phần đặt qua API đối tác khác rồi charge khách. Thiết kế để khách không bị charge hoặc giữ lại nửa chuyến đi.",
+    "facts": [
+      "Khoảng 50 lượt đặt chuyến mỗi giây cao điểm",
+      "Tỉ lệ thất bại đo được: đối tác xe không có xe cho khoảng 5% request, khách sạn khoảng 2%, máy bay khoảng 1%; charge thẻ thất bại khoảng 2%",
+      "Mỗi đối tác nhận idempotency key theo hành động, cho hủy miễn phí trong 24 giờ từ đặt; nhà thẻ cho refund charge",
+      "Mỗi lời gọi đối tác và charge trả thành công/thất bại trong 3 giây; nếu timeout, status lookup cùng key trả kết quả trong 1 giây; message giữa bước tối đa 100 ms",
+      "Yêu cầu: không charge chuyến chưa đầy đủ, chỉ hiện “confirmed” khi có cả ba đặt chỗ. Khi pending có thể có một số đặt chỗ ngắn hạn; sau thất bại, hủy mọi đặt chỗ đã xong trong cửa sổ miễn phí 24 giờ",
+      "Yêu cầu: khách thấy “confirmed” hoặc “failed” trong 30 giây; hủy sau thất bại có thể xong muộn hơn. Email xác nhận không thu hồi được",
+      "Trip service lưu dữ liệu riêng trong database riêng"
+    ],
+    "scope": ["Đặt chuyến đi", "Đổi hoặc hủy chuyến về sau ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Đối tác giữ cam kết hủy miễn phí trong 24 giờ",
+        "Lỗi đối tác độc lập nhau"
+      ],
+      "design": "Trip service chạy orchestrated saga. Lưu chuyến “pending” cùng dòng outbox, relay bắt đầu bước đầu. Trong pending có thể đã đặt một phần; khách thấy “pending”, không charge tới khi đủ ba đặt chỗ.\nThứ tự: đặt xe (dễ thất bại nhất, 5%), khách sạn, vé máy bay, charge thẻ rồi email xác nhận; email không thu hồi được nên để cuối. Mỗi hành động có idempotency key riêng từ trip id, như trip7-car và trip7-car-cancel; retry tái dùng key.\nNếu bước thất bại, khách thấy “failed”, service compensate ngược các bước thành công: charge thất bại hủy máy bay, khách sạn, xe; đặt xe thất bại không cần hủy gì. Xe trước khiến 2.5 lỗi xe mỗi giây không cần hủy, thay vì khoảng 5 mỗi giây nếu đặt xe cuối.\nLời gọi timeout phải tra status cùng key trước hủy bất cứ gì. Hủy tiếp tục thất bại tới dead-letter queue, người xử lý xong trong cửa sổ miễn phí 24 giờ.\nXấu nhất tới kết quả: bốn lời gọi tối đa 3 s, mỗi lời thêm status lookup 1 s và message 100 ms, 4 × 4.1 = 16.4 s, trong 30.",
+      "alternatives": [
+        "Choreography bằng sự kiện: không orchestrator trung tâm nhưng khó theo dõi hơn",
+        "Rejected: charge thẻ trước, vì lỗi đặt chỗ sau đó khiến phải refund nhiều chuyến"
+      ]
+    }
+  },
+  {
+    "id": "D37-seller-payouts",
+    "title": "Trả tiền người bán khi xác nhận giao hàng",
+    "prompt": "Trong marketplace, khi người mua xác nhận nhận hàng, ba việc phải xảy ra: tăng số dư người bán trong Ledger service, cộng điểm người mua trong Points service, gửi email biên nhận. Thiết kế cách xác nhận tới service khác.",
+    "facts": [
+      "Khoảng 200 xác nhận giao hàng mỗi giây cao điểm",
+      "Order service lưu xác nhận trong database riêng; Ledger, Points, Email là service riêng với database riêng",
+      "Yêu cầu: sau lưu xác nhận, người bán được cộng tiền, người mua cộng điểm đúng một lần về tác động và biên nhận được gửi; không mất gì dù server crash bất kỳ lúc nào",
+      "Yêu cầu: khi relay và broker chạy, service khác biết xác nhận trong 1 giây; relay crash có thể đợi tới khởi động lại, tối đa 30 giây",
+      "Có broker at-least-once delivery (SD 7), xử lý ít nhất 5,000 message mỗi giây và đưa message publish tới consumer trong 100 ms; nhà email nhận idempotency key",
+      "Polling relay đọc và publish batch tối đa 500 dòng trong tối đa 50 ms; công cụ change data capture publish dòng đã commit trong 300 ms"
+    ],
+    "scope": [
+      "Truyền xác nhận tới các service khác",
+      "Tranh chấp và refund ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Broker giữ message tới khi consumer acknowledge",
+        "Consumer chỉ acknowledge sau transaction cục bộ commit"
+      ],
+      "design": "Order service lưu xác nhận cùng dòng outbox trong một transaction cục bộ, nên có cả hai hoặc không có gì.\nRelay poll outbox mỗi 200 ms, publish dòng mới (khoảng 40 mỗi lần kiểm tra ở 200 mỗi giây, dưới batch 500 dòng) vào topic “order delivered” trong 50 ms rồi đánh dấu gửi. Broker gửi trong 100 ms, nên sự kiện tới consumer trong 200 + 50 + 100 = 350 ms, trong 1 giây.\nNếu relay crash, dòng chờ trong outbox tới khi khởi động lại, tối đa 30 giây, không mất. Crash sau publish trước đánh dấu làm publish lại. Ledger và Points ghi order id cùng thay đổi trong một transaction dưới unique constraint: delivery thứ hai insert thất bại, không đổi gì. Email truyền order123-receipt làm idempotency key cho nhà cung cấp.\nKết quả at-least-once delivery với exactly-once effect: mỗi xác nhận cộng tiền và điểm một lần, không mất khi server crash.",
+      "alternatives": [
+        "Change data capture thay polling: trễ khoảng 400 ms, ít tải database hơn, thêm một công cụ",
+        "Rejected: lưu xác nhận rồi publish bước riêng, vì crash giữa chừng làm mất phần cộng tiền"
+      ]
+    }
+  }
+]

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "P39-first-signal",
+    "title": "Checkout chậm từ 14:00",
+    "statement": "p99 checkout tăng từ 400 ms lên 3 giây lúc 14:00, p50 vẫn 90 ms. Checkout gọi sáu service. Mọi lời gọi mang request ID; giữ trace của mọi checkout mất từ 1 giây; mỗi service log từng lời gọi với duration, request ID, log tìm kiếm được; có biểu đồ CPU mọi server. Nhóm muốn chỉ tên service chậm trong vài phút. Bước đầu nào phù hợp?",
+    "examples": [
+      "Trace cho span từng service cùng duration, nên span dài nhất nổi bật."
+    ],
+    "constraints": [
+      "Tìm service nào chậm, không chỉ biết checkout chậm.",
+      "Dùng các tín hiệu hiện có.",
+      "Ưu tiên đường nhanh nhất tới câu trả lời."
+    ],
+    "approaches": [
+      {
+        "id": "open-slow-traces",
+        "name": "Mở vài trace đã giữ của checkout mất từ 3 giây kể từ 14:00",
+        "hint": "Lần theo request chậm",
+        "why": "p99 3 giây nghĩa là ít nhất 1 trên 100 checkout mất từ 3 giây, và mọi trace đó được giữ. Mỗi trace cho thời gian từng span nên service chiếm thời gian nổi bật; vài trace xác nhận cùng service đó."
+      },
+      {
+        "id": "search-logs",
+        "name": "Tìm log của sáu service từ 14:00 cho lời gọi mất từ 2 giây",
+        "hint": "Mọi lời gọi được log kèm duration",
+        "why": "Mọi lời gọi có duration nên lời gọi dài của service chậm hiện ra; request ID nối chúng với checkout chậm. Hoạt động nhưng cần nhiều query hơn mở vài trace vốn đã cho toàn request."
+      },
+      {
+        "id": "cpu-graphs",
+        "name": "Tìm server có CPU cao nhất",
+        "hint": "Kiểm tra máy bận thế nào",
+        "why": "Service có thể chậm do đợi thứ khác như nhà thẻ, CPU vẫn thấp; server bận có thể hoàn toàn ổn. CPU là nguyên nhân kiểm tra sau, không phải cách xác định bước chậm."
+      }
+    ]
+  },
+  {
+    "id": "P39-photo-sli",
+    "title": "SLI cho upload ảnh",
+    "statement": "Ứng dụng ảnh muốn SLI cho upload. Người dùng phàn nàn khi upload thất bại hoặc quá 5 giây. Upload qua load balancer tới 8 server. Load balancer ghi kết quả/thời gian mọi upload, kể cả chưa tới server; mỗi server chỉ ghi upload đã xử lý. Nhóm muốn một SLI phản ánh trải nghiệm, đo gần người dùng nhất trong dữ liệu sẵn có. SLI nào phù hợp?",
+    "examples": ["SLI là tỉ lệ sự kiện tốt, như upload tốt ÷ tổng upload."],
+    "constraints": [
+      "Đếm cả thất bại và upload chậm hơn 5 giây.",
+      "Gồm upload chưa tới server.",
+      "Ưu tiên một SLI."
+    ],
+    "approaches": [
+      {
+        "id": "lb-success-within-5s",
+        "name": "Tỉ lệ upload thành công trong 5 giây từ bản ghi load balancer",
+        "hint": "Sự kiện tốt được quan sát gần người dùng nhất",
+        "why": "Đếm cả hai điều người dùng phàn nàn: thất bại và upload chậm; load balancer còn thấy upload hỏng trước khi server nào trả lời."
+      },
+      {
+        "id": "two-lb-slis",
+        "name": "Hai SLI từ load balancer: tỉ lệ upload thành công, tỉ lệ trong số thành công xong trong 5 giây",
+        "hint": "Tách lỗi khỏi chậm",
+        "why": "Kết hợp chúng đếm thất bại và chậm, gồm upload chưa tới server, còn chỉ loại vấn đề. Đáp ứng yêu cầu nhưng có hai con số theo dõi, ngược mong muốn một SLI."
+      },
+      {
+        "id": "average-upload-time",
+        "name": "Thời gian upload trung bình",
+        "hint": "Một con số tốc độ",
+        "why": "Trung bình che upload chậm ở đuôi và bỏ qua thất bại hoàn toàn, nên có thể không đổi khi người dùng chịu ảnh hưởng. Không phải tỉ lệ sự kiện tốt."
+      }
+    ]
+  },
+  {
+    "id": "P39-page-rule",
+    "title": "Khi nào đánh thức người trực",
+    "statement": "API có SLO 99.9% request tốt trong 30 ngày, xử lý khoảng 50 request mỗi giây. Giả định: vấn đề dùng hết ngân sách tháng trong một ngày khi từ 3% request xấu (burn rate 30); phải đánh thức kỹ sư trong một giờ từ khi vấn đề bắt đầu và không bao giờ vì blip; blip tối đa 5 phút, làm tối đa 20% request xấu khi xảy ra, tự khỏi, vài lần mỗi tuần. Nhóm còn muốn paging ngừng sớm sau sửa. Quy tắc nào phù hợp?",
+    "examples": [
+      "Burn rate = tỉ lệ xấu ÷ tỉ lệ cho phép; ở 30, ngân sách 30 ngày hết trong một ngày."
+    ],
+    "constraints": [
+      "Page trong một giờ khi từ 3% request liên tục xấu.",
+      "Không page vì blip (tối đa 5 phút, tối đa 20% xấu).",
+      "Ưu tiên paging ngừng sớm khi sửa xong."
+    ],
+    "approaches": [
+      {
+        "id": "hour-and-five-min",
+        "name": "Page khi từ 3% request giờ qua và từ 3% request 5 phút qua xấu",
+        "hint": "Kết hợp cửa sổ dài và ngắn",
+        "why": "Vấn đề có từ 3% xấu nâng tỉ lệ giờ lên 3% trong một giờ; 5 phút cuối cũng trên 3%, nên page. Blip làm tối đa 20% xấu trong 5 phút, tức tối đa 20% × 5 ÷ 60 ≈ 1.7% cả giờ, nên điều kiện giờ dưới 3%, không page. Sửa xong, tỉ lệ 5 phút giảm và paging dừng."
+      },
+      {
+        "id": "hour-over-3pct",
+        "name": "Page khi từ 3% request giờ qua xấu",
+        "hint": "Burn rate 30 trên một giờ",
+        "why": "Page trong một giờ cho vấn đề thật, không vì blip vốn tối đa khoảng 1.7% giờ. Nhưng sau sửa, cửa sổ giờ còn giai đoạn xấu nên cảnh báo tiếp tới một giờ, ngược ưu tiên."
+      },
+      {
+        "id": "every-failure",
+        "name": "Page với mọi request thất bại",
+        "hint": "Không bỏ lỗi nào",
+        "why": "SLO cho phép 0.1% trong khoảng 130 triệu request mỗi tháng, chừng 130,000 lỗi, mà chưa gây hại. Page mỗi lỗi vi phạm quy tắc không page cho phần ngân sách hấp thụ được."
+      }
+    ]
+  }
+]

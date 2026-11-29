@@ -1,0 +1,61 @@
+[
+  {
+    "id": "D28-recipe-page",
+    "title": "Trang công thức nấu ăn cho Việt Nam",
+    "prompt": "Thiết kế cách một website công thức nấu ăn gửi một trang công thức tới người nấu ăn tại nhà ở Việt Nam, để HTML của trang đến trong thời gian mục tiêu ngay cả lần truy cập đầu.",
+    "facts": [
+      "Mục tiêu: HTML của một trang công thức đến trong 500 ms ở lần truy cập đầu của độc giả",
+      "Khoảng 200,000 độc giả, mỗi người mở khoảng 5 trang công thức mỗi ngày; lưu lượng cao điểm khoảng 5 lần trung bình",
+      "Load test cho thấy một server cùng database xử lý khoảng 200 trang mỗi giây",
+      "Có thể đặt hệ thống tại Singapore (round trip từ Việt Nam khoảng 30 ms) hoặc Ho Chi Minh City (round trip khoảng 5 ms, giá cao hơn)",
+      "Tra cứu DNS lần đầu mất 20–100 ms; những lần sau dùng câu trả lời đã cache",
+      "Server cần khoảng 50 ms xử lý và một query database 20 ms cho mỗi trang",
+      "Kết nối dùng TCP và TLS 1.3: hai round trip trước khi gửi request, rồi một round trip cho request"
+    ],
+    "scope": [
+      "HTML của một trang công thức",
+      "Hình ảnh, script và tìm kiếm nằm ngoài phạm vi",
+      "Chỉ độc giả ở Việt Nam"
+    ],
+    "reference": {
+      "assumptions": [
+        "Độc giả truy cập rải trong ngày, với cao điểm gấp 5 lần trung bình",
+        "Query database vẫn mất khoảng 20 ms ở mức tải này"
+      ],
+      "design": "Đặt một server và database tại Singapore. Browser tra tên website bằng DNS (tối đa 100 ms lần đầu, sau đó được cache), mở kết nối TCP và TLS 1.3 (2 round trip, khoảng 60 ms), rồi gửi request (1 round trip, khoảng 30 ms). Server xử lý khoảng 50 ms và đọc công thức bằng một query 20 ms. Trong mô hình đơn giản này, lần đầu mất khoảng 100 + 60 + 30 + 50 + 20 = 260 ms, nằm trong mục tiêu 500 ms; những lần sau bỏ qua DNS và tái sử dụng kết nối.\nTải: 200,000 × 5 = 10⁶ trang mỗi ngày, trung bình khoảng 10 mỗi giây và 50 lúc cao điểm, thấp hơn nhiều so với mức đo được 200.\nRủi ro: một server là single point of failure (điểm lỗi đơn), được chấp nhận ở quy mô này.",
+      "alternatives": [
+        "Đặt tại Ho Chi Minh City: nhanh hơn khoảng 75 ms ở lần đầu, nhưng giá cao hơn",
+        "Server thứ hai để dự phòng: loại bỏ application server duy nhất như một điểm lỗi, đổi lại cần load balancer và database dùng chung (SD 2); load balancer hoặc database dùng chung vẫn có thể hỏng, tùy cách vận hành"
+      ]
+    }
+  },
+  {
+    "id": "D28-timetable",
+    "title": "Lượt xem thời khóa biểu lúc 7 a.m.",
+    "prompt": "Một trường đăng thời khóa biểu hằng ngày lên mạng. Gần như mọi học sinh kiểm tra trong 15 phút trước giờ học. Thiết kế website để lượt truy cập dồn buổi sáng không làm chậm hệ thống.",
+    "facts": [
+      "Mục tiêu: trang thời khóa biểu tải trong 1 giây lúc truy cập dồn",
+      "2,000 học sinh, mỗi người mở thời khóa biểu khoảng 3 lần từ 6:45 đến 7:00",
+      "Log học kỳ trước: không bao giờ quá 150 request trong bất kỳ giây nào lúc truy cập dồn",
+      "Load test cho thấy một server xử lý khoảng 200 request mỗi giây trước khi chậm đi",
+      "Mỗi trang cần khoảng 100 ms xử lý trên server, gồm đọc thời khóa biểu từ database; mạng trường thêm khoảng 10 ms",
+      "Thời khóa biểu cập nhật mỗi đêm; server có thể đọc database với mỗi request hoặc nạp vào bộ nhớ sau lần cập nhật đêm"
+    ],
+    "scope": [
+      "Chỉ đọc thời khóa biểu trong ngày",
+      "Chỉnh sửa thời khóa biểu ngoài phạm vi",
+      "Một trường, một phòng server"
+    ],
+    "reference": {
+      "assumptions": [
+        "Request trải trong 15 phút, các đợt dồn không lớn hơn học kỳ trước",
+        "Server và database nằm trong mạng riêng của trường"
+      ],
+      "design": "Browser của học sinh tra website bằng DNS và gửi mỗi request tới một server, server đọc thời khóa biểu trong ngày từ database rồi trả trang trong khoảng 100 ms cộng 10 ms qua mạng.\nTải: 2,000 × 3 = 6,000 request trong 900 giây, trung bình khoảng 7 mỗi giây; giây bận nhất học kỳ trước có 150 request, dưới mức đo được 200. Một server là đủ.\nSự cố: nếu server ngừng lúc 6:50, không ai xem được thời khóa biểu; bản in trên bảng tin và checklist khởi động lại là phương án dự phòng.",
+      "alternatives": [
+        "Giữ thời khóa biểu trong ngày ở bộ nhớ: ít đọc database hơn, nhưng nạp lại ban đêm thất bại sẽ hiển thị thời khóa biểu cũ",
+        "Server thứ hai và load balancer: không cần cho mức tải, nhưng sẽ loại bỏ single point of failure (SD 2)"
+      ]
+    }
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "D32-notes-api",
+    "title": "API cho ứng dụng ghi chú",
+    "prompt": "Ứng dụng ghi chú chạy trên điện thoại và web. Người dùng tạo, sửa, xóa và cuộn ghi chú từ mới tạo nhất; có người có hàng nghìn ghi chú. Người dùng điện thoại thường giữ phiên bản app cũ nhiều tháng. Thiết kế API.",
+    "facts": [
+      "1 triệu người dùng, mỗi người khoảng 20 request mỗi ngày; cao điểm khoảng 5 lần trung bình",
+      "Có người hơn 5,000 ghi chú; danh sách theo thời điểm tạo không đổi, sửa không làm ghi chú đổi vị trí",
+      "Điện thoại thường mất kết nối, nên request được gửi lại khi không có phản hồi",
+      "Nếu mất phản hồi khiến app tạo lại, chấp nhận ghi chú trùng hiếm gặp, nhưng không chấp nhận mất hoặc sửa sai ghi chú",
+      "App có thể tự chọn id ghi chú trước khi gửi"
+    ],
+    "scope": ["Chỉ API ghi chú", "Chia sẻ ghi chú và đăng nhập ngoài phạm vi"],
+    "reference": {
+      "assumptions": ["Ghi chú riêng cho một người dùng", "Một region"],
+      "design": "Tài nguyên: GET /v1/notes?limit=20&after=<cursor> liệt kê ghi chú từ mới tạo nhất; POST /v1/notes tạo mới (201 kèm địa chỉ ghi chú mới); GET, PUT và DELETE /v1/notes/{id} đọc, thay thế và xóa một ghi chú. Không tìm thấy trả 404, ghi chú người khác 403, đầu vào không hợp lệ 400.\nPhân trang dùng cursor gồm thời điểm tạo và id của ghi chú cuối, qua index (user_id, created_at, id). Thời điểm tạo không đổi, nên sửa không chuyển ghi chú giữa trang; người có 5,000 ghi chú cuộn cuối nhanh như đầu.\nTải: 10⁶ × 20 ÷ 10⁵ ≈ 200 request mỗi giây, khoảng 1,000 lúc cao điểm.\nRetry: PUT và DELETE gửi lại an toàn; POST lặp có thể tạo ghi chú trùng hiếm gặp, được yêu cầu chấp nhận. Trường tùy chọn mới giữ /v1 hoạt động cho app cũ.",
+      "alternatives": [
+        "Tạo bằng PUT ở id do app chọn: không trùng khi retry, nhưng phải kiểm tra id",
+        "Offset pagination: đơn giản hơn nhưng chậm ở trang sâu và lặp ghi chú khi có mục mới"
+      ]
+    }
+  },
+  {
+    "id": "D32-sports-day",
+    "title": "Tỉ số trực tiếp ngày hội thể thao",
+    "prompt": "Trường tổ chức ngày hội thể thao; phụ huynh theo dõi tỉ số trực tiếp trên điện thoại. Thiết kế cách gửi tỉ số tới điện thoại.",
+    "facts": [
+      "Khoảng 3,000 phụ huynh mở trang tỉ số trong 4 giờ; tỉ số đổi khoảng 120 lần trong ngày",
+      "Tỉ số mới phải xuất hiện trên điện thoại trong 5 giây",
+      "Một server xử lý khoảng 250 request mỗi giây hoặc khoảng 5,000 kết nối mở; gửi một thông điệp tới mọi kết nối mở trong khoảng 1 giây",
+      "Request poll từ điện thoại tới server rồi về mất dưới 0.5 giây",
+      "Phụ huynh chỉ xem, không gửi gì; điện thoại đôi lúc mất sóng rồi kết nối lại"
+    ],
+    "scope": ["Gửi tỉ số tới điện thoại", "Nhập tỉ số ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Tỉ số trung bình đổi khoảng mỗi 2 phút",
+        "Phụ huynh dùng mạng di động đôi lúc rớt"
+      ],
+      "design": "Điện thoại mở trang tỉ số và giữ một kết nối server-sent events. Khi có tỉ số mới, server gửi tới mọi kết nối mở trong khoảng 1 giây.\nTải: 3,000 kết nối mở, dưới mức 5,000 của một server; 120 thay đổi × 3,000 điện thoại = 360,000 thông điệp trong 14,400 giây, khoảng 25 mỗi giây.\nNếu poll mỗi 5 giây sẽ tốn 3,000 ÷ 5 = 600 request mỗi giây, hơn hai server chạy hết công suất, và có thể mất 5.5 giây, vượt mục tiêu 5 giây.\nKhi điện thoại kết nối lại sau mất sóng, nó bắt đầu lắng nghe trước rồi tải tỉ số hiện tại, để không bỏ sót tỉ số.",
+      "alternatives": [
+        "Poll mỗi 4 giây với 4 hoặc 5 server: đơn giản hơn, hoạt động trên mọi mạng, đổi lại nhiều phản hồi trống",
+        "WebSocket: hoạt động, nhưng phụ huynh không gửi gì nên không dùng nhắn hai chiều"
+      ]
+    }
+  }
+]

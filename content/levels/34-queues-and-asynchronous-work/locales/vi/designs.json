@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D34-video-processing",
+    "title": "Xử lý video tải lên",
+    "prompt": "Ứng dụng cho tải video ngắn. Mỗi video phải chuyển nhiều kích cỡ và có thumbnail trước khi người khác xem. Thiết kế cách xử lý tải lên.",
+    "facts": [
+      "Mục tiêu: request upload trả trong 1 giây; lưu tệp khoảng 300 ms và đưa message lên queue khoảng 5 ms",
+      "Upload tới khoảng 3 mỗi giây trong một giờ cao điểm tối, khoảng 0.5 mỗi giây lúc khác",
+      "Xử lý video mất một worker khoảng 2 phút; mỗi worker xử lý một video một lúc",
+      "Mục tiêu: cao điểm, mọi video sẵn sàng trong 35 phút từ upload nếu không worker crash; video có worker crash được phép lâu hơn tối đa một visibility timeout cộng một lần xử lý nữa; video thất bại 3 lần được giữ cho người xử lý (không tính sẵn sàng)",
+      "Worker có thể crash giữa job; kết quả được ghi theo video id nên làm lại thay cùng tệp",
+      "Worker tính phí mỗi giờ; nhóm không muốn chạy nhiều hơn mức cần cho mục tiêu"
+    ],
+    "scope": ["Xử lý sau upload", "Phát video và lưu tệp ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Upload trải đều trong giờ cao điểm",
+        "Có thể thêm bớt worker giữa các giờ"
+      ],
+      "design": "Request upload lưu tệp (khoảng 300 ms), đưa một message chứa video id vào queue (khoảng 5 ms), trả trong dưới 1 giây.\nWorker lấy từng message, xử lý khoảng 2 phút rồi acknowledge. Visibility timeout 5 phút dài hơn job, nên worker thứ hai chỉ bắt đầu nếu worker đầu crash; lặp lại vô hại vì ghi kết quả theo video id.\nTrong giờ tối, 240 worker hoàn tất 240 ÷ 120 = 2 video mỗi giây, trong khi 3 đến: backlog tăng 1 mỗi giây tới 3,600; video cao điểm cuối chờ 3,600 ÷ 2 = 1,800 s, nên mọi video sẵn sàng trong khoảng 32 phút. Giữ 240 worker tới khi hết backlog, khoảng 40 phút sau vì vẫn có 0.5 mỗi giây đến; sau đó 60 worker đủ theo kịp. Nếu worker crash, video được lấy lại sau timeout 5 phút, xong muộn thêm tối đa khoảng 7 phút như mục tiêu cho phép. Video thất bại 3 lần tới dead-letter queue, cảnh báo người xử lý; chưa sẵn sàng tới khi được sửa.",
+      "alternatives": [
+        "360 worker lúc cao điểm: video sẵn sàng trong khoảng 2 phút, chi phí cao hơn",
+        "Rejected: xử lý trong request upload, vì mất hơn 2 phút so với mục tiêu 1 giây"
+      ]
+    }
+  },
+  {
+    "id": "D34-partner-notifications",
+    "title": "Báo đơn đã thanh toán cho đối tác giao hàng",
+    "prompt": "Khi đơn được thanh toán, cửa hàng phải báo đối tác giao hàng qua API. Đối tác đôi lúc ngừng. Thiết kế cách gửi thông báo tới đối tác.",
+    "facts": [
+      "Khoảng 20 đơn đã thanh toán mỗi giây lúc cao điểm; mỗi đơn cần một thông báo đối tác",
+      "API đối tác đôi lúc ngừng, tối đa 15 phút mỗi lần, có ít nhất 45 phút bình thường giữa các sự cố",
+      "Đối tác nhận tối đa 100 request mỗi giây từ cửa hàng; đo được khi hoạt động, bên gửi hoàn tất 100 thông báo thành công mỗi giây",
+      "Mọi thông báo phải tới đối tác ít nhất một lần, trong 1 giờ sau thanh toán theo mẫu sự cố trên; còn lỗi sau 1 giờ là ngoại lệ, giữ cho người xử lý và không tính đã gửi",
+      "Đối tác bỏ qua thông báo thứ hai cùng order id",
+      "Trang thanh toán không được chờ đối tác",
+      "Cửa hàng có cơ chế đưa công việc vào queue hoặc bảng sau khi lưu thanh toán, kể cả server crash ở giữa (học ở SD 10); được dựa vào cơ chế đó"
+    ],
+    "scope": [
+      "Gửi thông báo sau thanh toán",
+      "Thanh toán và phía đối tác ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Sự cố theo mẫu đã nêu",
+        "Database và broker của cửa hàng vẫn hoạt động"
+      ],
+      "design": "Sau lưu thanh toán, app đưa message chứa order id vào queue và trả ngay; trang thanh toán không đợi đối tác.\nWorker gửi từng thông báo, chỉ acknowledge sau khi đối tác chấp nhận. Vì at-least-once, có thể lặp; đối tác bỏ qua order id lặp.\nThất bại retry với exponential backoff và jitter, bắt đầu 1 giây, chờ tối đa 60 giây mỗi lượt; tổng worker gửi tối đa 100 request mỗi giây.\nSự cố 15 phút để lại 20 × 900 = 18,000 thông báo chờ; sau đó gửi 100 mỗi giây trong khi 20 mỗi giây tiếp tục đến, nên hết backlog ở tốc độ ròng 80 mỗi giây trong khoảng 225 giây. Thông báo cũ nhất đến khoảng 15 phút + tối đa 60 s + khoảng 4 phút ≈ 20 phút sau thanh toán, trong 1 giờ.\nThông báo còn lỗi sau 1 giờ nằm ngoài mẫu sự cố: đưa tới dead-letter queue, cảnh báo người xử lý và không tính đã gửi.",
+      "alternatives": [
+        "Bảng thông báo chờ kèm job gửi: không broker nhưng thêm tải database",
+        "Rejected: gọi đối tác trong request thanh toán, vì trang phải đợi và thất bại khi đối tác ngừng"
+      ]
+    }
+  }
+]

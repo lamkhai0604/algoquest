@@ -1,0 +1,115 @@
+[
+  {
+    "id": "P33-sync-or-async",
+    "title": "Xác nhận thanh toán trước failover",
+    "statement": "Bảng thanh toán có một leader, follower gần và follower ở region khác. Không được mất thanh toán đã xác nhận khi chỉ máy leader hỏng và dữ liệu cục bộ không dùng được. Failover phải tiếp tục trên follower còn sống có đủ mọi thanh toán đã xác nhận. Mất cả region và leader hỏng đồng thời follower gần ngoài phạm vi. Lần ghi thành công phải được xác nhận trong 10 ms theo số đo hệ thống khỏe. Giả định: công việc leader mất 2 ms; round trip follower gần 0.5 ms, follower xa 100 ms; mỗi follower cần thêm 1 ms để lưu bền vững. Acknowledgment đồng bộ đợi lưu bền vững xong. Nếu follower bắt buộc không khả dụng, hệ thống được ngừng xác nhận ghi thay vì âm thầm giảm độ bền. Chỉ promote follower biết chắc có đủ thanh toán đã xác nhận. Nên xác nhận replication thế nào?",
+    "examples": [
+      "Leader hỏng ngay sau khi ứng dụng nhận xác nhận thanh toán thành công."
+    ],
+    "constraints": [
+      "Giữ mọi thanh toán đã xác nhận, tiếp tục trên follower còn sống đủ điều kiện sau sự cố chỉ leader như đã nêu.",
+      "Xác nhận khi hệ thống khỏe tối đa 10 ms theo mô hình thời gian đã cho.",
+      "Không promote follower thiếu thanh toán đã xác nhận; được chờ mà không xác nhận thành công khi có sự cố."
+    ],
+    "approaches": [
+      {
+        "id": "near-sync",
+        "name": "Đợi follower gần; gửi thay đổi bất đồng bộ tới follower xa",
+        "hint": "Xác nhận sau khi bản gần đã lưu bền vững",
+        "why": "Follower gần đã lưu bền vững mọi thanh toán được xác nhận và là lựa chọn failover cho sự cố chỉ leader đã nêu. Xác nhận khi khỏe mất 3.5 ms, trong 10 ms. Bản xa có thể trễ mà không làm yếu bảo đảm cụ thể này. Nếu follower gần không khả dụng, xác nhận phải chờ; đánh đổi khả năng ghi lấy độ bền bắt buộc."
+      },
+      {
+        "id": "all-async",
+        "name": "Xác nhận khi leader lưu xong; sao chép bất đồng bộ tới cả hai follower",
+        "hint": "Không để thời gian đợi follower nằm trên luồng xác nhận",
+        "why": "Đáp ứng mục tiêu thời gian khi khỏe, nhưng leader có thể hỏng sau xác nhận trước khi follower nào có thanh toán. Khi đó có thể không có bản failover đủ điều kiện chứa mọi thanh toán đã xác nhận. Vi phạm yêu cầu không mất dữ liệu."
+      },
+      {
+        "id": "far-sync",
+        "name": "Đợi follower xa; cập nhật follower gần bất đồng bộ",
+        "hint": "Xác nhận sau khi bản xa đã lưu bền vững",
+        "why": "Bản xa bền vững bảo vệ dữ liệu đã xác nhận cho sự cố đã nêu, nhưng xác nhận lúc khỏe 103 ms vượt 10 ms. Khoảng cách, không phải số bản sao, làm vi phạm latency."
+      },
+      {
+        "id": "both-sync",
+        "name": "Đợi cả hai follower, gửi tới chúng cùng lúc",
+        "hint": "Cần hai acknowledgment của follower",
+        "why": "Dù replication song song vẫn phải đợi acknowledgment xa: max(1.5, 101) = 101 ms sau 2 ms của leader, tổng 103 ms. Giữ được dữ liệu nhưng vi phạm giới hạn xác nhận 10 ms."
+      }
+    ]
+  },
+  {
+    "id": "P33-scale-writes",
+    "title": "Leader bận ghi",
+    "statement": "Database nhận 2,400 lần ghi bắt buộc và 120 lượt đọc mỗi giây lúc cao điểm. Mọi lần ghi vẫn phải lưu; không được bỏ hoặc trì hoãn thành backlog tăng mãi. Load test bài dùng mô hình chi phí bằng nhau đơn giản: giới hạn an toàn server hiện tại 2,100 thao tác mỗi giây; server lớn hơn hiện có 3,600. Follower cùng loại máy hiện tại phải áp dụng mọi lần ghi. Schema và query không đổi; server lớn hơn nằm trong ngân sách được duyệt. Chỉ thiết kế cho tải cao điểm này; failover và quy trình chuyển máy ngoài phạm vi. Thay đổi nào phù hợp?",
+    "examples": [
+      "Dù chuyển mọi lượt đọc khỏi leader, nó vẫn nhận 2,400 lần ghi mỗi giây."
+    ],
+    "constraints": [
+      "Xử lý đủ 2,400 lần ghi và 120 lượt đọc mỗi giây, không vượt giới hạn an toàn đã đo của từng server.",
+      "Không bỏ lần ghi bắt buộc hoặc tích lũy backlog ghi tăng mãi.",
+      "Dùng kỹ thuật đã học tới SD 6; không cần thiết kế partitioning."
+    ],
+    "approaches": [
+      {
+        "id": "larger-leader",
+        "name": "Chuyển leader sang server lớn hơn đã đo, giữ các lượt đọc này ở đó",
+        "hint": "Tăng công suất tại đích ghi",
+        "why": "Leader lớn xử lý toàn bộ ghi và đọc: 2,520 ≤ 3,600, còn 3,600 - 2,520 = 1,080 thao tác mỗi giây công suất an toàn. Đáp ứng tải và ngân sách mà không thêm partitioning chưa học. Vertical scaling vẫn có trần và không tự cung cấp failover."
+      },
+      {
+        "id": "more-read-replicas",
+        "name": "Giữ leader hiện tại, thêm read replica cùng cỡ máy hiện tại",
+        "hint": "Chia lượt đọc qua follower",
+        "why": "Chuyển cả 120 lượt đọc đi vẫn còn 2,400 lần ghi trên leader có giới hạn 2,100. Mỗi follower cũng cần 2,400 thao tác mỗi giây chỉ để ghi, vượt 2,100, nên replica không giải quyết được giới hạn công suất ghi."
+      },
+      {
+        "id": "cache-reads",
+        "name": "Giữ leader hiện tại, cache mọi kết quả đọc",
+        "hint": "Bỏ việc database cho các lượt đọc lặp",
+        "why": "Trong trường hợp read cache thuận lợi nhất, cả 120 lượt đọc biến mất khỏi tải database. 2,400 lần ghi bắt buộc vẫn vượt giới hạn an toàn 2,100 của leader. Read cache không loại bỏ lần ghi."
+      }
+    ]
+  },
+  {
+    "id": "P33-recovery-plan",
+    "title": "Khôi phục lỗi được phát hiện sau ba ngày",
+    "statement": "Database chứa 100 GB. Xóa nhầm có thể được phát hiện muộn tới 3 ngày. Nhóm cần backup sạch và log lưu trữ liên tục để dựng lại thời điểm ngay trước lần xóa. Nếu mất toàn bộ database đang chạy mà không có lỗi logic, RPO tối đa 2 phút thay đổi gần nhất. Với cả hai sự cố, database khôi phục dùng được phải sẵn sàng trong 30 phút sau khi bắt đầu phục hồi. Với xóa nhầm, bài chấp nhận về thời điểm cũ đã chọn; giữ hoặc hợp nhất thay đổi hợp lệ sau đó ngoài phạm vi. Restore test: 1 GB = 1,000 MB; chép backup ở 200 MB/s; replay log cần thiết tối đa 10 phút cho cả hai lịch full backup đề xuất; kiểm tra và mở lại tối đa 5 phút. Thay đổi đã archive được lưu an toàn ngoài địa điểm trong khoảng archive đã nêu. Backup và log có quyền truy cập riêng tại region khác. Nhóm ưu tiên ít full backup hơn nếu đáp ứng mọi yêu cầu. Kế hoạch nào phù hợp nhất?",
+    "examples": [
+      "Xóa vào Monday, phát hiện Thursday; phục hồi chọn thời điểm ngay trước lần xóa.",
+      "Mất hoàn toàn server đang chạy; cần thay đổi gần thời điểm mất nhất có thể."
+    ],
+    "constraints": [
+      "Giữ đủ full backup và chuỗi log không đứt để tới điểm sạch cho lỗi phát hiện muộn tới 3 ngày.",
+      "Với mất database vật lý, mất tối đa 2 phút thay đổi gần nhất.",
+      "Database khôi phục sẵn sàng trong 30 phút theo tốc độ đã thử.",
+      "Giữ dữ liệu phục hồi tách region và quyền truy cập khỏi database đang chạy."
+    ],
+    "approaches": [
+      {
+        "id": "nightly-frequent-logs",
+        "name": "Full backup mỗi đêm, archive log mỗi 30 giây; giữ cả hai 14 ngày",
+        "hint": "Bản nền mỗi ngày cùng lịch sử thay đổi liên tục",
+        "why": "Mười bốn ngày dài hơn cửa sổ phát hiện 3 ngày, chứa full backup trước điểm sạch đã chọn và log liên tục. Giới hạn archive 30 giây nằm trong RPO mất vật lý 2 phút. Restore khoảng 23.3 phút, dưới 30. Replay theo thời điểm dừng trước lần xóa sai; thay đổi hợp lệ sau đó được chủ ý để ngoài bài. Backup mỗi đêm đáp ứng ưu tiên ít lượt full backup hơn."
+      },
+      {
+        "id": "six-hour-fulls",
+        "name": "Full backup mỗi 6 giờ, archive log mỗi 60 giây; giữ cả hai 14 ngày",
+        "hint": "Thêm bản đầy đủ thường xuyên cùng thay đổi đã archive",
+        "why": "Cách này cũng giữ bản nền sạch và mọi log khi phát hiện muộn. Sáu mươi giây nằm trong RPO mất vật lý 2 phút; giới hạn restore đã cho dưới 30 phút. Đáp ứng mọi yêu cầu cố định, nhưng chạy 24 ÷ 6 = 4 full backup mỗi ngày thay vì 1, tăng việc backup không cần cho mục tiêu này."
+      },
+      {
+        "id": "daily-only",
+        "name": "Giữ full snapshot hằng ngày 14 ngày ở nơi khác, không archive log",
+        "hint": "Khôi phục từ bản đầy đủ gần nhất",
+        "why": "Bản mỗi ngày có thể mất gần 24 × 60 = 1,440 phút thay đổi, vượt xa RPO 2 phút. Không có log cũng không dựng lại được thời điểm chọn giữa các snapshot, nên chỉ retention chưa đủ độ chi tiết phục hồi."
+      },
+      {
+        "id": "replicas-only",
+        "name": "Giữ replica sống đồng bộ ở cả hai region, không backup lịch sử hoặc archive log",
+        "hint": "Duy trì các bản đang chạy luôn mới",
+        "why": "Xóa nhầm cũng bị replicate. Sau 3 ngày, các bản đang chạy không có bản nền lịch sử sạch hoặc chuỗi log giữ lại, nên không phục hồi được điểm trước lỗi đã chọn. Replication không thay thế dữ liệu phục hồi lịch sử bắt buộc."
+      }
+    ]
+  }
+]

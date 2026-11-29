@@ -1,0 +1,55 @@
+[
+  {
+    "id": "D36-game-wallet",
+    "title": "Tiền game trên hai châu lục",
+    "prompt": "Game di động chạy ở hai region, Asia và United States. Người chơi dùng coin mua vật phẩm và xem bạn bè online. Thiết kế hành vi số dư coin và online status bình thường và khi đường truyền hai region đứt.",
+    "facts": [
+      "Khoảng 5,000 lần dùng coin mỗi giây cao điểm; 60% từ người chơi ở Asia",
+      "Khoảng 95% lượt từ người chơi trong region nước nhà; 5% từ người đang đi nước ngoài",
+      "Round trip liên region khoảng 150 ms; xử lý cục bộ khoảng 5 ms",
+      "Không bao giờ cho dùng cùng coin hai lần; lượt dùng phải xác nhận trong 300 ms; khi phân vùng có thể từ chối với “try again later” nhưng không tính hai lần",
+      "Khi kết nối, online status có thể cũ tới 30 giây; khi phân vùng, status region khác có thể cũ và phải mới lại trong 30 giây sau nối lại",
+      "Phân vùng giữa region vài lần mỗi năm, tối đa 15 phút"
+    ],
+    "scope": [
+      "Dùng coin và online status",
+      "Mua coin bằng tiền thật ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mỗi người chơi có một home region",
+        "Game hiển thị “try again later” khi từ chối lượt dùng coin"
+      ],
+      "design": "Số dư coin chọn consistency. Mỗi số dư có home region, nơi kiểm tra và trừ trong một bước, nên không dùng cùng coin hai lần.\nNgười ở home dùng trong khoảng 5 ms; 5% đi xa chờ khoảng 5 + 150 = 155 ms, trong 300 ms.\nTrong phân vùng 15 phút, người đi xa không tới home và được yêu cầu thử lại: khoảng 250 mỗi giây × 900 s = 225,000 lượt từ chối, không lượt nào tính hai lần.\nOnline status chọn availability: mỗi region ghi status người chơi mình và gửi region kia mỗi vài giây; khi nối chỉ cũ vài giây, trong phân vùng giữ cũ như được phép; cập nhật đầu sau nối lại vài giây đưa status vào giới hạn 30 giây.",
+      "alternatives": [
+        "Một home toàn cầu ở Asia: đơn giản hơn nhưng khoảng 1.8 triệu lượt dùng bị từ chối mỗi phân vùng",
+        "Rejected: cho cả hai region nhận chi tiêu từ bản riêng, vì người chơi có thể dùng cùng coin ở cả hai bên khi phân vùng"
+      ]
+    }
+  },
+  {
+    "id": "D36-family-lists",
+    "title": "Danh sách mua sắm gia đình dùng chung",
+    "prompt": "Ứng dụng cho gia đình thêm và đánh dấu món trong danh sách chung từ điện thoại. Gia đình thường ở nhiều nước, app chạy hai region. Thiết kế để danh sách dùng được và đúng bình thường và lúc phân vùng.",
+    "facts": [
+      "Khoảng 2 triệu gia đình, mỗi nhà khoảng 10 thay đổi danh sách mỗi ngày; cao điểm tổng khoảng 300 thay đổi mỗi giây",
+      "Yêu cầu: thêm món luôn thành công kể cả phân vùng giữa region, không được mất món đã thêm",
+      "Khi kết nối, người nhà khác phải thấy thay đổi trong 1 phút; khi phân vùng, thay đổi bên kia có thể chỉ xuất hiện sau nối lại và phải hiện trong 1 phút sau đó",
+      "Quy tắc merge được cấp: mỗi lần thêm tạo entry mới có ID duy nhất riêng, nên thêm “milk” lần nữa tạo entry thứ hai; lần tick ghi ID các entry người đó đã thấy; entry ở lại tới khi tick bao phủ ID; thay đổi nhận hai lần chỉ áp dụng một lần theo ID",
+      "Mỗi region gửi và áp dụng khoảng 10,000 thay đổi mỗi giây từ region kia",
+      "Round trip liên region khoảng 120 ms; phân vùng tối đa 15 phút"
+    ],
+    "scope": ["Thêm và tick món", "Tài khoản và lời mời chia sẻ ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Mỗi thay đổi nhỏ",
+        "Điện thoại có thể offline một lúc; giới hạn 1 phút áp dụng cho điện thoại online"
+      ],
+      "design": "Danh sách chọn availability. Mỗi region nhận add và tick của người dùng ngay, gửi mỗi thay đổi tới region kia trong vài giây, nằm trong giới hạn 1 phút khi kết nối.\nDanh sách gồm tập entry và tập tick, merge bằng ID theo quy tắc đã cấp. Tick chỉ ẩn entry nó đã thấy; nếu một người tick milk bên này trong lúc người khác thêm lại milk bên kia, entry mới có ID mới và vẫn còn. Replay thay đổi cũ không làm gì vì ID đã biết, nên không mất hoặc khôi phục nhầm.\nTải: 2 × 10⁶ × 10 ÷ 10⁵ = 200 thay đổi mỗi giây trung bình. Sau phân vùng 15 phút ở cao điểm 300 mỗi giây, trao đổi tối đa 270,000 thay đổi; ở 10,000 mỗi giây mất khoảng 27 s, trong 1 phút.",
+      "alternatives": [
+        "Home region mỗi danh sách cùng offline queue trên điện thoại: add luôn thành công trên máy, đồng bộ sau",
+        "Rejected: last write wins cho cả danh sách, vì hai người thêm món khác nhau cùng lúc sẽ mất một món"
+      ]
+    }
+  }
+]
