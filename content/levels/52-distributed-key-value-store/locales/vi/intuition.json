@@ -1,0 +1,11 @@
+{
+  "question": "Hành lang kệ sách hình tròn do các thủ thư phụ trách, mỗi người lo đoạn tới mốc tiếp theo. Mỗi sách có ba bản do ba thủ thư tiếp theo dọc hành lang giữ. Muốn đổi sách, nhân viên cần hai trong ba thủ thư ký; muốn đọc, hỏi hai người và lấy bản mới nhất. Vì sao người đọc luôn gặp một thủ thư đã ký cho một thay đổi nhất định, khi một thủ thư vắng?",
+  "options": [
+    "Bất kỳ hai trong ba thủ thư đều có ít nhất một người đã ký cho một thay đổi nhất định",
+    "Mọi thủ thư ký cho mọi thay đổi",
+    "Người đọc hỏi tất cả thủ thư trong tòa nhà",
+    "Thủ thư vắng sẽ ký sau"
+  ],
+  "answer": 0,
+  "explanation": "Hai người ký và hai người đọc trong ba người phải có ít nhất một thủ thư chung (2 + 2 > 3), nên người đọc gặp người đã ký dù một thủ thư vắng. Trong hai phép ghi nằm trong sai số đồng hồ, phép nào mới hơn là câu hỏi riêng do timestamp quyết định. Những lựa chọn khác mô tả việc kho không làm."
+}
