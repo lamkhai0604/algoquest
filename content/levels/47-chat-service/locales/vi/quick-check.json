@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Đồng hồ điện thoại một người bạn nhanh 3 giây. Cô ấy viết câu hỏi; người bạn có đồng hồ đúng trả lời 1 giây sau. Điều gì giữ câu trả lời dưới câu hỏi trên mọi màn hình?",
+    "options": [
+      "Sequence number từ writer duy nhất sở hữu cuộc trò chuyện",
+      "Mỗi điện thoại sắp theo đồng hồ riêng",
+      "Server sắp theo thời gian gõ tin",
+      "Xóa tin cũ hơn"
+    ],
+    "answer": 0,
+    "explanation": "Writer cấp 41 cho câu hỏi, 42 cho câu trả lời; mọi thiết bị sắp theo số đó. Timestamp từ điện thoại nhanh muộn hơn câu trả lời 2 giây, nên sắp theo thời gian sẽ đặt câu trả lời trước."
+  },
+  {
+    "question": "Điện thoại có số 41 của cuộc trò chuyện và nhận 44 qua kết nối. Nên làm gì?",
+    "options": [
+      "Lấy 42 và 43 từ kho, rồi hiện 42, 43 và 44",
+      "Hiện 44 và bỏ qua số thiếu",
+      "Xin lại toàn bộ cuộc trò chuyện",
+      "Chờ 44 đến lần thứ hai"
+    ],
+    "answer": 0,
+    "explanation": "Nhảy số nghĩa là thiếu tin, chẳng hạn khi mất kết nối ngắn. Điện thoại lấy các số sau 41, hiện theo thứ tự, bỏ qua tin có số đã giữ."
+  },
+  {
+    "question": "Cao điểm có 3,000,000 điện thoại kết nối, mỗi gateway giữ tối đa 60,000 kết nối. Cần bao nhiêu gateway để chịu được mất một gateway?",
+    "options": ["50", "51", "60", "300"],
+    "answer": 1,
+    "explanation": "3,000,000 ÷ 60,000 = 50 gateway giữ được tất cả. Muốn chịu mất một gateway, phải còn 50 sau đó, nên cần 51."
+  }
+]

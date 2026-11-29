@@ -1,0 +1,11 @@
+{
+  "question": "Bốn người bạn viết chung nhật ký chuyến đi, một thư ký đánh số từng dòng khi viết. Một người vắng mặt một tuần. Cách nhanh nhất để cô ấy đọc bù là gì?",
+  "options": [
+    "Xin thư ký mọi dòng sau số cuối cô ấy đã thấy",
+    "Đọc cả nhật ký từ dòng đầu",
+    "Hỏi từng người đã viết gì",
+    "Xin mọi dòng viết từ lúc đồng hồ cô ấy chỉ 9:00 thứ Hai tuần trước"
+  ],
+  "answer": 0,
+  "explanation": "Số thuộc nhật ký nên “sau dòng 41” có cùng nghĩa với mọi người. Đồng hồ cô ấy có thể sai, đồng hồ người khác cũng lệch, hỏi theo thời gian có thể bỏ sót; đọc lại mọi thứ lãng phí phần đã đọc. Ứng dụng chat xin tin sau sequence number cuối của nó."
+}
