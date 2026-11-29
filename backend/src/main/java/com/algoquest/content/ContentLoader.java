@@ -1,10 +1,12 @@
 package com.algoquest.content;
 
 import com.algoquest.content.model.DesignPrompt;
+import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.content.model.LevelInfo;
 import com.algoquest.content.model.PatternChallenge;
+import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
 import com.algoquest.content.model.ProblemTranslation;
 import com.algoquest.content.model.QuickCheckQuestion;
@@ -103,6 +105,52 @@ final class ContentLoader {
               ContentValidator.checkTranslatedProblem(path, problem, translation));
           localized.put(problem.id(), translation);
         }
+      }
+    }
+    if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);
+    return Map.copyOf(localized);
+  }
+
+  /**
+   * Optional Vietnamese Pattern Recognition challenges, one file per level. An untranslated
+   * challenge keeps its English text.
+   */
+  static Map<String, PatternTranslation> loadVietnamesePatterns(
+      ResourcePatternResolver resolver, String base, Map<Integer, LevelContent> canonical) {
+    ContentLoader loader = new ContentLoader(resolver, base);
+    Map<String, PatternTranslation> localized = new TreeMap<>();
+    for (LevelContent level : canonical.values()) {
+      if (level.patterns().isEmpty()) continue;
+      String path = folder(level.info()) + "locales/vi/patterns.json";
+      if (!resolver.getResource(loader.base + path).exists()) continue;
+      List<PatternTranslation> read =
+          loader.read(path, new TypeReference<List<PatternTranslation>>() {});
+      if (read == null) continue;
+      loader.problems.addAll(
+          ContentValidator.checkTranslatedPatterns(path, level.patterns(), read));
+      for (PatternTranslation translation : read) {
+        localized.put(translation.id(), translation);
+      }
+    }
+    if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);
+    return Map.copyOf(localized);
+  }
+
+  /** Optional Vietnamese design prompts, one file per level. */
+  static Map<String, DesignTranslation> loadVietnameseDesigns(
+      ResourcePatternResolver resolver, String base, Map<Integer, LevelContent> canonical) {
+    ContentLoader loader = new ContentLoader(resolver, base);
+    Map<String, DesignTranslation> localized = new TreeMap<>();
+    for (LevelContent level : canonical.values()) {
+      if (level.designs().isEmpty()) continue;
+      String path = folder(level.info()) + "locales/vi/designs.json";
+      if (!resolver.getResource(loader.base + path).exists()) continue;
+      List<DesignTranslation> read =
+          loader.read(path, new TypeReference<List<DesignTranslation>>() {});
+      if (read == null) continue;
+      loader.problems.addAll(ContentValidator.checkTranslatedDesigns(path, level.designs(), read));
+      for (DesignTranslation translation : read) {
+        localized.put(translation.id(), translation);
       }
     }
     if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);

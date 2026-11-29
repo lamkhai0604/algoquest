@@ -2,11 +2,13 @@ package com.algoquest.content;
 
 import com.algoquest.content.model.AnswerKey;
 import com.algoquest.content.model.DesignPrompt;
+import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.Example;
 import com.algoquest.content.model.Figure;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelInfo;
 import com.algoquest.content.model.PatternChallenge;
+import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
 import com.algoquest.content.model.ProblemTranslation;
 import com.algoquest.content.model.QuickCheckQuestion;
@@ -96,6 +98,82 @@ final class ContentValidator {
     } else {
       for (String hint : translated.hints()) {
         if (blank(hint)) issues.add(path + ": hints cannot be empty");
+      }
+    }
+    return issues;
+  }
+
+  /** A translated file lists every challenge of its level once, with the same approaches. */
+  static List<String> checkTranslatedPatterns(
+      String path, List<PatternChallenge> canonical, List<PatternTranslation> translated) {
+    List<String> issues = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (PatternTranslation t : translated) {
+      String where = path + ", " + t.id();
+      PatternChallenge c =
+          canonical.stream().filter(x -> x.id().equals(t.id())).findFirst().orElse(null);
+      if (c == null) {
+        issues.add(where + ": no such challenge in English");
+        continue;
+      }
+      if (!seen.add(t.id())) issues.add(where + ": listed twice");
+      if (blank(t.title()) || blank(t.statement())) {
+        issues.add(where + ": translated title and statement are required");
+      }
+      if (t.examples() == null || t.examples().size() != c.examples().size()) {
+        issues.add(where + ": example count must match English");
+      }
+      if (t.constraints() == null || t.constraints().size() != c.constraints().size()) {
+        issues.add(where + ": constraint count must match English");
+      }
+      if (t.approaches() == null || t.approaches().size() != c.approaches().size()) {
+        issues.add(where + ": approach count must match English");
+        continue;
+      }
+      for (int i = 0; i < c.approaches().size(); i++) {
+        var a = t.approaches().get(i);
+        if (!c.approaches().get(i).id().equals(a.id())) {
+          issues.add(
+              where + ": approach " + (i + 1) + " must have id " + c.approaches().get(i).id());
+        } else if (blank(a.name()) || blank(a.hint()) || blank(a.why())) {
+          issues.add(where + ": approach " + a.id() + " needs a name, hint and reason");
+        }
+      }
+    }
+    return issues;
+  }
+
+  /** A translated file lists each prompt of its level once, with the same list sizes. */
+  static List<String> checkTranslatedDesigns(
+      String path, List<DesignPrompt> canonical, List<DesignTranslation> translated) {
+    List<String> issues = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (DesignTranslation t : translated) {
+      String where = path + ", " + t.id();
+      DesignPrompt c =
+          canonical.stream().filter(x -> x.id().equals(t.id())).findFirst().orElse(null);
+      if (c == null) {
+        issues.add(where + ": no such prompt in English");
+        continue;
+      }
+      if (!seen.add(t.id())) issues.add(where + ": listed twice");
+      if (blank(t.title()) || blank(t.prompt())) {
+        issues.add(where + ": translated title and prompt are required");
+      }
+      if (t.facts() == null || t.facts().size() != c.facts().size()) {
+        issues.add(where + ": fact count must match English");
+      }
+      if (t.scope() == null || t.scope().size() != c.scope().size()) {
+        issues.add(where + ": scope count must match English");
+      }
+      if (t.reference() == null
+          || blank(t.reference().design())
+          || t.reference().assumptions() == null
+          || t.reference().assumptions().size() != c.reference().assumptions().size()
+          || t.reference().alternatives() == null
+          || t.reference().alternatives().size() != c.reference().alternatives().size()) {
+        issues.add(
+            where + ": reference must keep the assumption and alternative counts of English");
       }
     }
     return issues;

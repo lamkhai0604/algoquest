@@ -1,9 +1,11 @@
 package com.algoquest.content;
 
 import com.algoquest.content.model.DesignPrompt;
+import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.content.model.PatternChallenge;
+import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
 import com.algoquest.content.model.ProblemTranslation;
 import java.util.ArrayList;
@@ -26,6 +28,8 @@ public class ContentCatalog {
   private final Map<Integer, LevelContent> levels;
   private final Map<Integer, Lesson> vietnameseLessons;
   private final Map<String, ProblemTranslation> vietnameseProblems;
+  private final Map<String, PatternTranslation> vietnamesePatterns;
+  private final Map<String, DesignTranslation> vietnameseDesigns;
   private final Map<String, Problem> problemsById = new HashMap<>();
   private final Map<String, PatternChallenge> patternsById = new HashMap<>();
   private final Map<String, DesignPrompt> designsById = new HashMap<>();
@@ -37,6 +41,8 @@ public class ContentCatalog {
     this.levels = ContentLoader.load(resolver, location);
     this.vietnameseLessons = ContentLoader.loadVietnameseLessons(resolver, location, levels);
     this.vietnameseProblems = ContentLoader.loadVietnameseProblems(resolver, location, levels);
+    this.vietnamesePatterns = ContentLoader.loadVietnamesePatterns(resolver, location, levels);
+    this.vietnameseDesigns = ContentLoader.loadVietnameseDesigns(resolver, location, levels);
     List<String> duplicates = new ArrayList<>();
     for (LevelContent level : levels.values()) {
       for (Problem problem : level.problems()) {
@@ -79,6 +85,16 @@ public class ContentCatalog {
   /** Returns translated public strings only; missing translations use canonical English. */
   public ProblemTranslation problemTranslation(String problemId, String locale) {
     return "vi".equalsIgnoreCase(locale) ? vietnameseProblems.get(problemId) : null;
+  }
+
+  /** Translated public strings of a challenge, or null to use the English text. */
+  public PatternTranslation patternTranslation(String id, String locale) {
+    return "vi".equalsIgnoreCase(locale) ? vietnamesePatterns.get(id) : null;
+  }
+
+  /** Translated public strings of a design prompt, or null to use the English text. */
+  public DesignTranslation designTranslation(String id, String locale) {
+    return "vi".equalsIgnoreCase(locale) ? vietnameseDesigns.get(id) : null;
   }
 
   /** The full challenge, including its labels. Send labels only after an answer (D-057). */
