@@ -1,0 +1,35 @@
+[
+  {
+    "question": "When does a constructor run?",
+    "options": [
+      "Each time a method is called",
+      "Once, when `new` builds the object",
+      "Only when the program starts",
+      "When the object is no longer used"
+    ],
+    "answer": 1,
+    "explanation": "`new` builds the object and then runs the matching constructor once. Methods run when called, and nothing here runs when the object is discarded."
+  },
+  {
+    "question": "Why does `new Account()` fail to compile after you write `Account(long balanceCents)`?",
+    "options": [
+      "Constructors cannot have parameters",
+      "Java removes the default empty constructor once you write any constructor",
+      "`new` needs a return type",
+      "`this` is missing"
+    ],
+    "answer": 1,
+    "explanation": "The default empty constructor exists only when you write none. After you write one, only the constructors you wrote can be called."
+  },
+  {
+    "question": "Which line stores the argument in the field?",
+    "options": [
+      "`balanceCents = balanceCents;`",
+      "`this.balanceCents = balanceCents;`",
+      "`balanceCents == balanceCents;`",
+      "`this = balanceCents;`"
+    ],
+    "answer": 1,
+    "explanation": "`this.balanceCents` is the field and `balanceCents` is the parameter. The first line assigns the parameter to itself, the third only compares, and the fourth is not valid."
+  }
+]

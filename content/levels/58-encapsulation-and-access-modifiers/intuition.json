@@ -1,0 +1,11 @@
+{
+  "question": "Outside code needs to add money to a `BankAccount` whose `balanceCents` is private. How should it do that?",
+  "options": [
+    "Write `account.balanceCents = account.balanceCents + 100`",
+    "Call `account.deposit(100)` and check the returned value",
+    "Create a second `BankAccount` and copy the field",
+    "Change the field to `public`"
+  ],
+  "answer": 1,
+  "explanation": "The class owns its rules, so outside code must go through `deposit`, which validates the amount. Direct writes do not compile for a private field, and making it public removes the protection."
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Declare the blueprint",
+    "body": "`class Car` says every car has a `color` and a `speed`. Nothing exists yet except the description; no car has been built.",
+    "code": "class Car {\n    String color;\n    int speed;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Car car1 = new Car();\n        Car car2 = new Car();\n        car1.color = \"red\";\n        car1.speed = 50;\n        car2.color = \"blue\";\n        System.out.println(car1.color + \" \" + car1.speed);\n        System.out.println(car2.color + \" \" + car2.speed);\n    }\n}",
+    "lines": [1, 4],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "objects built",
+          "value": "0"
+        },
+        {
+          "name": "class",
+          "value": "Car"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Build the first object",
+    "body": "`new Car()` builds an object. Its fields start with default values: `null` for the `String` and `0` for the `int`. The variable `car1` refers to it.",
+    "lines": [8, 8],
+    "visual": {
+      "cells": ["null", "0"],
+      "vars": [
+        {
+          "name": "car1 refers to",
+          "value": "object A"
+        },
+        {
+          "name": "A.color",
+          "value": "null"
+        },
+        {
+          "name": "A.speed",
+          "value": "0"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["color", "speed"]
+    }
+  },
+  {
+    "title": "Build the second object",
+    "body": "A second `new Car()` builds a second, independent object B. Now two objects exist, and each reference variable refers to its own.",
+    "lines": [9, 9],
+    "visual": {
+      "cells": ["null", "0", "null", "0"],
+      "vars": [
+        {
+          "name": "car1 refers to",
+          "value": "object A"
+        },
+        {
+          "name": "car2 refers to",
+          "value": "object B"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"]
+    }
+  },
+  {
+    "title": "Change fields through the references",
+    "body": "`car1.color = \"red\"` and `car1.speed = 50` change object A. `car2.color = \"blue\"` changes object B. Before you reveal the table, predict the value of `car2.speed`.",
+    "lines": [10, 12],
+    "visual": {
+      "cells": ["red", "50", "blue", "0"],
+      "vars": [
+        {
+          "name": "A.color",
+          "value": "red"
+        },
+        {
+          "name": "A.speed",
+          "value": "50"
+        },
+        {
+          "name": "B.color",
+          "value": "blue"
+        },
+        {
+          "name": "B.speed",
+          "value": "?"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"],
+      "predict": {
+        "question": "After the three assignments, what is `car2.speed`?",
+        "options": [
+          "50, because both cars share the speed",
+          "0, the default value, because only `car1.speed` was assigned",
+          "null, because no speed was assigned",
+          "The program does not compile"
+        ],
+        "answer": 1,
+        "explanation": "`car2` refers to object B, whose `speed` was never assigned, so it keeps the default `0`. The assignment to `car1.speed` changed object A only, and `int` fields default to `0`, not `null`.",
+        "hides": ["B.speed"]
+      }
+    }
+  },
+  {
+    "title": "Read the result",
+    "body": "The two `println` calls read object A and then object B through their references and print `red 50` and `blue 0`. One class gave two objects with different state.",
+    "lines": [13, 14],
+    "visual": {
+      "cells": ["red", "50", "blue", "0"],
+      "vars": [
+        {
+          "name": "output line 1",
+          "value": "red 50"
+        },
+        {
+          "name": "output line 2",
+          "value": "blue 0"
+        },
+        {
+          "name": "objects",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"],
+      "reads": [0, 1, 2, 3]
+    }
+  }
+]

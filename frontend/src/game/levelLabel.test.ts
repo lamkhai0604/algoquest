@@ -13,11 +13,18 @@ describe("level labels", () => {
     expect(levelLabel(29)).toBe("SD 2");
     expect(levelShort(53)).toBe("SD 26");
   });
+
+  it("counts OOP levels from 1", () => {
+    expect(levelLabel(54)).toBe("OOP 1");
+    expect(levelShort(60)).toBe("OOP 7");
+    expect(levelShort(77)).toBe("OOP 24");
+  });
 });
 
 describe("hasLevelTest", () => {
   it("is true for the algorithms track and false for System Design", () => {
     expect(hasLevelTest({ track: "algorithms" })).toBe(true);
     expect(hasLevelTest({ track: "system-design" })).toBe(false);
+    expect(hasLevelTest({ track: "oop" })).toBe(false);
   });
 });

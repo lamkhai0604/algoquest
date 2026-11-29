@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Which method of `Counter` is a query method?",
+    "options": [
+      "`increment()`, because it changes `count`",
+      "`current()`, because it returns `count` and changes nothing",
+      "Both of them",
+      "Neither of them"
+    ],
+    "answer": 1,
+    "explanation": "A query method reads state and returns it. `increment()` changes state and returns nothing, which makes it a command."
+  },
+  {
+    "question": "What is the state of an object?",
+    "options": [
+      "The name of its class",
+      "The values of its fields at one moment",
+      "The list of its methods",
+      "The number of objects of its class"
+    ],
+    "answer": 1,
+    "explanation": "State is the data an object holds right now. The class name and method list are part of the class, and the count of objects is not state of one object."
+  },
+  {
+    "question": "After `a.increment(); b.increment(); b.increment();` starting from two new counters, what are `a.count` and `b.count`?",
+    "options": ["1 and 2", "2 and 1", "3 and 3", "0 and 0"],
+    "answer": 0,
+    "explanation": "One call ran on `a` (so 1) and two calls ran on `b` (so 2). The method always runs on the object before the dot."
+  }
+]

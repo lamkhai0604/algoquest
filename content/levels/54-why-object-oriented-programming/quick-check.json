@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does an object keep together?",
+    "options": [
+      "Only data",
+      "Only operations",
+      "Data (state) and the operations that work on it (behavior)",
+      "Only the name of the class"
+    ],
+    "answer": 2,
+    "explanation": "An object holds its state and the methods that use or change that state. Data alone is a plain variable group, and operations alone are functions."
+  },
+  {
+    "question": "In the object version of the bank program, why does `anna.deposit(5000)` not change Ben's balance?",
+    "options": [
+      "Because `deposit` is a static function",
+      "Because each object has its own `balanceCents` and the call runs on the object before the dot",
+      "Because Ben's balance is `final`",
+      "Because Java copies every object before a method call"
+    ],
+    "answer": 1,
+    "explanation": "Each `BankAccount` created with `new` has its own field. The call on `anna` changes the field of that object only. The method is not static, nothing is `final` here, and Java does not copy the object."
+  },
+  {
+    "question": "When is a class probably not worth writing?",
+    "options": [
+      "When there are many things of the same kind",
+      "When the data has several parts that share rules",
+      "When one value and one operation are all the program has",
+      "When the rules for changing data should live in one place"
+    ],
+    "answer": 2,
+    "explanation": "A single value with one operation has no state or rules to group, so a function is shorter. The other three cases are the situations where objects help."
+  }
+]

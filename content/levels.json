@@ -422,5 +422,61 @@
     "summary": "Timed practice on unseen prompts for the junior and mid-level tracks: the 45-minute clock, the rubric and its pass standard, how a broken hard requirement caps the score, and how to use feedback to choose the next prompt.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 54,
+    "slug": "why-object-oriented-programming",
+    "title": "Why Object-Oriented Programming?",
+    "summary": "Compare a procedural program with an object version of the same bank code, and learn when objects help and when plain functions are enough.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 55,
+    "slug": "classes-objects-and-references",
+    "title": "Classes, Objects, and References",
+    "summary": "Separate the class (blueprint), the object (one thing built from it) and the reference variable, and see that each object keeps its own field values.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 56,
+    "slug": "fields-methods-and-state",
+    "title": "Fields, Methods, and State",
+    "summary": "Trace how methods change the fields of the object they are called on, and tell command methods from query methods.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 57,
+    "slug": "constructors-and-this",
+    "title": "Constructors and `this`",
+    "summary": "Give every new object a valid starting state, and use `this` to avoid the shadowed-name bug.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 58,
+    "slug": "encapsulation-and-access-modifiers",
+    "title": "Encapsulation and Access Modifiers",
+    "summary": "Keep fields private and expose operations that check the rules, returning false for rejected requests.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 59,
+    "slug": "aliasing-pass-by-value-and-null",
+    "title": "Aliasing, Pass-by-Value, and null",
+    "summary": "Follow references exactly: aliases, arguments passed by value, null, and comparing strings with equals.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 60,
+    "slug": "static-vs-instance-members",
+    "title": "Static vs Instance Members, and the Bank Account Milestone",
+    "summary": "Separate per-object state from class-level state, then combine Module 1 in a complete BankAccount class.",
+    "phase": 5,
+    "track": "oop"
   }
 ]

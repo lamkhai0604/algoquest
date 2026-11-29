@@ -1,0 +1,20 @@
+[
+  {
+    "question": "In the template program, what does `car2.speed` hold after `car1.speed = 50;`?",
+    "options": ["50", "0", "null", "It is not defined"],
+    "answer": 1,
+    "explanation": "`car2` refers to another object whose `speed` was never assigned, so it keeps the default `0`. Each object has its own fields."
+  },
+  {
+    "question": "Which of these is a class, not an object?",
+    "options": ["`car1`", "`new Car()`", "`Car`", "`car2.color`"],
+    "answer": 2,
+    "explanation": "`Car` is the blueprint. `new Car()` builds an object, `car1` is a reference variable and `car2.color` is a field of an object."
+  },
+  {
+    "question": "What is the default value of an unassigned `String` field?",
+    "options": ["An empty string", "`0`", "`null`", "The text `\"String\"`"],
+    "answer": 2,
+    "explanation": "Object-type fields default to `null`, which means no object. An empty string is a real object and different from `null`, and `0` is the default of numeric fields."
+  }
+]
