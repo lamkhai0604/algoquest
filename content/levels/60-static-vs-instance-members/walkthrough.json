@@ -1,0 +1,153 @@
+[
+  {
+    "title": "One shared counter",
+    "body": "`issued` is `static`, so there is one copy. `number` and `owner` are instance fields: each ticket has its own.",
+    "code": "class Ticket {\n    static int issued = 0;\n    int number;\n    String owner;\n\n    Ticket(String owner) {\n        issued = issued + 1;\n        this.number = issued;\n        this.owner = owner;\n    }\n\n    static int totalIssued() {\n        return issued;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Ticket t1 = new Ticket(\"Mai\");\n        Ticket t2 = new Ticket(\"Long\");\n        System.out.println(t1.number + \" \" + t1.owner);\n        System.out.println(t2.number + \" \" + t2.owner);\n        System.out.println(Ticket.totalIssued());\n    }\n}",
+    "lines": [1, 4],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "issued",
+          "value": "static (shared)"
+        },
+        {
+          "name": "number",
+          "value": "per ticket"
+        },
+        {
+          "name": "owner",
+          "value": "per ticket"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The constructor increases the counter",
+    "body": "Each `new Ticket(...)` adds 1 to `issued` and copies the new value into the object's `number`. Predict `issued` after two tickets.",
+    "lines": [6, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "issued",
+          "value": "?"
+        },
+        {
+          "name": "t1.number",
+          "value": "1"
+        },
+        {
+          "name": "t2.number",
+          "value": "2"
+        }
+      ],
+      "predict": {
+        "question": "After two `new Ticket(...)` calls, what is `issued`?",
+        "options": [
+          "1, because each ticket has its own counter",
+          "2, because the counter is shared",
+          "0, because static fields are never changed",
+          "It depends on the owner names"
+        ],
+        "answer": 1,
+        "explanation": "There is one `issued` for the class, and both constructors increased it, giving 2. Each ticket keeps only its own `number`. Static fields can be changed, and the owner is unrelated.",
+        "hides": ["issued"]
+      }
+    }
+  },
+  {
+    "title": "Per-object fields stay separate",
+    "body": "`t1` holds 1 and Mai, `t2` holds 2 and Long. The two `println` lines read each object's own fields.",
+    "lines": [19, 22],
+    "visual": {
+      "cells": ["1", "Mai", "2", "Long"],
+      "vars": [
+        {
+          "name": "t1",
+          "value": "1 Mai"
+        },
+        {
+          "name": "t2",
+          "value": "2 Long"
+        },
+        {
+          "name": "issued",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["t1", "t2"],
+      "columnLabels": ["number", "owner"],
+      "reads": [0, 1, 2, 3]
+    }
+  },
+  {
+    "title": "Call a static method through the class",
+    "body": "`Ticket.totalIssued()` needs no object. It reads the shared counter and returns 2. The class is the name before the dot.",
+    "lines": [12, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Ticket.totalIssued()",
+          "value": "2"
+        },
+        {
+          "name": "object needed",
+          "value": "no"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The mistake: a static per-object field",
+    "body": "If `owner` were `static`, there would be one `owner` for all tickets. The second constructor would overwrite the first, and both tickets would print `Long`. Static means shared; use it only for class-level facts.",
+    "code": "class Ticket {\n    static String owner;\n    Ticket(String o) { owner = o; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Ticket a = new Ticket(\"Mai\");\n        Ticket b = new Ticket(\"Long\");\n        System.out.println(a.owner);\n        System.out.println(b.owner);\n    }\n}",
+    "lines": [2, 3],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "owner",
+          "value": "static (one copy)"
+        },
+        {
+          "name": "a.owner",
+          "value": "Long"
+        },
+        {
+          "name": "b.owner",
+          "value": "Long"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The milestone: BankAccount",
+    "body": "Module 1 ends with a `BankAccount` that uses a constructor, `private` and `final` fields, a static counter, validation that returns `false`, and a `null` check. The transfers in `main` print `true`, `false`, `false`.",
+    "code": "class BankAccount {\n    private static long nextId = 1;\n    private static int accountsOpened = 0;\n\n    private final long id;\n    private final String owner;\n    private long balanceCents;\n\n    BankAccount(String owner, long openingCents) {\n        this.id = nextId;\n        nextId = nextId + 1;\n        accountsOpened = accountsOpened + 1;\n        this.owner = owner;\n        this.balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    boolean transferTo(BankAccount target, long amountCents) {\n        if (target == null || target == this) {\n            return false;\n        }\n        if (!withdraw(amountCents)) {\n            return false;\n        }\n        target.deposit(amountCents);\n        return true;\n    }\n\n    long getId() {\n        return id;\n    }\n\n    String getOwner() {\n        return owner;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n\n    static int getAccountsOpened() {\n        return accountsOpened;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount anna = new BankAccount(\"Anna\", 10000);\n        BankAccount ben = new BankAccount(\"Ben\", 2500);\n        System.out.println(anna.getId() + \" \" + anna.getOwner() + \" \" + anna.getBalanceCents());\n        System.out.println(ben.getId() + \" \" + ben.getOwner() + \" \" + ben.getBalanceCents());\n        System.out.println(anna.transferTo(ben, 4000));\n        System.out.println(anna.transferTo(ben, 9000));\n        System.out.println(anna.transferTo(null, 100));\n        System.out.println(anna.getBalanceCents() + \" \" + ben.getBalanceCents());\n        System.out.println(BankAccount.getAccountsOpened());\n    }\n}",
+    "lines": [33, 42],
+    "visual": {
+      "cells": ["6000", "6500"],
+      "vars": [
+        {
+          "name": "anna after transfers",
+          "value": "6000"
+        },
+        {
+          "name": "ben after transfers",
+          "value": "6500"
+        },
+        {
+          "name": "accounts opened",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["Anna", "Ben"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0, 1]
+    }
+  }
+]

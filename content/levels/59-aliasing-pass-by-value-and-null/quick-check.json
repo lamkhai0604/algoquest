@@ -1,0 +1,30 @@
+[
+  {
+    "question": "What does `Account b = a;` create?",
+    "options": [
+      "A new object with the same balance",
+      "A second reference to the same object",
+      "A new class",
+      "A `null` reference"
+    ],
+    "answer": 1,
+    "explanation": "Only the reference is copied. There is still one object, with two names."
+  },
+  {
+    "question": "Which expression correctly asks whether two strings have the same characters?",
+    "options": ["`s1 == s2`", "`s1.equals(s2)`", "`s1 = s2`", "`s1 != s2`"],
+    "answer": 1,
+    "explanation": "`.equals()` compares contents. `==` compares identity, `=` assigns and `!=` is the negation of `==`."
+  },
+  {
+    "question": "A method receives an object and executes `acct.balanceCents = 0;`. What happens to the caller's object?",
+    "options": [
+      "It is unchanged, because Java copies objects",
+      "Its balance is 0, because the method used the same object through the copied reference",
+      "The caller's variable becomes `null`",
+      "The program does not compile"
+    ],
+    "answer": 1,
+    "explanation": "The copied reference points at the same object, so the field change is visible to the caller. Java copies the reference, not the object."
+  }
+]

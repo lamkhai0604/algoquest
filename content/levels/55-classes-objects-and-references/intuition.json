@@ -1,0 +1,11 @@
+{
+  "question": "Which statement is correct about `Car car1 = new Car();`?",
+  "options": [
+    "`car1` is a reference variable that refers to a new Car object",
+    "`car1` is the Car object itself",
+    "`Car` is a variable and `car1` is the class",
+    "`new` copies an existing car"
+  ],
+  "answer": 0,
+  "explanation": "The variable `car1` holds a way to find the object that `new Car()` built. It is not the object, `Car` is the class and type, and `new` builds a new object instead of copying one."
+}

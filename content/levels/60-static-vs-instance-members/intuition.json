@@ -1,0 +1,11 @@
+{
+  "question": "A class `Student` must record the total number of students ever created. Where should that number live?",
+  "options": [
+    "In a `static` field of `Student`",
+    "In an instance field of every student",
+    "In a local variable of the constructor",
+    "In the student's name field"
+  ],
+  "answer": 0,
+  "explanation": "The total is a fact about the class, so there must be one copy: a static field. Instance fields would give each student a separate count, and a local variable disappears after the constructor."
+}

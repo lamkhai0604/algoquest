@@ -7,8 +7,9 @@ public final class Tracks {
 
   public static final String ALGORITHMS = "algorithms";
   public static final String SYSTEM_DESIGN = "system-design";
+  public static final String OOP = "oop";
 
-  private static final Set<String> KNOWN = Set.of(ALGORITHMS, SYSTEM_DESIGN);
+  private static final Set<String> KNOWN = Set.of(ALGORITHMS, SYSTEM_DESIGN, OOP);
 
   private Tracks() {}
 
@@ -16,8 +17,8 @@ public final class Tracks {
     return track != null && KNOWN.contains(track);
   }
 
-  /** System Design has no level-up tests (D-092). */
+  /** Only the algorithm track has level-up tests (D-092, D-096). */
   public static boolean hasLevelTests(String track) {
-    return !SYSTEM_DESIGN.equals(track);
+    return !SYSTEM_DESIGN.equals(track) && !OOP.equals(track);
   }
 }

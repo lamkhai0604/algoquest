@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does `private` do to a field?",
+    "options": [
+      "Hides it from every method, including the class's own",
+      "Allows only code inside the same class to use it",
+      "Makes it constant",
+      "Makes it available to all classes"
+    ],
+    "answer": 1,
+    "explanation": "A private member is visible inside its own class and nowhere else. It does not hide it from the class's own methods, it is not `final`, and it is the opposite of public."
+  },
+  {
+    "question": "`withdraw(2000)` is called when the balance is 1500. What happens?",
+    "options": [
+      "The balance becomes -500",
+      "The call returns `false` and the balance stays 1500",
+      "The program crashes",
+      "The balance becomes 0"
+    ],
+    "answer": 1,
+    "explanation": "The rule \"never below zero\" makes the method reject the request. It returns `false` and leaves the state unchanged."
+  },
+  {
+    "question": "Which is the best way to let other code read the balance safely?",
+    "options": [
+      "Make the field public",
+      "A getter method such as `getBalanceCents()`",
+      "A method that returns the field and also sets it to 0",
+      "A `static` field"
+    ],
+    "answer": 1,
+    "explanation": "A getter returns the value without allowing a write. A public field allows writes, and the other two options change behavior or the meaning of the data."
+  }
+]

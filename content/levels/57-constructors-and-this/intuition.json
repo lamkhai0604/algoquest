@@ -1,0 +1,11 @@
+{
+  "question": "A constructor has the line `name = name;` where the parameter and the field are both called `name`. What does it do?",
+  "options": [
+    "Copies the argument into the field",
+    "Assigns the parameter to itself and leaves the field unchanged",
+    "Reports a compile error",
+    "Sets the field to `null`"
+  ],
+  "answer": 1,
+  "explanation": "The parameter hides the field, so both sides are the parameter. Java accepts the line, and the field keeps its old value. `this.name = name;` is the line that stores the argument."
+}

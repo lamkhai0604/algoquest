@@ -1,0 +1,11 @@
+{
+  "question": "Two `Counter` objects, `a` and `b`, both start at 0. The program calls `a.increment()` three times and `b.increment()` once. What does `b.current()` return?",
+  "options": [
+    "1, because `b` was incremented once",
+    "4, because the count is shared",
+    "3, because the last call wins",
+    "0, because queries reset the count"
+  ],
+  "answer": 0,
+  "explanation": "Each object has its own `count`. Only one call ran on `b`, so its count is 1. The counts are not shared between objects, and a query method does not change state."
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Start with separate variables",
+    "body": "Two customers, so two variables: `balanceAnna` and `balanceBen`. The function `deposit` receives a balance and returns the new one. This works, and for two customers it is fine.",
+    "code": "public class Main {\n    static long deposit(long balanceCents, long amountCents) {\n        return balanceCents + amountCents;\n    }\n\n    public static void main(String[] args) {\n        long balanceAnna = 0;\n        long balanceBen = 0;\n        balanceAnna = deposit(balanceAnna, 5000);\n        balanceBen = deposit(balanceBen, 1200);\n        System.out.println(\"Anna: \" + balanceAnna);\n        System.out.println(\"Ben: \" + balanceBen);\n    }\n}",
+    "lines": [7, 8],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceAnna",
+          "value": "0"
+        },
+        {
+          "name": "balanceBen",
+          "value": "0"
+        },
+        {
+          "name": "style",
+          "value": "separate variables and a function"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Call the function for Anna",
+    "body": "`deposit(balanceAnna, 5000)` returns 5,000, and the program stores it back in `balanceAnna`. The caller is responsible for passing the right variable and storing the result in the right place.",
+    "lines": [9, 9],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceAnna",
+          "value": "5000"
+        },
+        {
+          "name": "balanceBen",
+          "value": "0"
+        },
+        {
+          "name": "style",
+          "value": "separate variables and a function"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict what happens when the bank grows",
+    "body": "The bank now tracks a limit and a name for each customer, and 50 customers. Think about how many variables the procedural program needs and what can go wrong before you reveal the answer.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "customers",
+          "value": "50"
+        },
+        {
+          "name": "variables per customer",
+          "value": "3"
+        },
+        {
+          "name": "variables in total",
+          "value": "150"
+        }
+      ],
+      "predict": {
+        "question": "With 50 customers and 3 pieces of data each, what is the main risk of keeping 150 separate variables?",
+        "options": [
+          "The program becomes slower because variables are slow",
+          "A function can be given data that belongs to different customers, and nothing reports it",
+          "Java does not allow more than 100 variables",
+          "Money can no longer be stored as `long`"
+        ],
+        "answer": 1,
+        "explanation": "The data of one customer is not tied together, so passing Anna's balance with Ben's limit compiles and runs. Speed does not change, Java allows far more variables, and `long` still works.",
+        "hides": ["variables in total"]
+      }
+    }
+  },
+  {
+    "title": "Group the data and the operation in a class",
+    "body": "`BankAccount` has a field `balanceCents` and a method `deposit`. Each `new BankAccount()` creates one object with its own field. Now \"whose balance?\" is answered by the object you call the method on.",
+    "code": "class BankAccount {\n    long balanceCents;\n\n    void deposit(long amountCents) {\n        balanceCents = balanceCents + amountCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount anna = new BankAccount();\n        BankAccount ben = new BankAccount();\n        anna.deposit(5000);\n        ben.deposit(1200);\n        System.out.println(\"Anna: \" + anna.balanceCents);\n        System.out.println(\"Ben: \" + ben.balanceCents);\n    }\n}",
+    "lines": [1, 7],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "class",
+          "value": "BankAccount"
+        },
+        {
+          "name": "field",
+          "value": "balanceCents"
+        },
+        {
+          "name": "method",
+          "value": "deposit"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Use two objects",
+    "body": "`anna` and `ben` are two separate objects. `anna.deposit(5000)` changes only Anna's field, and `ben.deposit(1200)` changes only Ben's. The output is the same as in the procedural program.",
+    "lines": [11, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "anna.balanceCents",
+          "value": "5000"
+        },
+        {
+          "name": "ben.balanceCents",
+          "value": "1200"
+        },
+        {
+          "name": "output",
+          "value": "Anna: 5000, Ben: 1200"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Weigh the trade-off",
+    "body": "The object version needs more lines and new words, and the work done is the same. It pays off when the data of each customer has several parts and rules. For two numbers and one operation, the procedural version is a good choice, and saying so is part of understanding OOP.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "benefit",
+          "value": "data and rules in one place"
+        },
+        {
+          "name": "cost",
+          "value": "more to learn and write"
+        },
+        {
+          "name": "small program",
+          "value": "functions are enough"
+        }
+      ]
+    }
+  }
+]

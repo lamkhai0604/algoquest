@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Hide the field",
+    "body": "`balanceCents` is `private`: only code inside `BankAccount` can use it. Other classes must call the methods. The constructor stores `0` when the opening value is negative.",
+    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
+    "lines": [2, 6],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceCents",
+          "value": "private"
+        },
+        {
+          "name": "rule",
+          "value": "never below zero"
+        },
+        {
+          "name": "opening",
+          "value": "1000"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Guard the deposit",
+    "body": "`deposit` rejects an amount that is not positive and returns `false` before changing anything. Otherwise it adds the amount and returns `true`.",
+    "lines": [8, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rejects",
+          "value": "amount <= 0"
+        },
+        {
+          "name": "returns",
+          "value": "true or false"
+        },
+        {
+          "name": "changes balance",
+          "value": "only when accepted"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Guard the withdrawal",
+    "body": "`withdraw` rejects an amount that is not positive or is larger than the balance. Both checks come before the subtraction.",
+    "lines": [16, 22],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rejects",
+          "value": "amount <= 0 or amount > balance"
+        },
+        {
+          "name": "returns",
+          "value": "true or false"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the first three calls",
+    "body": "The account starts at 1000. `deposit(500)`, `withdraw(2000)` and `withdraw(300)` run in order. Predict the balance after the third call.",
+    "lines": [31, 34],
+    "visual": {
+      "cells": ["1000", "1500", "1500", "1200"],
+      "vars": [
+        {
+          "name": "after deposit(500)",
+          "value": "1500"
+        },
+        {
+          "name": "after withdraw(2000)",
+          "value": "1500"
+        },
+        {
+          "name": "after withdraw(300)",
+          "value": "?"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": ["new", "deposit(500)", "withdraw(2000)", "withdraw(300)"],
+      "columnLabels": ["balance"],
+      "predict": {
+        "question": "After `deposit(500)`, `withdraw(2000)` and `withdraw(300)`, what is the balance?",
+        "options": [
+          "-800, because 2000 was withdrawn",
+          "1200, because the withdrawal of 2000 was rejected",
+          "1500, because withdrawals never change the balance",
+          "700, because 500 + 300 was withdrawn"
+        ],
+        "answer": 1,
+        "explanation": "The balance is 1500 after the deposit. `withdraw(2000)` exceeds it, so it returns `false` and changes nothing. `withdraw(300)` is accepted, giving 1200. Withdrawals do change the balance when accepted.",
+        "hides": ["after withdraw(300)"]
+      }
+    }
+  },
+  {
+    "title": "Reject a bad deposit and read the result",
+    "body": "`deposit(-50)` returns `false` and the balance stays 1200. `getBalanceCents()` is the only way to read it from outside.",
+    "lines": [35, 36],
+    "visual": {
+      "cells": ["1000", "1500", "1500", "1200", "1200"],
+      "vars": [
+        {
+          "name": "deposit(-50)",
+          "value": "false"
+        },
+        {
+          "name": "balance",
+          "value": "1200"
+        },
+        {
+          "name": "output",
+          "value": "true false true false 1200"
+        }
+      ],
+      "rows": 5,
+      "rowLabels": [
+        "new",
+        "deposit(500)",
+        "withdraw(2000)",
+        "withdraw(300)",
+        "deposit(-50)"
+      ],
+      "columnLabels": ["balance"],
+      "reads": [4]
+    }
+  }
+]
