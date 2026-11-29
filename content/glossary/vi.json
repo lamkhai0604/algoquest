@@ -1850,6 +1850,56 @@
           "term": "static member",
           "vi": "thành viên thuộc lớp, dùng chung giữa các đối tượng",
           "firstLevel": 60
+        },
+        {
+          "term": "inheritance",
+          "vi": "kế thừa",
+          "firstLevel": 61
+        },
+        {
+          "term": "superclass",
+          "vi": "lớp cha",
+          "firstLevel": 61
+        },
+        {
+          "term": "subclass",
+          "vi": "lớp con",
+          "firstLevel": 61
+        },
+        {
+          "term": "overriding",
+          "vi": "ghi đè phương thức kế thừa",
+          "firstLevel": 61
+        },
+        {
+          "term": "polymorphism",
+          "vi": "đa hình",
+          "firstLevel": 63
+        },
+        {
+          "term": "dynamic dispatch",
+          "vi": "chọn phương thức lúc chạy theo class thực tế",
+          "firstLevel": 63
+        },
+        {
+          "term": "abstract class",
+          "vi": "lớp trừu tượng",
+          "firstLevel": 64
+        },
+        {
+          "term": "interface",
+          "vi": "giao diện (hợp đồng phương thức)",
+          "firstLevel": 61
+        },
+        {
+          "term": "composition",
+          "vi": "kết hợp đối tượng theo quan hệ có-một",
+          "firstLevel": 61
+        },
+        {
+          "term": "list",
+          "vi": "danh sách có thứ tự, có thể thêm và xóa phần tử",
+          "firstLevel": 67
         }
       ]
     }

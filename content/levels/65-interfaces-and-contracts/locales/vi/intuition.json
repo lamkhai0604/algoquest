@@ -1,0 +1,11 @@
+{
+  "question": "`Griffin` đã extends `GameCharacter`, cần dùng như `Flyer`. Công cụ đúng?",
+  "options": [
+    "Cho `Flyer` làm superclass thứ hai",
+    "Khai báo `Flyer` là interface, viết `implements Flyer`",
+    "Sao code `Flyer` vào `GameCharacter`",
+    "Dùng method `static`"
+  ],
+  "answer": 1,
+  "explanation": "Java chỉ một superclass, nhưng nhiều interface. Interface thêm vai trò không cần cha thứ hai."
+}

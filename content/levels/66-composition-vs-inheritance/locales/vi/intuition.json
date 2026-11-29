@@ -1,0 +1,11 @@
+{
+  "question": "Quan hệ nào nên dùng composition?",
+  "options": [
+    "`Warrior` là `GameCharacter`",
+    "`GameCharacter` có `Weapon`",
+    "`Mage` là `GameCharacter`",
+    "`Cleric` là `Healer`"
+  ],
+  "answer": 1,
+  "explanation": "\"Có\" là composition. Ba câu kia \"là\", dùng kế thừa hoặc triển khai interface."
+}

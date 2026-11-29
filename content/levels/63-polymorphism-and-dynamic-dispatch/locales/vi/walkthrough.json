@@ -1,0 +1,102 @@
+[
+  {
+    "title": "Đội hỗn hợp",
+    "body": "`GameCharacter[] party` giữ ba object ba class: chiến binh, cung thủ, nhân vật thường. Kiểu phần tử là superclass.",
+    "code": "class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    int attack() {\n        return 5;\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Archer extends GameCharacter {\n    Archer(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 9;\n    }\n\n    int aimedShot() {\n        return 20;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter[] party = {\n            new Warrior(\"Bron\"),\n            new Archer(\"Sera\"),\n            new GameCharacter(\"Rookie\")\n        };\n        int total = 0;\n        for (GameCharacter c : party) {\n            System.out.println(c.name + \" attacks for \" + c.attack());\n            total = total + c.attack();\n        }\n        System.out.println(total);\n        GameCharacter first = party[1];\n        if (first instanceof Archer) {\n            Archer a = (Archer) first;\n            System.out.println(a.aimedShot());\n        }\n    }\n}",
+    "lines": [41, 45],
+    "visual": {
+      "cells": ["Warrior", "Archer", "GameCharacter"],
+      "vars": [
+        {
+          "name": "static type",
+          "value": "GameCharacter"
+        },
+        {
+          "name": "real classes",
+          "value": "Warrior, Archer, GameCharacter"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["party[0]", "party[1]", "party[2]"],
+      "columnLabels": ["real class"]
+    }
+  },
+  {
+    "title": "Một vòng, ba hành vi",
+    "body": "`c.attack()` cùng câu chữ mỗi phần tử, mỗi object chạy bản riêng. Dự đoán dòng thứ hai trước khi xem.",
+    "lines": [47, 49],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "Bron attacks for 12"
+        },
+        {
+          "name": "line 2",
+          "value": "?"
+        },
+        {
+          "name": "line 3",
+          "value": "Rookie attacks for 5"
+        }
+      ],
+      "predict": {
+        "question": "Vòng in gì cho cung thủ?",
+        "options": [
+          "Sera attacks for 5, vì kiểu biến `GameCharacter`",
+          "Sera attacks for 9, vì class thực tế `Archer`",
+          "Sera attacks for 20, vì cung thủ có `aimedShot`",
+          "Không biên dịch"
+        ],
+        "answer": 1,
+        "explanation": "Dynamic dispatch dùng class thực tế, nên `Archer.attack()` chạy, trả 9. Kiểu biến chỉ quyết định method được gọi; `aimedShot()` là method khác.",
+        "hides": ["line 2"]
+      }
+    }
+  },
+  {
+    "title": "Cộng sát thương",
+    "body": "Cộng từng kết quả: 12, rồi 9, rồi 5. Tổng 26. Vòng không gọi tên subclass.",
+    "lines": [51, 51],
+    "visual": {
+      "cells": ["12", "9", "5"],
+      "vars": [
+        {
+          "name": "total",
+          "value": "26"
+        },
+        {
+          "name": "subclasses named in loop",
+          "value": "0"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["Warrior", "Archer", "GameCharacter"],
+      "columnLabels": ["attack()"],
+      "reads": [0, 1, 2]
+    }
+  },
+  {
+    "title": "Kiểm tra trước ép kiểu",
+    "body": "`first` có static type `GameCharacter`, nên `first.aimedShot()` không biên dịch. `first instanceof Archer` là `true` với object này, ép `Archer` an toàn, `aimedShot()` trả 20.",
+    "lines": [52, 55],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first instanceof Archer",
+          "value": "true"
+        },
+        {
+          "name": "a.aimedShot()",
+          "value": "20"
+        },
+        {
+          "name": "cast without check",
+          "value": "có thể ClassCastException"
+        }
+      ]
+    }
+  }
+]

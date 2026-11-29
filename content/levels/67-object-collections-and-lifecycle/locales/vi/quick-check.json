@@ -1,0 +1,35 @@
+[
+  {
+    "question": "`new ArrayList<>()` cho `List<GameCharacter> party` cái gì?",
+    "options": [
+      "Mảng cố định ba nhân vật",
+      "Danh sách reference `GameCharacter` rỗng, tăng kích thước được",
+      "Danh sách `String`",
+      "Static method"
+    ],
+    "answer": 1,
+    "explanation": "Bắt đầu rỗng, lớn bằng `add`. Kiểu phần tử ở ngoặc nhọn."
+  },
+  {
+    "question": "Vì sao vòng xóa bắt đầu `party.size() - 1`?",
+    "options": [
+      "Vì danh sách bắt đầu 1",
+      "Để xóa không dịch phần tử chưa thăm",
+      "Vì for-each nhanh hơn",
+      "Tránh `Math.max`"
+    ],
+    "answer": 1,
+    "explanation": "Xóa chỉ số `i` dịch phần tử sau sang trái. Đi lùi thăm phần đó trước, không bỏ sót."
+  },
+  {
+    "question": "Sau `party.remove(1)`, object `GameCharacter` bị xóa khỏi danh sách ra sao nếu không biến nào tham chiếu?",
+    "options": [
+      "Chương trình xóa ngay",
+      "Không còn truy cập được, Java có thể giải phóng sau",
+      "Vẫn trong danh sách",
+      "Sao tới cuối danh sách"
+    ],
+    "answer": 1,
+    "explanation": "Java dùng garbage collection. Không tự xóa object; object không còn truy cập được không dùng lại được."
+  }
+]

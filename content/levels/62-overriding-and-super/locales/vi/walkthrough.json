@@ -1,0 +1,117 @@
+[
+  {
+    "title": "Method gốc",
+    "body": "`GameCharacter.attack()` trả 5. Subclass không ghi đè kế thừa hành vi này.",
+    "code": "class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    int attack() {\n        return 5;\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return super.attack() + 7;\n    }\n}\n\nclass Archer extends GameCharacter {\n    Archer(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 9;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter base = new GameCharacter(\"Rookie\");\n        Warrior warrior = new Warrior(\"Bron\");\n        Archer archer = new Archer(\"Sera\");\n        System.out.println(base.attack());\n        System.out.println(warrior.attack());\n        System.out.println(archer.attack());\n    }\n}",
+    "lines": [8, 9],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "GameCharacter.attack()",
+          "value": "5"
+        },
+        {
+          "name": "overridden by",
+          "value": "chưa có"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Mở rộng bằng super",
+    "body": "`Warrior` ghi đè `attack()` với `@Override`. `super.attack()` chạy gốc (5), bản ghi đè thêm 7.",
+    "lines": [13, 20],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "super.attack()",
+          "value": "5"
+        },
+        {
+          "name": "added",
+          "value": "7"
+        },
+        {
+          "name": "Warrior.attack()",
+          "value": "12"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Thay hành vi",
+    "body": "`Archer` ghi đè `attack()`, trả 9 không gọi `super`. Bỏ logic gốc.",
+    "lines": [24, 31],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Archer.attack()",
+          "value": "9"
+        },
+        {
+          "name": "calls super",
+          "value": "không"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán ba lời gọi",
+    "body": "`main` tạo nhân vật gốc, chiến binh, cung thủ, gọi `attack()` mỗi object. Dự đoán chiến binh.",
+    "lines": [37, 42],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "base.attack()",
+          "value": "5"
+        },
+        {
+          "name": "warrior.attack()",
+          "value": "?"
+        },
+        {
+          "name": "archer.attack()",
+          "value": "9"
+        }
+      ],
+      "predict": {
+        "question": "`warrior.attack()` trả gì?",
+        "options": [
+          "5, vì gốc thắng",
+          "12, vì ghi đè thêm 7 vào kết quả gốc",
+          "7, vì chỉ bản ghi đè chạy",
+          "9, vì mọi subclass trả 9"
+        ],
+        "answer": 1,
+        "explanation": "Gọi `super.attack()` (5), thêm 7, được 12. Bản ghi đè chạy, đồng thời dùng giá trị gốc. 9 là cung thủ.",
+        "hides": ["warrior.attack()"]
+      }
+    }
+  },
+  {
+    "title": "Cùng lời gọi, khác hành vi",
+    "body": "Cùng tên method cho 5, 12, 9. Object quyết định bản chạy. Đây là nền OOP 10.",
+    "lines": [40, 42],
+    "visual": {
+      "cells": ["5", "12", "9"],
+      "vars": [
+        {
+          "name": "output",
+          "value": "5, 12, 9"
+        },
+        {
+          "name": "call",
+          "value": "attack()"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["base", "warrior", "archer"],
+      "columnLabels": ["attack()"],
+      "reads": [0, 1, 2]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Method trong chính interface trông thế nào?",
+    "options": [
+      "Chữ ký không thân",
+      "Method có thân, field private",
+      "Constructor",
+      "Bộ đếm static"
+    ],
+    "answer": 0,
+    "explanation": "Interface chỉ nêu chữ ký, class triển khai cung cấp thân."
+  },
+  {
+    "question": "Câu nào không biên dịch?",
+    "options": [
+      "`Healer h = new Cleric(\"Mira\");`",
+      "`Healer h = new Healer();`",
+      "`Flyer f = new Griffin(\"Aero\");`",
+      "`Healer[] hs = { new Cleric(\"Mira\") };`"
+    ],
+    "answer": 1,
+    "explanation": "Không tạo instance interface. Biến kiểu interface phải giữ object class triển khai."
+  },
+  {
+    "question": "Class implements `Healer` nhưng khai báo `int heal(GameCharacter t)` thiếu `public`. Thì sao?",
+    "options": [
+      "Biên dịch",
+      "Lỗi biên dịch vì giảm quyền truy cập so với method interface",
+      "Chạy nhưng không hồi máu",
+      "Method thành private"
+    ],
+    "answer": 1,
+    "explanation": "Method interface public, triển khai không được giảm quyền, cần `public`."
+  }
+]
