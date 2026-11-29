@@ -1,0 +1,11 @@
+{
+  "question": "A new requirement asks for tasks listed highest priority first. Which change fits this design best?",
+  "options": [
+    "Edit `TaskManager.sorted()` to check a flag",
+    "Add a class `PriorityDescending implements TaskOrder` and call `setOrder`",
+    "Copy `TaskManager`",
+    "Add a `static` boolean"
+  ],
+  "answer": 1,
+  "explanation": "The order is a strategy, so a new ordering is a new class and the manager is not edited."
+}

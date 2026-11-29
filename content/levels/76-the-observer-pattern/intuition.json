@@ -1,0 +1,11 @@
+{
+  "question": "A board must tell a logger, a counter and a new alert system about every change. Which design follows Observer?",
+  "options": [
+    "The board calls each of the three classes directly",
+    "The board keeps a list of `TaskListener` and calls each; each reaction is a listener class",
+    "The reactions poll the board every second",
+    "Each reaction is a `static` method"
+  ],
+  "answer": 1,
+  "explanation": "Observer lets the publisher stay unaware of the reactions. New reactions are new listeners."
+}
