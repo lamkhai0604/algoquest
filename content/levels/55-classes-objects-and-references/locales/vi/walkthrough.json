@@ -101,8 +101,14 @@
         ],
         "answer": 1,
         "explanation": "`car2` tham chiếu B, `speed` chưa gán nên giữ mặc định `0`. Gán `car1.speed` chỉ đổi A; field `int` mặc định `0`, không `null`.",
-        "hides": ["B.speed"]
-      }
+        "hides": ["B.speed", "cell"]
+      },
+      "markers": [
+        {
+          "index": 3,
+          "label": "?"
+        }
+      ]
     }
   },
   {

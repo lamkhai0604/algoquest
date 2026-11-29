@@ -59,11 +59,11 @@ TaskManager --> TaskListener      (publishes to many)
 ExporterFactory ..> Exporter      (creates)
 ```
 
-The manager never names a concrete order, listener or exporter, except that the factory names the exporters. The tests use a `RecordingListener` and `check` as in OOP 20.
+The manager names no concrete listener or exporter, and the only concrete order it names is the default `ByPriority`; the factory names the exporters. The tests use a `RecordingListener` and `check` as in OOP 20.
 
 ## Complexity
 
-`add` takes constant time; `complete` scans the tasks, so it takes time proportional to their number; `sorted` uses the insertion loop from OOP 22, up to about `n²` comparisons; `export` sorts and then writes each task once. For a personal task list of a few hundred items these costs are small.
+`add` appends a task (amortized constant time) and then calls each listener, so listener work adds to its cost; `complete` scans the tasks, so it takes time proportional to their number, plus listener work; `sorted` uses the insertion loop from OOP 22, up to about `n²` comparisons, and copies each task once; `export` sorts and then writes each task once. For a personal task list of a few hundred items these costs are small.
 
 The design cost is the number of types: about a dozen small interfaces and classes (eleven in this program) for a program that could be one class. The reward is the cheap changes shown in the worked example.
 
@@ -72,7 +72,7 @@ The design cost is the number of types: about a dozen small interfaces and class
 - Adding every pattern to every program. Use a pattern when a variation is likely, not to look sophisticated.
 - Letting `TaskManager` create concrete orders or listeners itself, which would couple it to them.
 - Skipping tests for rejected cases such as completing a task twice.
-- Exposing the internal list of tasks. Callers could change the manager's data behind its back.
+- Exposing the internal list of tasks, or handing out the `Task` objects it keeps. Callers could change the manager's data behind its back and skip the events. Here `add` returns only the id and `sorted` returns copies.
 - Writing a long class diagram that no one reads. Keep it to the classes that matter.
 
 ## Edge cases
@@ -120,6 +120,12 @@ class Task {
 
     void markDone() {
         done = true;
+    }
+
+    Task copy() {
+        Task result = new Task(id, title, priority);
+        result.done = done;
+        return result;
     }
 }
 
@@ -199,12 +205,12 @@ class TaskManager {
         this.order = order;
     }
 
-    Task add(String title, int priority) {
+    int add(String title, int priority) {
         Task task = new Task(nextId, title, priority);
         nextId = nextId + 1;
         tasks.add(task);
         publish("added " + task.getId());
-        return task;
+        return task.getId();
     }
 
     boolean complete(int id) {
@@ -225,7 +231,7 @@ class TaskManager {
             while (position > 0 && order.before(task, result.get(position - 1))) {
                 position = position - 1;
             }
-            result.add(position, task);
+            result.add(position, task.copy());
         }
         return result;
     }
@@ -264,11 +270,14 @@ public class Main {
         check("complete existing", true, manager.complete(2));
         check("complete twice", false, manager.complete(2));
         check("complete unknown", false, manager.complete(9));
+        check("rejected calls publish nothing", "[added 1, added 2, added 3, done 2]", recorder.events.toString());
         check("event for done", "done 2", recorder.events.get(3));
         check("text by priority", "[ ] Plan week\n[ ] Write report\n[x] Call Ann", manager.export("text"));
         manager.setOrder(new ByTitle());
         check("text by title", "[x] Call Ann\n[ ] Plan week\n[ ] Write report", manager.export("text"));
         check("csv header", "id,title,priority,done", manager.export("csv").split("\n")[0]);
+        manager.sorted().get(1).markDone();
+        check("a copy cannot bypass the manager", "[ ] Plan week", manager.export("text").split("\n")[1]);
         System.out.println(failures + " failures");
         System.out.println(manager.export("csv"));
     }
@@ -282,10 +291,12 @@ PASS events after adds
 PASS complete existing
 PASS complete twice
 PASS complete unknown
+PASS rejected calls publish nothing
 PASS event for done
 PASS text by priority
 PASS text by title
 PASS csv header
+PASS a copy cannot bypass the manager
 0 failures
 id,title,priority,done
 2,Call Ann,3,true
@@ -293,7 +304,7 @@ id,title,priority,done
 1,Write report,2,false
 ```
 
-The test run adds three tasks and checks the events `added 1`, `added 2`, `added 3`. It completes task 2 once (accepted, event `done 2`), then twice and for an unknown id (both `false`). It checks the text export ordered by priority, switches the strategy to `ByTitle` and checks the new order, and checks the CSV header. The last lines show the CSV, ordered by title.
+The test run adds three tasks and checks the events `added 1`, `added 2`, `added 3`. It completes task 2 once (accepted, event `done 2`), then twice and for an unknown id (both `false`), and checks that the recorder still holds exactly four events. It checks the text export ordered by priority, switches the strategy to `ByTitle` and checks the new order, and checks the CSV header. It then marks a task done on a copy returned by `sorted()` and checks that the manager's own task is unchanged. The last lines show the CSV, ordered by title.
 
 **Three changes.**
 
@@ -320,7 +331,7 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 
 1. Ordering (Strategy, `TaskOrder`), reactions (Observer, `TaskListener`) and export formats (Factory, `Exporter`) (Template code).
 2. `ExporterFactory`; keeping creation out of the manager keeps it independent of concrete exporters (Template code; OOP 21).
-3. A done task cannot be completed again: the call returns `false` and no event is published (Worked example).
+3. A done task cannot be completed again: the call returns `false` and no event is published; the test checks the whole event list to show it (Worked example).
 4. None; you add a class and call `setOrder` (Worked example).
 5. SRP: each class has one job; OCP: new behavior is a new class; DIP: the manager depends on interfaces (Worked example; OOP 18).
 6. For a personal list with one format and one order, three interfaces and a factory add reading cost (Complexity).

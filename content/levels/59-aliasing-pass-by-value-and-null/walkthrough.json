@@ -54,8 +54,14 @@
         ],
         "answer": 1,
         "explanation": "Both variables refer to object A, and the assignment changed A's field. A reference copy is not an object copy, so `a` sees 700.",
-        "hides": ["a.balanceCents"]
-      }
+        "hides": ["a.balanceCents", "cell", "A.balanceCents"]
+      },
+      "markers": [
+        {
+          "index": 0,
+          "label": "?"
+        }
+      ]
     }
   },
   {

@@ -17,7 +17,7 @@
 - **Interface type.** Using an interface name as a variable type, such as `Healer h`. The variable can hold any object whose class implements it.
 - **Capability.** A thing an object can do, such as heal or fly. Interfaces are a good way to name capabilities.
 - **Multiple interfaces.** A class may implement several interfaces: `implements Flyer, Healer`.
-- **`public`.** Interface methods are public, so a class must declare the implementing method `public`.
+- **`public`.** The abstract interface methods used here are public, so a class must declare the implementing method `public`.
 
 ## Problem hook
 
@@ -122,9 +122,9 @@ The cost is in design: an interface is a promise that is hard to change after ma
 
 ## Common mistakes
 
-- Forgetting `public` on the implementing method. Interface methods are public, and the class cannot make them less visible, so the code does not compile.
+- Forgetting `public` on the implementing method. The interface methods used here are public, and the class cannot make them less visible, so the code does not compile.
 - Trying to put instance fields in an interface. It declares behavior, not state.
-- Implementing only some of the interface methods in a concrete class. All must be provided.
+- Implementing only some of the interface methods in a concrete class. A concrete class must provide all of them, either itself or through a superclass; an abstract class may leave some for its subclasses.
 - Making one large interface for everything. Callers then depend on methods they never use.
 - Using an interface when an abstract class with shared state would remove duplicate code.
 

@@ -183,7 +183,7 @@ A useful size check: if a diagram needs more than about seven boxes to make its 
 
 1. `Library` has `books: List<Book>`: the diagram shows `Library "1" o-- "0..*" Book`. Match.
 2. `Member` has `borrowed: List<Book>`: the diagram shows `Member "1" --> "0..*" Book`. Match.
-3. `lend` is `+`, so it is public API; `books` is `-`, so only `Library` uses it.
+3. `lend` is `+`, so other classes may call it (the sample code leaves it package-visible, which `+` also covers here); `books` is `-`, so only `Library` uses it.
 4. In `main`: the first `lend("Dune", ann)` finds the book and it is free: `true`. The second finds it on loan: `false`. `lend("Emma", ann)` finds no such book: `false`.
 5. `ann` borrowed one book, so `borrowedCount()` is `1`.
 

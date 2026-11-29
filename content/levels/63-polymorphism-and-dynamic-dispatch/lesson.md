@@ -115,7 +115,7 @@ The array holds three objects of three classes through the type `GameCharacter`.
 
 ## Complexity
 
-A dynamic dispatch call costs about the same as a normal method call: the run-time looks up the method from the object's class in constant time. The loop does one call per element, so processing `n` characters takes time proportional to `n`.
+A dynamic dispatch call costs about the same as a normal method call: the run-time looks up the method from the object's class in constant time. The loop below calls `attack()` twice per element, once to print and once to add to the total (a real program would store the value once), so processing `n` characters still takes time proportional to `n`.
 
 The real gain is in the amount of code that changes. Adding a fourth kind of character means writing one class, and the loop stays as it is. Without polymorphism every loop in the game would need a new branch.
 
@@ -130,7 +130,7 @@ The real gain is in the amount of code that changes. Adding a fourth kind of cha
 ## Edge cases
 
 - An element that is `null` in the array makes `c.attack()` throw a `NullPointerException`.
-- `first instanceof Archer` is `false` for `party[0]`, so the cast block is skipped.
+- If `first` held `party[0]`, a warrior, then `first instanceof Archer` would be `false` and the cast block would be skipped.
 - A plain `GameCharacter` in the array uses the base `attack()`: 5.
 - An empty array makes the loop run zero times and the total stay `0`.
 

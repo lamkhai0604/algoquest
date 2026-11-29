@@ -21,7 +21,7 @@
 
 ## Problem hook
 
-A checkout applies a discount. At first there is one rule. Then marketing adds "25 percent off", then "500 cents off". If `Checkout` contains `if (type == "percent") ... else if (type == "flat") ...`, every new rule means editing and re-testing the checkout, and one slip breaks prices for everybody.
+A checkout applies a discount. At first there is one rule. Then marketing adds "25 percent off", then "500 cents off". If `Checkout` contains `if (type.equals("percent")) ... else if (type.equals("flat")) ...`, every new rule means editing and re-testing the checkout, and one slip breaks prices for everybody.
 
 SOLID names a few habits that keep such changes cheap. This lesson uses three of them (SRP, OCP, DIP) in one example and introduces the other two (LSP and ISP) so you can recognize them. They are guidelines for change, not rules of Java.
 
@@ -55,7 +55,7 @@ class PercentOff implements DiscountPolicy {
     private final int percent;
 
     PercentOff(int percent) {
-        this.percent = percent;
+        this.percent = Math.max(0, Math.min(100, percent));
     }
 
     public long apply(long priceCents) {
@@ -67,7 +67,7 @@ class FlatOff implements DiscountPolicy {
     private final long offCents;
 
     FlatOff(long offCents) {
-        this.offCents = offCents;
+        this.offCents = Math.max(0, offCents);
     }
 
     public long apply(long priceCents) {
@@ -106,7 +106,7 @@ Output:
 0
 ```
 
-`Checkout` knows only the interface `DiscountPolicy` (**DIP**). Adding a rule means adding a class such as `FlatOff`, not editing `Checkout` (**OCP**). Each class has one job (**SRP**). `PercentOff(25)` makes 2000 into 1500; `FlatOff(5000)` would go below zero, so it stops at 0.
+`Checkout` knows only the interface `DiscountPolicy` (**DIP**). Adding a rule means adding a class such as `FlatOff`, not editing `Checkout` (**OCP**). Each class has one job (**SRP**). `PercentOff(25)` makes 2000 into 1500; `FlatOff(5000)` would go below zero, so it stops at 0. Each policy also keeps its own inputs in range: a percent is limited to 0 to 100 and a flat amount cannot be negative. The lesson assumes prices are small non-negative amounts of cents, far below the `long` limit, so the multiplication cannot overflow.
 
 A subclass that breaks its base promise (**LSP** violation):
 
@@ -177,7 +177,7 @@ Do not apply them to code that will never change. A program with one discount ru
 
 ## Edge cases
 
-- `FlatOff(5000)` on 2000 returns 0 through `Math.max`, so a discount never gives a negative price.
+- `FlatOff(5000)` on 2000 returns 0 through `Math.max`, so this policy never gives a negative price. `PercentOff(125)` is limited to 100 percent and gives 0, and a negative flat amount is treated as 0. Each policy has to enforce its own rule; one `Math.max` does not protect the others.
 - `NoDiscount` is a valid policy: the "do nothing" case is also an object.
 - A subclass may add behavior and still obey LSP if it keeps the base promise.
 - If `OverdraftAccount` is a real product, it should not extend `Account`, or the base promise should be stated differently.

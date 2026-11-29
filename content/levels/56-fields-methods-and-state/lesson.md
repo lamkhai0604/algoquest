@@ -87,7 +87,7 @@ The trace has a fixed shape. For each statement, find which object the reference
 - Updating the wrong object in a trace. The object before the dot decides which fields change.
 - Assuming a method call changes every object of the class. A method works on one object.
 - Confusing a local variable with a field. A local variable disappears when the method ends; a field stays with the object.
-- Forgetting `return`. A method declared to return `int` must return a value on every path.
+- Forgetting `return`. A method declared to return `int` must return a value on every path that completes normally; it cannot simply run to its closing brace.
 - Reading `count = count + 1` as an equation. It is an assignment: compute the right side, then store it.
 
 ## Edge cases

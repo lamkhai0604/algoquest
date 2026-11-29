@@ -1,5 +1,5 @@
 {
-  "question": "A for-each loop over `party` calls `party.remove(c)` when `c` is dead. What is the likely result?",
+  "question": "A for-each loop over `party` calls `party.remove(c)` when `c` is dead. What is the most likely result?",
   "options": [
     "It works and is the recommended way",
     "A `ConcurrentModificationException`, because the list changes while the loop reads it",
@@ -7,5 +7,5 @@
     "The dead characters are removed silently and the loop continues correctly"
   ],
   "answer": 1,
-  "explanation": "A for-each loop over a list does not allow the list to be changed during the loop. Looping backward by index, or removing after the loop, is safe."
+  "explanation": "A for-each loop over a list does not allow the list to be changed during the loop; the list usually detects it and throws, though in a few cases it skips an element silently. Looping backward by index, or removing after the loop, is safe."
 }

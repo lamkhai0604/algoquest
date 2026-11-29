@@ -49,7 +49,7 @@ class BankAccount {
     }
 
     boolean deposit(long amountCents) {
-        if (amountCents <= 0) {
+        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {
             return false;
         }
         balanceCents = balanceCents + amountCents;

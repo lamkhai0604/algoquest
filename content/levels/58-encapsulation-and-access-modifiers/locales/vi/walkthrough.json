@@ -2,7 +2,7 @@
   {
     "title": "Ẩn field",
     "body": "`balanceCents` là `private`: chỉ code trong `BankAccount` dùng được. Class khác gọi method. Constructor lưu `0` khi số dư mở âm.",
-    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
+    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
     "lines": [2, 6],
     "visual": {
       "cells": [],
@@ -95,8 +95,14 @@
         ],
         "answer": 1,
         "explanation": "Sau gửi là 1500. `withdraw(2000)` vượt số dư, trả `false`, không đổi gì. `withdraw(300)` được chấp nhận, còn 1200. Rút được chấp nhận có đổi số dư.",
-        "hides": ["after withdraw(300)"]
-      }
+        "hides": ["after withdraw(300)", "cell"]
+      },
+      "markers": [
+        {
+          "index": 3,
+          "label": "?"
+        }
+      ]
     }
   },
   {
