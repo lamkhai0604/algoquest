@@ -1,0 +1,11 @@
+{
+  "question": "The output of a program changed after you tidied it. What does that mean?",
+  "options": [
+    "You refactored successfully",
+    "You changed behavior, so it was not only a refactoring",
+    "The tidying improved correctness",
+    "Tests are unnecessary"
+  ],
+  "answer": 1,
+  "explanation": "Refactoring keeps behavior. A changed output means a behavior change, which should be a separate, deliberate step."
+}

@@ -1,0 +1,11 @@
+{
+  "question": "Which description is a sign of low cohesion?",
+  "options": [
+    "A class whose name needs \"and\", such as \"calculates and prints and saves\"",
+    "A class with one job and a clear name",
+    "A class that implements an interface",
+    "A class with private fields"
+  ],
+  "answer": 0,
+  "explanation": "If a class does several unrelated jobs, it has several reasons to change. One clear job, an interface or private fields are not signs of low cohesion."
+}

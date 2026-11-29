@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Which statement describes composition?",
+    "options": [
+      "The whole creates its parts, no one else shares them, and they disappear with it",
+      "The parts are created outside and shared by many wholes",
+      "One class extends another",
+      "Two objects never refer to each other"
+    ],
+    "answer": 0,
+    "explanation": "Composition means ownership. Shared parts that outlive the whole are aggregation, and extending is inheritance."
+  },
+  {
+    "question": "In the template, how is each `OrderLine` created?",
+    "options": [
+      "By `main`, then passed to the order",
+      "By `Order.addLine`, with `new` inside the order",
+      "By `Team.add`",
+      "By a static method of `Player`"
+    ],
+    "answer": 1,
+    "explanation": "The order creates its own lines, so outside code never holds them; that is what makes it composition."
+  },
+  {
+    "question": "After `reds = null`, why does the player still exist?",
+    "options": [
+      "Because `null` is ignored",
+      "Because `blues` still holds a reference to the same object",
+      "Because players are static",
+      "Because Java copies objects on `add`"
+    ],
+    "answer": 1,
+    "explanation": "Only one reference to a team was dropped. The player object is reachable through `mai` and through `blues`."
+  }
+]

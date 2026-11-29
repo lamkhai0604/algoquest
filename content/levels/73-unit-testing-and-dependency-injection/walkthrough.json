@@ -1,0 +1,147 @@
+[
+  {
+    "title": "Inject the dependency",
+    "body": "`Wallet` does not create its notifier. It receives a `Notifier` in the constructor, so the caller decides which one to use.",
+    "code": "interface Notifier {\n    void send(String to, String message);\n}\n\nclass EmailNotifier implements Notifier {\n    public void send(String to, String message) {\n        System.out.println(\"email to \" + to + \": \" + message);\n    }\n}\n\nclass FakeNotifier implements Notifier {\n    int sent = 0;\n    String lastMessage = \"\";\n\n    public void send(String to, String message) {\n        sent = sent + 1;\n        lastMessage = message;\n    }\n}\n\nclass Wallet {\n    private final Notifier notifier;\n    private long balanceCents;\n\n    Wallet(Notifier notifier, long balanceCents) {\n        this.notifier = notifier;\n        this.balanceCents = balanceCents;\n    }\n\n    boolean pay(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        if (balanceCents < 1000) {\n            notifier.send(\"owner\", \"low balance: \" + balanceCents);\n        }\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    static int failures = 0;\n\n    static void check(String name, Object expected, Object actual) {\n        if (expected.equals(actual)) {\n            System.out.println(\"PASS \" + name);\n        } else {\n            failures = failures + 1;\n            System.out.println(\"FAIL \" + name + \": expected \" + expected + \" but was \" + actual);\n        }\n    }\n\n    public static void main(String[] args) {\n        FakeNotifier fake = new FakeNotifier();\n        Wallet wallet = new Wallet(fake, 1500);\n        check(\"pay accepted\", true, wallet.pay(200));\n        check(\"no alert above limit\", 0, fake.sent);\n        check(\"pay too much rejected\", false, wallet.pay(5000));\n        check(\"pay to low balance\", true, wallet.pay(400));\n        check(\"alert sent once\", 1, fake.sent);\n        check(\"alert text\", \"low balance: 900\", fake.lastMessage);\n        check(\"balance\", 900L, wallet.getBalanceCents());\n        System.out.println(failures + \" failures\");\n        new Wallet(new EmailNotifier(), 1100).pay(200);\n    }\n}",
+    "lines": [21, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "dependency",
+          "value": "Notifier"
+        },
+        {
+          "name": "given by",
+          "value": "constructor"
+        },
+        {
+          "name": "creates its own",
+          "value": "no"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Write a fake",
+    "body": "`FakeNotifier` implements `Notifier` but only counts the calls and remembers the last message. It sends nothing anywhere.",
+    "lines": [11, 17],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "sent",
+          "value": "0 at start"
+        },
+        {
+          "name": "lastMessage",
+          "value": "empty at start"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Arrange and act",
+    "body": "The test builds `Wallet(fake, 1500)` and calls `pay(200)`. The balance is 1300, above the 1000 limit, so no alert is sent.",
+    "lines": [59, 62],
+    "visual": {
+      "cells": ["1500", "1300"],
+      "vars": [
+        {
+          "name": "balance after pay(200)",
+          "value": "1300"
+        },
+        {
+          "name": "fake.sent",
+          "value": "0"
+        },
+        {
+          "name": "pay(200)",
+          "value": "true"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["start", "after pay(200)"],
+      "columnLabels": ["balance"]
+    }
+  },
+  {
+    "title": "Predict the alert",
+    "body": "`pay(5000)` is rejected. Then `pay(400)` brings the balance to 900. Predict how many alerts the fake has received.",
+    "lines": [63, 65],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "pay(5000)",
+          "value": "false"
+        },
+        {
+          "name": "balance after pay(400)",
+          "value": "900"
+        },
+        {
+          "name": "fake.sent",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "After `pay(5000)` (rejected) and `pay(400)` (accepted), what is `fake.sent`?",
+        "options": [
+          "0, because alerts are disabled in tests",
+          "1, because only the accepted payment that fell below 1000 sends an alert",
+          "2, one per call",
+          "3"
+        ],
+        "answer": 1,
+        "explanation": "A rejected payment returns before anything changes, so it sends nothing. The accepted `pay(400)` drops the balance to 900, which is below 1000, so one alert is sent.",
+        "hides": ["fake.sent"]
+      }
+    }
+  },
+  {
+    "title": "Assert and read the result",
+    "body": "Each `check` prints `PASS` when the expected and actual values are equal and `FAIL` with both values otherwise. All seven pass, so the run ends with `0 failures`.",
+    "lines": [66, 68],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "alert text",
+          "value": "low balance: 900"
+        },
+        {
+          "name": "checks passed",
+          "value": "7"
+        },
+        {
+          "name": "failures",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The milestone: Library Management",
+    "body": "The milestone library lends books with a limit of two per member, refuses double loans and unknown titles, accepts returns only from the member who holds the book, and sends an alert when the limit is reached. A `FakeNotifier` is injected and ten checks run: `0 failures`.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\ninterface Notifier {\n    void send(String to, String message);\n}\n\nclass FakeNotifier implements Notifier {\n    final List<String> messages = new ArrayList<>();\n\n    public void send(String to, String message) {\n        messages.add(to + \": \" + message);\n    }\n}\n\nclass Book {\n    private final String title;\n    private Member borrower;\n\n    Book(String title) {\n        this.title = title;\n    }\n\n    String getTitle() {\n        return title;\n    }\n\n    boolean isAvailable() {\n        return borrower == null;\n    }\n\n    void lendTo(Member member) {\n        borrower = member;\n    }\n\n    void giveBack() {\n        borrower = null;\n    }\n}\n\nclass Member {\n    private final String name;\n    private final List<Book> borrowed = new ArrayList<>();\n\n    Member(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    int borrowedCount() {\n        return borrowed.size();\n    }\n\n    void add(Book book) {\n        borrowed.add(book);\n    }\n\n    boolean remove(Book book) {\n        return borrowed.remove(book);\n    }\n}\n\nclass Library {\n    static final int LIMIT = 2;\n\n    private final List<Book> books = new ArrayList<>();\n    private final Notifier notifier;\n\n    Library(Notifier notifier) {\n        this.notifier = notifier;\n    }\n\n    void addBook(Book book) {\n        books.add(book);\n    }\n\n    private Book find(String title) {\n        for (Book book : books) {\n            if (book.getTitle().equals(title)) {\n                return book;\n            }\n        }\n        return null;\n    }\n\n    boolean lend(String title, Member member) {\n        Book book = find(title);\n        if (book == null || !book.isAvailable() || member.borrowedCount() >= LIMIT) {\n            return false;\n        }\n        book.lendTo(member);\n        member.add(book);\n        if (member.borrowedCount() == LIMIT) {\n            notifier.send(member.getName(), \"loan limit reached\");\n        }\n        return true;\n    }\n\n    boolean giveBack(String title, Member member) {\n        Book book = find(title);\n        if (book == null || !member.remove(book)) {\n            return false;\n        }\n        book.giveBack();\n        return true;\n    }\n}\n\npublic class Main {\n    static int failures = 0;\n\n    static void check(String name, Object expected, Object actual) {\n        if (expected.equals(actual)) {\n            System.out.println(\"PASS \" + name);\n        } else {\n            failures = failures + 1;\n            System.out.println(\"FAIL \" + name + \": expected \" + expected + \" but was \" + actual);\n        }\n    }\n\n    public static void main(String[] args) {\n        FakeNotifier fake = new FakeNotifier();\n        Library library = new Library(fake);\n        library.addBook(new Book(\"Dune\"));\n        library.addBook(new Book(\"Emma\"));\n        library.addBook(new Book(\"Ulysses\"));\n        Member ann = new Member(\"Ann\");\n        Member bo = new Member(\"Bo\");\n\n        check(\"lend Dune\", true, library.lend(\"Dune\", ann));\n        check(\"Dune already on loan\", false, library.lend(\"Dune\", bo));\n        check(\"unknown title\", false, library.lend(\"Hamlet\", ann));\n        check(\"no alert yet\", 0, fake.messages.size());\n        check(\"lend Emma\", true, library.lend(\"Emma\", ann));\n        check(\"alert at limit\", \"Ann: loan limit reached\", fake.messages.get(0));\n        check(\"limit blocks third\", false, library.lend(\"Ulysses\", ann));\n        check(\"Bo cannot return Ann's book\", false, library.giveBack(\"Dune\", bo));\n        check(\"Ann returns Dune\", true, library.giveBack(\"Dune\", ann));\n        check(\"Bo can now borrow Dune\", true, library.lend(\"Dune\", bo));\n        System.out.println(failures + \" failures\");\n    }\n}",
+    "lines": [89, 99],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "loan limit",
+          "value": "2"
+        },
+        {
+          "name": "checks",
+          "value": "10"
+        },
+        {
+          "name": "failures",
+          "value": "0"
+        }
+      ]
+    }
+  }
+]
