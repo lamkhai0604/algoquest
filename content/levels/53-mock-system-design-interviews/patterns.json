@@ -100,7 +100,7 @@
         "label": "unsuitable",
         "time": "Backlog (9,000 − 3,000) × 30 = 180,000 writes; all 270,000 applied after 270,000 ÷ 3,000 = 90 seconds",
         "space": "1 database node and a queue",
-        "why": "The last write becomes readable after about 90 seconds, beyond the 5 seconds allowed, which breaks a hard constraint."
+        "why": "The last write arrives at 30 seconds and is applied at 90 seconds, so it becomes readable about 60 seconds after its own arrival, beyond the 5 seconds allowed, which breaks a hard constraint."
       }
     ]
   },
@@ -108,7 +108,7 @@
     "id": "P53-change",
     "level": 53,
     "title": "When the Interviewer Changes a Number",
-    "statement": "Halfway through a mid-level mock, the interviewer says reads will grow from 2,000 to 20,000 per second. Replies must stay within 50 ms and data must be at most 2 seconds old. A database node answers 5,000 reads per second and a cache node 50,000. Measured: a cache with a 2-second expiry answers 85% of the reads; a cache with a 60-second expiry answers 98%; a read replica of the database is at most 1 second behind. The team prefers the fewest nodes in all.",
+    "statement": "Halfway through a mid-level mock, the interviewer says reads will grow from 2,000 to 20,000 per second. Replies must stay within 50 ms, client network time included, and data must be at most 2 seconds old. A database node answers 5,000 reads per second and a cache node 50,000. Measured: a cache with a 2-second expiry answers 85% of the reads; a cache with a 60-second expiry answers 98%; a read replica of the database is at most 1 second behind. Measured delays: client network time at most 20 ms; a network hop 1 ms one way; a cache node answers in 2 ms and a database node in 10 ms at these loads. The team prefers the fewest nodes in all.",
     "examples": [
       "A cache with an expiry returns the stored copy until the expiry passes."
     ],
@@ -126,7 +126,7 @@
         "label": "best",
         "time": "Database 15% × 20,000 = 3,000 reads per second; cache 20,000 per second",
         "space": "1 cache node and 1 database node, 2 in all",
-        "why": "The database takes 3,000, within 5,000, the cache 20,000, within 50,000, and data is at most 2 seconds old; it needs the fewest nodes."
+        "why": "The database takes 3,000, within 5,000, the cache 20,000, within 50,000; data is at most 2 seconds old; a hit takes 20 + 1 + 2 + 1 = 24 ms and a miss 20 + 1 + 2 + 1 + 10 + 1 + 1 = 36 ms, within 50; it needs the fewest nodes."
       },
       {
         "id": "x-replicas",
@@ -135,7 +135,7 @@
         "label": "valid",
         "time": "20,000 ÷ 5,000 = 4 replicas; at most 1 second behind",
         "space": "4 read replicas besides the main database, 5 nodes in all",
-        "why": "It meets every hard constraint (1 second is within 2), but it needs 5 nodes where the cache needs 2, against the preference."
+        "why": "It meets every hard constraint (1 second is within 2, and a read takes 20 + 1 + 10 + 1 = 32 ms), but it needs 5 nodes where the cache needs 2, against the preference."
       },
       {
         "id": "x-cache60",
@@ -144,7 +144,7 @@
         "label": "unsuitable",
         "time": "Database 2% × 20,000 = 400 reads per second",
         "space": "1 cache node and 1 database node",
-        "why": "Data can be 60 seconds old, beyond the 2 seconds allowed, which breaks a hard constraint."
+        "why": "Data can be 60 seconds old, beyond the 2 seconds allowed, which breaks a hard constraint, even though replies are fast."
       },
       {
         "id": "x-same",
