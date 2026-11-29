@@ -29,6 +29,9 @@ export interface PromptSummary {
   title: string;
   /** This player's best total out of 100, or null if not tried. */
   bestScore: number | null;
+  form: DesignForm;
+  /** Null until answered; true when the first graded answer met the pass standard (T-756). */
+  passedFirstTry: boolean | null;
 }
 
 export interface PromptView {

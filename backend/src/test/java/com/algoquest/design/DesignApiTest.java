@@ -104,7 +104,8 @@ class DesignApiTest {
     mvc.perform(get("/api/v1/levels/1/designs").with(player))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].id").value("D1-counter"))
-        .andExpect(jsonPath("$[0].bestScore").isEmpty());
+        .andExpect(jsonPath("$[0].bestScore").isEmpty())
+        .andExpect(jsonPath("$[0].passedFirstTry").isEmpty());
     mvc.perform(get("/api/v1/designs/D1-counter").with(player))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.facts[0]").value("About 100 visits per second at peak"))
@@ -128,7 +129,15 @@ class DesignApiTest {
         .andExpect(jsonPath("$.reference.design").isNotEmpty())
         .andExpect(jsonPath("$.answersLeftToday").value(DesignService.DAILY_LIMIT - 1));
     mvc.perform(get("/api/v1/levels/1/designs").with(player))
-        .andExpect(jsonPath("$[0].bestScore").value(92));
+        .andExpect(jsonPath("$[0].bestScore").value(92))
+        .andExpect(jsonPath("$[0].passedFirstTry").value(false));
+  }
+
+  @Test
+  void aFirstAnswerThatMeetsThePassStandardCountsAsAFirstTryPass() throws Exception {
+    answer(LONG, LONG).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(100));
+    mvc.perform(get("/api/v1/levels/1/designs").with(player))
+        .andExpect(jsonPath("$[0].passedFirstTry").value(true));
   }
 
   @Test
