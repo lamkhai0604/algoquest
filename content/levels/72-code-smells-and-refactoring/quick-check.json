@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What is a code smell?",
+    "options": [
+      "A compile error",
+      "A sign in the code that the design may be weak and is worth a look",
+      "A runtime exception",
+      "A formatting rule"
+    ],
+    "answer": 1,
+    "explanation": "A smell is a hint, not a bug."
+  },
+  {
+    "question": "Which change is a refactoring?",
+    "options": [
+      "Adding a new shipping kind that customers can pick",
+      "Replacing the string chain with `Shipping` classes while keeping every result the same",
+      "Changing the price of express shipping",
+      "Fixing a wrong total"
+    ],
+    "answer": 1,
+    "explanation": "Refactoring keeps behavior. The other changes alter what the program does."
+  },
+  {
+    "question": "Why is returning `-1` for an unknown kind a smell?",
+    "options": [
+      "It is slow",
+      "It is a magic value that callers can forget to check",
+      "It uses `long`",
+      "It uses `String`"
+    ],
+    "answer": 1,
+    "explanation": "A special number carries meaning only in the author's head."
+  }
+]

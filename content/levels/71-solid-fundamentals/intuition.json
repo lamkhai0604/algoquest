@@ -1,0 +1,11 @@
+{
+  "question": "A new discount rule is needed. Which design follows the Open/Closed Principle?",
+  "options": [
+    "Add a case to the `if / else if` chain in `Checkout`",
+    "Add a new class that implements `DiscountPolicy`",
+    "Copy `Checkout` and edit the copy",
+    "Change `PercentOff` to handle both rules"
+  ],
+  "answer": 1,
+  "explanation": "Open/Closed means extend by adding, not by editing working code. A new class that implements the interface does this."
+}

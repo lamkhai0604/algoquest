@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does Dependency Inversion say about `Checkout`?",
+    "options": [
+      "It should create its own `PercentOff`",
+      "It should depend on an interface, not on a concrete class",
+      "It should be static",
+      "It should extend `PercentOff`"
+    ],
+    "answer": 1,
+    "explanation": "High-level code uses an abstraction so details can be replaced."
+  },
+  {
+    "question": "Why does `OverdraftAccount` violate the Liskov Substitution Principle?",
+    "options": [
+      "It has a constructor",
+      "It changes the base promise of `withdraw`, so callers of `Account` get surprising results",
+      "It is in the same file",
+      "It uses `super`"
+    ],
+    "answer": 1,
+    "explanation": "A subclass must keep what callers of the base class rely on."
+  },
+  {
+    "question": "Which is a sign that a design needs the Open/Closed Principle?",
+    "options": [
+      "A long chain of `if / else if` on a type that grows with each request",
+      "A class with one method",
+      "A private field",
+      "An interface with one implementation"
+    ],
+    "answer": 0,
+    "explanation": "A growing chain means each new variation edits old code. An extension point removes that."
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What are the three parts of a unit test?",
+    "options": [
+      "Compile, link, run",
+      "Arrange, act, assert",
+      "Read, write, delete",
+      "Open, close, save"
+    ],
+    "answer": 1,
+    "explanation": "Prepare data, run the code, check the result."
+  },
+  {
+    "question": "What does `FakeNotifier` do?",
+    "options": [
+      "Sends real emails",
+      "Records calls so a test can inspect them without sending anything",
+      "Deletes data",
+      "Makes the wallet faster"
+    ],
+    "answer": 1,
+    "explanation": "A fake replaces the real dependency and keeps a record."
+  },
+  {
+    "question": "A test line prints `FAIL alert sent once: expected 1 but was 0`. What does it mean?",
+    "options": [
+      "The alert was sent twice",
+      "No alert was sent when one was expected",
+      "The balance is wrong",
+      "The test passed"
+    ],
+    "answer": 1,
+    "explanation": "`expected 1 but was 0` means the notifier received no call."
+  }
+]

@@ -1,0 +1,123 @@
+[
+  {
+    "title": "One class, three jobs",
+    "body": "`ReportBad.run()` adds the sales, formats the text and writes it. Any change to one of these jobs means editing this class.",
+    "code": "class ReportBad {\n    long[] salesCents = { 1200, 800, 500 };\n\n    String run() {\n        long total = 0;\n        for (long s : salesCents) {\n            total = total + s;\n        }\n        String text = \"Total: \" + total / 100 + \".\" + String.format(\"%02d\", total % 100);\n        System.out.println(\"saved: \" + text);\n        return text;\n    }\n}\n\nclass SalesTotal {\n    long total(long[] salesCents) {\n        long total = 0;\n        for (long s : salesCents) {\n            total = total + s;\n        }\n        return total;\n    }\n}\n\nclass MoneyFormat {\n    String format(long cents) {\n        return \"Total: \" + cents / 100 + \".\" + String.format(\"%02d\", cents % 100);\n    }\n}\n\ninterface Output {\n    void write(String text);\n}\n\nclass ConsoleOutput implements Output {\n    public void write(String text) {\n        System.out.println(\"saved: \" + text);\n    }\n}\n\nclass Report {\n    private final SalesTotal calculator = new SalesTotal();\n    private final MoneyFormat formatter = new MoneyFormat();\n    private final Output output;\n\n    Report(Output output) {\n        this.output = output;\n    }\n\n    String run(long[] salesCents) {\n        String text = formatter.format(calculator.total(salesCents));\n        output.write(text);\n        return text;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new ReportBad().run());\n        System.out.println(new Report(new ConsoleOutput()).run(new long[] { 1200, 800, 500 }));\n    }\n}",
+    "lines": [1, 11],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "jobs in run()",
+          "value": "3"
+        },
+        {
+          "name": "reasons to change",
+          "value": "3"
+        },
+        {
+          "name": "cohesion",
+          "value": "low"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Give each job a class",
+    "body": "`SalesTotal` only adds. `MoneyFormat` only formats cents as text. Each is easy to name and to change on its own.",
+    "lines": [15, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "SalesTotal",
+          "value": "adds"
+        },
+        {
+          "name": "MoneyFormat",
+          "value": "formats"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Depend on an interface",
+    "body": "`Output` is an interface and `ConsoleOutput` is one implementation. `Report` holds an `Output`, so it does not know it writes to a console. Predict the output of the refactored program.",
+    "lines": [31, 53],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Report depends on",
+          "value": "Output (interface)"
+        },
+        {
+          "name": "real output",
+          "value": "ConsoleOutput"
+        },
+        {
+          "name": "refactored result",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "The same data runs through `ReportBad` and `Report`. How do the two outputs compare?",
+        "options": [
+          "They differ, because the new design adds an `Output`",
+          "They are identical: `saved: Total: 25.00` and `Total: 25.00` in both",
+          "Only the first prints the `saved:` line",
+          "The second does not compile without a file"
+        ],
+        "answer": 1,
+        "explanation": "A refactoring changes structure but not behavior. `Report` still formats 2500 cents as `25.00` and writes it through `ConsoleOutput`, which prints the same `saved:` line.",
+        "hides": ["refactored result"]
+      }
+    }
+  },
+  {
+    "title": "Compare the outputs",
+    "body": "`main` runs both versions with the same data. The two pairs of lines are identical, which is the check that behavior was preserved.",
+    "lines": [57, 59],
+    "visual": {
+      "cells": ["25.00", "25.00"],
+      "vars": [
+        {
+          "name": "old output",
+          "value": "saved: Total: 25.00, Total: 25.00"
+        },
+        {
+          "name": "new output",
+          "value": "saved: Total: 25.00, Total: 25.00"
+        },
+        {
+          "name": "behavior",
+          "value": "preserved"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["ReportBad", "Report"],
+      "columnLabels": ["total"]
+    }
+  },
+  {
+    "title": "Change is now local",
+    "body": "To write to a file, add one class that implements `Output` and give it to `Report`. `Report`, `SalesTotal` and `MoneyFormat` stay as they are. The number of classes to edit for the change drops from the whole report to zero existing classes.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "classes edited for a new output",
+          "value": "0"
+        },
+        {
+          "name": "classes added",
+          "value": "1"
+        },
+        {
+          "name": "coupling",
+          "value": "low"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "In a class box, what does `- balance: long` mean?",
+    "options": [
+      "A public field named `balance`",
+      "A private field named `balance` of type `long`",
+      "A method called `balance`",
+      "A static counter"
+    ],
+    "answer": 1,
+    "explanation": "`-` marks a private member, then the name and the type."
+  },
+  {
+    "question": "What does the multiplicity `0..*` mean?",
+    "options": [
+      "Exactly zero",
+      "Zero or more",
+      "Exactly one",
+      "Optional but at most one"
+    ],
+    "answer": 1,
+    "explanation": "`0..*` means any number from zero upward."
+  },
+  {
+    "question": "Which is the best use of a class diagram?",
+    "options": [
+      "To list every line of code",
+      "To agree on the main classes and how they relate",
+      "To replace tests",
+      "To show the order of method calls"
+    ],
+    "answer": 1,
+    "explanation": "A class diagram shows structure. Order of calls belongs to other diagrams, and it does not replace code or tests."
+  }
+]

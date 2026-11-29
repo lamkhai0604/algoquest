@@ -1,0 +1,122 @@
+[
+  {
+    "title": "A small contract",
+    "body": "`DiscountPolicy` is the extension point: one method that turns a price into a new price. Callers depend on this interface only.",
+    "code": "interface DiscountPolicy {\n    long apply(long priceCents);\n}\n\nclass NoDiscount implements DiscountPolicy {\n    public long apply(long priceCents) {\n        return priceCents;\n    }\n}\n\nclass PercentOff implements DiscountPolicy {\n    private final int percent;\n\n    PercentOff(int percent) {\n        this.percent = percent;\n    }\n\n    public long apply(long priceCents) {\n        return priceCents * (100 - percent) / 100;\n    }\n}\n\nclass FlatOff implements DiscountPolicy {\n    private final long offCents;\n\n    FlatOff(long offCents) {\n        this.offCents = offCents;\n    }\n\n    public long apply(long priceCents) {\n        return Math.max(0, priceCents - offCents);\n    }\n}\n\nclass Checkout {\n    private final DiscountPolicy policy;\n\n    Checkout(DiscountPolicy policy) {\n        this.policy = policy;\n    }\n\n    long total(long priceCents) {\n        return policy.apply(priceCents);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Checkout(new NoDiscount()).total(2000));\n        System.out.println(new Checkout(new PercentOff(25)).total(2000));\n        System.out.println(new Checkout(new FlatOff(500)).total(2000));\n        System.out.println(new Checkout(new FlatOff(5000)).total(2000));\n    }\n}",
+    "lines": [1, 2],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "extension point",
+          "value": "DiscountPolicy"
+        },
+        {
+          "name": "methods",
+          "value": "apply(price)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Policies are small classes",
+    "body": "`NoDiscount`, `PercentOff` and `FlatOff` each implement the contract with one rule. Each has one reason to change (SRP).",
+    "lines": [5, 35],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "NoDiscount",
+          "value": "price"
+        },
+        {
+          "name": "PercentOff(25)",
+          "value": "price * 75 / 100"
+        },
+        {
+          "name": "FlatOff(500)",
+          "value": "price - 500, at least 0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Checkout depends on the interface",
+    "body": "`Checkout` receives a `DiscountPolicy` and calls `policy.apply`. It never names a concrete policy (DIP), so it needs no edit when a new policy is added (OCP).",
+    "lines": [35, 43],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Checkout depends on",
+          "value": "DiscountPolicy"
+        },
+        {
+          "name": "edits for a new policy",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the discounts",
+    "body": "`main` runs four checkouts on a price of 2000. Predict the third and the fourth.",
+    "lines": [49, 52],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "NoDiscount",
+          "value": "2000"
+        },
+        {
+          "name": "PercentOff(25)",
+          "value": "1500"
+        },
+        {
+          "name": "FlatOff(500)",
+          "value": "?"
+        },
+        {
+          "name": "FlatOff(5000)",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What do `FlatOff(500)` and `FlatOff(5000)` return for a price of 2000?",
+        "options": [
+          "1500 and -3000",
+          "1500 and 0",
+          "1500 and 1500",
+          "2000 and 2000"
+        ],
+        "answer": 1,
+        "explanation": "`FlatOff(500)` gives 2000 − 500 = 1500. `FlatOff(5000)` would be −3000, but `Math.max(0, ...)` stops the price at 0.",
+        "hides": ["FlatOff(500)", "FlatOff(5000)"]
+      }
+    }
+  },
+  {
+    "title": "Liskov: a subclass that breaks the promise",
+    "body": "`Account.withdraw` refuses amounts above the balance. `OverdraftAccount` overrides it and accepts them. The method `spend(Account)` expects the base promise; with an `OverdraftAccount` it prints `true -200` instead of `false 300`.",
+    "code": "class Account {\n    protected long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n}\n\nclass OverdraftAccount extends Account {\n    OverdraftAccount(long balanceCents) {\n        super(balanceCents);\n    }\n\n    @Override\n    boolean withdraw(long amountCents) {\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n}\n\npublic class Main {\n    static void spend(Account account) {\n        boolean ok = account.withdraw(500);\n        System.out.println(ok + \" \" + account.balanceCents);\n    }\n\n    public static void main(String[] args) {\n        spend(new Account(300));\n        spend(new OverdraftAccount(300));\n    }\n}",
+    "lines": [17, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "base promise",
+          "value": "refuse overspend"
+        },
+        {
+          "name": "subclass",
+          "value": "accepts overspend"
+        },
+        {
+          "name": "spend result",
+          "value": "true -200"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "question": "Why is it better for `Wallet` to receive a `Notifier` than to write `new EmailNotifier()` inside?",
+  "options": [
+    "It is shorter",
+    "A test can pass a fake, and no real email is sent",
+    "Java does not allow `new` in constructors",
+    "It makes the wallet faster"
+  ],
+  "answer": 1,
+  "explanation": "Injection lets the caller choose the dependency. In a test the caller gives a fake."
+}

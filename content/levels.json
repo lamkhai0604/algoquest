@@ -534,5 +534,53 @@
     "summary": "Keep many objects in a List, remove them safely, follow an object's life, and combine Module 2 in a small simulator.",
     "phase": 5,
     "track": "oop"
+  },
+  {
+    "number": 68,
+    "slug": "associations-aggregation-and-composition",
+    "title": "Associations, Aggregation, and Composition",
+    "summary": "Tell apart objects that know each other, parts that live on their own, and parts that a whole owns, using lifetime and sharing.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 69,
+    "slug": "uml-class-diagrams",
+    "title": "UML Class Diagrams",
+    "summary": "Read and write small class diagrams, and check that a diagram and the code say the same thing.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 70,
+    "slug": "cohesion-and-coupling",
+    "title": "Cohesion and Coupling",
+    "summary": "Split a class with several jobs into focused classes and depend on an interface, with the output unchanged.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 71,
+    "slug": "solid-fundamentals",
+    "title": "SOLID Fundamentals",
+    "summary": "Use single responsibility, open/closed and dependency inversion on a discount example, and recognize Liskov and interface segregation.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 72,
+    "slug": "code-smells-and-refactoring",
+    "title": "Code Smells and Refactoring",
+    "summary": "Spot smells such as type-testing chains and magic values, and refactor in small steps while the behavior stays the same.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 73,
+    "slug": "unit-testing-and-dependency-injection",
+    "title": "Unit Testing, Dependency Injection, and the Library Management Milestone",
+    "summary": "Write small tests, inject dependencies and use fakes, then combine Module 3 in a tested library system.",
+    "phase": 5,
+    "track": "oop"
   }
 ]
