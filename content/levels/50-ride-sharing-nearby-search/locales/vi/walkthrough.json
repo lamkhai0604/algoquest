@@ -1,7 +1,7 @@
 [
   {
     "title": "Yêu cầu",
-    "body": "Dịch vụ gọi xe cho một thành phố có **50,000 tài xế trực tuyến lúc cao điểm**, mỗi người gửi vị trí mỗi **4 giây**, và **400 yêu cầu chuyến đi mỗi giây** lúc cao điểm. Yêu cầu: (F1) tài xế gửi vị trí; (F2) hành khách yêu cầu chuyến đi, service tìm tài xế rảnh gần nhất trong 1 km; (F3) mỗi tài xế chỉ nhận offer cho một hành khách tại một thời điểm. (N1) Offer đầu được đẩy trong 1 giây từ yêu cầu khi có ứng viên hợp lệ. (N2) Hành khách có tài xế hoặc được báo không ai rảnh trong 60 giây, tính cả message. (N3) Không bao giờ dùng vị trí cũ hơn 10 giây. (N4) Sau khi mất một node của index, khu vực có thể thiếu tài xế tối đa 12 giây (không đồng thời mất cập nhật trong lúc đó), offer đã gửi không mất.",
+    "body": "Dịch vụ gọi xe cho một thành phố có **50,000 tài xế trực tuyến lúc cao điểm**, mỗi người gửi vị trí mỗi **4 giây**, và **400 yêu cầu chuyến đi mỗi giây** lúc cao điểm. Yêu cầu: (F1) tài xế gửi vị trí; (F2) hành khách yêu cầu chuyến đi, service tìm tài xế rảnh gần nhất trong 1 km; (F3) mỗi tài xế chỉ nhận offer cho một hành khách tại một thời điểm. (N1) Offer đầu được đẩy trong 1 giây từ yêu cầu khi không có sự cố đang diễn ra và có ứng viên hợp lệ. (N2) Hành khách có tài xế hoặc được báo không ai rảnh trong 60 giây, tính cả message. (N3) Không bao giờ dùng vị trí cũ hơn 10 giây. (N4) Sau khi mất một node của index, khu vực có thể thiếu tài xế tối đa 12 giây (không đồng thời mất cập nhật trong lúc đó), offer đã gửi không mất.",
     "visual": {
       "cells": [],
       "arch": {
