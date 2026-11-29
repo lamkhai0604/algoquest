@@ -1,0 +1,603 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Ứng dụng nhắn tin có **100 triệu người dùng mỗi ngày**, **20 triệu** kết nối ở cao điểm, mỗi người gửi khoảng **40 tin mỗi ngày**. Yêu cầu: (F1) gửi và nhận văn bản trong chat trực tiếp và nhóm; (F2) mọi thiết bị hiện cùng thứ tự trong một cuộc trò chuyện; (F3) sau khi nối lại, điện thoại catch-up không mất hay trùng tin; (F4) báo sent, delivered và read. (N1) Người nhận online nhận tin trong 500 ms. (N2) Sau khi gateway hỏng, mọi điện thoại catch-up xong trong 30 giây. (N3) Không mất tin sau khi người gửi nhận phản hồi. Gateway giữ **100,000 kết nối**; một chat partition đánh số và lưu **5,000 tin mỗi giây**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Máy người nhận",
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [4, 5]
+        ],
+        "path": [0, 1, 2, 4, 5]
+      },
+      "vars": [
+        {
+          "name": "daily users",
+          "value": "100 triệu"
+        },
+        {
+          "name": "connected at peak",
+          "value": "20 triệu"
+        },
+        {
+          "name": "messages",
+          "value": "40 mỗi người mỗi ngày"
+        },
+        {
+          "name": "gateway",
+          "value": "100,000 kết nối"
+        },
+        {
+          "name": "one partition",
+          "value": "5,000 tin mỗi giây"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hành trình một tin nhắn",
+    "body": "Tin đi theo **điện thoại người gửi → Gateway A → chat service**. Chat service cấp số tiếp theo của cuộc trò chuyện, lưu tin vào **message store** cùng bản sao trên node thứ hai, rồi mới trả lời người gửi: sent. Sau đó, nó hỏi **presence store** gateway nào giữ kết nối của người bạn, gửi tin đến Gateway B, rồi Gateway B push xuống điện thoại. Nếu người bạn không có kết nối, tin vẫn được lưu và **notifier** gửi push notice.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Máy người nhận",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "db",
+            "label": "Kho receipt",
+            "x": 10,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Notifier",
+            "x": 9,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [5, 6],
+          [2, 7],
+          [2, 8]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [2, 4]
+          },
+          {
+            "path": [2, 5, 6]
+          },
+          {
+            "path": [2, 8]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "answer to sender",
+          "value": "sau khi kho đã lưu"
+        },
+        {
+          "name": "delivery path",
+          "value": "tra presence rồi Gateway B"
+        },
+        {
+          "name": "no connection",
+          "value": "vẫn lưu, gửi push notice"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Đồng hồ của ai?",
+    "body": "Đồng hồ điện thoại có thể lệch vài giây. Điện thoại một người bạn **nhanh 3 giây**, cô ấy viết câu hỏi; người bạn có đồng hồ đúng trả lời 1 giây sau. Timestamp câu trả lời sớm hơn câu hỏi 2 giây, nên được xếp phía trên câu hỏi trên mọi màn hình. Đồng hồ server cũng lệch, dù ít hơn; cả hai loại timestamp đều không cho biết tin nào bị thiếu. Cách xử lý là **sequence number** từ writer duy nhất sở hữu cuộc trò chuyện: 41, 42, 43. Mọi thiết bị sắp theo số đó; nhảy từ 41 lên 44 cho biết thiếu hai tin.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "note": "số tiếp theo: 42"
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "phone clock",
+          "value": "nhanh 3 giây"
+        },
+        {
+          "name": "order by",
+          "value": "sequence number"
+        },
+        {
+          "name": "numbers",
+          "value": "1, 2, 3, ... mỗi cuộc trò chuyện"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một writer mỗi cuộc trò chuyện",
+    "body": "Để mỗi cuộc trò chuyện có một writer, chat service chia thành **partition**, cuộc trò chuyện đến partition chọn bằng hash ID của nó (SD 8). Mọi tin cùng gặp một writer, được cấp `last number + 1`. Số tin: 100,000,000 × 40 = 4 tỷ mỗi ngày, trung bình 40,000 mỗi giây và **120,000 mỗi giây ở cao điểm 3×**. Một partition đánh số và lưu 5,000 mỗi giây. Cần tối thiểu bao nhiêu partition?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "note": "hash(conversation)"
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "messages at peak",
+          "value": "120,000 mỗi giây"
+        },
+        {
+          "name": "one partition",
+          "value": "5,000 mỗi giây"
+        },
+        {
+          "name": "partitions",
+          "value": "ít nhất 24, 32 có dự phòng"
+        }
+      ],
+      "predict": {
+        "question": "Cao điểm có 120,000 tin mỗi giây; một partition đánh số và lưu 5,000 mỗi giây. Chat service cần tối thiểu bao nhiêu partition?",
+        "options": ["6", "24", "120", "240"],
+        "answer": 1,
+        "explanation": "120,000 ÷ 5,000 = tối thiểu 24 partition. Một cuộc trò chuyện gửi ít hơn nhiều so với 5,000 tin mỗi giây, nên một writer đánh số được tất cả; 32 partition để lại chỗ dự phòng.",
+        "hides": ["partitions"]
+      }
+    }
+  },
+  {
+    "title": "Gửi đến điện thoại kia",
+    "body": "Sau khi kho đã lưu tin, chat service tra người nhận trong **presence store**: hit cho biết Gateway B, nơi push tin qua kết nối đang mở. Miss hoặc mục cũ không làm mất gì vì tin đã lưu: điện thoại lấy được ở lần catch-up sau, **notifier** gửi push notice cho người không có kết nối (SD 18). Nhóm 500 thành viên cần tối đa 499 lượt giao cho một lượt ghi. Kết nối chỉ là đường nhanh; kho lưu mới là nguồn sự thật.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "client",
+            "label": "Máy người nhận",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "db",
+            "label": "Kho receipt",
+            "x": 10,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Notifier",
+            "x": 9,
+            "y": 0
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [5, 6],
+          [2, 7],
+          [2, 8]
+        ],
+        "path": [2, 4],
+        "flows": [
+          {
+            "path": [2, 5, 6]
+          },
+          {
+            "path": [2, 8]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "group of 500",
+          "value": "tối đa 499 lượt giao"
+        },
+        {
+          "name": "connection",
+          "value": "đường nhanh"
+        },
+        {
+          "name": "store",
+          "value": "nguồn sự thật"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Nối lại và catch-up",
+    "body": "Gateway giữ **100,000 kết nối** bị hỏng. Mỗi điện thoại nối lại và gửi số cuối của từng cuộc trò chuyện; server trả tin sau số đó. Tin trực tiếp được áp dụng theo số: số kế tiếp thì hiện, số lớn hơn thì lấy phần thiếu trước, số đã có thì bỏ qua. Nếu cả 100,000 điện thoại retry trong cùng giây, đó là **reconnect storm**. Với độ trễ ngẫu nhiên từ 0 đến 20 giây, trung bình bao nhiêu lần thử mỗi giây đến các gateway còn lại?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6,
+            "state": "down",
+            "note": "mất 100,000"
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "lost connections",
+          "value": "100,000"
+        },
+        {
+          "name": "random delay",
+          "value": "0 đến 20 giây"
+        },
+        {
+          "name": "attempts per second",
+          "value": "trung bình 5,000"
+        },
+        {
+          "name": "catch-up",
+          "value": "tin sau số cuối"
+        }
+      ],
+      "predict": {
+        "question": "Gateway giữ 100,000 kết nối hỏng, mỗi điện thoại nối lại sau độ trễ ngẫu nhiên từ 0 đến 20 giây. Trung bình có khoảng bao nhiêu lần thử kết nối mỗi giây?",
+        "options": ["100,000", "20,000", "5,000", "500"],
+        "answer": 2,
+        "explanation": "100,000 ÷ 20 = trung bình 5,000 lần thử mỗi giây thay vì 100,000 trong một giây. Độ trễ làm mượt tải nhưng không chặn tải trong từng giây: queue ở gateway và kho giới hạn từng lần chờ; cửa sổ phụ thuộc lượt đọc dư và thời gian catch-up cho phép.",
+        "hides": ["attempts per second"]
+      }
+    }
+  },
+  {
+    "title": "Sent, delivered, read",
+    "body": "Receipt là hai số mỗi người dùng và cuộc trò chuyện, không phải một cờ mỗi tin: **delivered number** (số cao nhất mà thiết bị giữ đầy đủ mọi tin đến số đó) và **read marker** (số mới nhất được hiện khi mở cuộc trò chuyện; mở nghĩa là đánh dấu mọi tin đến đó đã đọc). Marker chỉ tăng. Sent là phản hồi server sau khi lưu. Số chưa đọc là số mới nhất trừ read marker. Người bạn mở cuộc trò chuyện có **150 tin chưa đọc**. Một read marker cần bao nhiêu lượt ghi receipt?",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người nhận",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "kind": "server",
+            "label": "Gateway B",
+            "x": 5,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Kho receipt",
+            "x": 10,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "unread messages",
+          "value": "150"
+        },
+        {
+          "name": "one flag per message",
+          "value": "150 lượt ghi"
+        },
+        {
+          "name": "writes with a read marker",
+          "value": "1"
+        }
+      ],
+      "predict": {
+        "question": "Người dùng mở cuộc trò chuyện có 150 tin chưa đọc. Một read marker cần bao nhiêu lượt ghi receipt?",
+        "options": ["1", "2", "150", "300"],
+        "answer": 0,
+        "explanation": "Một lượt ghi đặt read marker thành số mới nhất; mọi tin đến đó được tính đã đọc. Cờ riêng mỗi tin cần 150 lượt ghi.",
+        "hides": ["writes with a read marker"]
+      }
+    }
+  },
+  {
+    "title": "Sự cố và tổng kết",
+    "body": "**Sự cố.** Gateway mất: điện thoại chờ ngẫu nhiên, nối lại và catch-up. Chat service node mất: replica đọc số đã lưu cao nhất của mỗi cuộc trò chuyện rồi tiếp tục; số chưa lưu chưa từng được push hay trả lời nên dùng lại không tạo lỗ hổng; node cũ bị fence để không ghi thêm. Presence entry cũ: push thất bại, tin vẫn lưu và điện thoại catch-up. **Tổng kết.** F1 và F2 nhờ một writer mỗi cuộc trò chuyện cùng sequence number; F3 nhờ client message ID, catch-up theo số và quy tắc gap; F4 nhờ delivered number và read marker; N1 nhờ đường đi ngắn đã đo; N2 nhờ queue và cửa sổ nối lại có giới hạn; N3 nhờ lưu cùng bản sao thứ hai trước khi trả lời.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Máy người gửi",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway A",
+            "x": 2,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Chat service",
+            "x": 5,
+            "y": 6,
+            "state": "down",
+            "note": "Replica tiếp quản"
+          },
+          {
+            "kind": "db",
+            "label": "Kho tin nhắn",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Presence store",
+            "x": 9,
+            "y": 4
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "writer lost",
+          "value": "replica tiếp tục sau số đã lưu cao nhất"
+        },
+        {
+          "name": "old presence",
+          "value": "tin vẫn được lưu"
+        },
+        {
+          "name": "N2",
+          "value": "chờ ngẫu nhiên rồi catch-up"
+        },
+        {
+          "name": "N3",
+          "value": "lưu trước khi trả lời"
+        }
+      ]
+    }
+  }
+]
