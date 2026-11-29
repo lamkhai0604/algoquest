@@ -149,7 +149,7 @@ Chi phí là công thay đổi và nguy cơ làm hỏng chức năng. Giảm r�
 3. Bước 1: thêm `interface Shipping { long cost(); }` và một lớp cho mỗi loại.
 4. Bước 2: để `OrderAfter` giữ `Shipping` và tính `priceCents + shipping.cost()`.
 5. Chạy lại: 3500. Cùng kết quả với đầu vào này, nên bước này có vẻ an toàn. Kiểm tra đầy đủ hơn cũng sẽ chạy `standard` và `pickup`.
-6. Trường hợp `-1` không còn: không có cách yêu cầu loại không xác định.
+6. Trong phiên bản mới, trường hợp `-1` đã biến mất đối với những loại có thể tạo: loại không xác định không thể đi tới `price`. Văn bản nhập từ bên ngoài chương trình vẫn phải được chuyển thành loại hợp lệ và kiểm tra ở ranh giới đó (một thay đổi riêng, không thuộc phần tái cấu trúc này).
 
 **Đáp án.** `3500` trước và sau. Cấu trúc tốt hơn, kết quả giữ nguyên.
 

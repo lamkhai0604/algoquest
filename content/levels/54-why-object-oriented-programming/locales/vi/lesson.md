@@ -94,7 +94,7 @@ Có chi phí: class thêm vài dòng, người mới phải học class, object,
 - Tin OOP luôn tốt hơn. Có ích khi state và quy tắc lớn lên; tính toán nhỏ dùng một lần thì hàm ngắn hơn, vẫn đúng.
 - Nghĩ object chỉ là túi biến. Không có thao tác bảo vệ và dùng dữ liệu, object ít giá trị.
 - Viết class cho mọi danh từ. Class cần có lý do bằng state hoặc quy tắc, không chỉ đặt tên.
-- Dùng `double` cho tiền. Cent nguyên trong `long` cộng trừ chính xác.
+- Dùng `double` cho tiền. Cent nguyên trong `long` cộng trừ chính xác miễn là giá trị nằm trong giới hạn của `long`.
 - Mong hai chương trình trên khác hành vi. Kết quả giống, chỉ khác tổ chức.
 
 ## [edge-cases] Trường hợp biên
@@ -134,5 +134,5 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 2. Field `balanceCents` là dữ liệu; method `deposit` là hành vi (Mã mẫu).
 3. Có thể truyền sai biến vào hàm mà không báo lỗi, vì không ràng buộc số dư với chủ (Vấn đề mở đầu).
 4. Vài dòng, một giá trị, một quy tắc, như giảm hai giá; hàm ngắn hơn, vẫn đúng (Ví dụ giải từng bước; Lỗi thường gặp).
-5. Cent nguyên trong long cộng trừ chính xác; kiểu thập phân có thể sai số làm tròn nhỏ (Thuật ngữ chính).
+5. Cent nguyên trong `long` cộng trừ chính xác trong giới hạn của kiểu này; kiểu thập phân có thể có sai số làm tròn nhỏ (Thuật ngữ chính).
 6. Không, công việc giống nhau; thay đổi lượng thông tin phải nhớ và nơi đặt quy tắc (Chi phí và giới hạn).

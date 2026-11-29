@@ -29,7 +29,7 @@ Inheritance đặt phần chung một lần trong `GameCharacter`. Mỗi subclas
 
 Sách công thức gia đình có công thức bánh mì gốc. Bánh lúa mạch và bánh ngọt nói "làm bánh gốc, thêm hạt" hoặc "thêm đường", không chép lại. Công thức gốc đổi, cả hai nhận thay đổi.
 
-Phép thử là câu "bánh lúa mạch là bánh mì". "Bánh xe là xe hơi" nghe sai, nên bánh xe không extends xe; xe có bánh, đó là composition (kết hợp đối tượng theo quan hệ có-một) (OOP 13).
+Phép thử là câu "bánh lúa mạch là bánh mì". "Bánh xe là xe hơi" nghe sai, nên bánh xe không extends xe; xe có bánh, đó là quan hệ HAS-A hay object composition (kết hợp đối tượng) (OOP 13).
 
 ## [when-to-use] Khi nào nên dùng
 
@@ -127,7 +127,7 @@ Chi phí là phụ thuộc: subclass dựa vào chi tiết superclass, đổi `G
 **Đề bài.** Chọn mỗi cặp có nên inheritance không, rồi theo dõi mẫu.
 
 1. `Warrior` là `GameCharacter`: đúng, dùng `extends` phù hợp.
-2. `Sword` là `GameCharacter`: sai. Nhân vật có kiếm, là composition.
+2. `Sword` là `GameCharacter`: sai. Nhân vật có kiếm, đó là HAS-A (object composition).
 3. `new Warrior("Bron", 120, 8)` chạy `super("Bron", 120)` trước, đặt `name`, `health`, rồi đặt `armor` là 8.
 4. `w.describe()` kế thừa, in `Bron (120 hp)`; `m.describe()` in `Ilyra (70 hp)`.
 5. `GameCharacter c = w;` thêm reference tới chiến binh. `c.name` là `Bron`.

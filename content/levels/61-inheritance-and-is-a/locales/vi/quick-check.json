@@ -1,6 +1,6 @@
 [
   {
-    "question": "Câu đầu constructor subclass phải là gì khi superclass chỉ có constructor có tham số?",
+    "question": "Constructor của subclass gọi trực tiếp constructor superclass, và superclass chỉ có constructor có tham số. Câu lệnh đầu tiên phải là gì?",
     "options": [
       "`this.name = name;`",
       "Gọi `super(...)` với đối số khớp",
@@ -8,7 +8,7 @@
       "Không gì, Java thêm"
     ],
     "answer": 1,
-    "explanation": "Java chỉ thêm `super()` khi superclass có constructor không tham số. Nếu không, subclass gọi constructor tồn tại, phải đứng đầu."
+    "explanation": "Java chỉ tự thêm `super()` nếu superclass có constructor không tham số. Nếu constructor subclass gọi trực tiếp superclass, nó phải gọi một constructor có sẵn và lời gọi đó phải đứng đầu."
   },
   {
     "question": "Sau `GameCharacter c = new Warrior(\"Bron\", 120, 8);`, câu nào biên dịch được?",

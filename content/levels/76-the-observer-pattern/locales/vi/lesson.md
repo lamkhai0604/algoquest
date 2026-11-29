@@ -129,8 +129,9 @@ Listener chậm làm publisher chậm vì các lời gọi chạy lần lượt 
 
 - Gọi listener theo lớp cụ thể bên trong publisher, làm mất lợi ích của mẫu.
 - Sửa danh sách listener trong `onEvent` khi `publish` đang lặp. Có thể ném ngoại lệ hoặc bỏ qua listener.
+- Đăng ký cùng một listener hai lần rồi chỉ gỡ một lần: `remove` chỉ xóa kết quả khớp đầu tiên, nên listener vẫn nhận sự kiện. Chỉ đăng ký mỗi listener một lần, hoặc gỡ đúng số lần đã thêm.
 - Quên gỡ listener không còn cần. Bảng vẫn giữ tham chiếu, nên đối tượng vẫn tồn tại và tiếp tục nhận sự kiện.
-- Phụ thuộc thứ tự gọi listener. Hãy coi thứ tự là không được quy định.
+- Phụ thuộc thứ tự gọi listener. `Board` trong ví dụ này gọi theo thứ tự đăng ký, nhưng thiết kế không nên phụ thuộc vào thứ tự đó.
 - Gửi sự kiện cho thay đổi chưa xảy ra, như `completed Missing`.
 
 ## [edge-cases] Trường hợp biên

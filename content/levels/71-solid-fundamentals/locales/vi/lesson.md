@@ -106,7 +106,7 @@ public class Main {
 0
 ```
 
-`Checkout` chỉ biết interface `DiscountPolicy` (**DIP**). Thêm quy tắc nghĩa là thêm lớp như `FlatOff`, không sửa `Checkout` (**OCP**). Mỗi lớp làm một việc (**SRP**). `PercentOff(25)` đổi 2000 thành 1500; `FlatOff(5000)` sẽ khiến giá âm, nên dừng ở 0.
+`Checkout` chỉ biết interface `DiscountPolicy` (**DIP**). Thêm quy tắc nghĩa là thêm lớp như `FlatOff`, không sửa `Checkout` (**OCP**). Mỗi lớp làm một việc (**SRP**). `PercentOff(25)` đổi 2000 thành 1500; `FlatOff(5000)` sẽ khiến giá âm, nên dừng ở 0. Mỗi policy cũng tự giữ đầu vào trong phạm vi hợp lệ: phần trăm được giới hạn từ 0 đến 100, còn khoản giảm cố định không thể âm. Bài giả định giá là số cent không âm, nhỏ hơn rất nhiều so với giới hạn `long`, nên phép nhân không bị tràn.
 
 Một lớp con phá cam kết của lớp cha (vi phạm **LSP**):
 
@@ -177,7 +177,7 @@ Các nguyên tắc thêm lớp và bước trung gian, nên có nhiều thứ c�
 
 ## [edge-cases] Trường hợp biên
 
-- `FlatOff(5000)` áp dụng cho 2000 trả về 0 nhờ `Math.max`, nên giảm giá không tạo giá âm.
+- `FlatOff(5000)` áp dụng cho 2000 trả về 0 nhờ `Math.max`, nên policy này không tạo giá âm. `PercentOff(125)` bị giới hạn ở 100 phần trăm và trả về 0; khoản giảm cố định âm được xem là 0. Mỗi policy phải tự thực thi quy tắc của mình; một `Math.max` không bảo vệ các policy khác.
 - `NoDiscount` là một chính sách hợp lệ: trường hợp “không làm gì” cũng là một đối tượng.
 - Lớp con có thể thêm hành vi và vẫn tuân thủ LSP nếu giữ cam kết của lớp cha.
 - Nếu `OverdraftAccount` là sản phẩm thực tế, nó không nên kế thừa `Account`, hoặc phải phát biểu lại cam kết của lớp cha.

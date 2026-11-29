@@ -131,7 +131,7 @@ Call Plan Write
 
 ## [complexity] Chi phí và giới hạn
 
-Mỗi lời gọi `before` mất thời gian hằng số. Vòng lặp chèn so từng công việc mới với những công việc đã đặt, nên sắp `n` công việc cần tới khoảng `n²` phép so sánh ở trường hợp xấu nhất, phù hợp với một màn hình công việc. Với danh sách lớn, nên dùng hàm sắp xếp thư viện chuẩn với `Comparator`; nó cũng dùng ý tưởng này.
+Mỗi lời gọi `before` mất thời gian hằng số. Vòng lặp chèn so từng công việc mới với những công việc đã đặt, nên sắp `n` công việc cần tới khoảng `n²` phép so sánh ở trường hợp xấu nhất (mỗi lần so tên có thể phải đọc một tiền tố chung dài, nên công việc thực tế khoảng `n²` nhân với độ dài tên), phù hợp với một màn hình công việc. Với danh sách lớn, nên dùng hàm sắp xếp thư viện chuẩn với `Comparator`; nó cũng dùng ý tưởng này.
 
 Mẫu thêm một interface và một lớp mỗi biến thể. Giá trị của nó là thứ tự mới chỉ cần một lớp mới, không sửa `TaskList`.
 
@@ -148,7 +148,7 @@ Mẫu thêm một interface và một lớp mỗi biến thể. Giá trị của
 - Danh sách rỗng trả kết quả rỗng và không gọi strategy.
 - Hai công việc bằng nhau theo thứ tự sẽ giữ thứ tự tương đối ban đầu, vì vòng lặp chèn sau phần tử bằng nhau.
 - Nhiều danh sách dùng chung strategy được nếu strategy không giữ trạng thái.
-- Đặt thứ tự thành `null` khiến `sorted()` thất bại; mã thực tế nên từ chối giá trị đó.
+- Đặt thứ tự thành `null` khiến `sorted()` thất bại ngay khi cần so sánh hai công việc trở lên (danh sách có 0 hoặc 1 công việc không cần so sánh); mã thực tế nên từ chối giá trị đó.
 
 ## [worked-example] Ví dụ giải từng bước
 

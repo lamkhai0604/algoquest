@@ -15,7 +15,7 @@
 - **`private`.** Chỉ thấy trong class khai báo. Class khác không đọc, ghi field private được.
 - **Getter.** Method trả field, như `getBalanceCents()`, cho đọc mà không cho ghi.
 - **Invariant.** Quy tắc luôn đúng với object, như "số dư không bao giờ âm".
-- **Validation.** Kiểm tra trước khi chấp nhận. Gửi phải dương, rút không quá số dư.
+- **Validation.** Kiểm tra trước khi chấp nhận. Khoản gửi phải dương và không được làm số dư vượt quá giá trị `long` lớn nhất; khoản rút không được vượt số dư.
 - **Public interface.** Method code khác được gọi; phần còn lại là chi tiết nội bộ.
 - **Rejected operation.** Lời gọi bị từ chối. Trong khóa này trả `false`, giữ state nguyên.
 
@@ -91,7 +91,7 @@ false
 1200
 ```
 
-Field `private` nên code class khác, như `Main`, không ghi `account.balanceCents` được; phải gọi `deposit` hoặc `withdraw`. Mỗi method trả `false`, không đổi gì khi không thỏa quy tắc. `getBalanceCents()` cho đọc số dư.
+Field `private` nên code class khác, như `Main`, không ghi `account.balanceCents` được; phải gọi `deposit` hoặc `withdraw`. Mỗi method trả `false`, không đổi gì khi không thỏa quy tắc; `deposit` cũng từ chối khoản tiền có thể làm số dư tràn giới hạn `long`. `getBalanceCents()` cho đọc số dư.
 
 ## [complexity] Chi phí và giới hạn
 

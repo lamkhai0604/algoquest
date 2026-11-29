@@ -59,11 +59,11 @@ TaskManager --> TaskListener      (publishes to many)
 ExporterFactory ..> Exporter      (creates)
 ```
 
-Lớp quản lý không nhắc tên lớp sắp thứ tự, listener hay bộ xuất cụ thể; factory là nơi nhắc tên bộ xuất. Kiểm thử dùng `RecordingListener` và `check` như OOP 20.
+Lớp quản lý không nhắc tên listener hay bộ xuất cụ thể; thứ tự cụ thể duy nhất mà nó nhắc tới là `ByPriority` mặc định. Factory là nơi nhắc tên bộ xuất. Kiểm thử dùng `RecordingListener` và `check` như OOP 20.
 
 ## [complexity] Chi phí và giới hạn
 
-`add` mất thời gian hằng số; `complete` duyệt công việc nên thời gian tỷ lệ với số lượng; `sorted` dùng vòng lặp chèn từ OOP 22, tới khoảng `n²` phép so sánh; `export` sắp xếp rồi ghi mỗi việc một lần. Với danh sách cá nhân vài trăm việc, các chi phí này nhỏ.
+`add` thêm task với thời gian hằng số khấu hao, rồi gọi từng listener nên công việc của listener cũng cộng vào chi phí; `complete` duyệt các task nên thời gian tỷ lệ với số lượng task, cộng thêm công việc của listener; `sorted` dùng vòng lặp chèn từ OOP 22, tới khoảng `n²` phép so sánh và sao chép mỗi task một lần; `export` sắp xếp rồi ghi mỗi task một lần. Với danh sách cá nhân vài trăm task, các chi phí này nhỏ.
 
 Chi phí thiết kế là số kiểu: khoảng một chục interface và lớp nhỏ (mười một trong chương trình này) cho chương trình vốn có thể chỉ cần một lớp. Lợi ích là các thay đổi ít tốn công trong ví dụ giải từng bước.
 
@@ -72,7 +72,7 @@ Chi phí thiết kế là số kiểu: khoảng một chục interface và lớp
 - Thêm mọi mẫu vào mọi chương trình. Dùng mẫu khi có khả năng thêm biến thể, không phải để tỏ ra phức tạp.
 - Để `TaskManager` tự tạo lớp thứ tự hoặc listener cụ thể, làm nó phụ thuộc vào chúng.
 - Bỏ kiểm thử trường hợp bị từ chối như hoàn thành một việc hai lần.
-- Đưa danh sách công việc nội bộ ra ngoài. Bên gọi có thể tự ý thay dữ liệu của trình quản lý.
+- Đưa danh sách công việc nội bộ hoặc chính các object `Task` mà nó giữ ra ngoài. Bên gọi có thể thay dữ liệu của trình quản lý mà nó không biết và bỏ qua sự kiện. Ở đây, `add` chỉ trả về id, còn `sorted` trả về các bản sao.
 - Viết sơ đồ lớp dài không ai đọc. Chỉ giữ các lớp quan trọng.
 
 ## [edge-cases] Trường hợp biên
@@ -304,7 +304,7 @@ id,title,priority,done
 1,Write report,2,false
 ```
 
-Lần kiểm thử thêm ba việc và kiểm tra `added 1`, `added 2`, `added 3`. Hoàn thành việc 2 lần đầu (được chấp nhận, sự kiện `done 2`), rồi thử lần hai và id không có (đều `false`). Nó kiểm tra bản xuất văn bản theo ưu tiên, đổi strategy sang `ByTitle` và kiểm tra thứ tự mới, rồi kiểm tra tiêu đề CSV. Các dòng cuối là CSV theo tên.
+Lần kiểm thử thêm ba việc và kiểm tra các sự kiện `added 1`, `added 2`, `added 3`. Nó hoàn thành task 2 một lần (được chấp nhận, phát sự kiện `done 2`), rồi thử hoàn thành lần nữa và một id không tồn tại (cả hai trả về `false`), đồng thời xác nhận recorder vẫn giữ đúng bốn sự kiện. Tiếp theo, nó kiểm tra bản xuất văn bản theo ưu tiên, đổi strategy sang `ByTitle` và kiểm tra thứ tự mới, rồi kiểm tra tiêu đề CSV. Cuối cùng, nó đánh dấu hoàn tất một task trên bản sao do `sorted()` trả về và xác nhận task bên trong manager không thay đổi. Các dòng cuối hiển thị CSV theo tên.
 
 **Ba thay đổi.**
 
@@ -331,7 +331,7 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 
 1. Sắp thứ tự (Strategy, `TaskOrder`), phản ứng (Observer, `TaskListener`) và định dạng xuất (Factory, `Exporter`) (Mã mẫu).
 2. `ExporterFactory`; tách việc tạo khỏi lớp quản lý giúp nó độc lập với bộ xuất cụ thể (Mã mẫu; OOP 21).
-3. Việc đã xong không thể hoàn thành lại: lời gọi trả `false` và không phát sự kiện (Ví dụ giải từng bước).
+3. Việc đã xong không thể hoàn thành lại: lời gọi trả `false` và không phát sự kiện; bài kiểm thử xác nhận điều đó bằng cách so sánh toàn bộ danh sách sự kiện (Ví dụ giải từng bước).
 4. Không lớp nào; thêm lớp và gọi `setOrder` (Ví dụ giải từng bước).
 5. SRP: mỗi lớp một việc; OCP: hành vi mới là lớp mới; DIP: lớp quản lý phụ thuộc interface (Ví dụ giải từng bước; OOP 18).
 6. Danh sách cá nhân chỉ có một định dạng và thứ tự thì ba interface cùng factory làm tăng công đọc (Chi phí và giới hạn).

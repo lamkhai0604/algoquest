@@ -30,6 +30,6 @@
       "`this = balanceCents;`"
     ],
     "answer": 1,
-    "explanation": "`this.balanceCents` là field, `balanceCents` là tham số. Dòng đầu tự gán tham số, dòng thứ ba chỉ so sánh, dòng thứ tư không hợp lệ."
+    "explanation": "`this.balanceCents` là field, còn `balanceCents` là tham số. Dòng đầu tự gán tham số cho chính nó; dòng thứ ba không phải câu lệnh hợp lệ, và dòng thứ tư cũng không hợp lệ."
   }
 ]
