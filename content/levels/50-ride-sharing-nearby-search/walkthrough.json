@@ -1,0 +1,535 @@
+[
+  {
+    "title": "Requirements",
+    "body": "A ride service for one city has **50,000 drivers online at peak**, each sending a location every **4 seconds**, and **400 ride requests per second** at peak. Requirements: (F1) drivers send locations; (F2) a rider requests a ride and the service finds the closest free drivers within 1 km; (F3) a driver is offered to one rider at a time. (N1) The first offer is pushed within 1 second of the request. (N2) A rider has a driver, or is told that none is free, within 60 seconds. (N3) A position older than 10 seconds is never used. (N4) After the loss of one index node, an area may show missing drivers for at most 10 seconds and offers already made are not lost.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Driver app",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "drivers at peak",
+          "value": "50,000"
+        },
+        {
+          "name": "update period",
+          "value": "4 s"
+        },
+        {
+          "name": "requests at peak",
+          "value": "400 per second"
+        },
+        {
+          "name": "radius",
+          "value": "1 km"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Three paths through the system",
+    "body": "**Updating:** the driver's phone sends a position to a **gateway**, which writes it to the **location index**, an in-memory map from cell to drivers. **Searching:** the rider's request reaches the **request service**, which reads the cells around the rider. **Matching:** the **ETA service** ranks the closest candidates, the request service **claims** one in the **driver state** store, and the **offer push** sends it to the driver.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Driver app",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Rider app",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Request service",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Driver state",
+            "x": 9,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Offer push",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 4],
+          [4, 2],
+          [4, 5],
+          [5, 6],
+          [6, 7]
+        ],
+        "path": [3, 4, 2],
+        "flows": [
+          {
+            "path": [0, 1, 2]
+          },
+          {
+            "path": [3, 4, 5, 6, 7]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "updating",
+          "value": "phone → gateway → index"
+        },
+        {
+          "name": "searching",
+          "value": "read cells around the rider"
+        },
+        {
+          "name": "matching",
+          "value": "rank, claim, offer"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cells and rings",
+    "body": "Comparing the rider with every driver costs more as the fleet grows. Instead the map is a grid of **500 m cells**, and the index maps a cell to its drivers. The rider may stand at the edge of the centre cell, so **k rings** reach only k × 500 m beyond it. A 1 km radius needs k = 2, which means (2 × 2 + 1)² = **25 cells**; one ring would miss a driver 800 m away.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Rider app",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Request service",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8,
+            "note": "cell → drivers"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "cell",
+          "value": "500 m"
+        },
+        {
+          "name": "radius",
+          "value": "1 km"
+        },
+        {
+          "name": "rings",
+          "value": "2"
+        },
+        {
+          "name": "cells per search",
+          "value": "25"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Location updates and index nodes",
+    "body": "50,000 ÷ 4 = **12,500 updates per second**. 15% of them move a driver into another cell and cost two writes (remove and add), so there are 12,500 × 1.15 = **14,375 index writes per second**. A node handles 5,000 writes per second and the busiest takes 1.4 times the average: 1.4 × 14,375 ÷ n ≤ 5,000 gives n ≥ 4.03, so 5, and after the loss of one **6 nodes** (the 5 left take at most 4,025 writes per second).",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Driver app",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8,
+            "note": "6 nodes"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "updates",
+          "value": "12,500 per second"
+        },
+        {
+          "name": "index writes",
+          "value": "14,375 per second"
+        },
+        {
+          "name": "nodes",
+          "value": "6, one spare"
+        }
+      ],
+      "predict": {
+        "question": "12,500 updates arrive each second and 15% of them change cell and cost two writes. How many index writes per second is that?",
+        "options": ["12,500", "14,375", "15,000", "25,000"],
+        "answer": 1,
+        "explanation": "Each update costs one write, and the 15% that change cell cost one more: 12,500 × 1.15 = 14,375. With a node at 5,000 writes per second and the busiest at 1.4 times the average, 5 nodes carry it and 6 survive a loss.",
+        "hides": ["index writes"]
+      }
+    }
+  },
+  {
+    "title": "Searching and ranking",
+    "body": "400 requests × 25 cells = **10,000 cell reads per second**; with 5 nodes left the busiest takes 1.4 × 10,000 ÷ 5 = 2,800, within 8,000. With 25 drivers per cell on average, 25 cells hold 625 drivers and about half are inside the circle, so around 312 remain. The 10 closest go to the ETA service, which answers in 40 ms. Memory is small: 50,000 × 100 bytes = 5 MB.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Rider app",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Request service",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2,
+            "note": "10 candidates"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ],
+        "path": [0, 1, 3]
+      },
+      "vars": [
+        {
+          "name": "cell reads",
+          "value": "10,000 per second"
+        },
+        {
+          "name": "drivers in 25 cells",
+          "value": "625"
+        },
+        {
+          "name": "inside the circle",
+          "value": "about 312"
+        },
+        {
+          "name": "ETA call",
+          "value": "40 ms"
+        }
+      ],
+      "predict": {
+        "question": "400 requests a second each read 25 cells. How many cell reads per second reach the index?",
+        "options": ["400", "625", "10,000", "14,375"],
+        "answer": 2,
+        "explanation": "400 × 25 = 10,000 cell reads per second. Even with the busiest of 5 nodes taking 1.4 times the average (2,800), this is below the node limit of 8,000, so the writes decide the number of nodes.",
+        "hides": ["cell reads"]
+      }
+    }
+  },
+  {
+    "title": "Claim before offer",
+    "body": "The index only **proposes** candidates; two riders can see the same nearest driver. The decision is a **claim**: a conditional write on the driver state store that sets the driver from free to offered, with an expiry of 12 seconds, **only if the driver is still free**. One rider succeeds; the other takes the next candidate. Claims for different drivers never conflict, so there is no city-wide lock. The first offer takes 100 + 5 + 40 + 10 + 150 = **305 ms**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Rider app",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Request service",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Driver state",
+            "x": 9,
+            "y": 2,
+            "note": "compare-and-set"
+          },
+          {
+            "kind": "server",
+            "label": "Offer push",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "claim",
+          "value": "free → offered if still free"
+        },
+        {
+          "name": "claim time",
+          "value": "10 ms"
+        },
+        {
+          "name": "first offer",
+          "value": "305 ms"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Fresh positions",
+    "body": "A position is at most 4 + 1 + 0.5 = **5.5 seconds** old in the index. One lost update makes it 9.5 seconds old, still inside the **10-second window**; two lost updates make it 13.5 seconds, so it is ignored until the next update. At 20 m/s a position 9.5 seconds old may be 190 m away, so the ETA is an estimate. After the loss of an index node, its cells go to other nodes after 5 seconds and refill with the next updates 4 seconds later: **9 seconds**, within 10.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Driver app",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8,
+            "note": "ignore over 10 s"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "normal age",
+          "value": "5.5 s"
+        },
+        {
+          "name": "one update lost",
+          "value": "9.5 s"
+        },
+        {
+          "name": "two updates lost",
+          "value": "13.5 s, ignored"
+        },
+        {
+          "name": "node lost",
+          "value": "9 s to refill"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Offers, failures and summary",
+    "body": "An offer lasts 12 seconds and a rider gets at most 4, one at a time. Each further offer takes 10 + 150 = 160 ms to claim and push: 0.305 + 4 × 12 + 3 × 0.16 = **48.8 seconds** at worst before \"no driver\", within 60. A lost index node leaves claims untouched because they are in a separate replicated store. More than 400 requests per second wait in the request service, N1 is missed for them and an alert is raised. **Summary:** F1 by index writes; F2 by 25 cells; F3 by the claim; N1 by 305 ms; N2 by 48.8 s; N3 by the window; N4 by 6 nodes and a separate claim store.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Driver app",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Location index",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Rider app",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Request service",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Driver state",
+            "x": 9,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Offer push",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 4],
+          [4, 2],
+          [4, 5],
+          [5, 6],
+          [6, 7]
+        ],
+        "path": [3, 4, 5, 6, 7],
+        "flows": [
+          {
+            "path": [0, 1, 2]
+          },
+          {
+            "path": [3, 4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "offer",
+          "value": "12 s, at most 4"
+        },
+        {
+          "name": "worst case to no driver",
+          "value": "48.8 s"
+        },
+        {
+          "name": "node lost",
+          "value": "claims survive"
+        }
+      ],
+      "predict": {
+        "question": "A rider gets at most 4 offers of 12 seconds each, and each later offer takes 160 ms to claim and push after the first at 305 ms. About how long until \"no driver\" in the worst case?",
+        "options": ["12 seconds", "30 seconds", "48.8 seconds", "60 seconds"],
+        "answer": 2,
+        "explanation": "0.305 + 4 × 12 + 3 × 0.16 = 48.785, about 48.8 seconds. The 60-second limit is the requirement, not the worst case, so the design has about 11 seconds of margin.",
+        "hides": ["worst case to no driver"]
+      }
+    }
+  }
+]

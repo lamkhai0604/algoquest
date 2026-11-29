@@ -1,0 +1,160 @@
+[
+  {
+    "id": "P50-cell-size",
+    "level": 50,
+    "title": "Choosing the Cell Size",
+    "statement": "A ride service has 50,000 drivers in a city, about 100 drivers per square kilometre in the busy area, and 400 ride requests per second. A search must cover a 1 km radius from anywhere in the centre cell, by reading the centre cell and enough rings of cells. The index may serve at most 20,000 cell reads per second in all, and a search may read at most 1,000 drivers. The team prefers the fewest drivers read per search.",
+    "examples": [
+      "With 500 m cells a search reads 2 rings, 25 cells covering 6.25 km², which holds about 625 drivers."
+    ],
+    "constraints": [
+      "The 1 km radius is covered from anywhere in the centre cell",
+      "At most 20,000 cell reads per second, so at most 50 cells per search",
+      "At most 1,000 drivers read per search",
+      "Prefer the fewest drivers read per search"
+    ],
+    "approaches": [
+      {
+        "id": "c-500",
+        "name": "Cells of 500 m",
+        "hint": "Two rings reach 1 km",
+        "label": "best",
+        "time": "2 rings, 25 cells, 400 × 25 = 10,000 reads per second; 6.25 km² × 100 = 625 drivers",
+        "space": "The smallest cell that stays within 50 cells",
+        "why": "It covers the radius, stays within the read limit and reads fewer drivers than the valid option."
+      },
+      {
+        "id": "c-1000",
+        "name": "Cells of 1 km",
+        "hint": "One ring reaches 1 km",
+        "label": "valid",
+        "time": "1 ring, 9 cells, 3,600 reads per second; 9 km² × 100 = 900 drivers",
+        "space": "Fewest cells and reads",
+        "why": "It meets every hard constraint with the fewest cell reads, but reads 900 drivers instead of 625, against the preference."
+      },
+      {
+        "id": "c-250",
+        "name": "Cells of 250 m",
+        "hint": "Tighter cells fit the circle better",
+        "label": "unsuitable",
+        "time": "4 rings, 81 cells, 400 × 81 = 32,400 reads per second; about 506 drivers",
+        "space": "Many small cells",
+        "why": "It reads the fewest drivers but 32,400 cell reads per second exceed the limit of 20,000, which breaks a hard constraint."
+      },
+      {
+        "id": "c-2000",
+        "name": "Cells of 2 km",
+        "hint": "One ring covers the radius easily",
+        "label": "unsuitable",
+        "time": "1 ring, 9 cells, 3,600 reads per second; 36 km² × 100 = 3,600 drivers",
+        "space": "Few cells",
+        "why": "Reading 3,600 drivers per search exceeds the limit of 1,000, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P50-claim-driver",
+    "level": 50,
+    "title": "Giving a Driver to One Rider",
+    "statement": "Two riders can be shown the same nearest driver at the same moment. A driver must never be offered to two riders at once, claims for drivers in different cells must not wait for each other, and the service must handle at least 400 claims per second. A claim takes 10 ms to execute on the store. The team prefers the scheme in which the fewest claims wait.",
+    "examples": [
+      "Rider 1 and rider 2 both pick driver 7; exactly one may offer the ride to driver 7."
+    ],
+    "constraints": [
+      "A driver is never offered to two riders at once",
+      "Claims for drivers in different cells do not wait for each other",
+      "At least 400 claims per second",
+      "Prefer the fewest claims waiting"
+    ],
+    "approaches": [
+      {
+        "id": "k-cas",
+        "name": "A conditional write per driver",
+        "hint": "Set offered only if the driver is still free",
+        "label": "best",
+        "time": "10 ms per claim; claims for different drivers never wait, and for the same driver exactly one succeeds",
+        "space": "One small state record per driver",
+        "why": "It is exclusive for one driver, never makes unrelated claims wait, and the loser moves on to the next candidate at once."
+      },
+      {
+        "id": "k-cell-lock",
+        "name": "A lock per cell",
+        "hint": "Lock the cell, check and set, unlock",
+        "label": "valid",
+        "time": "10 ms per claim; two claims in the same cell run one after the other, so the second finishes after 20 ms",
+        "space": "One lock per cell",
+        "why": "It is exclusive and claims in different cells do not wait, but claims for different drivers in the same cell wait for each other, against the preference."
+      },
+      {
+        "id": "k-global-lock",
+        "name": "One lock for the whole city",
+        "hint": "Serialise every claim",
+        "label": "unsuitable",
+        "time": "Claims run one by one: 1,000 ms ÷ 10 ms = 100 claims per second",
+        "space": "One lock",
+        "why": "100 claims per second is below the required 400, and claims in different cells wait for each other, which breaks two hard constraints."
+      },
+      {
+        "id": "k-check-set",
+        "name": "Read the state, then write it",
+        "hint": "Read free, then write offered",
+        "label": "unsuitable",
+        "time": "Two steps of about 10 ms each",
+        "space": "One state record per driver",
+        "why": "Two riders can both read free and both write offered, so a driver can be offered to two riders, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P50-fresh-limit",
+    "level": 50,
+    "title": "Choosing the Freshness Window",
+    "statement": "Drivers send a location every 4 seconds, which takes 1 second to arrive and 0.5 seconds to be indexed, so a position is at most 5.5 seconds old. A normal position must be used. A driver who has missed two updates in a row, whose position is then 13.5 seconds old, must not be offered. The team prefers the window that keeps the most drivers available when a single update is lost, which makes the position 9.5 seconds old.",
+    "examples": [
+      "A driver in a tunnel sends nothing for 10 seconds; the last stored position keeps looking current."
+    ],
+    "constraints": [
+      "A position up to 5.5 seconds old is used",
+      "A position 13.5 seconds old is ignored",
+      "Prefer to keep drivers available after one lost update"
+    ],
+    "approaches": [
+      {
+        "id": "f-10",
+        "name": "Ignore positions older than 10 seconds",
+        "hint": "Between 9.5 and 13.5",
+        "label": "best",
+        "time": "5.5 s used; 9.5 s used (one lost update); 13.5 s ignored",
+        "space": "A timestamp per position",
+        "why": "It meets both limits and keeps a driver available after one lost update."
+      },
+      {
+        "id": "f-6",
+        "name": "Ignore positions older than 6 seconds",
+        "hint": "Just above the normal age",
+        "label": "valid",
+        "time": "5.5 s used; 9.5 s ignored; 13.5 s ignored",
+        "space": "A timestamp per position",
+        "why": "It meets both hard constraints, but a driver is dropped after a single lost update, against the preference."
+      },
+      {
+        "id": "f-30",
+        "name": "Ignore positions older than 30 seconds",
+        "hint": "Be generous to avoid dropping drivers",
+        "label": "unsuitable",
+        "time": "13.5 s is used",
+        "space": "A timestamp per position",
+        "why": "A driver who missed two updates would still be offered, which breaks a hard constraint."
+      },
+      {
+        "id": "f-none",
+        "name": "Never ignore a stored position",
+        "hint": "Keep the last position until a new one arrives",
+        "label": "unsuitable",
+        "time": "A position of any age is used",
+        "space": "No timestamp",
+        "why": "A driver whose phone went offline stays on the map indefinitely, so a rider can be matched to a car that is no longer there, which breaks a hard constraint."
+      }
+    ]
+  }
+]

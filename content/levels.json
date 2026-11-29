@@ -390,5 +390,13 @@
     "summary": "A case study: video stored as short segments in several qualities with a manifest, served through a CDN to players that pick each segment's quality, and prepared by chunk tasks on a queue and published when every output exists.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 50,
+    "slug": "ride-sharing-nearby-search",
+    "title": "Ride Sharing and Nearby Search",
+    "summary": "A case study: drivers' positions indexed by grid cell and searched with rings around the rider, candidates ranked by estimated arrival time, one driver claimed per rider with a conditional write, and positions ignored when stale.",
+    "phase": 4,
+    "track": "system-design"
   }
 ]
