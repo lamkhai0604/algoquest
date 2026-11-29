@@ -1,0 +1,11 @@
+{
+  "question": "Bảng cần báo mọi thay đổi cho nhật ký, bộ đếm và hệ thống cảnh báo mới. Thiết kế nào theo Observer?",
+  "options": [
+    "Bảng gọi trực tiếp từng lớp trong ba lớp",
+    "Bảng giữ danh sách `TaskListener` và gọi từng đối tượng; mỗi phản ứng là lớp listener",
+    "Các phản ứng hỏi bảng mỗi giây",
+    "Mỗi phản ứng là phương thức `static`"
+  ],
+  "answer": 1,
+  "explanation": "Observer giúp publisher không cần biết các phản ứng. Phản ứng mới là listener mới."
+}

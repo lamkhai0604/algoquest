@@ -1,0 +1,11 @@
+{
+  "question": "Nhiều nơi trong chương trình có `if (format.equals(\"csv\")) { new CsvExporter() } ...`. Factory thay đổi gì?",
+  "options": [
+    "Không gì; chỉ đổi tên mã",
+    "Lựa chọn lớp nằm ở một nơi, client phụ thuộc interface",
+    "Chương trình chạy nhanh hơn",
+    "Mỗi client phải sửa thường xuyên hơn"
+  ],
+  "answer": 1,
+  "explanation": "Factory tập trung việc khởi tạo. Định dạng mới chỉ cần một lần sửa factory thay vì sửa mọi client."
+}
