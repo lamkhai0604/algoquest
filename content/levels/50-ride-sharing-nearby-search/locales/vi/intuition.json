@@ -1,0 +1,11 @@
+{
+  "question": "Bãi taxi có bản đồ treo tường chia thành các ô có nhãn. Mỗi tài xế báo qua bộ đàm sẽ đặt nam châm vào ô của mình và chuyển nó khi sang ô khác; nam châm lâu không di chuyển bị gỡ xuống. Điều phối viên nhìn ô của hành khách và các ô xung quanh, ghi tên tài xế vào sổ rồi mới gọi, để đồng nghiệp không gọi cùng người đó. Phần nào ngăn một tài xế được gửi tới hai hành khách?",
+  "options": [
+    "Ghi vào sổ trước khi gọi",
+    "Các ô quanh hành khách",
+    "Gỡ nam châm cũ xuống",
+    "Các cập nhật qua bộ đàm của tài xế"
+  ],
+  "answer": 0,
+  "explanation": "Nhìn các ô chỉ đề xuất ứng viên; ghi tên vào sổ trước mới là quyết định, đồng nghiệp thấy tên đã có sẽ chọn tài xế khác. Service làm tương tự bằng phép ghi có điều kiện trên trạng thái tài xế."
+}
