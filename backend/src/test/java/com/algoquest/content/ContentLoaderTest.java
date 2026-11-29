@@ -315,7 +315,7 @@ class ContentLoaderTest {
     replace(designs, "\"form\": \"routine\"", "\"form\": \"essay\"");
 
     assertThat(problemsAfterLoad())
-        .anyMatch(p -> p.contains("designs.json") && p.contains("form must be scaffold or routine"))
+        .anyMatch(p -> p.contains("designs.json") && p.contains("form must be scaffold, routine or mock"))
         .anyMatch(p -> p.contains("designs.json") && p.contains("D1-some-name"))
         .anyMatch(p -> p.contains("designs.json") && p.contains("criteria need"))
         .anyMatch(p -> p.contains("designs.json") && p.contains("two different full-mark"))
