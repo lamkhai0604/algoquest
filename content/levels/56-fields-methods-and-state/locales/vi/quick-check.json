@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Method nào của `Counter` là query method?",
+    "options": [
+      "`increment()`, vì đổi `count`",
+      "`current()`, vì trả `count` không đổi gì",
+      "Cả hai",
+      "Không cái nào"
+    ],
+    "answer": 1,
+    "explanation": "Query đọc và trả state. `increment()` đổi state, không trả gì, nên là command."
+  },
+  {
+    "question": "State của object là gì?",
+    "options": [
+      "Tên class",
+      "Giá trị field tại một thời điểm",
+      "Danh sách method",
+      "Số object của class"
+    ],
+    "answer": 1,
+    "explanation": "State là dữ liệu object đang giữ. Tên class và danh sách method thuộc class; tổng số object không là state của riêng một object."
+  },
+  {
+    "question": "Sau `a.increment(); b.increment(); b.increment();` từ hai bộ đếm mới, `a.count`, `b.count` là gì?",
+    "options": ["1 và 2", "2 và 1", "3 và 3", "0 và 0"],
+    "answer": 0,
+    "explanation": "Một lời gọi trên `a` (nên 1), hai trên `b` (nên 2). Method luôn chạy trên object trước dấu chấm."
+  }
+]

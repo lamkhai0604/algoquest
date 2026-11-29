@@ -1,0 +1,30 @@
+[
+  {
+    "question": "`Account b = a;` tạo gì?",
+    "options": [
+      "Object mới cùng số dư",
+      "Reference thứ hai tới cùng object",
+      "Class mới",
+      "Reference `null`"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ sao reference. Vẫn một object, hai tên."
+  },
+  {
+    "question": "Biểu thức nào hỏi đúng hai chuỗi có cùng ký tự?",
+    "options": ["`s1 == s2`", "`s1.equals(s2)`", "`s1 = s2`", "`s1 != s2`"],
+    "answer": 1,
+    "explanation": "`.equals()` so nội dung. `==` so danh tính, `=` gán, `!=` phủ định `==`."
+  },
+  {
+    "question": "Method nhận object, chạy `acct.balanceCents = 0;`. Object bên gọi ra sao?",
+    "options": [
+      "Không đổi vì Java sao object",
+      "Số dư 0, vì method dùng cùng object qua reference đã sao",
+      "Biến bên gọi thành `null`",
+      "Không biên dịch được"
+    ],
+    "answer": 1,
+    "explanation": "Reference đã sao trỏ cùng object, nên bên gọi thấy field đổi. Java sao reference, không sao object."
+  }
+]

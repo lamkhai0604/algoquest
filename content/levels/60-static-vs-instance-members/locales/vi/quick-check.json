@@ -1,0 +1,35 @@
+[
+  {
+    "question": "`static` có nghĩa gì cho field?",
+    "options": [
+      "Mỗi object có bản riêng",
+      "Một bản dùng chung cho class",
+      "Field không đọc được",
+      "Field private"
+    ],
+    "answer": 1,
+    "explanation": "Static field thuộc chính class. Instance field mới riêng từng object; `static` không đổi quyền truy cập."
+  },
+  {
+    "question": "Vì sao hai vé in `Long` khi `owner` là `static`?",
+    "options": [
+      "Constructor chạy một lần",
+      "Chỉ một `owner`, constructor thứ hai ghi đè giá trị đầu",
+      "Chuỗi luôn dùng chung",
+      "`Long` là từ dành riêng"
+    ],
+    "answer": 1,
+    "explanation": "Static field có một bản. Hai constructor ghi, giá trị sau giữ lại. Constructor chạy hai lần, chuỗi không dùng chung theo quy tắc này."
+  },
+  {
+    "question": "Lời gọi nào đúng cho static method `totalIssued()` của `Ticket`?",
+    "options": [
+      "`Ticket.totalIssued()`",
+      "`new Ticket.totalIssued()`",
+      "`totalIssued.Ticket()`",
+      "`this.totalIssued()` trong `main`"
+    ],
+    "answer": 0,
+    "explanation": "Static method gọi qua tên class. Không có `new`, lựa chọn thứ ba đảo thứ tự, `main` là static nên không có `this`."
+  }
+]

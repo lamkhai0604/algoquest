@@ -1,0 +1,11 @@
+{
+  "question": "Constructor có `name = name;`, tham số và field cùng tên `name`. Làm gì?",
+  "options": [
+    "Sao argument vào field",
+    "Tự gán tham số, field không đổi",
+    "Báo lỗi biên dịch",
+    "Đặt field thành `null`"
+  ],
+  "answer": 1,
+  "explanation": "Tham số che field, hai vế là tham số. Java chấp nhận, field giữ giá trị cũ. `this.name = name;` mới lưu argument."
+}

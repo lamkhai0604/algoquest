@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Ẩn field",
+    "body": "`balanceCents` là `private`: chỉ code trong `BankAccount` dùng được. Class khác gọi method. Constructor lưu `0` khi số dư mở âm.",
+    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
+    "lines": [2, 6],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "balanceCents",
+          "value": "private"
+        },
+        {
+          "name": "rule",
+          "value": "không bao giờ âm"
+        },
+        {
+          "name": "opening",
+          "value": "1000"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Kiểm tra gửi tiền",
+    "body": "`deposit` từ chối số không dương, trả `false` trước khi đổi gì. Ngược lại cộng tiền, trả `true`.",
+    "lines": [8, 14],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rejects",
+          "value": "amount <= 0"
+        },
+        {
+          "name": "returns",
+          "value": "true hoặc false"
+        },
+        {
+          "name": "changes balance",
+          "value": "chỉ khi chấp nhận"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Kiểm tra rút tiền",
+    "body": "`withdraw` từ chối số không dương hoặc lớn hơn số dư. Hai kiểm tra trước phép trừ.",
+    "lines": [16, 22],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rejects",
+          "value": "amount <= 0 or amount > balance"
+        },
+        {
+          "name": "returns",
+          "value": "true hoặc false"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán ba lời gọi đầu",
+    "body": "Tài khoản bắt đầu 1000. `deposit(500)`, `withdraw(2000)`, `withdraw(300)` chạy theo thứ tự. Dự đoán số dư sau lời gọi thứ ba.",
+    "lines": [31, 34],
+    "visual": {
+      "cells": ["1000", "1500", "1500", "1200"],
+      "vars": [
+        {
+          "name": "after deposit(500)",
+          "value": "1500"
+        },
+        {
+          "name": "after withdraw(2000)",
+          "value": "1500"
+        },
+        {
+          "name": "after withdraw(300)",
+          "value": "?"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": ["new", "deposit(500)", "withdraw(2000)", "withdraw(300)"],
+      "columnLabels": ["balance"],
+      "predict": {
+        "question": "Sau `deposit(500)`, `withdraw(2000)`, `withdraw(300)`, số dư bao nhiêu?",
+        "options": [
+          "-800, vì đã rút 2000",
+          "1200, vì rút 2000 bị từ chối",
+          "1500, vì rút không bao giờ đổi số dư",
+          "700, vì đã rút 500 + 300"
+        ],
+        "answer": 1,
+        "explanation": "Sau gửi là 1500. `withdraw(2000)` vượt số dư, trả `false`, không đổi gì. `withdraw(300)` được chấp nhận, còn 1200. Rút được chấp nhận có đổi số dư.",
+        "hides": ["after withdraw(300)"]
+      }
+    }
+  },
+  {
+    "title": "Từ chối gửi sai, đọc kết quả",
+    "body": "`deposit(-50)` trả `false`, số dư giữ 1200. `getBalanceCents()` là cách duy nhất đọc từ ngoài.",
+    "lines": [35, 36],
+    "visual": {
+      "cells": ["1000", "1500", "1500", "1200", "1200"],
+      "vars": [
+        {
+          "name": "deposit(-50)",
+          "value": "false"
+        },
+        {
+          "name": "balance",
+          "value": "1200"
+        },
+        {
+          "name": "output",
+          "value": "true false true false 1200"
+        }
+      ],
+      "rows": 5,
+      "rowLabels": [
+        "new",
+        "deposit(500)",
+        "withdraw(2000)",
+        "withdraw(300)",
+        "deposit(-50)"
+      ],
+      "columnLabels": ["balance"],
+      "reads": [4]
+    }
+  }
+]

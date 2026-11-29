@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Khai báo bản thiết kế",
+    "body": "`class Car` cho biết mỗi xe có `color` và `speed`. Mới có mô tả, chưa tạo xe.",
+    "code": "class Car {\n    String color;\n    int speed;\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Car car1 = new Car();\n        Car car2 = new Car();\n        car1.color = \"red\";\n        car1.speed = 50;\n        car2.color = \"blue\";\n        System.out.println(car1.color + \" \" + car1.speed);\n        System.out.println(car2.color + \" \" + car2.speed);\n    }\n}",
+    "lines": [1, 4],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "objects built",
+          "value": "0"
+        },
+        {
+          "name": "class",
+          "value": "Car"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Tạo object đầu",
+    "body": "`new Car()` tạo object. Field bắt đầu mặc định: `null` cho `String`, `0` cho `int`. Biến `car1` tham chiếu nó.",
+    "lines": [8, 8],
+    "visual": {
+      "cells": ["null", "0"],
+      "vars": [
+        {
+          "name": "car1 refers to",
+          "value": "object A"
+        },
+        {
+          "name": "A.color",
+          "value": "null"
+        },
+        {
+          "name": "A.speed",
+          "value": "0"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["color", "speed"]
+    }
+  },
+  {
+    "title": "Tạo object thứ hai",
+    "body": "`new Car()` thứ hai tạo object B riêng. Giờ có hai object, mỗi biến reference tham chiếu object riêng.",
+    "lines": [9, 9],
+    "visual": {
+      "cells": ["null", "0", "null", "0"],
+      "vars": [
+        {
+          "name": "car1 refers to",
+          "value": "object A"
+        },
+        {
+          "name": "car2 refers to",
+          "value": "object B"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"]
+    }
+  },
+  {
+    "title": "Đổi field qua reference",
+    "body": "`car1.color = \"red\"` và `car1.speed = 50` đổi A. `car2.color = \"blue\"` đổi B. Trước khi xem bảng, dự đoán `car2.speed`.",
+    "lines": [10, 12],
+    "visual": {
+      "cells": ["red", "50", "blue", "0"],
+      "vars": [
+        {
+          "name": "A.color",
+          "value": "red"
+        },
+        {
+          "name": "A.speed",
+          "value": "50"
+        },
+        {
+          "name": "B.color",
+          "value": "blue"
+        },
+        {
+          "name": "B.speed",
+          "value": "?"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"],
+      "predict": {
+        "question": "Sau ba phép gán, `car2.speed` là gì?",
+        "options": [
+          "50, vì hai xe dùng chung tốc độ",
+          "0, mặc định, vì chỉ `car1.speed` được gán",
+          "null, vì chưa gán tốc độ",
+          "Không biên dịch được"
+        ],
+        "answer": 1,
+        "explanation": "`car2` tham chiếu B, `speed` chưa gán nên giữ mặc định `0`. Gán `car1.speed` chỉ đổi A; field `int` mặc định `0`, không `null`.",
+        "hides": ["B.speed"]
+      }
+    }
+  },
+  {
+    "title": "Đọc kết quả",
+    "body": "Hai `println` đọc A rồi B qua reference, in `red 50` và `blue 0`. Một class tạo hai object khác state.",
+    "lines": [13, 14],
+    "visual": {
+      "cells": ["red", "50", "blue", "0"],
+      "vars": [
+        {
+          "name": "output line 1",
+          "value": "red 50"
+        },
+        {
+          "name": "output line 2",
+          "value": "blue 0"
+        },
+        {
+          "name": "objects",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["color", "speed"],
+      "reads": [0, 1, 2, 3]
+    }
+  }
+]
