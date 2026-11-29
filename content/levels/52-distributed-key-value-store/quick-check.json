@@ -6,7 +6,7 @@
     "explanation": "30,000 × 3 + 10,000 × 3 = 120,000 operations per second. 1.25 × 120,000 ÷ (n − 1) ≤ 15,000 gives n − 1 ≥ 10, so n = 11."
   },
   {
-    "question": "With N = 3, which choice of W and R lets reads see every acknowledged write while one replica is down, and lets writes continue?",
+    "question": "With N = 3, which choice of W and R lets reads see every acknowledged write (when no competing write is within the clock error) while one replica is down, and lets writes continue?",
     "options": ["W = 3, R = 1", "W = 1, R = 1", "W = 2, R = 2", "W = 1, R = 3"],
     "answer": 2,
     "explanation": "W = 2 and R = 2 satisfy W + R > N and both still succeed with one replica down. W = 3 fails writes with a replica down, W = 1 with R = 1 can read a replica that missed the write, and R = 3 fails reads with a replica down."
