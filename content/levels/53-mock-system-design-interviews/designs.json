@@ -1,0 +1,418 @@
+[
+  {
+    "id": "D53-j1-pet-adoption",
+    "level": 53,
+    "title": "Pet Adoption Listings",
+    "prompt": "A pet-adoption site lets people search for animals by city and species, shelters publish new listings, and subscribers get an email when a matching pet is listed. Design the site, using the full routine and the clock of the mock. This is a junior-track mock.",
+    "facts": [
+      "A pet-adoption site: about 20,000 listings (a listing is a row of about 3 KB; photos are on a separate image service, out of scope); on the busiest evening there are 1,000 search requests per second (measured)",
+      "A database node answers 400 searches per second (the filters are indexed) and a search takes 40 ms at that load; a cache node answers 20,000 requests per second and a cache read takes 2 ms; measured: 90% of the searches repeat a search made in the last 60 seconds; a read replica of the database trails the main node by at most 5 seconds",
+      "Requirement: search results come within 300 ms for 95% of the requests",
+      "Shelters publish about 300 new listings a day, at most 5 in the same minute; requirement: a new listing appears in search results within 2 minutes",
+      "Each new listing is emailed to its matching subscribers, at most 2,000 emails per listing; an email sender handles 20 emails per second; requirement: every email is sent within 10 minutes of the listing's publication",
+      "A queue holds messages on disk and hands each message to one sender; a message that is not confirmed returns to the queue"
+    ],
+    "scope": [
+      "One service with a cache, a database and a queue",
+      "Photos, accounts and adoption applications are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States search, publish a listing and the emails, with the 300 ms, 2-minute and 10-minute targets and what is out of scope"
+      ],
+      "estimation": [
+        "Searches: 1,000 per second against 400 per node, so either a cache that answers 90% (100 per second left for one database node) or 3 database nodes (4 to survive a loss)",
+        "Emails: 5 listings × 2,000 = 10,000 emails ÷ 20 per second = 500 seconds, within 600"
+      ],
+      "design": [
+        "Servers behind a load balancer, either a cache in front of one database node or read replicas, and a queue with a sender for the emails"
+      ],
+      "data": [
+        "Listings with an index on the search filters, subscribers matched by an indexed query, and a way to remember that a listing's emails were queued"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as the database or the cache lost, the queue down so that listings wait to be queued, a sender that dies mid-listing and resent emails, and the trade-off between a cache (listings up to 60 seconds old) and replicas (more nodes, up to 5 seconds behind)"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, a cache in front of one database node. Requirements: F1 search by filters, F2 publish a listing, F3 email subscribers; N1 95% of searches within 300 ms, N2 a new listing visible within 2 minutes, N3 every email within 10 minutes of publication. Out of scope: photos, accounts, applications. Estimates: peak 1,000 searches per second; 90% are answered by the cache, so the database sees 10% × 1,000 = 100 per second, within 400, and the cache 1,000 per second, within 20,000; a miss takes 40 + 2 ms, a hit 2 ms, so 95% of the searches finish in about 42 ms plus network time, far inside 300 ms. Visibility: a result expires after 60 seconds, so a new listing appears within 60 seconds, within 2 minutes. Emails: 5 × 2,000 = 10,000 ÷ 20 = 500 seconds, within 10 minutes. API: GET /listings with filters; POST /listings. Data: listings(id, shelter, species, age, city, created_at, queued) with an index on (city, species); subscribers(id, email, filters) with an index on the filters; the cache key is the filter set. High-level: client → load balancer → two servers → cache → one database node with a standby; a publish saves the row with queued = false, adds a message to the queue, and sets queued = true; one sender takes a message, finds the subscribers and sends. Deep dive: the emails are the tight target, with 500 of 600 seconds used, so the sender is not run inside the publish request (2,000 emails would take 100 seconds) and the queue lets bursts of 5 listings wait their turn. Failures: the cache is lost, so all 1,000 searches per second reach one database node that answers 400 and most searches slow down or fail until the cache refills; the database is down, so cached searches are answered until they expire (60 seconds) and then fail, and publishing fails; the queue is down, so a sweeper adds rows with queued = false to the queue when it returns, and emails are late but not lost; a sender dies mid-listing, so the message returns and some subscribers may get the email twice. Summary: N1 by the cache, N2 by the 60-second expiry, N3 by 500 seconds of sending. Trade-off: two nodes and listings up to 60 seconds old, with a weak spot when the cache is lost.",
+      "Design B, read replicas and no cache. Requirements: as in Design A. Estimates: 1,000 searches per second ÷ 4 database nodes (1 main and 3 read replicas) = 250 per node, and with one node lost 1,000 ÷ 3 ≈ 334, within 400, and a search takes about 40 ms at up to 400 per second, within 300 ms; replicas trail by at most 5 seconds, so a new listing appears within 5 seconds, within 2 minutes. Emails: 10,000 ÷ 20 = 500 seconds, within 600. API: as in Design A. Data: as in Design A; the same index on the filters on every node. High-level: client → load balancer → two servers → a router that sends writes to the main node and searches to the four nodes in turn; a queue and one sender as in Design A. Deep dive: the search path is the large number: with 4 nodes each runs at 250 of 400 per second (334 after a loss), and the time of 40 ms was measured at up to 400 per second, so it holds; the emails are sent from the queue as in Design A. Failures: one replica is down, so the other three carry about 334 per second each, within 400; the main node is down, so a replica is promoted, publishing is unavailable meanwhile, and searches continue on the others; replicas fall behind, so new listings appear later than 5 seconds but still within 2 minutes unless the lag exceeds that; queue and sender failures as in Design A. Summary: N1 by 4 nodes at 250 per second (334 after a loss), N2 by replica lag of at most 5 seconds, N3 by 500 seconds of sending. Trade-off: 4 database nodes and no stale results beyond 5 seconds, against 2 nodes with a cache."
+    ],
+    "reference": {
+      "assumptions": [
+        "Filters are indexed in the database",
+        "Subscriber matching is done by an indexed query"
+      ],
+      "design": "Requirements with the three targets; 1,000 searches per second answered by a cache in front of one database node or by read replicas; a queue and one sender for 10,000 emails in 500 seconds; failures with conditions.",
+      "alternatives": [
+        "Rejected: sending the emails inside the publish request, because 2,000 emails at 20 per second take 100 seconds",
+        "Rejected: one database node with no cache or replica, because 1,000 searches per second exceed 400 per node"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-j2-exam-submissions",
+    "level": 53,
+    "title": "Exam Submissions at the Deadline",
+    "prompt": "A school exam site collects 6,000 file submissions before a deadline and grades each one automatically. Students must get a receipt and results must be ready soon after the deadline. Design the site, using the full routine and the clock of the mock. This is a junior-track mock.",
+    "facts": [
+      "An exam site: 6,000 students submit a file of up to 200 KB before a deadline; measured: 40% of the submissions arrive evenly in the 8 minutes (480 seconds) before the last 2 minutes, and 60% arrive evenly in the last 2 minutes (120 seconds)",
+      "A server accepts 40 uploads per second; a database node handles 500 writes per second; object storage accepts any rate and keeps each file on separate disks once the write is confirmed; storing a file takes 0.3 s and a database write 0.02 s",
+      "Requirement: a student gets a receipt within 3 seconds, and a submission that has a receipt is never lost, even if a server dies right after it",
+      "Grading one submission takes 2 seconds on one grader (one submission at a time); any number of graders can run; requirement: every result is ready within 30 minutes (1,800 seconds) after the deadline",
+      "A queue holds messages on disk and hands each message to one grader; a message that is not confirmed returns to the queue"
+    ],
+    "scope": [
+      "One service with object storage, a database and, if you want one, a queue",
+      "Re-submission rules, plagiarism checks and the grading method itself are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States submit, receipt, grading and results, with the 3 s receipt, no loss after a receipt and the 30-minute result time, and what is out of scope"
+      ],
+      "estimation": [
+        "Peak uploads: 60% × 6,000 = 3,600 in 120 seconds = 30 per second, within 40 per server, so 1 server and a second for failover",
+        "Storage 6,000 × 200 KB = 1.2 GB",
+        "Graders: from a stated starting point, the number of graders that clears all 6,000 submissions within 1,800 seconds after the deadline (6 if grading starts as they arrive, 7 if it starts at the deadline)"
+      ],
+      "design": [
+        "Servers that store the file in object storage and a row in the database before the receipt, and graders that take work from a queue or from the database"
+      ],
+      "data": [
+        "A submission row with student, file location, status and received time, with a unique submission ID so that a repeated upload is not stored twice"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a server dying before or after the receipt, a grader dying mid-grade, the queue lost, and the trade-off between starting to grade at once and starting at the deadline"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, graders work from a queue as submissions arrive. Requirements: F1 submit a file, F2 receive a receipt, F3 grade and show a result; N1 receipt within 3 s, N2 no loss after a receipt, N3 results within 1,800 s after the deadline. Out of scope: re-submission rules, plagiarism checks. Estimates: last 2 minutes 0.6 × 6,000 = 3,600 ÷ 120 = 30 uploads per second, within 40, so 1 server (75%) and a second for failover; the earlier 2,400 arrive at 5 per second. Storage 1.2 GB. Receipt time: store the file 0.3 s + database write 0.02 s = 0.32 s, within 3 s. Graders: n graders finish n ÷ 2 per second; with n = 6 that is 3 per second; the backlog is (5 − 3) × 480 = 960 after the first part and 960 + (30 − 3) × 120 = 4,200 at the deadline; 4,200 ÷ 3 = 1,400 seconds, within 1,800 (n = 5 gives 4,500 ÷ 2.5 = 1,800, no margin). API: POST /submissions {submissionId, file} returns the receipt; GET /results/{id}. Data: submissions(id PK, student, file_key, status, received_at). High-level: client → load balancer → 2 servers → object storage and the database → queue → 6 graders. Deep dive: the receipt is returned only after the file and the row are stored, in that order, so a receipt always has both; the message is queued after the row is committed, and a sweeper queues rows still in status received, so no submission waits unqueued. Failures: a server dies before the receipt, so the student sees an error and repeats the upload with the same submission ID, which is stored once; a server dies after the receipt, so nothing is lost; a grader dies mid-grade, so its message returns to the queue and is graded again, delaying that result; the queue is lost, so the sweeper rebuilds it from the rows. Summary: N1 0.32 s, N2 by storing before the receipt, N3 1,400 s with 6 graders. Trade-off: 6 graders working during the rush against 7 after it, and a queue to run.",
+      "Design B, graders start after the deadline and read the database. Requirements: as in Design A. Estimates: uploads 30 per second at most, 1 server and a second; storage 1.2 GB; receipt 0.32 s. Graders: 6,000 × 2 = 12,000 grader-seconds ÷ 1,800 ≤ n gives n ≥ 6.67, so 7 graders; they finish in 12,000 ÷ 7 ≈ 1,714 seconds, within 1,800. API: as in Design A. Data: as in Design A with an index on status. High-level: client → load balancer → 2 servers → object storage and the database; at the deadline 7 graders start, each claiming one row at a time with an atomic update from received to grading. Deep dive: the atomic claim (update where status = received) lets each row go to one grader; no queue is needed because the graders start after the rush, and the 500 writes per second of the database handle 7 claims per 2 seconds easily. Failures: a server dies before or after the receipt, as in Design A; a grader dies mid-grade, so a row stuck in grading longer than a timeout is returned to received and graded again, which delays the finish by up to that timeout, and with 7 graders the 86-second margin must cover it, so a timeout of 60 seconds is used; the database is lost, so rows are restored from its standby and the files stay safe in object storage. Summary: N1 0.32 s, N2 by storing before the receipt, N3 1,714 s with 7 graders. Trade-off: no queue and a simple design, with only 86 seconds of margin and idle graders during the rush."
+    ],
+    "reference": {
+      "assumptions": [
+        "A repeated upload with the same submission ID is stored once",
+        "The file is stored before the database row"
+      ],
+      "design": "Requirements with the three targets; 30 uploads per second on one server and a spare; a receipt after the file and the row are stored; 6 graders from a queue as submissions arrive, or 7 graders after the deadline; failures with conditions.",
+      "alternatives": [
+        "Rejected: returning the receipt before the file is stored, because a server failure would lose a submission that already has a receipt",
+        "Rejected: 5 graders, because the backlog is cleared in exactly 1,800 seconds with no margin"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-j3-receipt-scanner",
+    "level": 53,
+    "title": "A Receipt Scanner",
+    "prompt": "A phone app lets people photograph receipts, and the service extracts the text from each photo and shows the result. Design the service, using the full routine and the clock of the mock. This is a junior-track mock.",
+    "facts": [
+      "A receipt-scanning app: 50,000 uploads a day; on the busiest lunch break 10 uploads per second for 15 minutes (900 seconds) (measured)",
+      "A photo is 3 MB and extracting the text takes 6 seconds on one worker (one photo at a time); the app can shrink the photo on the phone before it is uploaded: the upload is then 0.5 MB and the extraction takes 4 seconds (measured)",
+      "Requirement: the result is ready within 2 minutes (120 seconds) of the upload, even for the last upload of the busiest lunch break, and also when one worker has failed",
+      "Requirement: an uploaded receipt is never lost; the user sees 'processing' until the result is ready",
+      "A server accepts 50 uploads per second; object storage accepts any rate; a queue holds messages on disk without limit and hands each message to one worker; the message of a worker that dies returns to the queue"
+    ],
+    "scope": [
+      "One service with object storage, a database and a queue",
+      "Categories, exports and the extraction method itself are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States upload, processing status and result, with the 2-minute target (also with one worker failed), no loss and what is out of scope"
+      ],
+      "estimation": [
+        "Uploads 10 per second against 50 per server; bandwidth 10 × 3 MB = 30 MB per second, or 5 MB per second with shrunk photos",
+        "Workers: r = n ÷ 6 photos per second (n ÷ 4 with shrunk photos); the backlog after 900 seconds is (10 − r) × 900 and the last photo waits backlog ÷ r plus the extraction time; the smallest n that keeps this within 120 seconds is 54 (36 with shrunk photos), and one more worker survives the loss of one"
+      ],
+      "design": [
+        "Servers that store the photo in object storage and add a message to a queue, workers that process it, and a status the user can poll"
+      ],
+      "data": [
+        "A receipt row with user, photo location, status and result, written before the message is queued"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a worker dying mid-photo, the queue down, a server dying after the photo is stored, and the trade-off between more workers and shrinking the photo on the phone (which fails for phones that do not shrink it)"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, full-size photos and a fixed pool of workers. Requirements: F1 upload a receipt photo, F2 see the status, F3 get the extracted text; N1 result within 120 s of the upload, also with one worker failed, N2 no receipt lost. Out of scope: categories, exports. Estimates: 10 uploads per second against 50 per server, so 1 server and a second for failover; bandwidth 10 × 3 MB = 30 MB per second; storage 50,000 × 3 MB = 150 GB a day. Workers: n workers finish n ÷ 6 photos per second. With n = 54, r = 9; during the 900 seconds the backlog grows to (10 − 9) × 900 = 900, so the last upload waits 900 ÷ 9 = 100 s and is extracted in 6 s: 106 s, within 120. With n = 53, r = 8.83, the wait is about 119 s plus 6, so 125 s, which fails. One worker may fail, so 55 workers are run. API: POST /receipts (photo) returns the receipt ID; GET /receipts/{id} returns the status and the result. Data: receipts(id, user, photo_key, status, text). High-level: phone → load balancer → 2 servers → object storage, the database and a queue → 55 workers that write the result. Deep dive: the photo is stored in object storage and the row in the database before the message is queued, so a stored receipt can always be found again; a sweeper queues rows whose status is still uploaded. The pool is sized for the peak: 55 workers, 54 after a loss, give 106 s. Failures: a worker dies mid-photo, so its message returns to the queue and the photo is extracted again, and with 54 left the limit still holds for later uploads, though that one photo takes longer by the time to return; the queue is down, so uploads are stored and the sweeper queues them when it returns; a server dies after storing the photo, so the row exists and the sweeper queues it. Summary: N1 106 s with 54 workers, N2 by storing before queueing. Trade-off: 55 workers and 30 MB per second of upload, with no change to the app.",
+      "Design B, the phone shrinks the photo. Requirements: as in Design A. Estimates: uploads 10 per second, 1 server and a second; bandwidth 10 × 0.5 MB = 5 MB per second; storage 25 GB a day. Workers: n workers finish n ÷ 4 photos per second. With n = 36, r = 9; the backlog after 900 seconds is 900, the last upload waits 100 s and is extracted in 4 s: 104 s, within 120. With n = 35, r = 8.75, the wait is about 129 s plus 4, so 133 s, which fails. With one worker allowed to fail, 37 workers are run. API and data: as in Design A. High-level: phone (shrinks the photo) → load balancer → 2 servers → object storage, the database and a queue → 37 workers. Deep dive: the shrink step moves work to the phone, cutting both the upload and the extraction time (6 to 4 seconds), which saves 18 workers; it assumes every phone shrinks the photo, and a photo that arrives full-size is extracted in 6 seconds and counts against the same 120 seconds. Failures: a phone that cannot shrink the photo sends 3 MB and costs 6 seconds of extraction, so the pool of 37 is sized for shrunk photos only, and the server can reject full-size photos (the app then retries after shrinking); the other failures are as in Design A. Summary: N1 104 s with 36 workers, N2 by storing before queueing. Trade-off: 37 workers instead of 55 and a sixth of the bandwidth, in return for an app change and a rule for full-size photos."
+    ],
+    "reference": {
+      "assumptions": [
+        "A queue message of a dead worker returns to the queue",
+        "Extraction time is the same for every photo"
+      ],
+      "design": "Requirements with the 120-second target; 1 server plus a spare; the backlog formula to find 54 workers (55 with one spare), or 36 (37) with shrunk photos; store the photo and row before queueing; failures with conditions.",
+      "alternatives": [
+        "Rejected: extracting the text inside the upload request, because about 60 extractions would run at once, each holding an upload open for 6 seconds",
+        "Rejected: 40 workers, because the last upload would wait about 450 seconds"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-j4-photo-contest",
+    "level": 53,
+    "title": "Voting in a School Photo Contest",
+    "prompt": "A school runs an online photo contest. Each of 40,000 voters may vote once, and the winner is announced live after a final countdown that brings a burst of votes. Design the voting and results service, using the full routine and the clock of the mock. This is a junior-track mock.",
+    "facts": [
+      "A school photo contest: 40,000 voters, one vote each; at the final countdown 2,000 vote requests per second arrive for 60 seconds (measured at a similar contest)",
+      "A database node handles 1,500 writes per second and a write takes 10 ms; a unique key on the voter ID rejects a second vote from the same voter; hashing the voter ID spreads the votes so that the busiest node takes at most 1.2 times the average; a count over the votes of a node takes 50 ms and may be run every 5 seconds",
+      "The public results page is read 5,000 times per second at the peak; a cache node answers 20,000 reads per second",
+      "A queue stores a message on disk in 10 ms and handles 20,000 messages per second",
+      "Requirement: a voter gets an answer within 2 seconds; a vote that was accepted shows in the public count within 30 seconds; a second vote from the same voter is never counted"
+    ],
+    "scope": [
+      "One service with a cache, a database and, if you want one, a queue",
+      "Accounts, bot detection and photo upload are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States cast a vote, see the results and see one's own vote status, with the 2-second answer, the 30-second count, one vote per voter and what is out of scope"
+      ],
+      "estimation": [
+        "Writes: 2,000 per second against 1,500 per node, so 2 nodes with hashing (1.2 × 1,000 = 1,200 per node) or 1 node behind a queue with a backlog of (2,000 − 1,500) × 60 = 30,000 drained in 20 seconds",
+        "Results reads 5,000 per second against 20,000 per cache node"
+      ],
+      "design": [
+        "Servers behind a load balancer, either two database nodes partitioned by voter ID or a queue and one consumer in front of one node, and a cache of the counts refreshed every few seconds"
+      ],
+      "data": [
+        "A votes table with a unique key on the voter ID and the chosen photo, and a count per photo"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a node or consumer lost, a repeated vote, the cache lost, and the trade-off between an immediate answer with 2 nodes and a delayed one with a queue (counted after up to 25 seconds)"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, two database nodes partitioned by voter ID. Requirements: F1 cast a vote, F2 see the public results, F3 see one's own vote status; N1 an answer within 2 s, N2 an accepted vote in the public count within 30 s, N3 a second vote from the same voter never counted. Out of scope: accounts, bots, photo upload. Estimates: 2,000 writes per second at the peak, above 1,500 for one node; two nodes, with the busiest taking 1.2 × 1,000 = 1,200 per second, within 1,500. A write takes 10 ms, so a voter is answered in about 10 ms plus network time, within 2 s. Reads: 5,000 per second against 20,000 for one cache node. Counts: each node's count takes 50 ms and runs every 5 seconds, so an accepted vote shows within 5 seconds plus 50 ms, within 30. API: POST /votes {voterId, photoId} returns accepted or already voted; GET /results; GET /votes/me. Data: votes(voter_id PK, photo_id, voted_at) on each node. High-level: client → load balancer → servers → database node chosen by hash(voter_id); a refresher counts each node every 5 seconds and writes the totals to a cache node; the results page reads the cache. Deep dive: the unique key on the voter ID decides the duplicate in the same write that stores the vote, on the one node that owns that voter, so a second vote is rejected at once and never counted, and the busiest node stays within its limit. Failures: a database node is down, so the voters hashed to it get an error until its standby takes over and they vote again; the cache is lost, so the results page shows the last totals held in each server until the refresher refills it within 5 seconds; a repeated request by the same voter returns already voted. Summary: N1 about 10 ms, N2 within 5.05 s, N3 by the unique key. Trade-off: 2 nodes and an immediate answer, against 1 node and a queue.",
+      "Design B, a queue and one consumer in front of one database node. Requirements: as in Design A, with an answer of received and the final status later. Estimates: 2,000 messages per second against 20,000 for the queue; the consumer inserts at up to 1,500 per second, so the backlog at the end of the 60 seconds is (2,000 − 1,500) × 60 = 30,000, drained in 30,000 ÷ 1,500 = 20 seconds. A vote is received after one queue write of 10 ms. The last vote is counted after at most 20 seconds, and the count refresh adds 5 seconds and 50 ms: about 25 seconds, within 30. API: as in Design A, with POST /votes returning received; GET /votes/me returns counted, duplicate or pending. Data: votes(voter_id PK, photo_id, voted_at), written by the consumer; a count per photo. High-level: client → load balancer → servers → queue → one consumer → one database node; a refresher counts every 5 seconds into the cache. Deep dive: the consumer inserts each vote; a second vote from the same voter fails on the unique key and is marked duplicate, so it is never counted; the 25-second path is the tight number, with 5 seconds of margin, so the consumer is the only writer and runs at the node's limit. Failures: the consumer dies, so the backlog grows by 2,000 per second until it restarts, and the 30-second target is missed for votes that wait longer; the database node is down, so votes wait in the queue (120,000 messages at most) and the counts are late; the queue is lost, so received votes could be lost, which is why it stores messages on disk before the answer. Summary: N1 about 10 ms, N2 about 25 s, N3 by the unique key. Trade-off: one database node, but a vote counts up to 25 seconds later and the margin is 5 seconds."
+    ],
+    "reference": {
+      "assumptions": [
+        "Each voter has a voter ID",
+        "The public count may lag by the refresh interval"
+      ],
+      "design": "Requirements with the 2-second and 30-second targets; 2 database nodes hashed by voter ID with an immediate answer, or a queue and one consumer counting within about 25 seconds; a unique key on the voter ID; failures with conditions.",
+      "alternatives": [
+        "Rejected: one database node taking the votes directly, because 2,000 writes per second exceed 1,500",
+        "Rejected: counting duplicates and removing them later, because a second vote must never be counted"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-m1-loyalty-points",
+    "level": 53,
+    "title": "Loyalty Points Across Stores",
+    "prompt": "A retailer's loyalty program credits points for purchases and lets members redeem them at checkout. The orders service and the points service are separate, and events between them can arrive more than once. Design the points service, using the full routine and the clock of the mock. This is a mid-level mock.",
+    "facts": [
+      "A retailer's loyalty program: 3 million members; at the peak (a campaign evening) 1,500 purchases per second, each crediting points, and 150 redemptions per second; a member makes at most 20 purchases a day",
+      "A database node handles 1,000 row writes per second and a write takes 10 ms; a conditional write (update a row only if a condition holds) is atomic on one row, and a transaction over rows of one node is atomic; hashing the member ID spreads the load so that the busiest node takes at most 1.2 times the average; a node has a standby that takes over in 30 seconds; a network hop takes 1 ms one way",
+      "Purchase events come from the orders service through a queue that delivers each event at least once and keeps events for 24 hours; the queue handles 20,000 events per second and holds up to 10 million events; every event has a unique event ID",
+      "Requirement: a redemption never takes a balance below zero; a redemption repeated with the same request ID is applied once; the reply comes within 300 ms",
+      "Requirement: a purchase's points are credited exactly once even when the event arrives several times; a member sees them within 10 seconds of the purchase in normal operation",
+      "Requirement: the orders service completes purchases while the points service is down for up to 10 minutes; after the outage, the queued credits are applied within 20 minutes of recovery while events keep arriving at the peak rate"
+    ],
+    "scope": [
+      "The points service, its database and the queue from the orders service",
+      "Expiry of points, fraud rules and the orders service itself are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States credit, redeem and show balance, with exactly-once credit, no negative balance, the 300 ms reply, the 10-second visibility, purchases surviving a 10-minute outage and the 20-minute catch-up, and what is out of scope"
+      ],
+      "estimation": [
+        "Peak events (1,500 + 150) per second and the writes each needs (2 for a ledger design, 1 for a design with the processed IDs in the balance row), so the nodes for the peak (4 or 2) and for the catch-up of 10 × 60 × 1,500 = 900,000 events in 20 minutes while 1,650 per second arrive (6 or 3)",
+        "Redemption latency about 14 ms"
+      ],
+      "design": [
+        "Services for orders and points, a queue between them, and the points database partitioned by member ID"
+      ],
+      "data": [
+        "Either a ledger with a unique event or request ID plus a balance row, updated in one transaction, or a balance row that holds the recent processed IDs and is changed by one conditional write"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as an event delivered twice, a node failing over for 30 seconds, the points service down for 10 minutes, a redemption repeated, and the trade-off between 6 nodes with a full ledger and 3 nodes with an audit log written later"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, a ledger and a balance row in one transaction. Requirements: F1 credit points for a purchase, F2 redeem points, F3 show the balance; N1 exactly-once credit, N2 never below zero and a repeated request applied once, N3 reply within 300 ms, N4 balance within 10 s, N5 purchases continue through a 10-minute outage, N6 backlog cleared within 20 minutes. Out of scope: expiry of points, fraud rules. Estimates: peak events 1,500 + 150 = 1,650 per second; each event is 2 writes (a ledger entry and a balance update), so 3,300 writes per second; 1.2 × 3,300 ÷ 1,000 = 3.96, so 4 nodes for the peak. Catch-up: the outage leaves 10 × 60 × 1,500 = 900,000 events (within the queue's 10 million and its 24 hours). n nodes handle n × 1,000 ÷ (1.2 × 2) events per second; to clear 900,000 in 1,200 s while 1,650 arrive, the capacity must be at least 1,650 + 750 = 2,400, so n ≥ 5.76, so 6 nodes (capacity 2,500, clearing in 900,000 ÷ 850 ≈ 1,059 s, about 17.6 minutes). Latency of a redemption: 1 + 1 + 10 + 1 + 1 = 14 ms. API: POST /redemptions {memberId, amount, requestId}; GET /balance; credits arrive as events with an event ID. Data: ledger(entry_id, member_id, event_or_request_id UNIQUE, delta) and balances(member_id, balance), on the node chosen by hash(member_id). High-level: orders service → queue → points consumers → 6 database nodes; the redemption API → the points service → the same nodes. Deep dive: in one transaction on the member's node the consumer inserts the ledger entry (the unique event ID rejects a repeat) and adds the points to the balance; a redemption inserts its entry (the unique request ID rejects a repeat) and updates the balance only if balance ≥ amount, so a balance cannot go below zero and a repeated request does nothing. Failures: an event is delivered twice, so the unique ID makes the second insert fail and nothing changes; a node fails over for 30 seconds, so redemptions on its members fail with an error, and credits for them wait in the queue; the points service is down for 10 minutes, so purchases complete, 900,000 events wait in the queue, and with 6 nodes they clear in about 17.6 minutes; a redemption is retried, so the unique request ID returns the first result. Summary: N1 by the unique event ID, N2 by the conditional update, N3 about 14 ms, N4 normal consumption of the queue, N5 and N6 by the queue and 6 nodes. Trade-off: 6 nodes and a full ledger on the critical path.",
+      "Design B, one conditional write per event with the recent IDs in the balance row. Requirements: as in Design A. Estimates: peak 1,650 events per second at 1 write each, so 1,650 writes per second; 1.2 × 1,650 ÷ 1,000 = 1.98, so 2 nodes for the peak. Catch-up: capacity of n nodes is n × 1,000 ÷ 1.2 events per second; the capacity must be at least 2,400, so n ≥ 2.88, so 3 nodes (capacity 2,500, clearing 900,000 in about 1,059 s, 17.6 minutes). Latency of a redemption 14 ms as in Design A. A row holds the IDs of at most 20 purchases a day plus redemptions for 24 hours (the queue's retention), so it stays small. API: as in Design A. Data: balances(member_id, balance, applied_ids), where applied_ids holds the event and request IDs of the last 24 hours; an audit log of every applied event is written to a queue and stored later, outside the critical path. High-level: orders service → queue → points consumers → 3 database nodes by hash(member_id); the audit log consumer writes to cheap storage. Deep dive: one conditional write changes the row only if the event ID is not in applied_ids (and, for a redemption, only if balance ≥ amount), adding the points or subtracting the amount and the ID together, so it is atomic on one row and gives exactly-once credit with one write instead of two. Failures: an event is delivered twice, so the condition fails and nothing changes; a node fails over for 30 seconds as in Design A; the points service is down for 10 minutes, so 900,000 events wait and 3 nodes clear them in about 17.6 minutes; the audit log lags, so audits wait but balances are right, and IDs older than 24 hours are dropped from the row, because the queue keeps events for 24 hours at most and cannot deliver an older repeat. Summary: the same requirements as in Design A with 3 nodes. Trade-off: half the nodes and one write per event, in return for an audit log that is not part of the balance transaction and a row that grows with 24 hours of IDs."
+    ],
+    "reference": {
+      "assumptions": [
+        "Events carry unique event IDs",
+        "Redemptions carry request IDs"
+      ],
+      "design": "Requirements with the six targets; 1,650 events per second; 4 nodes for the peak and 6 for the catch-up with a ledger (2 and 3 with the IDs in the balance row); exactly-once credit by a unique ID or a conditional write; failures with conditions.",
+      "alternatives": [
+        "Rejected: crediting points from the orders service inside the purchase, because a points outage would stop purchases",
+        "Rejected: reading the balance and then writing it, because two redemptions could both pass the check"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-m2-live-auction",
+    "level": 53,
+    "title": "A Live Auction",
+    "prompt": "An online auction site lets people bid in real time; the highest bid at the closing time wins, and watchers must see the price move. Last-minute bidding on a popular item is intense. Design the bidding and the price updates, using the full routine and the clock of the mock. This is a mid-level mock.",
+    "facts": [
+      "An online auction site: 5,000 auctions are live at once; at the peak all auctions together receive 6,000 bids per second, and the hottest auction receives 150 bids per second during its last 10 seconds",
+      "A bid is accepted only if it is higher than the current highest bid when it is processed; the winner is the highest accepted bid at the closing time; an accepted bid must be stored on 2 copies before the answer, and the answer must come within 300 ms; a network hop takes 1 ms one way and a replicated write takes 10 ms",
+      "A database node handles 2,000 conditional single-row updates per second, and one row at most 300 per second; the busiest node takes at most 1.2 times the average when auctions are spread by auction ID; a standby takes over in 8 seconds; the database emits a change feed of updated rows",
+      "A failure is detected 5 seconds after it happens; requirement: after the loss of one node, bids on its auctions may fail for at most 15 seconds, and a bid acknowledged as highest is never lost",
+      "The hottest auction has up to 20,000 watchers and all auctions together up to 400,000 watchers at the peak; requirement: a watcher sees a new highest price within 2 seconds; a push gateway sends 25,000 messages per second",
+      "Design B only: a bid server keeps its auctions in memory and handles 3,000 bids per second; a replicated log accepts 20,000 entries per second; a replacement bid server reads the log at 50,000 entries per second; live auctions hold at most 1,000,000 log entries in all"
+    ],
+    "scope": [
+      "Bidding, the highest price, the winner and the price push to watchers",
+      "Payments, shipping and search are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States place a bid, see the highest price and the winner, with the 300 ms answer, the highest accepted bid winning, no loss of an acknowledged bid, the 15-second limit after a node loss and the 2-second price update, and what is out of scope"
+      ],
+      "estimation": [
+        "Bids 6,000 per second and 150 on the hottest row (below 300), so 4 database nodes (1.2 × 6,000 ÷ 2,000 = 3.6), or 4 bid servers (1.2 × 6,000 ÷ 3,000 = 2.4, and 3 after a loss)",
+        "Watchers: updating each watcher on every bid would be 150 × 20,000 = 3,000,000 messages per second for one auction, so the latest price is pushed at most once per second, 400,000 messages per second at most, 16 gateways (17 with a spare)",
+        "Latency 1 + 1 + 10 + 1 + 1 = 14 ms; recovery of a node within 15 seconds (13 s in A, 11 s in B)"
+      ],
+      "design": [
+        "Bid handling either by conditional updates in the database or by in-memory owners with a replicated log, and a push path that coalesces price updates"
+      ],
+      "data": [
+        "Auctions with the highest bid, bidder and closing time; the bids log; watcher subscriptions"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a node or bid server lost and the time to recover, a gateway lost, the hot auction at its last seconds, a bid arriving at the closing time, and the trade-off between simple conditional updates and in-memory owners"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, conditional updates in the database and a coalesced push. Requirements: F1 place a bid, F2 see the highest price, F3 see the winner; N1 answer within 300 ms, N2 highest accepted bid wins, N3 no acknowledged bid lost, N4 at most 15 s of failures after a node loss, N5 price within 2 s for every watcher. Out of scope: payments, shipping. Estimates: 6,000 bids per second; the hottest row gets 150 per second, below 300; 1.2 × 6,000 ÷ 2,000 = 3.6, so 4 database nodes by auction ID. A bid takes 1 + 1 + 10 + 1 + 1 = 14 ms, within 300. Detection 5 seconds plus the standby's takeover of 8 seconds is 13 seconds, within 15; the standby already holds the second copy. Watchers: pushing every bid would be 150 × 20,000 = 3,000,000 messages per second for the hottest auction; coalescing sends each watcher the latest price at most once per second: at most 400,000 messages per second, 16 gateways (17 with a spare), and a price reaches a watcher within 1 second plus sending, within 2. API: POST /auctions/{id}/bids {amount, bidderId}; GET /auctions/{id}. Data: auctions(id, highest_amount, highest_bidder, closes_at) and a bids log. High-level: client → load balancer → bid servers → 4 database nodes with standbys; change feed → coalescer → 17 push gateways → watchers. Deep dive: a bid is one conditional update, set the highest to X where X > highest and now < closes_at, with the node's clock deciding the closing time; the row is atomic, so two bids cannot both be accepted as higher than each other. Replicated writes keep an acknowledged bid on 2 copies. Failures: a database node is lost, so its auctions fail bids for detection 5 s plus takeover 8 s, 13 s in all, within 15, with 2 s of margin; a gateway is lost, so its watchers reconnect to the others, which carry about 25,000 each, within the limit; a bid arrives after the close, so the condition rejects it; the hottest auction exceeds 300 updates per second, so its row would reject or delay bids, which is why 150 per second is within the limit. Summary: N1 14 ms, N2 by the conditional update, N3 by 2 copies, N4 13 s, N5 by coalescing. Trade-off: no new component for bids, but a node loss costs 13 of the 15 seconds and a hot row is limited to 300 updates per second.",
+      "Design B, in-memory bid owners with a replicated log. Requirements: as in Design A. Estimates: 1.2 × 6,000 ÷ 3,000 = 2.4, so 3 bid servers, and 4 so that 3 remain after a loss (1.2 × 6,000 ÷ 3 = 2,400, within 3,000). A bid takes 1 + 1 + 10 (the replicated log write) + 1 + 1 = 14 ms. Recovery of a lost bid server: detection 5 s, then a replacement reads its share of the log, at most 1.2 × 1,000,000 ÷ 4 = 300,000 entries at 50,000 per second = 6 s: 11 seconds, within 15. The log's 6,000 entries per second are within 20,000. Watchers: as in Design A, 17 gateways. API and data: as in Design A, with the highest bid held in memory by the owner and the log as the record; a database stores each auction's final state when it closes. High-level: client → load balancer → the bid server that owns the auction (by auction ID) → replicated log; the owner's price changes go to the coalescer and 17 push gateways. Deep dive: the owner of an auction handles its bids one at a time in memory, so the order is the log's order and no row limit applies; a bid is acknowledged after the log entry is on 2 copies, so a bid acknowledged as highest survives the loss of the owner, and a replacement rebuilds the highest bid by reading the log. Failures: a bid server is lost, so its auctions fail bids for 11 s (5 detection + 6 replay), within 15, and the margin is 4 s; the log is slower than 10 ms, so answers take longer but stay within 300 ms up to a limit; a gateway is lost as in Design A; a bid at the closing time is compared with the owner's clock, so the owner is the only judge. Summary: N1 14 ms, N2 by order in the owner, N3 by the log, N4 11 s, N5 by coalescing. Trade-off: 4 bid servers and a log to run, in return for no row limit and a 4-second margin on recovery."
+    ],
+    "reference": {
+      "assumptions": [
+        "The closing time is judged by the node or server that processes the bid",
+        "Clocks are not compared between nodes"
+      ],
+      "design": "Requirements with the five targets; 6,000 bids per second and 150 on the hottest row; conditional updates on 4 database nodes or in-memory owners on 4 bid servers with a replicated log; coalesced price pushes through 17 gateways; failures with times against the 15-second limit.",
+      "alternatives": [
+        "Rejected: pushing every price change to every watcher, because 150 changes per second to 20,000 watchers is 3,000,000 messages per second",
+        "Rejected: processing bids for one auction on several servers without an owner, because two bids could both be accepted as the highest"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-m3-usage-billing",
+    "level": 53,
+    "title": "Usage-Based Billing for an API",
+    "prompt": "An API platform bills customers by the number of calls they make each month. Every call produces a usage event, the network and the queue can deliver events twice or late, and each invoice must be exact. Design the metering and invoicing, using the full routine and the clock of the mock. This is a mid-level mock.",
+    "facts": [
+      "An API platform meters usage for invoices: 20,000 customers; calls arrive at 50,000 per second at the peak and 20,000 per second on average; each call produces a usage event of 100 bytes with a unique 16-byte event ID and a customer ID",
+      "Gateways send events to a queue that delivers each event at least once, keeps events for 7 days and handles 100,000 events per second; measured: about 0.2% of the events are delivered twice, the second delivery within 10 minutes of the first; a gateway that loses its network buffers events, so an event can arrive up to 1 hour late and out of order",
+      "A stream processor node handles 25,000 events per second and aggregates them in memory; a database node handles 5,000 writes per second, a batch insert of up to 1,000 rows (rows whose key already exists are ignored) takes 20 ms and counts as one write; a batch worker reads and deduplicates 2 million events per second; the busiest processor takes at most 1.2 times the average when events are spread by customer ID; a processor that crashes restarts in 1 minute",
+      "Requirement: each customer's monthly invoice counts every call of the month exactly once and is created 2 hours after the month ends; a disputed invoice must be re-computable from the raw events for 35 days after it is created",
+      "Requirement: the usage page shows a customer's calls within 5 minutes and a customer who reaches the plan limit is alerted within 5 minutes; the usage page and the alert may differ from the invoice by at most 1%",
+      "Object storage costs $23 per TB per month and accepts any rate"
+    ],
+    "scope": [
+      "Recording usage events, usage pages, plan-limit alerts and invoices (the count, not prices)",
+      "Prices, taxes and payment are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States record usage, show usage, alert at the limit and create invoices, with the exactly-once invoice 2 hours after month end, the 5-minute page and alert, the 1% tolerance, the 35-day dispute window and what is out of scope"
+      ],
+      "estimation": [
+        "Events 50,000 per second at the peak (1.728 billion a day on average, 172.8 GB), raw storage for 35 + 31 = 66 days is about 11.4 TB, about $262 a month",
+        "Processors: 1.2 × 50,000 ÷ 25,000 = 2.4, so 3, and 4 to survive a loss",
+        "A peak hour has at most 50,000 × 3,600 = 180 million events, which a batch worker deduplicates in 90 seconds; or batch inserts of 1,000 IDs, 50 per second"
+      ],
+      "design": [
+        "A queue from the gateways, stream processors that aggregate per customer and hour, raw events in object storage, and either an exact hourly batch for invoices or an ID table for exactly-once counting"
+      ],
+      "data": [
+        "Events with unique IDs in object storage by hour, counts per customer and hour, and optionally an ID table with a unique key"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a processor crash and double counting, a late event, the batch job failing near the invoice time, a database node failover, and the trade-off between an approximate fast path with an exact batch and one exact stream"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, an approximate stream for the page and alerts and an exact hourly batch for invoices. Requirements: F1 record every call, F2 show usage, F3 alert at the plan limit, F4 invoice; N1 invoice exact, 2 hours after month end, N2 page and alert within 5 minutes and within 1% of the invoice, N3 35 days of re-computable events. Out of scope: prices, payment. Estimates: peak 50,000 events per second; 1.2 × 50,000 ÷ 25,000 = 2.4, so 3 processors, 4 to survive a loss (3 left carry 1.2 × 50,000 ÷ 3 = 20,000, within 25,000). Counts reach the database once a minute: at most 20,000 rows a minute, about 333 writes per second, within 5,000. Raw events: 20,000 × 100 B × 86,400 = 172.8 GB a day; × 66 days (35 for disputes plus up to 31 of the month) = 11.4 TB, about $262 a month. Batch: a peak hour has at most 180 million events, deduplicated in 90 seconds; the last hour of the month is complete 1 hour after month end and is batched by then, 59 minutes before the invoice. Duplicates are 0.2% of events, within the 1% tolerance of the page. API: gateways publish events; GET /usage; invoices by a monthly job. Data: raw events by hour in object storage; counts(customer, hour, count) from the stream and from the batch. High-level: gateways → queue → 4 processors → counts in the database → usage page and alerts; queue → object storage (raw events by hour) → hourly batch (deduplicate by event ID, count) → exact counts → invoice. Deep dive: the invoice reads only the exact batch counts, so exactly-once is decided in one place, by deduplicating on event ID within each hour file; events up to 1 hour late are in the hour files by 1 hour after the hour ends, when the batch runs; the stream's counts are never used for money. Failures: a processor crashes, so for 1 minute its customers' page lags and replayed events are counted twice in the stream, within the 1% tolerance and never in the invoice; a gateway comes back after an outage with events up to 1 hour old, which the next batch includes; the batch fails near month end, so it is rerun on the same files (it is repeatable), with 59 minutes of margin; the database fails over, so the page lags until the standby takes over. Summary: N1 by the exact batch, N2 by the stream, N3 by 66 days of raw events. Trade-off: two paths to run, in return for a stream that can be simple and an invoice that is exact by construction.",
+      "Design B, one exact stream with an ID table. Requirements: as in Design A. Estimates: processors as in Design A, 4. Each processor sends its events as batch inserts of up to 1,000 event IDs into an ID table with a unique key, and adds the number of new IDs to the counts, in one transaction: 50,000 ÷ 1,000 = 50 batch writes per second at the peak, within 5,000, so one database node and a standby are enough. The ID table holds IDs for 1 hour (a duplicate comes within 10 minutes), at most 50,000 × 3,600 = 180 million IDs × 16 B = 2.88 GB. Raw events: 11.4 TB as in Design A, about $262 a month. API and data: as in Design A, with the ID table(event_id PK, received_at) and counts(customer, hour, count). High-level: gateways → queue → 4 processors → one transaction per batch (new IDs and counts) → usage page, alerts and invoices; queue → object storage for disputes. Deep dive: counting only the IDs that were new in the transaction makes the counts exact even when the queue delivers an event twice or a processor replays after a crash, because the replayed IDs already exist and are ignored; an event that arrives up to 1 hour late is counted into its own hour by its timestamp; the invoice sums the hour counts. Failures: a processor crashes before the transaction commits, so the events are delivered again and counted once; it crashes after, so the IDs exist and the replay changes nothing; the database fails over, so ingest pauses and the queue (7 days) holds 50,000 events per second until the standby takes over; an ID older than 1 hour is dropped from the table, and no duplicate older than 10 minutes can arrive. Summary: N1 by the exact counts, N2 by the same counts within seconds, N3 by 66 days of raw events. Trade-off: one path and exact numbers everywhere, with a hot ID table (180 million IDs) and no independent check of the counts."
+    ],
+    "reference": {
+      "assumptions": [
+        "Event IDs are unique per call",
+        "Clocks of the gateways are within a second of each other"
+      ],
+      "design": "Requirements with the five targets; 50,000 events per second; 4 processors; 11.4 TB of raw events kept 66 days; an exact hourly batch behind an approximate stream, or an ID table with batch inserts of 1,000 giving exact counts; failures with conditions.",
+      "alternatives": [
+        "Rejected: counting in the stream only and billing from it, because a replay after a crash would double count and the invoice must be exact",
+        "Rejected: keeping raw events for 13 months, because disputes are accepted for 35 days only and the cost would be about six times higher"
+      ]
+    },
+    "form": "routine"
+  },
+  {
+    "id": "D53-m4-metrics-alerts",
+    "level": 53,
+    "title": "Server Metrics and Alerts",
+    "prompt": "A monitoring service collects measurements from 20,000 servers, shows them on dashboards and fires alerts when a value crosses a threshold. Data must be available soon after it is taken and the service must survive the loss of a machine. Design the service, using the full routine and the clock of the mock. This is a mid-level mock.",
+    "facts": [
+      "A monitoring service: 20,000 servers each send 50 measurements every 10 seconds, in one batch per 10 seconds (100,000 measurements per second, 1,000,000 series); a measurement is 16 bytes and belongs to a series (server, metric); a measurement reaches the service up to 10 seconds after it was taken",
+      "A time-series database node ingests 25,000 measurements per second and stores up to 10 TB; each measurement is stored on 2 nodes; the busiest node takes at most 1.2 times the average when series are spread by hashing; a query over the last 60 seconds of one series takes 5 ms and a node runs up to 200 such queries per second; a query over 24 hours of one series takes 200 ms",
+      "Requirement: a measurement can be queried within 5 seconds of arriving; the 10,000 alert rules (a threshold over the last 60 seconds of one series) fire within 60 seconds of the moment the measurement was taken; raw measurements are kept for 7 days (604,800 seconds)",
+      "Requirement: after the loss of one node, dashboards and alerts keep working from the second copy, and a lost node's data is rebuilt from it",
+      "Design B only: a queue keeps 10 minutes of measurements and handles 200,000 per second; a stream processor node handles 50,000 measurements per second, keeps the last 60 seconds of its series in memory and adds at most 1 second of delay; a replacement processor rebuilds its state from the queue at 200,000 measurements per second; a failure is detected 5 seconds after it happens"
+    ],
+    "scope": [
+      "Ingesting and storing measurements, dashboard queries and alert rule evaluation",
+      "Notification delivery, rule authoring and the agents themselves are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States send measurements, query them for dashboards and fire alerts, with the 5-second query delay, the 60-second alert limit counted from the moment of measurement, 7 days of raw data, work after a node loss and what is out of scope"
+      ],
+      "estimation": [
+        "Writes 100,000 × 2 copies = 200,000 per second, 1.2 × 200,000 ÷ 25,000 = 9.6, so 10 nodes and 11 to survive a loss; storage 100,000 × 16 B × 604,800 s = 968 GB, 1.9 TB with two copies, far below the nodes' 10 TB",
+        "Alert latency: Design A 10 + 5 + 30 + 0.005 ≈ 45 seconds with a rule evaluated every 30 seconds; Design B 10 + 1 = 11 seconds, 25 seconds after a processor loss",
+        "Alert queries: 10,000 ÷ 30 = 333 per second, about 36 per second per node, within 200"
+      ],
+      "design": [
+        "An ingest path to the time-series database on 2 copies and either periodic rule queries on the database or a stream processor that evaluates rules on arrival"
+      ],
+      "data": [
+        "Series keyed by (server, metric) with timestamped values, the alert rules, and for Design B 60 seconds of state per series in the processors"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as a database node lost, a processor lost and rebuilding its state, a burst above the ingest rate, an alert evaluated while a node is failing over, and the trade-off between simple periodic queries (45 seconds) and a stream processor (11 seconds, more parts)"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, alert rules evaluated by periodic queries. Requirements: F1 send measurements, F2 dashboards, F3 alerts; N1 queryable within 5 s, N2 alert within 60 s of the measurement, N3 7 days kept, N4 survive the loss of a node. Out of scope: notification delivery, rule authoring. Estimates: 100,000 measurements per second on 2 copies is 200,000 writes per second; 1.2 × 200,000 ÷ 25,000 = 9.6, so 10 nodes, and 11 so that the 10 left carry 24,000 per second, within 25,000. Storage 100,000 × 16 B × 604,800 s ≈ 968 GB, 1.9 TB on 2 copies, about 211 GB on the busiest of 11 nodes, far below 10 TB. Alerts: each rule is evaluated every 30 seconds with one 5 ms query; 10,000 ÷ 30 = 333 queries per second, about 36 per second on the busiest of 11 nodes (1.2 × 333 ÷ 11), within 200. Alert latency: up to 10 s to reach the service + 5 s to be queryable + up to 30 s until the next evaluation + 0.005 s = about 45 seconds, within 60. API: agents POST batches of measurements; GET /series/{id}?from&to; alert rules in a table. Data: series(server, metric) → (timestamp, value); rules(id, series, threshold, window). High-level: agents → ingest gateways → time-series database (11 nodes, 2 copies each, spread by hash of the series) → dashboards; an alert evaluator runs each rule every 30 seconds with a 60-second query. Deep dive: the 45-second path has 15 seconds of margin, dominated by the evaluation period of 30 seconds, so a rule must not be evaluated less often than every 30 seconds; the evaluator reads from either copy, so a query does not need the busiest node. Failures: a database node is lost, so its series are served and written on the second copy (writes continue on the one copy), the surviving 10 nodes carry 24,000 per second each, within 25,000, and the lost data is rebuilt from the copy; the evaluator is down, so alerts are late until it restarts, and the second evaluator must be running to keep within 60 seconds; a burst above the ingest rate waits in the gateways, delaying queries beyond 5 seconds. Summary: N1 by ingest within 25,000 per node, N2 by 45 seconds, N3 by 1.9 TB, N4 by 2 copies. Trade-off: no new component for alerts, with 15 seconds of margin.",
+      "Design B, alert rules evaluated by a stream processor. Requirements: as in Design A. Estimates: the database as in Design A, 11 nodes. Processors: 1.2 × 100,000 ÷ 50,000 = 2.4, so 3, and 4 so that 3 remain after a loss (1.2 × 100,000 ÷ 3 = 40,000, within 50,000). Alert latency: 10 s to reach the service + 1 s of processing = 11 seconds, within 60. After a processor is lost: 5 s detection + its state rebuilt from the queue, at most 1.2 × 100,000 × 60 ÷ 4 = 1,800,000 measurements ÷ 200,000 per second = 9 s, so 14 s, and an alert that crossed during that time is raised up to 14 s later, 25 seconds in all. The queue's 100,000 per second are within 200,000. API and data: as in Design A, with 60 seconds of each series kept in a processor's memory. High-level: agents → queue → database writers (11 nodes) and, in parallel, 4 stream processors that evaluate every rule on arrival and raise alerts. Deep dive: a rule is checked as each measurement arrives against the series' last 60 seconds in memory, so the alert path no longer depends on the database or on a 30-second period; the state is rebuilt from the queue's 10 minutes after a crash. Failures: a processor is lost, as computed: 25 seconds at most; a database node is lost, as in Design A, and alerts do not depend on it; the queue is down, so measurements and alerts stop until it returns, and agents keep batching; a rule changes, so the processors reload it and evaluate from the next measurement. Summary: N1 by ingest within 25,000 per node, N2 by 11 seconds (25 after a loss), N3 by 1.9 TB, N4 by 2 copies. Trade-off: 4 processors and a queue to run for 49 seconds of margin that the 60-second limit does not need, unless rules must fire faster."
+    ],
+    "reference": {
+      "assumptions": [
+        "A series is placed on a node by the hash of its ID",
+        "An alert rule looks at one series"
+      ],
+      "design": "Requirements with the four targets; 200,000 writes per second on 2 copies, so 11 nodes; alerts by 30-second queries (about 45 seconds) or by 4 stream processors (11 seconds, 25 after a loss); failures with conditions.",
+      "alternatives": [
+        "Rejected: one copy of each measurement, because the loss of a node would lose its data and stop its alerts",
+        "Rejected: evaluating rules every 60 seconds, because the alert would take about 75 seconds against a limit of 60"
+      ]
+    },
+    "form": "routine"
+  }
+]

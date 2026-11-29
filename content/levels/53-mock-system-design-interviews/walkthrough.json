@@ -1,0 +1,534 @@
+[
+  {
+    "title": "Minutes 0–5: requirements",
+    "body": "The prompt: a **school announcement board** for 3,000 students and 150 teachers. Say the requirements with numbers: (F1) a teacher posts; (F2) a student sees the latest 50; (F3) students get a push. (N1) A new post is visible within **1 minute**. (N2) The push reaches 3,000 phones within **2 minutes**. (N3) The board keeps showing announcements for up to **10 minutes** with the database down. Scope: one service with a cache, a database and a queue; no parents, no replies. The clock starts.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "students",
+          "value": "3,000"
+        },
+        {
+          "name": "teachers",
+          "value": "150"
+        },
+        {
+          "name": "visible within",
+          "value": "1 min"
+        },
+        {
+          "name": "push within",
+          "value": "2 min"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Minutes 5–10: estimates",
+    "body": "Reads: 3,000 × 5 = 15,000 opens a day; 60% in the 30 minutes before class is 9,000 ÷ 1,800 s = 5 per second, and a short peak 4 times higher is **20 requests per second**. One server handles 300, so one is enough and a second is for failover. Writes: 150 × 4 = 600 posts a day. Storage: 600 × 2 KB × 180 days = 216 MB. Push: 3,000 ÷ 50 per second = 60 s.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "peak reads",
+          "value": "20 per second"
+        },
+        {
+          "name": "server limit",
+          "value": "300 per second"
+        },
+        {
+          "name": "posts a day",
+          "value": "600"
+        },
+        {
+          "name": "storage",
+          "value": "216 MB"
+        }
+      ],
+      "predict": {
+        "question": "3,000 students open the board 5 times a day, 60% of the opens fall in 30 minutes (1,800 seconds), and a short peak is 4 times the average. How many requests per second is the peak?",
+        "options": ["5", "20", "50", "300"],
+        "answer": 1,
+        "explanation": "3,000 × 5 × 0.6 = 9,000 opens ÷ 1,800 s = 5 per second on average; 4 × 5 = 20 per second at the peak, far below the 300 that one server handles.",
+        "hides": ["peak reads"]
+      }
+    }
+  },
+  {
+    "title": "Minutes 10–17: API and data",
+    "body": "`POST /announcements {text}` returns 201; `GET /announcements?limit=50` returns the latest 50. One table: `announcements(id, teacher_id, text, created_at, pushed)` with an index on `created_at`, so the latest 50 is one indexed read. The `pushed` flag records whether the push message was queued.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "index",
+          "value": "created_at"
+        },
+        {
+          "name": "rows a year",
+          "value": "108,000"
+        },
+        {
+          "name": "query",
+          "value": "latest 50"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Minutes 17–25: high-level design",
+    "body": "Phone → load balancer → two servers → one database with a replica. The latest 50 are cached as one item for 30 seconds and the cache is cleared on every post, so N1 holds with room to spare. A post saves the row with `pushed = false` and adds a message to a queue; a sender takes messages at 50 per second. No other component is added: extra boxes earn nothing.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6,
+            "note": "latest 50, 30 s"
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 2, 4],
+        "flows": [
+          {
+            "path": [1, 3, 6]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "cache",
+          "value": "30 s, cleared on post"
+        },
+        {
+          "name": "servers",
+          "value": "2"
+        },
+        {
+          "name": "queue",
+          "value": "1"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Minutes 25–35: deep dive",
+    "body": "The hard requirement is N3: reading continues for 10 minutes with the database down. Each server keeps the last list it served as a copy with no expiry. If the database does not answer, the server returns that copy, so reads continue for as long as the servers run. Posts fail with an error during the outage; that is acceptable because N3 is about reading. The push needs 3,000 ÷ 50 = **60 s**, within N2.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 6, 7]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "last list",
+          "value": "kept with no expiry"
+        },
+        {
+          "name": "push time",
+          "value": "60 s"
+        },
+        {
+          "name": "reads continue",
+          "value": "10 min"
+        }
+      ],
+      "predict": {
+        "question": "3,000 push messages are queued at once and the sender handles 50 messages per second. How long until the last phone is notified?",
+        "options": ["15 s", "60 s", "150 s", "3,000 s"],
+        "answer": 1,
+        "explanation": "3,000 ÷ 50 = 60 seconds, within the 2 minutes (120 s) that N2 allows.",
+        "hides": ["push time"]
+      }
+    }
+  },
+  {
+    "title": "Minutes 35–40: failures",
+    "body": "Database down: reads return the last list, posts fail and teachers retry later. Queue down: posts are saved with `pushed = false`, and a sweeper queues them when it returns, so pushes are late but not lost. One server down: the other carries 20 per second with ease. Cache lost: the next read refills it, about 5 reads per second on average. Each failure has its condition and what users see.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          },
+          {
+            "kind": "server",
+            "label": "Server 2",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Cache",
+            "x": 6,
+            "y": 6
+          },
+          {
+            "kind": "db",
+            "label": "Database",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "kind": "queue",
+            "label": "Queue",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Sender",
+            "x": 8,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5],
+          [3, 6],
+          [6, 7],
+          [3, 5]
+        ],
+        "path": [0, 1, 3, 5]
+      },
+      "vars": [
+        {
+          "name": "database down",
+          "value": "reads continue"
+        },
+        {
+          "name": "queue down",
+          "value": "push delayed, not lost"
+        },
+        {
+          "name": "server down",
+          "value": "other carries 20 per second"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Minutes 40–45: summary and check",
+    "body": "F1 and F2 by the API and the index; F3 by the queue and the sender; N1 by clearing the cache on every post; N2 by 60 s of sending; N3 by the last list kept in each server. In the last two minutes, read the three hard requirements against the design once more: each has a number or a mechanism. Nothing is in the design for show.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "N1",
+          "value": "cache cleared on post"
+        },
+        {
+          "name": "N2",
+          "value": "60 s"
+        },
+        {
+          "name": "N3",
+          "value": "last list kept"
+        }
+      ]
+    }
+  },
+  {
+    "title": "After the mock: score and next prompt",
+    "body": "Score each category yourself before reading the feedback: requirements 20, estimation 15, high-level design 25, data and scaling 20, trade-offs and failures 20. The mock passes at 70 or more **and** at least half of every category, and a broken hard requirement caps the total at 60. If it does not pass, read the feedback and the reference design, then try a **different unseen prompt** of the same track. After three passes of a track you are ready for it.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 4
+          },
+          {
+            "kind": "lb",
+            "label": "Load balancer",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "kind": "server",
+            "label": "Server 1",
+            "x": 4,
+            "y": 6
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "pass",
+          "value": "70 and half of each category"
+        },
+        {
+          "name": "broken hard requirement",
+          "value": "at most 60"
+        },
+        {
+          "name": "ready",
+          "value": "3 unseen passes"
+        }
+      ]
+    }
+  }
+]

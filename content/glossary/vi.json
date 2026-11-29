@@ -1775,6 +1775,31 @@
           "term": "fallback",
           "vi": "phương án dự phòng",
           "firstLevel": 32
+        },
+        {
+          "term": "mock interview",
+          "vi": "buổi phỏng vấn thử có tính giờ",
+          "firstLevel": 53
+        },
+        {
+          "term": "track",
+          "vi": "lộ trình (junior hoặc mid-level)",
+          "firstLevel": 53
+        },
+        {
+          "term": "hard requirement",
+          "vi": "yêu cầu bắt buộc phải đạt",
+          "firstLevel": 53
+        },
+        {
+          "term": "rubric",
+          "vi": "thang chấm điểm",
+          "firstLevel": 53
+        },
+        {
+          "term": "time box",
+          "vi": "khung thời gian cố định cho từng bước",
+          "firstLevel": 53
         }
       ]
     }
