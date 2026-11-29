@@ -140,14 +140,9 @@ describe("learning path", () => {
     const elective = screen.getByRole("region", { name: "Design Patterns" });
     expect(elective).toHaveTextContent("Elective · Design Patterns");
     expect(elective).toHaveTextContent("Coming soon");
-    const oop = screen.getByRole("region", {
-      name: "Object-Oriented Programming",
-    });
-    expect(oop).toHaveTextContent("Elective · Object-Oriented Programming");
-    expect(oop).toHaveTextContent("Coming soon");
     expect(
-      oop.compareDocumentPosition(elective) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+      screen.getByText("Phase 5 · Object-Oriented Programming"),
+    ).toBeVisible();
 
     const phases = screen.getAllByRole("group");
     expect(phases).toHaveLength(1);

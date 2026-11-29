@@ -17,7 +17,7 @@ import game from "./Game.module.css";
 import { translate, useTranslation } from "../i18n";
 import type { Locale } from "../i18n";
 import styles from "./Pages.module.css";
-import { SYSTEM_DESIGN_TRACK, levelLabel } from "../game/levelLabel";
+import { OOP_TRACK, SYSTEM_DESIGN_TRACK, levelLabel } from "../game/levelLabel";
 
 /** The three sections of the Learning Path, in order. */
 const PHASES = [
@@ -41,11 +41,15 @@ const PHASES = [
     titleKey: "home.systemDesign",
     goalKey: "home.systemDesignGoal",
   },
+  {
+    number: 5,
+    titleKey: "home.oop",
+    goalKey: "home.oopGoal",
+  },
 ] as const;
 
-/** Electives after the phases, not yet open (D-070, D-087); OOP first, since patterns build on it. */
+/** Electives after the phases, not yet open (D-070, D-087). */
 const ELECTIVES = [
-  { titleKey: "home.oop", goalKey: "home.oopGoal" },
   { titleKey: "home.designPatterns", goalKey: "home.designPatternsGoal" },
 ] as const;
 
@@ -81,8 +85,12 @@ function currentLevel(levels: Level[]): Level | undefined {
     return lastOpened;
   }
   return (
-    open.filter((level) => level.track !== SYSTEM_DESIGN_TRACK).at(-1) ??
-    open.at(-1)
+    open
+      .filter(
+        (level) =>
+          level.track !== SYSTEM_DESIGN_TRACK && level.track !== OOP_TRACK,
+      )
+      .at(-1) ?? open.at(-1)
   );
 }
 
