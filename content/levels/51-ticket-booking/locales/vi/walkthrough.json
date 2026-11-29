@@ -1,0 +1,550 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Nhà hát bán **30,000 ghế** cho một buổi hòa nhạc. **200,000 khách** đến trong 60 giây đầu, tối đa **12,000 lần thử hold mỗi giây** tới service, tối đa **600 khách mỗi giây** bấm trả tiền. Yêu cầu: (F1) xem sơ đồ ghế; (F2) hold ghế; (F3) trả tiền và nhận vé; (F4) hold chưa thanh toán hết hạn, ghế được trả lại. (N1) Khi kho và nhà cung cấp hoạt động bình thường, lần thử hold được trả lời trong 500 ms (trả lời \"retry\" trong failover). (N2) Ghế không bao giờ bán hai lần, không bao giờ được giải phóng khi tiền có thể đã chuyển, khách không bao giờ bị thu tiền cho ghế không nhận được. (N3) Sơ đồ chậm tối đa 2 giây. (N4) Khi hoạt động bình thường, vé được cấp trong 60 giây từ lúc bấm trả tiền, kể cả một lần failover 10 giây; trường hợp khác, trong 60 giây khách nhận thất bại không thu tiền hoặc \"pending\", pending giải quyết trong 10 phút. (N5) Sau khi mất một node, ghế của nó không khả dụng tối đa 15 giây, không mất hold hoặc giao dịch bán nào.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "seats",
+          "value": "30,000"
+        },
+        {
+          "name": "peak holds",
+          "value": "12,000 mỗi giây"
+        },
+        {
+          "name": "peak pay clicks",
+          "value": "600 mỗi giây"
+        },
+        {
+          "name": "customers",
+          "value": "200,000 trong 60 s"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Các phần của hệ thống",
+    "body": "**Kho ghế** giữ một bản ghi cho mỗi ghế (free, held hoặc sold). **Cache sơ đồ ghế** dựng lại từ sự kiện thay đổi của kho, nên 200,000 người đọc sơ đồ không gây tải lên kho. **Service đặt vé** claim ghế, chạy các bước thanh toán với **nhà cung cấp thanh toán**; **bộ cấp vé** gửi vé khi ghế đã bán.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache sơ đồ ghế",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bên thanh toán",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bộ cấp vé",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 2],
+          [2, 3],
+          [0, 1],
+          [1, 3],
+          [1, 4],
+          [1, 5]
+        ],
+        "path": [0, 2, 3],
+        "flows": [
+          {
+            "path": [0, 1, 3]
+          },
+          {
+            "path": [0, 1, 4]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "map",
+          "value": "từ cache, chậm tối đa 2 s"
+        },
+        {
+          "name": "claims",
+          "value": "trên kho ghế"
+        },
+        {
+          "name": "payment",
+          "value": "nhà cung cấp, có khóa"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Atomic claim",
+    "body": "Hold là **một phép ghi có điều kiện**: chuyển ghế sang held, với hold ID mới và thời điểm hết hạn là hiện tại + 300 s, **chỉ khi ghế free hoặc hold trước đã hết hạn**. Đúng một trong nhiều yêu cầu đồng thời thành công; còn lại nhận \"đã có người lấy\". Vì hold đã hết hạn được coi là free, không cần tác vụ dọn, không giữ lock trong lúc khách trả tiền.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5,
+            "note": "held nếu free"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "claim",
+          "value": "phép ghi có điều kiện"
+        },
+        {
+          "name": "hold",
+          "value": "300 s"
+        },
+        {
+          "name": "write time",
+          "value": "25 ms, đa số trong 3"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Tính quy mô kho ghế",
+    "body": "Ghế được phân tới node bằng hash của seat ID. Mỗi lần trả tiền thêm hai phép ghi (gia hạn và confirm), nên cao điểm là 12,000 + 2 × 600 = **13,200 phép ghi mỗi giây**. Node xử lý 4,000 phép ghi có điều kiện mỗi giây, node bận nhất nhận 1.3 lần trung bình: 1.3 × 13,200 ÷ n ≤ 4,000 cho n ≥ 4.29, nên cần 5 node, và để chịu mất một cần **6 node** (5 node còn lại nhận tối đa 3,432 phép ghi mỗi giây). Bộ nhớ là 30,000 × 200 byte = 6 MB, nên tải ghi quyết định số node, không phải kích thước.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5,
+            "note": "6 node"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "peak writes",
+          "value": "13,200 mỗi giây"
+        },
+        {
+          "name": "seat nodes",
+          "value": "6"
+        },
+        {
+          "name": "busiest node after a loss",
+          "value": "3,432 mỗi giây"
+        },
+        {
+          "name": "memory",
+          "value": "6 MB"
+        }
+      ],
+      "predict": {
+        "question": "Phép ghi cao điểm là 12,000 hold cộng 2 × 600 phép ghi thanh toán = 13,200 mỗi giây, node xử lý 4,000, node bận nhất nhận 1.3 lần trung bình. Cần bao nhiêu node để sau khi mất một, kho vẫn trong giới hạn?",
+        "options": ["5", "6", "7", "9"],
+        "answer": 1,
+        "explanation": "1.3 × 13,200 ÷ n ≤ 4,000 cần 5 node. Sau khi mất một, n − 1 phải ít nhất 4.29, nên n − 1 ≥ 5 và n = 6. 5 node còn lại nhận tối đa 1.3 × 13,200 ÷ 5 = 3,432 phép ghi mỗi giây, dưới 4,000; nếu chỉ có 5 node thì 4 node còn lại nhận 4,290.",
+        "hides": ["seat nodes"]
+      }
+    }
+  },
+  {
+    "title": "Trả lời yêu cầu hold",
+    "body": "Yêu cầu tới service trong tối đa 100 ms, kiểm tra tiếp nhận mất 5 ms, phép ghi có điều kiện được đa số xác nhận mất 25 ms, phản hồi tới điện thoại trong tối đa 100 ms: 100 + 5 + 25 + 100 = **230 ms**, trong 500. Khách thua claim thấy \"đã có người lấy\"; mục sơ đồ cũ (cũ tối đa 2 s) cùng lắm gây claim thất bại, không bao giờ bán trùng.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "request",
+          "value": "100 ms"
+        },
+        {
+          "name": "check",
+          "value": "5 ms"
+        },
+        {
+          "name": "claim",
+          "value": "25 ms"
+        },
+        {
+          "name": "answer",
+          "value": "100 ms"
+        },
+        {
+          "name": "hold answer",
+          "value": "230 ms"
+        }
+      ],
+      "predict": {
+        "question": "Yêu cầu mất 100 ms, kiểm tra tiếp nhận 5 ms, claim 25 ms, phản hồi 100 ms. Bao lâu khách biết hold có thành công không?",
+        "options": ["30 ms", "130 ms", "230 ms", "500 ms"],
+        "answer": 2,
+        "explanation": "Các bước chạy nối tiếp: 100 + 5 + 25 + 100 = 230 ms. Giới hạn 500 ms là yêu cầu, không phải thời gian dự kiến.",
+        "hides": ["hold answer"]
+      }
+    }
+  },
+  {
+    "title": "Thanh toán mà không mất ghế",
+    "body": "Khi khách bấm trả tiền, service đặt vé đăng ký attempt (bấm hai lần dùng lại) và **gia hạn hold để hết hạn sau 45 giây từ lúc phép ghi gia hạn commit** (không sớm hơn hạn hiện có; phép ghi kiểm tra cùng hold ID, thất bại nếu hold đã hết hạn). Rồi **authorize** thanh toán, **confirm** ghế (phép ghi có điều kiện: sold chỉ khi vẫn held với hold ID này và chưa hết hạn, hoặc đã sold cho đơn này), rồi mới **capture**. Luồng chậm nhất là authorization 30 giây cộng confirm 25 ms, nên khoảng dự phòng tính từ lúc gia hạn commit là 45 − 30.025 = **khoảng 15 giây**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache sơ đồ ghế",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bên thanh toán",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bộ cấp vé",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 2],
+          [2, 3],
+          [0, 1],
+          [1, 3],
+          [1, 4],
+          [1, 5]
+        ],
+        "path": [0, 1, 4],
+        "flows": [
+          {
+            "path": [0, 1, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "extension",
+          "value": "45 s sau lúc commit"
+        },
+        {
+          "name": "authorization",
+          "value": "tối đa 30 s"
+        },
+        {
+          "name": "confirm",
+          "value": "25 ms"
+        },
+        {
+          "name": "margin",
+          "value": "khoảng 15 s"
+        }
+      ],
+      "predict": {
+        "question": "Hold được gia hạn để hết hạn sau 45 giây từ lúc gia hạn commit. Authorization mất tối đa 30 giây, confirm thêm 25 ms sau đó. Còn dư khoảng bao lâu trước khi hold hết hạn?",
+        "options": ["5 giây", "15 giây", "30 giây", "45 giây"],
+        "answer": 1,
+        "explanation": "45 − (30 + 0.025) = 14.975 giây, khoảng 15 giây. Khoảng dự phòng dài hơn failover 10 giây (5 s phát hiện và 5 s bầu leader), nên confirm retry sau failover vẫn thấy hold còn hiệu lực.",
+        "hides": ["margin"]
+      }
+    }
+  },
+  {
+    "title": "Thời gian từ trả tiền tới vé",
+    "body": "Khi hoạt động bình thường, với thời gian chậm nhất: 100 ms yêu cầu + 25 ms gia hạn + 30,000 ms authorization + 25 ms confirm + 2,000 ms capture + 500 ms vé + 100 ms phản hồi = **32.75 giây**, và **42.75 giây** với failover 10 giây trong bước confirm, trong 60. **Timeout không phải thất bại**: sau 30 giây, service hỏi nhà cung cấp trạng thái của cùng khóa (1 s), trả lời \"pending\" sau khoảng 31.2 giây nếu vẫn chưa rõ; ghế vẫn được claim. Nếu **confirm thất bại dứt khoát** sau authorization thành công, authorization được **void**: không chuyển tiền, khách được báo đã mất ghế.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache sơ đồ ghế",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bên thanh toán",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bộ cấp vé",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 2],
+          [2, 3],
+          [0, 1],
+          [1, 3],
+          [1, 4],
+          [1, 5]
+        ],
+        "path": [0, 1, 4],
+        "flows": [
+          {
+            "path": [0, 1, 3]
+          },
+          {
+            "path": [1, 5]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "pay to ticket, worst",
+          "value": "32.75 s"
+        },
+        {
+          "name": "with failover",
+          "value": "42.75 s"
+        },
+        {
+          "name": "timeout",
+          "value": "hỏi nhà cung cấp"
+        },
+        {
+          "name": "confirm failed",
+          "value": "void, không thu tiền"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sự cố và tổng kết",
+    "body": "Mất node kho ghế: ghế của nó trả lỗi \"retry\" khoảng 10 giây (5 s phát hiện, 5 s bầu leader), hold và giao dịch bán đã commit vẫn ở các bản sao đa số. Lời gọi thanh toán timeout: hỏi nhà cung cấp trạng thái của khóa, retry lời gọi idempotent, không bao giờ giải phóng ghế khi tiền có thể đã chuyển; đơn vẫn chưa rõ sau 10 phút được chuyển cho người xử lý. Chỉ capture bị từ chối dứt khoát mới hủy giao dịch bán và void. Trên 12,000 lần thử mỗi giây chờ trong waiting room, hệ thống phát cảnh báo. **Tổng kết:** F1 nhờ cache; F2 nhờ atomic claim; F3 nhờ gia hạn, authorize, confirm, capture; F4 nhờ lazy expiry; N1 nhờ 230 ms; N2 nhờ phép ghi có điều kiện trên hold ID, confirm trước capture và không bao giờ giải phóng ghế khi tiền có thể đã chuyển; N3 nhờ sự kiện thay đổi; N4 nhờ 32.75 s và tra trạng thái; N5 nhờ 6 node và failover 10 s.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App khách",
+            "x": 0,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Service đặt vé",
+            "x": 3,
+            "y": 5
+          },
+          {
+            "kind": "cache",
+            "label": "Cache sơ đồ ghế",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho ghế",
+            "x": 6,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bên thanh toán",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Bộ cấp vé",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 2],
+          [2, 3],
+          [0, 1],
+          [1, 3],
+          [1, 4],
+          [1, 5]
+        ],
+        "path": [0, 1, 3],
+        "flows": [
+          {
+            "path": [0, 2, 3]
+          },
+          {
+            "path": [0, 1, 4]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "node lost",
+          "value": "khoảng 10 s trả retry"
+        },
+        {
+          "name": "call timed out",
+          "value": "hỏi nhà cung cấp"
+        },
+        {
+          "name": "overload",
+          "value": "waiting room, cảnh báo"
+        }
+      ]
+    }
+  }
+]
