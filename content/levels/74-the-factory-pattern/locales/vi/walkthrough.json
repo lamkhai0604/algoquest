@@ -1,0 +1,116 @@
+[
+  {
+    "title": "Interface sản phẩm",
+    "body": "`Exporter` là interface sản phẩm: mọi bộ xuất chuyển danh sách công việc thành văn bản. Client chỉ thấy kiểu này.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Task {\n    final String title;\n    final int priority;\n\n    Task(String title, int priority) {\n        this.title = title;\n        this.priority = priority;\n    }\n}\n\ninterface Exporter {\n    String export(List<Task> tasks);\n}\n\nclass CsvExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder(\"title,priority\");\n        for (Task t : tasks) {\n            out.append(\"\\n\").append(t.title).append(\",\").append(t.priority);\n        }\n        return out.toString();\n    }\n}\n\nclass TextExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder();\n        for (Task t : tasks) {\n            out.append(\"- \").append(t.title).append(\" (p\").append(t.priority).append(\")\\n\");\n        }\n        return out.toString().trim();\n    }\n}\n\nclass UnsupportedExporter implements Exporter {\n    private final String format;\n\n    UnsupportedExporter(String format) {\n        this.format = format;\n    }\n\n    public String export(List<Task> tasks) {\n        return \"unsupported format: \" + format;\n    }\n}\n\nclass ExporterFactory {\n    static Exporter create(String format) {\n        if (format.equals(\"csv\")) {\n            return new CsvExporter();\n        }\n        if (format.equals(\"text\")) {\n            return new TextExporter();\n        }\n        return new UnsupportedExporter(format);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Task> tasks = new ArrayList<>();\n        tasks.add(new Task(\"Write report\", 2));\n        tasks.add(new Task(\"Call Ann\", 1));\n        System.out.println(ExporterFactory.create(\"csv\").export(tasks));\n        System.out.println(ExporterFactory.create(\"text\").export(tasks));\n        System.out.println(ExporterFactory.create(\"xml\").export(tasks));\n    }\n}",
+    "lines": [14, 15],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "product",
+          "value": "Exporter"
+        },
+        {
+          "name": "method",
+          "value": "export(tasks)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sản phẩm cụ thể",
+    "body": "`CsvExporter` và `TextExporter` triển khai interface theo các cách khác nhau. `UnsupportedExporter` là đối tượng thay thế an toàn cho định dạng không nhận biết.",
+    "lines": [18, 50],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "CsvExporter",
+          "value": "các dòng title,priority"
+        },
+        {
+          "name": "TextExporter",
+          "value": "các dòng - title (pN)"
+        },
+        {
+          "name": "UnsupportedExporter",
+          "value": "báo định dạng"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Factory lựa chọn",
+    "body": "`ExporterFactory.create(format)` kiểm tra định dạng rồi trả bộ xuất mới. Đây là nơi duy nhất nhắc tên lớp cụ thể.",
+    "lines": [50, 58],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "only code with new CsvExporter",
+          "value": "ExporterFactory"
+        },
+        {
+          "name": "returns",
+          "value": "Exporter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán định dạng không nhận biết",
+    "body": "Client yêu cầu `csv`, `text` và `xml`. Dự đoán lời gọi thứ ba in gì.",
+    "lines": [15, 69],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "csv",
+          "value": "tiêu đề và hai dòng"
+        },
+        {
+          "name": "text",
+          "value": "hai dòng gạch đầu dòng"
+        },
+        {
+          "name": "xml",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`ExporterFactory.create(\"xml\").export(tasks)` in gì?",
+        "options": [
+          "Một `NullPointerException`",
+          "`unsupported format: xml`",
+          "Không gì",
+          "`title,priority`"
+        ],
+        "answer": 1,
+        "explanation": "Factory trả `UnsupportedExporter` cho định dạng không nhận biết; đối tượng đó báo định dạng. Nếu trả `null`, lời gọi đã thất bại.",
+        "hides": ["xml"]
+      }
+    }
+  },
+  {
+    "title": "Thêm định dạng sau này",
+    "body": "`JsonExporter` là một lớp mới cộng một dòng trong factory. Client trong `main` không sửa. Quyết định giờ nằm ở một nơi.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "new class",
+          "value": "JsonExporter"
+        },
+        {
+          "name": "edits in factory",
+          "value": "1 dòng"
+        },
+        {
+          "name": "edits in clients",
+          "value": "0"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao factory trả `Exporter` thay vì `CsvExporter`?",
+    "options": [
+      "Java yêu cầu",
+      "Để client phụ thuộc interface và nhận được mọi cách triển khai",
+      "Để tiết kiệm bộ nhớ",
+      "Vì `CsvExporter` là abstract"
+    ],
+    "answer": 1,
+    "explanation": "Interface giữ client độc lập với lớp cụ thể."
+  },
+  {
+    "question": "Trong bài này, factory nên làm gì với yêu cầu không nhận biết?",
+    "options": [
+      "Trả `null`",
+      "Trả đối tượng an toàn báo vấn đề",
+      "Xóa dữ liệu",
+      "Dừng chương trình"
+    ],
+    "answer": 1,
+    "explanation": "Đối tượng an toàn tránh `NullPointerException` ở lời gọi sau."
+  },
+  {
+    "question": "Sau khi thêm `JsonExporter`, bao nhiêu lớp client cần đổi?",
+    "options": [
+      "Tất cả",
+      "Không lớp nào; chỉ factory thêm một dòng",
+      "Một nửa",
+      "Chỉ `main`"
+    ],
+    "answer": 1,
+    "explanation": "Client yêu cầu định dạng và dùng `Exporter`."
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "question": "Yêu cầu mới muốn liệt kê công việc có ưu tiên cao nhất trước. Thay đổi nào phù hợp nhất?",
+  "options": [
+    "Sửa `TaskManager.sorted()` để kiểm tra cờ",
+    "Thêm lớp `PriorityDescending implements TaskOrder` và gọi `setOrder`",
+    "Sao chép `TaskManager`",
+    "Thêm boolean `static`"
+  ],
+  "answer": 1,
+  "explanation": "Thứ tự là strategy, nên thứ tự mới là lớp mới, không sửa lớp quản lý."
+}

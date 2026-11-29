@@ -1,0 +1,115 @@
+[
+  {
+    "title": "Hợp đồng listener",
+    "body": "`TaskListener` cam kết một phương thức, `onEvent(String event)`. Bảng sẽ gọi nó cho mỗi listener đã đăng ký.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\ninterface TaskListener {\n    void onEvent(String event);\n}\n\nclass Board {\n    private final List<String> tasks = new ArrayList<>();\n    private final List<TaskListener> listeners = new ArrayList<>();\n\n    void addListener(TaskListener listener) {\n        listeners.add(listener);\n    }\n\n    void removeListener(TaskListener listener) {\n        listeners.remove(listener);\n    }\n\n    void add(String title) {\n        tasks.add(title);\n        publish(\"added \" + title);\n    }\n\n    void complete(String title) {\n        if (tasks.remove(title)) {\n            publish(\"completed \" + title);\n        }\n    }\n\n    private void publish(String event) {\n        for (TaskListener listener : listeners) {\n            listener.onEvent(event);\n        }\n    }\n}\n\nclass LogListener implements TaskListener {\n    public void onEvent(String event) {\n        System.out.println(\"log: \" + event);\n    }\n}\n\nclass CountListener implements TaskListener {\n    int count = 0;\n\n    public void onEvent(String event) {\n        count = count + 1;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Board board = new Board();\n        LogListener log = new LogListener();\n        CountListener counter = new CountListener();\n        board.addListener(log);\n        board.addListener(counter);\n        board.add(\"Write\");\n        board.add(\"Call\");\n        board.removeListener(log);\n        board.complete(\"Write\");\n        board.complete(\"Missing\");\n        System.out.println(counter.count);\n    }\n}",
+    "lines": [4, 5],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "listener contract",
+          "value": "onEvent(event)"
+        },
+        {
+          "name": "publisher",
+          "value": "Board"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Publisher giữ danh sách",
+    "body": "`Board` lưu listener trong danh sách. `addListener` và `removeListener` sửa danh sách đó. `publish` gọi mỗi listener một lần.",
+    "lines": [8, 31],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "listeners",
+          "value": "danh sách TaskListener"
+        },
+        {
+          "name": "publish",
+          "value": "gọi từng đối tượng"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hai listener",
+    "body": "`LogListener` in một dòng. `CountListener` tăng bộ đếm. Bảng không biết hai lớp này.",
+    "lines": [38, 44],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "LogListener",
+          "value": "in"
+        },
+        {
+          "name": "CountListener",
+          "value": "đếm"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán số đếm",
+    "body": "Thêm hai việc khi có cả hai listener. Sau đó gỡ listener nhật ký và hoàn thành `Write`; `Missing` không ở trên bảng. Dự đoán số đếm cuối.",
+    "lines": [59, 64],
+    "visual": {
+      "cells": ["1", "1", "1", "0"],
+      "vars": [
+        {
+          "name": "events while both subscribed",
+          "value": "2"
+        },
+        {
+          "name": "complete Write",
+          "value": "thêm 1 sự kiện"
+        },
+        {
+          "name": "counter.count",
+          "value": "?"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": [
+        "added Write",
+        "added Call",
+        "completed Write",
+        "completed Missing"
+      ],
+      "columnLabels": ["counter heard it"],
+      "predict": {
+        "question": "Cuối chương trình, `counter.count` in gì?",
+        "options": ["2", "3", "4", "5"],
+        "answer": 1,
+        "explanation": "Hai sự kiện `added` cộng `completed Write` thành 3. Bộ đếm chưa hủy đăng ký nên nhận sự kiện thứ ba. `complete(\"Missing\")` không phát gì vì công việc không ở trên bảng.",
+        "hides": ["counter.count"]
+      }
+    }
+  },
+  {
+    "title": "Đọc nhật ký",
+    "body": "Nhật ký in `added Write` và `added Call`, không in gì sau khi bị gỡ. Trước khi gỡ, cả hai listener nhận cùng các sự kiện.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "log lines",
+          "value": "2"
+        },
+        {
+          "name": "counter",
+          "value": "3"
+        },
+        {
+          "name": "board knows listener classes",
+          "value": "không"
+        }
+      ]
+    }
+  }
+]

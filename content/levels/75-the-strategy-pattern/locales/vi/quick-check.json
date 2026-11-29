@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Trong mã mẫu, lớp nào là context?",
+    "options": ["`ByPriority`", "`TaskOrder`", "`TaskList`", "`Task`"],
+    "answer": 2,
+    "explanation": "Context dùng strategy mà không biết đang giữ loại nào."
+  },
+  {
+    "question": "`setOrder(new ByTitle())` làm gì?",
+    "options": [
+      "Sắp xếp danh sách ngay",
+      "Thay strategy cho các lời gọi `sorted()` sau này",
+      "Xóa công việc",
+      "Tạo danh sách mới"
+    ],
+    "answer": 1,
+    "explanation": "Nó chỉ đổi strategy đang giữ. Sắp xếp xảy ra trong `sorted()`."
+  },
+  {
+    "question": "Vì sao chương trình chỉ luôn sắp theo ưu tiên không cần Strategy?",
+    "options": [
+      "Một thuật toán ổn định không cần các biến thể thay thế nhau",
+      "Strategy chỉ dùng được với chuỗi",
+      "Java cấm",
+      "Nó chậm hơn"
+    ],
+    "answer": 0,
+    "explanation": "Mẫu đem lại lợi ích khi có các biến thể hoặc có thể cần thay đổi."
+  }
+]
