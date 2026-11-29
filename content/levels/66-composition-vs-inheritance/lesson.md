@@ -21,7 +21,7 @@
 
 ## Problem hook
 
-The game wants warriors and mages who may carry a sword or a bow, and the weapon can be swapped in the middle of a fight. With inheritance, every combination becomes a class: `SwordWarrior`, `BowWarrior`, `SwordMage`, `BowMage`. Swapping a weapon would mean replacing the object by an object of another class, and each new weapon doubles the number of classes.
+The game wants warriors and mages who may carry a sword or a bow, and the weapon can be swapped in the middle of a fight. With inheritance, every combination becomes a class: `SwordWarrior`, `BowWarrior`, `SwordMage`, `BowMage`. Swapping a weapon would mean replacing the object by an object of another class, and each new weapon adds one more class for every kind of character.
 
 Composition solves this with one `GameCharacter` class and a field of the interface type `Weapon`. A weapon is just another object, so it can be replaced with one assignment.
 

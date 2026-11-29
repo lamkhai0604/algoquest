@@ -98,7 +98,7 @@ Three characters are added; each takes 20 damage. Sera had 15 health, so she die
 
 ## Complexity
 
-`add` at the end and `get(i)` take constant time. `remove(i)` takes time proportional to the number of elements after it, because later elements shift left. A loop over `n` elements with removals therefore takes at most about `n²` steps in the worst case, which is fine for a party and a poor choice for a million elements.
+`get(i)` takes constant time, and `add` at the end takes constant time on average (an occasional add must grow the internal storage and takes longer). `remove(i)` takes time proportional to the number of elements after it, because later elements shift left. A loop over `n` elements with removals therefore takes at most about `n²` steps in the worst case, which is fine for a party and a poor choice for a million elements.
 
 Memory is released by Java: when the last reference to a removed object disappears, the object becomes unreachable and its memory can be reused. There is no `delete`.
 
