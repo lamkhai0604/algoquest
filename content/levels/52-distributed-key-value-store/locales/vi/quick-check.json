@@ -1,0 +1,25 @@
+[
+  {
+    "question": "Có 30,000 phép đọc và 10,000 phép ghi mỗi giây, mỗi phép tới 3 replica. Node xử lý 15,000 thao tác replica mỗi giây, node bận nhất nhận 1.25 lần trung bình. Cần bao nhiêu node để vẫn đủ tải sau khi mất một?",
+    "options": ["10", "11", "12", "13"],
+    "answer": 1,
+    "explanation": "30,000 × 3 + 10,000 × 3 = 120,000 thao tác mỗi giây. 1.25 × 120,000 ÷ (n − 1) ≤ 15,000 cho n − 1 ≥ 10, nên n = 11."
+  },
+  {
+    "question": "Với N = 3, chọn W và R thế nào để đọc thấy mọi phép ghi đã xác nhận (khi không có phép ghi cạnh tranh trong khoảng sai số đồng hồ) dù một replica ngừng, và ghi vẫn tiếp tục?",
+    "options": ["W = 3, R = 1", "W = 1, R = 1", "W = 2, R = 2", "W = 1, R = 3"],
+    "answer": 2,
+    "explanation": "W = 2 và R = 2 thỏa W + R > N, cả hai vẫn thành công khi một replica ngừng. W = 3 khiến ghi thất bại khi một replica ngừng; W = 1 với R = 1 có thể đọc replica bỏ lỡ phép ghi; R = 3 khiến đọc thất bại khi một replica ngừng."
+  },
+  {
+    "question": "Replica ngừng 5 giờ, lâu hơn cửa sổ hint 1 giờ. Cái gì cập nhật nó đầy đủ, kể cả khóa không ai đọc?",
+    "options": [
+      "Read repair",
+      "Hinted handoff",
+      "Anti-entropy bằng cây hash",
+      "Chờ phép ghi tiếp theo cho từng khóa"
+    ],
+    "answer": 2,
+    "explanation": "Hint đã hết hạn, read repair chỉ chạm khóa được đọc. Anti-entropy so cây hash, bỏ qua vùng giống nhau, chỉ chuyển khóa khác nhau."
+  }
+]
