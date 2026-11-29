@@ -1,0 +1,25 @@
+[
+  {
+    "question": "Throughput người xem đo được 3 Mbps. Ladder 0.4, 1, 2.5 và 5 Mbps; player chọn rendition cao nhất không quá 0.8 lần throughput. Chọn mức nào?",
+    "options": ["0.4 Mbps", "1 Mbps", "2.5 Mbps", "5 Mbps"],
+    "answer": 1,
+    "explanation": "0.8 × 3 = 2.4 Mbps, nên 2.5 Mbps hơi cao (cần 3.125 Mbps), 1 Mbps là cao nhất vừa. Biên dự phòng tránh buffer cạn khi tốc độ đổi."
+  },
+  {
+    "question": "50,000 người xem cao điểm nhận trung bình 3 Mbps; CDN phục vụ 90% số byte; origin server gửi 3 Gbps, bận nhất 1.2 lần trung bình. Bao nhiêu origin server chịu mất một?",
+    "options": ["5", "6", "7", "8"],
+    "answer": 2,
+    "explanation": "50,000 × 3 Mbps = 150 Gbps; 10% số byte = 15 Gbps đến origin. 1.2 × 15 ÷ (n − 1) ≤ 3 cho n − 1 ≥ 6, nên 7 server. Sáu chịu tải được nhưng không chịu mất một."
+  },
+  {
+    "question": "Vì sao mọi segment của mọi rendition phải bắt đầu bằng keyframe và cắt cùng ranh giới thời gian?",
+    "options": [
+      "Để player đổi rendition ở mọi ranh giới segment mà không lặp hay bỏ video",
+      "Để CDN nén thêm segment",
+      "Để manifest ngắn hơn",
+      "Để tải segment tùy thứ tự mà không cần manifest"
+    ],
+    "answer": 0,
+    "explanation": "Player chỉ giải mã segment khi bắt đầu bằng frame không cần phần trước; chuyển mức giữa segment. Nếu cắt khác thời điểm, chuyển sẽ lặp hoặc bỏ một phần video."
+  }
+]
