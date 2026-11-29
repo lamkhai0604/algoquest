@@ -1,7 +1,10 @@
 /** Design prompts (D-085). Criteria never reach the client; the reference arrives with a grade. */
 /** The four headings of early prompts. */
 export type ScaffoldSection =
-  "requirements" | "estimate" | "components" | "failure";
+  | "requirements"
+  | "estimate"
+  | "components"
+  | "failure";
 
 /** The eight steps of the full design interview routine (Level 42 on, T-699). */
 export type RoutineSection =
@@ -14,12 +17,19 @@ export type RoutineSection =
   | "failures"
   | "summary";
 
-export type DesignSection = ScaffoldSection | RoutineSection;
+/** A timed mock interview has one free-text answer and no headings (T-752). */
+export type MockSection = "answer";
 
-export type DesignForm = "scaffold" | "routine";
+export type DesignSection = ScaffoldSection | RoutineSection | MockSection;
+
+export type DesignForm = "scaffold" | "routine" | "mock";
 
 export type RubricCategory =
-  "requirements" | "estimation" | "design" | "data" | "tradeoffs";
+  | "requirements"
+  | "estimation"
+  | "design"
+  | "data"
+  | "tradeoffs";
 
 export interface PromptSummary {
   id: string;

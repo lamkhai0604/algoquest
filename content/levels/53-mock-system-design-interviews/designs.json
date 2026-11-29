@@ -51,7 +51,7 @@
         "Rejected: one database node with no cache or replica, because 1,000 searches per second exceed 400 per node"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-j2-exam-submissions",
@@ -102,7 +102,7 @@
         "Rejected: 6 graders working from the start with one lost, because the backlog then needs exactly 1,800 seconds with no allowance for the affected submission"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-j3-receipt-scanner",
@@ -153,7 +153,7 @@
         "Rejected: 54 workers, because the last upload would wait 100 seconds and, if its worker failed, take 136 seconds"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-j4-class-registration",
@@ -206,7 +206,7 @@
         "Rejected: updating the counter row for every request to the hottest class, because 300 per second exceed the 200 the row allows"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-m1-loyalty-points",
@@ -260,7 +260,7 @@
         "Rejected: keeping applied IDs for 1 hour only, because a queue repeat can arrive up to 24 hours later"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-m2-live-auction",
@@ -313,7 +313,7 @@
         "Rejected: processing bids for one auction on several servers without an owner, because two bids could both be accepted as the highest"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-m3-usage-billing",
@@ -367,7 +367,7 @@
         "Rejected: keeping event IDs for 1 hour only, because a repeat of an event that is 1 hour late can come 10 minutes after the first delivery"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   },
   {
     "id": "D53-m4-metrics-alerts",
@@ -421,6 +421,6 @@
         "Rejected: evaluating rules on the raw stream with no lateness window, because a measurement up to 10 seconds late would be missed"
       ]
     },
-    "form": "routine"
+    "form": "mock"
   }
 ]

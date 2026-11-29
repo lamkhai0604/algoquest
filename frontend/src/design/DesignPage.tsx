@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
@@ -29,6 +29,14 @@ import type {
 
 const MIN_SECTION = 10;
 const MAX_SECTION = 2000;
+const MAX_MOCK_ANSWER = 12000;
+const MOCK_SECONDS = 45 * 60;
+
+function clock(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 /** Label and hint for each heading, by the prompt's form. */
 const HEADINGS: Record<
@@ -53,6 +61,9 @@ const HEADINGS: Record<
     deepdive: ["design.routine_deepdive", "design.routineHint_deepdive"],
     failures: ["design.routine_failures", "design.routineHint_failures"],
     summary: ["design.routine_summary", "design.routineHint_summary"],
+  },
+  mock: {
+    answer: ["design.mock_answer", "design.mockHint"],
   },
 };
 
@@ -151,6 +162,19 @@ function Prompt({ prompt }: { prompt: PromptView }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DesignResult | null>(null);
   const [left, setLeft] = useState(prompt.answersLeftToday);
+  const mock = prompt.form === "mock";
+  // A mock hides its prompt until the 45-minute clock is started.
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (startedAt === null) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [startedAt]);
+  const remaining =
+    startedAt === null
+      ? MOCK_SECONDS
+      : Math.max(0, MOCK_SECONDS - Math.floor((now - startedAt) / 1000));
 
   const ready =
     prompt.sections.every(
@@ -183,8 +207,40 @@ function Prompt({ prompt }: { prompt: PromptView }) {
   const set = (section: DesignSection, value: string) =>
     setAnswer((current) => ({ ...current, [section]: value }));
 
+  if (mock && startedAt === null) {
+    return (
+      <Card>
+        <div className={pattern.statement}>
+          <p>{t("design.mockIntro")}</p>
+          <Button
+            type="button"
+            onClick={() => {
+              const start = Date.now();
+              setNow(start);
+              setStartedAt(start);
+            }}
+          >
+            {t("design.mockStart")}
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <>
+      {mock && (
+        <Card>
+          <p className={styles.total} role="timer">
+            {t("design.mockTimeLeft")} <strong>{clock(remaining)}</strong>
+          </p>
+          {remaining === 0 && (
+            <p className={game.note} role="status">
+              {t("design.mockTimeUp")}
+            </p>
+          )}
+        </Card>
+      )}
       <Card>
         <div className={pattern.statement}>
           <p>{prompt.prompt}</p>
@@ -218,7 +274,7 @@ function Prompt({ prompt }: { prompt: PromptView }) {
                   aria-describedby={`design-${section}-hint`}
                   className={pattern.textarea}
                   value={text(section)}
-                  maxLength={MAX_SECTION}
+                  maxLength={mock ? MAX_MOCK_ANSWER : MAX_SECTION}
                   disabled={result !== null || sending}
                   onChange={(event) => set(section, event.target.value)}
                 />
@@ -250,7 +306,9 @@ function Prompt({ prompt }: { prompt: PromptView }) {
                 ? t("design.noAnswers")
                 : result
                   ? ""
-                  : t("design.fillEvery")}
+                  : mock
+                    ? t("design.mockFillOne")
+                    : t("design.fillEvery")}
             </span>
           </div>
         </form>
