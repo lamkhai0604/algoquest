@@ -1658,7 +1658,7 @@
         },
         {
           "term": "inventory",
-          "vi": "hàng tồn (số lượng có hạn để bán)",
+          "vi": "lượng hàng có sẵn để bán",
           "firstLevel": 51
         },
         {
@@ -1690,6 +1690,41 @@
           "term": "waiting room",
           "vi": "phòng chờ",
           "firstLevel": 51
+        },
+        {
+          "term": "payment authorization",
+          "vi": "xác thực thanh toán (tạm giữ tiền trên thẻ)",
+          "firstLevel": 51
+        },
+        {
+          "term": "key-value store",
+          "vi": "kho lưu dữ liệu theo cặp khóa và giá trị",
+          "firstLevel": 52
+        },
+        {
+          "term": "replication factor",
+          "vi": "số bản sao của mỗi khóa",
+          "firstLevel": 52
+        },
+        {
+          "term": "hinted handoff",
+          "vi": "nút khác giữ hộ bản ghi (gợi ý) rồi chuyển lại khi nút hỏng quay về",
+          "firstLevel": 52
+        },
+        {
+          "term": "read repair",
+          "vi": "sửa bản sao cũ khi đọc",
+          "firstLevel": 52
+        },
+        {
+          "term": "anti-entropy",
+          "vi": "so sánh định kỳ để đồng bộ các bản sao",
+          "firstLevel": 52
+        },
+        {
+          "term": "last-write-wins",
+          "vi": "bản ghi có dấu thời gian lớn hơn thắng",
+          "firstLevel": 52
         }
       ]
     },
@@ -1740,6 +1775,31 @@
           "term": "fallback",
           "vi": "phương án dự phòng",
           "firstLevel": 32
+        },
+        {
+          "term": "mock interview",
+          "vi": "buổi phỏng vấn thử có tính giờ",
+          "firstLevel": 53
+        },
+        {
+          "term": "track",
+          "vi": "lộ trình (junior hoặc mid-level)",
+          "firstLevel": 53
+        },
+        {
+          "term": "hard requirement",
+          "vi": "yêu cầu bắt buộc phải đạt",
+          "firstLevel": 53
+        },
+        {
+          "term": "rubric",
+          "vi": "thang chấm điểm",
+          "firstLevel": 53
+        },
+        {
+          "term": "time box",
+          "vi": "khung thời gian cố định cho từng bước",
+          "firstLevel": 53
         }
       ]
     }

@@ -1,0 +1,25 @@
+[
+  {
+    "question": "Cell rộng 250 m, bán kính tìm kiếm 1 km. Mỗi lần tìm đọc bao nhiêu cell để bao phủ bán kính từ bất cứ đâu trong cell trung tâm?",
+    "options": ["25", "49", "81", "121"],
+    "answer": 2,
+    "explanation": "k ring vươn k × 250 m, nên 1 km cần k = 4, và (2 × 4 + 1)² = 81 cell. Cell nhỏ hơn bám sát hình tròn hơn nhưng cần nhiều lượt đọc hơn mỗi lần tìm."
+  },
+  {
+    "question": "30,000 tài xế gửi vị trí mỗi 6 giây, 10% cập nhật đổi cell và cần hai phép ghi. Node xử lý 2,500 phép ghi mỗi giây, node bận nhất nhận 1.5 lần trung bình. Cần bao nhiêu node để vẫn đủ tải sau khi mất một?",
+    "options": ["3", "4", "5", "6"],
+    "answer": 2,
+    "explanation": "30,000 ÷ 6 = 5,000 cập nhật mỗi giây; × 1.1 = 5,500 phép ghi. 1.5 × 5,500 ÷ (n − 1) ≤ 2,500 cho n − 1 ≥ 3.3, nên 4 node gánh được tải và cần 5 node để chịu mất một."
+  },
+  {
+    "question": "Hai hành khách thấy cùng tài xế gần nhất tại cùng thời điểm. Thiết kế nào giao tài xế cho chỉ một người mà không khiến claim không liên quan phải chờ?",
+    "options": [
+      "Phép ghi có điều kiện riêng từng tài xế chỉ chuyển free sang offered nếu vẫn free",
+      "Đọc trạng thái tài xế rồi mới ghi",
+      "Một lock cho cả thành phố",
+      "Gửi offer cho cả hai và giữ câu trả lời đầu tiên"
+    ],
+    "answer": 0,
+    "explanation": "Phép ghi có điều kiện cho đúng một yêu cầu thắng, bên kia lấy ứng viên tiếp, claim cho các tài xế khác nhau không ảnh hưởng nhau. Đọc rồi ghi cho phép cả hai cùng đọc free, còn lock cả thành phố khiến claim không liên quan phải chờ."
+  }
+]

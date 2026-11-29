@@ -1,0 +1,11 @@
+{
+  "question": "On the day of a driving test the examiner picks the route, you drive it in a fixed time, and running a red light ends the test at once while a poor parking attempt only loses points. Which parts of a system design mock match this?",
+  "options": [
+    "An unseen prompt, a fixed time, and a broken hard requirement that caps the score",
+    "A prompt chosen by you, unlimited time, and no consequence for a missed target",
+    "A prompt you saw before, a fixed time, and points for every extra component",
+    "A prompt chosen by you, a fixed time, and a pass for a high total with one category empty"
+  ],
+  "answer": 0,
+  "explanation": "The prompt is unseen, the time is fixed, and a broken hard requirement caps the total at 60. The other options describe an easier test than a mock: a chosen prompt, no time limit, points for extras or a pass with an empty category."
+}

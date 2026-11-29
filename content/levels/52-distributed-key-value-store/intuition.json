@@ -1,0 +1,11 @@
+{
+  "question": "A circular corridor of shelves is looked after by librarians, each responsible for the stretch up to the next marker. Every book has three copies kept by the next three librarians along the corridor. To change a book the clerk needs two of the three librarians to sign; to read, the clerk asks two and takes the newest. Why will a reader always meet a librarian who signed for a given change, while one librarian is away?",
+  "options": [
+    "Any two of three librarians include at least one who signed any given change",
+    "Each librarian signs for every change",
+    "Readers ask all librarians in the building",
+    "The away librarian signs later"
+  ],
+  "answer": 0,
+  "explanation": "Two signers and two readers out of three must share at least one librarian (2 + 2 > 3), so the reader meets a signer even when one librarian is away. Which of two writes within the clock error is newer is a separate question decided by timestamps. The other options describe things the store does not do."
+}

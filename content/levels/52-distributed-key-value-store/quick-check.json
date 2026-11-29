@@ -1,0 +1,25 @@
+[
+  {
+    "question": "30,000 reads and 10,000 writes arrive per second, each going to 3 replicas. A node handles 15,000 replica operations per second and the busiest takes 1.25 times the average. How many nodes survive the loss of one?",
+    "options": ["10", "11", "12", "13"],
+    "answer": 1,
+    "explanation": "30,000 × 3 + 10,000 × 3 = 120,000 operations per second. 1.25 × 120,000 ÷ (n − 1) ≤ 15,000 gives n − 1 ≥ 10, so n = 11."
+  },
+  {
+    "question": "With N = 3, which choice of W and R lets reads see every acknowledged write (when no competing write is within the clock error) while one replica is down, and lets writes continue?",
+    "options": ["W = 3, R = 1", "W = 1, R = 1", "W = 2, R = 2", "W = 1, R = 3"],
+    "answer": 2,
+    "explanation": "W = 2 and R = 2 satisfy W + R > N and both still succeed with one replica down. W = 3 fails writes with a replica down, W = 1 with R = 1 can read a replica that missed the write, and R = 3 fails reads with a replica down."
+  },
+  {
+    "question": "A replica was down for 5 hours, longer than the 1-hour hint window. What brings it fully up to date, including keys nobody reads?",
+    "options": [
+      "Read repair",
+      "Hinted handoff",
+      "Anti-entropy with hash trees",
+      "Waiting for the next write to each key"
+    ],
+    "answer": 2,
+    "explanation": "Hints have expired and read repair only touches keys that are read. Anti-entropy compares hash trees, skips equal ranges and streams only the differing keys."
+  }
+]

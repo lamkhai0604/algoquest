@@ -1,0 +1,11 @@
+{
+  "question": "Quầy vé cắm chốt màu có thời gian vào ghế trên sơ đồ treo tường khi khách nói \"ghế này\". Khách sang quầy thu ngân. Thu ngân kiểm tra chốt vẫn của khách và chưa hết hạn trước, rồi thu tiền, rồi xé vé. Bước nào ngăn bán cùng ghế cho hai khách?",
+  "options": [
+    "Cắm chốt trong một thao tác, chỉ khi ghế không có chốt còn hiệu lực",
+    "Hiển thị sơ đồ trên tường",
+    "Thu tiền khách trước",
+    "Xé vé sau cùng"
+  ],
+  "answer": 0,
+  "explanation": "Chốt là hold, chỉ cắm khi ghế không có chốt còn hiệu lực là atomic claim: một trong hai khách đồng thời lấy được ghế. Những bước khác sắp xếp thanh toán và vé, nhưng không quyết định ai lấy ghế."
+}
