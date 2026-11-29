@@ -37,7 +37,7 @@ The guarantee is for a fixed set of three replicas and holds when no competing w
 ## When to use
 
 - **Consistent hashing with virtual nodes:** whenever the data is spread over many machines that join and leave, and the keys are looked up by exact key.
-- **N = 3 with W = 2 and R = 2:** whenever reads must see acknowledged writes while one copy is down, and writes must continue.
+- **N = 3 with W = 2 and R = 2:** whenever reads must see acknowledged writes while one copy is down, and writes must continue, as long as the replica set is fixed and no competing write falls within the clock error (5 ms in this level's model).
 - **Hinted handoff:** whenever outages are short compared with the time that a node can keep a backlog of writes for it.
 - **Anti-entropy with hash trees:** whenever replicas can differ because of long outages or lost messages, and a full comparison would transfer far too much data.
 - **Last-write-wins:** whenever concurrent writes to one key are rare and an occasional wrong order is acceptable (settings, profiles, caches), and never for counters or balances.
