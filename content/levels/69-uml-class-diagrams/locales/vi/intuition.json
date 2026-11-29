@@ -1,0 +1,11 @@
+{
+  "question": "Sơ đồ ghi `Order \"1\" *-- \"1..*\" OrderLine`, với `*--` là composition. Nó nói gì?",
+  "options": [
+    "Đơn hàng sở hữu một hoặc nhiều dòng hàng; dòng hàng không tồn tại độc lập với đơn hàng",
+    "Đơn hàng kế thừa dòng hàng",
+    "Dòng hàng được nhiều đơn hàng dùng chung",
+    "Đơn hàng không có dòng hàng"
+  ],
+  "answer": 0,
+  "explanation": "Composition là sở hữu. `1..*` nghĩa là ít nhất một dòng hàng. Kế thừa dùng đường khác, còn thành phần dùng chung là aggregation."
+}

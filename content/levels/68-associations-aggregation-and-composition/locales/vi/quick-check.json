@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Phát biểu nào mô tả composition?",
+    "options": [
+      "Tổng thể tạo các thành phần, không ai khác dùng chung, và chúng biến mất cùng tổng thể",
+      "Thành phần được tạo ở ngoài và nhiều tổng thể dùng chung",
+      "Một lớp kế thừa lớp khác",
+      "Hai đối tượng không bao giờ tham chiếu nhau"
+    ],
+    "answer": 0,
+    "explanation": "Composition thể hiện quyền sở hữu. Thành phần dùng chung tồn tại lâu hơn tổng thể là aggregation; mở rộng lớp là kế thừa."
+  },
+  {
+    "question": "Trong mã mẫu, mỗi `OrderLine` được tạo thế nào?",
+    "options": [
+      "Do `main` tạo rồi truyền vào đơn hàng",
+      "Do `Order.addLine` tạo bằng `new` bên trong đơn hàng",
+      "Do `Team.add` tạo",
+      "Do phương thức static của `Player` tạo"
+    ],
+    "answer": 1,
+    "explanation": "Đơn hàng tự tạo dòng hàng nên mã bên ngoài không giữ chúng; đó là điều làm quan hệ thành composition."
+  },
+  {
+    "question": "Sau `reds = null`, vì sao cầu thủ vẫn tồn tại?",
+    "options": [
+      "Vì `null` bị bỏ qua",
+      "Vì `blues` vẫn giữ tham chiếu tới cùng đối tượng",
+      "Vì cầu thủ là static",
+      "Vì Java sao chép đối tượng khi `add`"
+    ],
+    "answer": 1,
+    "explanation": "Chỉ một tham chiếu tới đội bị bỏ. Vẫn truy cập được đối tượng cầu thủ qua `mai` và qua `blues`."
+  }
+]

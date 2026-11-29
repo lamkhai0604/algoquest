@@ -1,0 +1,129 @@
+[
+  {
+    "title": "Đọc hộp lớp",
+    "body": "Mỗi hộp liệt kê tên, trường và phương thức quan trọng. `-` là private, `+` là lớp khác được gọi. `Book` có hai trường private và ba phương thức public.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Book {\n    private final String title;\n    private boolean onLoan;\n\n    Book(String title) {\n        this.title = title;\n    }\n\n    String getTitle() {\n        return title;\n    }\n\n    boolean isOnLoan() {\n        return onLoan;\n    }\n\n    void setOnLoan(boolean onLoan) {\n        this.onLoan = onLoan;\n    }\n}\n\nclass Member {\n    private final String name;\n    private final List<Book> borrowed = new ArrayList<>();\n\n    Member(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    void add(Book book) {\n        borrowed.add(book);\n    }\n\n    int borrowedCount() {\n        return borrowed.size();\n    }\n}\n\nclass Library {\n    private final List<Book> books = new ArrayList<>();\n\n    void addBook(Book book) {\n        books.add(book);\n    }\n\n    boolean lend(String title, Member member) {\n        for (Book book : books) {\n            if (book.getTitle().equals(title) && !book.isOnLoan()) {\n                book.setOnLoan(true);\n                member.add(book);\n                return true;\n            }\n        }\n        return false;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Library library = new Library();\n        library.addBook(new Book(\"Dune\"));\n        Member ann = new Member(\"Ann\");\n        System.out.println(library.lend(\"Dune\", ann));\n        System.out.println(library.lend(\"Dune\", ann));\n        System.out.println(library.lend(\"Emma\", ann));\n        System.out.println(ann.borrowedCount());\n    }\n}",
+    "lines": [4, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "class",
+          "value": "Book"
+        },
+        {
+          "name": "- fields",
+          "value": "title, onLoan"
+        },
+        {
+          "name": "+ methods",
+          "value": "getTitle, isOnLoan, setOnLoan"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Đọc quan hệ",
+    "body": "`Library \"1\" o-- \"0..*\" Book` đọc là: một thư viện tập hợp từ không đến nhiều sách. Trong mã là trường `books`, kiểu `List<Book>`.",
+    "lines": [46, 49],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Library to Book",
+          "value": "aggregation"
+        },
+        {
+          "name": "multiplicity",
+          "value": "1 tới 0..*"
+        },
+        {
+          "name": "code",
+          "value": "List<Book> books"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một quan hệ khác",
+    "body": "`Member \"1\" --> \"0..*\" Book` đọc là: thành viên biết các sách mình mượn. Trong mã là trường `borrowed`.",
+    "lines": [25, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Member to Book",
+          "value": "association"
+        },
+        {
+          "name": "code",
+          "value": "List<Book> borrowed"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán kết quả cho mượn",
+    "body": "Chương trình thêm `Dune`, tạo `ann`, gọi `lend` ba lần. Dự đoán kết quả thứ hai.",
+    "lines": [67, 73],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "lend Dune first",
+          "value": "true"
+        },
+        {
+          "name": "lend Dune second",
+          "value": "?"
+        },
+        {
+          "name": "lend Emma",
+          "value": "false"
+        }
+      ],
+      "predict": {
+        "question": "Lần gọi thứ hai `library.lend(\"Dune\", ann)` trả gì?",
+        "options": [
+          "`true`, vì cùng thành viên hỏi lại",
+          "`false`, vì sách đang được mượn",
+          "`false`, vì không có sách đó",
+          "Ném ngoại lệ"
+        ],
+        "answer": 1,
+        "explanation": "Lần đầu đặt `onLoan` thành `true`, nên lần hai tìm thấy sách nhưng sách không rảnh. `lend(\"Emma\", ann)` là `false` vì lý do khác: không có sách đó.",
+        "hides": ["lend Dune second"]
+      }
+    }
+  },
+  {
+    "title": "Đối chiếu sơ đồ với mã",
+    "body": "Mỗi trường và quan hệ trong sơ đồ có phần tương ứng trong mã; đầu ra `true false false 1` suy ra từ đó. Nếu đường trong sơ đồ không có mã tương ứng, một bên đã sai.",
+    "visual": {
+      "cells": ["true", "false", "false", "1"],
+      "vars": [
+        {
+          "name": "diagram and code",
+          "value": "khớp nhau"
+        },
+        {
+          "name": "output",
+          "value": "true false false 1"
+        },
+        {
+          "name": "borrowedCount",
+          "value": "1"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": [
+        "lend Dune",
+        "lend Dune again",
+        "lend Emma",
+        "borrowedCount"
+      ],
+      "columnLabels": ["result"],
+      "reads": [0, 1, 2, 3]
+    }
+  }
+]

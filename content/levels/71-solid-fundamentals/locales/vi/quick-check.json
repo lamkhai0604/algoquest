@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Dependency Inversion nói gì về `Checkout`?",
+    "options": [
+      "Nó nên tự tạo `PercentOff`",
+      "Nó nên phụ thuộc vào interface thay vì lớp cụ thể",
+      "Nó nên là static",
+      "Nó nên kế thừa `PercentOff`"
+    ],
+    "answer": 1,
+    "explanation": "Mã cấp cao dùng trừu tượng để có thể thay chi tiết."
+  },
+  {
+    "question": "Vì sao `OverdraftAccount` vi phạm Liskov Substitution Principle?",
+    "options": [
+      "Nó có hàm khởi tạo",
+      "Nó đổi cam kết gốc của `withdraw`, khiến bên gọi `Account` nhận kết quả bất ngờ",
+      "Nó ở cùng tệp",
+      "Nó dùng `super`"
+    ],
+    "answer": 1,
+    "explanation": "Lớp con phải giữ điều mà bên gọi lớp cha dựa vào."
+  },
+  {
+    "question": "Dấu hiệu nào cho thấy thiết kế cần Open/Closed Principle?",
+    "options": [
+      "Chuỗi `if / else if` dài xét theo kiểu, lớn dần sau mỗi yêu cầu",
+      "Lớp có một phương thức",
+      "Trường private",
+      "Interface có một lớp triển khai"
+    ],
+    "answer": 0,
+    "explanation": "Chuỗi lớn dần nghĩa là mỗi biến thể mới đều sửa mã cũ. Điểm mở rộng loại bỏ điều đó."
+  }
+]

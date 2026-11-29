@@ -1,0 +1,11 @@
+{
+  "question": "Đầu ra chương trình đổi sau khi bạn dọn mã. Điều đó nghĩa là gì?",
+  "options": [
+    "Bạn refactor thành công",
+    "Bạn đã đổi hành vi, nên đây không chỉ là refactoring",
+    "Việc dọn mã đã cải thiện tính đúng đắn",
+    "Không cần kiểm thử"
+  ],
+  "answer": 1,
+  "explanation": "Refactoring giữ hành vi. Đầu ra khác nghĩa là hành vi đổi, việc đó nên là bước riêng có chủ đích."
+}
