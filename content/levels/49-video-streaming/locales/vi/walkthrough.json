@@ -1,0 +1,560 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Website khóa học có **200,000 người xem cao điểm**, bitrate trung bình được giao là **2 Mbps**, video dài 30 phút. Yêu cầu: (F1) tải video lên; (F2) phát với chất lượng thích ứng trên kết nối ít nhất 0.5 Mbps; (F3) tua đến bất kỳ điểm nào. (N1) Bắt đầu trong 2 giây theo điều kiện đã nêu. (N2) Video xem được trong 30 phút từ lúc upload kết thúc, kể cả **100 upload kết thúc cùng lúc**, workers ban đầu rảnh. (N3) Chỉ người giữ địa chỉ ký hợp lệ xem được đến khi hết hạn. (N4) Một origin server, hoặc tối đa 10 transcoding worker không sẵn sàng khi đợt bắt đầu cộng một worker hỏng trong đợt, có thể hỏng mà không dừng phát hay vi phạm N2.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "viewers at peak",
+          "value": "200,000"
+        },
+        {
+          "name": "average bitrate",
+          "value": "2 Mbps"
+        },
+        {
+          "name": "video length",
+          "value": "30 phút"
+        },
+        {
+          "name": "upload burst",
+          "value": "100 video trong 5 phút"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hai luồng của hệ thống",
+    "body": "**Phát:** người xem xin địa chỉ manifest có chữ ký từ service, lấy manifest rồi lấy segment từ **CDN edge**; miss thì edge hỏi **origin**, origin đọc **segment store**. **Chuẩn bị:** **uploader** đưa file nguồn vào kho, xếp chunk task vào **task queue**; **transcoder** mã hóa và ghi segment; **publisher** kiểm tra mọi segment tồn tại, ghi manifest và đánh dấu video ready.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Người tải lên",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Queue task",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ xuất bản",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 3]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [4, 5, 6, 7, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "playing",
+          "value": "manifest rồi segment qua CDN"
+        },
+        {
+          "name": "preparing",
+          "value": "chunk task trong queue"
+        },
+        {
+          "name": "publishing",
+          "value": "sau khi có mọi segment"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Segment và manifest",
+    "body": "Một file lớn ở một chất lượng làm người xem có mạng dưới bitrate bị khựng, không đổi được chất lượng. Thay vào đó, cắt video thành **segment 4 giây** trong nhiều **rendition**, mỗi segment bắt đầu bằng **keyframe**, mọi rendition cùng ranh giới. **Manifest** liệt kê bitrate mỗi rendition và segment theo thứ tự. Tua là đọc manifest, tính segment chứa thời điểm rồi lấy nó; đổi chất lượng là chọn segment tiếp theo của rendition khác.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8,
+            "note": "Cache segment"
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "segment",
+          "value": "4 giây, bắt đầu bằng keyframe"
+        },
+        {
+          "name": "manifest",
+          "value": "rendition và danh sách segment"
+        },
+        {
+          "name": "seek",
+          "value": "lấy một segment"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Ladder và lưu trữ",
+    "body": "Mỗi video có ladder **0.4, 1, 2.5 và 5 Mbps**, tổng 8.9 Mbps. Video 30 phút dài 1,800 giây, nên toàn bộ rendition tốn 8.9 × 1,800 = 16,020 Mb. File nguồn 10 Mbps thêm 10 × 1,800 ÷ 8 = 2,250 MB.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người tải lên",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Queue task",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "ladder",
+          "value": "0.4, 1, 2.5, 5 Mbps"
+        },
+        {
+          "name": "video length",
+          "value": "1,800 giây"
+        },
+        {
+          "name": "renditions together",
+          "value": "16,020 Mb"
+        },
+        {
+          "name": "storage per video",
+          "value": "2.0 GB"
+        }
+      ],
+      "predict": {
+        "question": "Ladder tổng 8.9 Mbps, video dài 1,800 giây. Toàn bộ rendition tốn khoảng bao nhiêu lưu trữ?",
+        "options": ["1.1 GB", "2.0 GB", "4.5 GB", "16 GB"],
+        "answer": 1,
+        "explanation": "8.9 Mbps × 1,800 s = 16,020 Mb, 16,020 ÷ 8 = 2,002.5 MB, khoảng 2.0 GB. File 5 Mbps riêng tốn 1,125 MB, nên ladder chưa gấp đôi mà cho mọi người xem được.",
+        "hides": ["storage per video"]
+      }
+    }
+  },
+  {
+    "title": "CDN và origin",
+    "body": "Edge tải 200,000 × 2 Mbps = **400 Gbps**. CDN phục vụ **95% số byte** (đã đo), nên **5%** đến origin. Origin server gửi tối đa 4 Gbps, bận nhất 1.2 lần trung bình, nên 1.2 × 20 ÷ n ≤ 4 cho n ≥ 6, mất một cần **7 server**. Request segment tại edge: 200,000 ÷ 4 = 50,000 mỗi giây.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8,
+            "note": "95% hit"
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "edge egress",
+          "value": "400 Gbps"
+        },
+        {
+          "name": "CDN byte hit rate",
+          "value": "95%"
+        },
+        {
+          "name": "origin bandwidth",
+          "value": "20 Gbps"
+        },
+        {
+          "name": "origin servers",
+          "value": "7, một dự phòng"
+        }
+      ],
+      "predict": {
+        "question": "Edge tải 400 Gbps, CDN phục vụ 95% số byte. Bao nhiêu bandwidth đến origin?",
+        "options": ["4 Gbps", "20 Gbps", "95 Gbps", "380 Gbps"],
+        "answer": 1,
+        "explanation": "5% của 400 Gbps = 20 Gbps đến origin; CDN tải 380 Gbps còn lại. Server gửi 4 Gbps, bận nhất 1.2 lần trung bình, cần 6 máy chịu tải và 7 để chịu mất một.",
+        "hides": ["origin bandwidth"]
+      }
+    }
+  },
+  {
+    "title": "Chuẩn bị đợt upload",
+    "body": "Video chia **chunk 1 phút**, mỗi chunk mã hóa trong từng rendition của 4 rendition, nên 30 × 4 = 120 task. Task mất **21 giây** (20 s mã hóa, 1 s overhead). Task không chia nhỏ được, nên 100 video tạo **12,000 task** (252,000 worker-giây); N worker rảnh chạy xong trong ceil(12,000 ÷ N) **lượt**, mỗi lượt 21 giây. Sau task cuối, kiểm tra và xuất bản mọi manifest mất 60 giây. Vậy ceil(12,000 ÷ N) × 21 + 60 ≤ 1,800 cho tối đa 82 lượt.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người tải lên",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Queue task",
+            "x": 3,
+            "y": 2,
+            "note": "120 task mỗi video"
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ xuất bản",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "tasks per video",
+          "value": "120 ở 21 s, tổng 12,000"
+        },
+        {
+          "name": "waves allowed",
+          "value": "tối đa 82"
+        },
+        {
+          "name": "target",
+          "value": "1,800 s gồm 60 s xuất bản"
+        },
+        {
+          "name": "workers needed",
+          "value": "ít nhất 147"
+        }
+      ],
+      "predict": {
+        "question": "12,000 task mỗi task 21 giây chạy trên worker rảnh theo lượt, xuất bản mất 60 giây, tổng trong 1,800 giây. Cần tối thiểu bao nhiêu worker?",
+        "options": ["67", "147", "252", "1,800"],
+        "answer": 1,
+        "explanation": "Tối đa (1,800 − 60) ÷ 21 = 82.9, nên 82 lượt; 12,000 ÷ 82 = 146.3, nên ít nhất 147 worker. Chia worker-giây (252,000 ÷ 1,740 = 144.8) cho 145 nhưng 145 worker cần 83 lượt, xong sau 1,803 s. Với 160 worker cần 75 lượt, 1,635 s; còn 150 cần 80 lượt, 1,740 s.",
+        "hides": ["workers needed"]
+      }
+    }
+  },
+  {
+    "title": "Khởi động và chọn rendition",
+    "body": "Player bắt đầu ở rendition 1 Mbps: 4 s × 1 Mbps = 4 Mb, người xem 5 Mbps tải trong 0.8 s. Thiết lập kết nối 0.3 s, manifest 0.1 s, request 0.1 s, tổng **1.3 giây**. Sau mỗi segment, player chọn rendition cao nhất không quá **0.8 lần** throughput đo được: 3 Mbps cho giới hạn 2.4 Mbps nên chọn 1 Mbps. Buffer (khoảng 20 giây) xuống dưới 8 giây thì giảm mức.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8,
+            "note": "Chọn rendition"
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "start-up",
+          "value": "0.3 + 0.1 + 0.1 + 0.8 = 1.3 s"
+        },
+        {
+          "name": "rule",
+          "value": "rendition cao nhất ≤ 0.8 × tốc độ"
+        },
+        {
+          "name": "at 3 Mbps",
+          "value": "chọn 1 Mbps"
+        },
+        {
+          "name": "buffer",
+          "value": "mục tiêu 20 s, giảm dưới 8 s"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sự cố và tổng kết",
+    "body": "Mất origin server: 6 máy còn lại gửi tối đa 4 Gbps mỗi máy. Mất worker: task về queue, output tên cố định nên chạy lại ghi đè; với 10 worker không sẵn sàng, đợt xong trong 29 phút, một worker hỏng trong đợt thêm tối đa 51 giây (1,791 s). Link chia sẻ dùng được đến khi hết hạn sau 2 giờ; CDN kiểm chữ ký mọi request. Đợt lớn hơn 100 video hoặc đợt thứ hai trước khi queue rỗng: video chờ lâu hơn, lỡ N2 và cảnh báo. **Tổng kết:** F1 và F3 nhờ upload và segment; F2 nhờ ladder, quy tắc 0.8; N1 nhờ 1.3 s; N2 nhờ 160 worker; N3 nhờ địa chỉ có chữ ký; N4 nhờ 7 server và queue task.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Người xem",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho segment",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Người tải lên",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Queue task",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ xuất bản",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 3]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [4, 5, 6, 7, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "origin server lost",
+          "value": "còn 6 ở 4 Gbps"
+        },
+        {
+          "name": "10 workers unavailable",
+          "value": "29 phút"
+        },
+        {
+          "name": "link shared",
+          "value": "dùng được đến hết hạn"
+        }
+      ]
+    }
+  }
+]
