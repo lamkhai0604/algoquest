@@ -30,7 +30,7 @@ Lập trình hướng đối tượng (OOP) là một cách ngăn điều này: 
 
 Nghĩ tới ấm đun nước. Bạn không truyền nước, bộ đốt và công tắc vào máy khác; ấm giữ các bộ phận riêng, bạn yêu cầu nó đun. Dùng vài thao tác (đổ nước, bật), không cần biết bố trí bên trong.
 
-Object cũng giữ dữ liệu riêng, cung cấp thao tác. Giới hạn so sánh: ấm thật không thể sao chép bằng một dòng code, object Java có thể; object trong chương trình được tạo khi cần, nhiều object cùng loại tồn tại cùng lúc.
+Object cũng giữ dữ liệu riêng, cung cấp thao tác. Giới hạn so sánh: ấm được làm một lần trong nhà máy, còn chương trình tạo object khi cần bằng `new`, nhiều object cùng loại tồn tại cùng lúc, mỗi object có trạng thái riêng.
 
 ## [when-to-use] Khi nào nên dùng
 

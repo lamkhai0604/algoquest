@@ -79,7 +79,7 @@ Cần nhớ số lượng. Một class có thể có bao nhiêu object cũng đ�
 - Nói "car1 là object". `car1` là biến reference; object là thứ nó tham chiếu.
 - Mong hai object cùng class chia sẻ giá trị field. Mỗi object có bản riêng của từng field.
 - Quên field có mặc định, không ngẫu nhiên. Field `String` là `null` tới khi gán; `null` khác chuỗi rỗng.
-- Viết `Car car1;` rồi dùng `car1.color`. Biến chưa tham chiếu object, chương trình lỗi khi chạy.
+- Dùng reference đang giữ `null`, ví dụ `Car spare = null;` rồi `spare.speed = 10;`. Không có object, nên chương trình lỗi khi chạy. Biến cục bộ chưa được gán gì cả thì không biên dịch được.
 - Nhầm tên class và tên biến. `Car` là kiểu; `car1` là biến.
 
 ## [edge-cases] Trường hợp biên
@@ -110,7 +110,7 @@ Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằ
 3. `car1` có phải chính xe không? Giải thích.
 4. Sau `car1.speed = 50;`, `car2.speed` trong mẫu là gì, vì sao?
 5. Mặc định của field `int`, `boolean`, `String` chưa gán là gì?
-6. Vì sao `Car spare;` rồi ngay `spare.speed = 10;` là lỗi?
+6. Vì sao `Car spare = null;` rồi ngay `spare.speed = 10;` bị lỗi?
 
 ### Điểm đối chiếu
 
@@ -121,4 +121,4 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 3. Không. Là biến reference cho Java biết nơi tìm object (Thuật ngữ chính; Lỗi thường gặp).
 4. `0`, vì `car2` tham chiếu object khác có field `speed` riêng (Mã mẫu; Ví dụ giải từng bước).
 5. `0`, `false` và `null` (Thuật ngữ chính; Trường hợp biên).
-6. `spare` chưa tham chiếu object, không có field để ghi; chương trình lỗi khi chạy (Lỗi thường gặp; Trường hợp biên).
+6. `spare` giữ `null`, nên không có object và không có field để ghi; chương trình ném `NullPointerException` khi chạy. Biến cục bộ chưa được gán thì không biên dịch được (Lỗi thường gặp; Trường hợp biên).
