@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useApiGet } from "../api/useApiGet";
 import { Badge } from "../components";
 import game from "../pages/Game.module.css";
-import { useTranslation } from "../i18n";
+import { useLocale, useTranslation } from "../i18n";
 import { LABEL_TONE } from "./types";
 import type { ChallengeSummary } from "./types";
 
@@ -12,8 +12,9 @@ import type { ChallengeSummary } from "./types";
  */
 export function PatternChallenges({ level }: { level: number }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const list = useApiGet<ChallengeSummary[]>(
-    `/api/v1/levels/${level}/patterns`,
+    `/api/v1/levels/${level}/patterns?lang=${locale}`,
   );
   if (list.state.status !== "ready" || list.state.data.length === 0)
     return null;

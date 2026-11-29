@@ -12,7 +12,7 @@ import {
   LoadingState,
 } from "../components";
 import { levelLabel } from "../game/levelLabel";
-import { useTranslation } from "../i18n";
+import { useLocale, useTranslation } from "../i18n";
 import type { TranslationKey } from "../i18n";
 import game from "../pages/Game.module.css";
 import pages from "../pages/Pages.module.css";
@@ -156,6 +156,7 @@ function Result({ result }: { result: DesignResult }) {
 
 function Prompt({ prompt }: { prompt: PromptView }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [answer, setAnswer] = useState<DesignAnswer>({});
   const text = (section: DesignSection) => answer[section] ?? "";
   const [sending, setSending] = useState(false);
@@ -188,7 +189,7 @@ function Prompt({ prompt }: { prompt: PromptView }) {
     setError(null);
     try {
       const graded = await api.post<DesignResult>(
-        `/api/v1/designs/${prompt.id}/answers`,
+        `/api/v1/designs/${prompt.id}/answers?lang=${locale}`,
         {
           sections: Object.fromEntries(
             prompt.sections.map((section) => [section, text(section).trim()]),
@@ -322,7 +323,8 @@ function Prompt({ prompt }: { prompt: PromptView }) {
 export function DesignPage() {
   const { t } = useTranslation();
   const id = useParams().id ?? "";
-  const view = useApiGet<PromptView>(`/api/v1/designs/${id}`);
+  const locale = useLocale();
+  const view = useApiGet<PromptView>(`/api/v1/designs/${id}?lang=${locale}`);
   const prompt = view.state.status === "ready" ? view.state.data : null;
   return (
     <div className={pages.page}>

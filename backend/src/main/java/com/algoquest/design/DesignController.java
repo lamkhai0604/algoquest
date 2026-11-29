@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,20 +30,26 @@ public class DesignController {
 
   @GetMapping("/levels/{number}/designs")
   public List<PromptSummary> list(
-      @AuthenticationPrincipal AuthenticatedUser user, @PathVariable int number) {
-    return designs.list(user.id(), number);
+      @AuthenticationPrincipal AuthenticatedUser user,
+      @PathVariable int number,
+      @RequestParam(defaultValue = "en") String lang) {
+    return designs.list(user.id(), number, lang);
   }
 
   @GetMapping("/designs/{id}")
-  public PromptView view(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable String id) {
-    return designs.view(user.id(), id);
+  public PromptView view(
+      @AuthenticationPrincipal AuthenticatedUser user,
+      @PathVariable String id,
+      @RequestParam(defaultValue = "en") String lang) {
+    return designs.view(user.id(), id, lang);
   }
 
   @PostMapping("/designs/{id}/answers")
   public AnswerResult answer(
       @AuthenticationPrincipal AuthenticatedUser user,
       @PathVariable String id,
-      @RequestBody DesignAnswer answer) {
-    return designs.answer(user.id(), id, answer);
+      @RequestBody DesignAnswer answer,
+      @RequestParam(defaultValue = "en") String lang) {
+    return designs.answer(user.id(), id, answer, lang);
   }
 }
