@@ -398,5 +398,13 @@
     "summary": "A case study: drivers' positions indexed by grid cell and searched with rings around the rider, candidates ranked by estimated arrival time, one driver claimed per rider with a conditional write, and positions ignored when stale.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 51,
+    "slug": "ticket-booking",
+    "title": "Ticket Booking",
+    "summary": "A case study: holding scarce seats with one conditional write that expires by itself, extending the hold at pay time, ordering authorize, confirm and capture so a lost race costs a void, and retrying payments with idempotency keys.",
+    "phase": 4,
+    "track": "system-design"
   }
 ]

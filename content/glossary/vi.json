@@ -1655,6 +1655,41 @@
           "term": "claim",
           "vi": "đặt chỗ độc quyền cho một tài xế",
           "firstLevel": 50
+        },
+        {
+          "term": "inventory",
+          "vi": "hàng tồn (số lượng có hạn để bán)",
+          "firstLevel": 51
+        },
+        {
+          "term": "hold",
+          "vi": "giữ chỗ tạm thời",
+          "firstLevel": 51
+        },
+        {
+          "term": "atomic claim",
+          "vi": "chiếm chỗ nguyên tử",
+          "firstLevel": 51
+        },
+        {
+          "term": "oversell",
+          "vi": "bán vượt số lượng",
+          "firstLevel": 51
+        },
+        {
+          "term": "capture",
+          "vi": "thu tiền",
+          "firstLevel": 51
+        },
+        {
+          "term": "compensation",
+          "vi": "hành động bù trừ",
+          "firstLevel": 51
+        },
+        {
+          "term": "waiting room",
+          "vi": "phòng chờ",
+          "firstLevel": 51
         }
       ]
     },

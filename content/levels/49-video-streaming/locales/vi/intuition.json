@@ -1,0 +1,11 @@
+{
+  "question": "Nhà xuất bản gửi sách từng chương, có bản chữ lớn, thường và bỏ túi, kèm mục lục chỉ nơi lấy mỗi bản của mỗi chương. Hộp thư người đọc nhận chậm vài ngày. Điều gì giúp cô ấy đọc tiếp?",
+  "options": [
+    "Xin từng chương ở bản hộp thư tải được hôm đó",
+    "Chờ in cả sách theo bản cô ấy dùng",
+    "Yêu cầu in một bản cho mọi người",
+    "Chỉ đọc chương có trang đến nhanh"
+  ],
+  "answer": 0,
+  "explanation": "Chọn bản theo từng chương giữ câu chuyện tiếp tục khi hộp thư chậm, trở về chữ lớn khi nhanh hơn. Player làm tương tự với rendition và segment; mục lục là manifest."
+}
