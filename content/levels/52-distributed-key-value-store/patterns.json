@@ -3,7 +3,7 @@
     "id": "P52-placement",
     "level": 52,
     "title": "Placing Keys on Nodes",
-    "statement": "A store has 10 nodes and will add an 11th. Adding a node must move at most 15% of the keys, and the busiest node must carry at most 1.3 times the average load. The team prefers the placement with the smallest busiest-node factor. Measured: with 1 point per node on the ring the busiest node carries about 2.0 times the average; with 32 points per node 1.3; with 128 points per node 1.2.",
+    "statement": "A store has 10 nodes and will add an 11th. Adding a node must move at most 15% of the keys, and the busiest node must carry at most 1.3 times the average load. The team prefers the placement with the smallest busiest-node factor. Measured on this data: adding the 11th node moves at most 10% of the keys with 128 points per node, at most 12% with 32 points and at most 14% with 1 point per node; the busiest node carries at most 1.2 times the average with 128 points per node, 1.3 with 32 points and about 2.0 with 1 point per node.",
     "examples": [
       "With hash modulo n, going from 10 to 11 nodes changes the remainder of about 10 keys in 11."
     ],
@@ -18,25 +18,25 @@
         "name": "Ring with 128 virtual nodes per machine",
         "hint": "Many small arcs per node",
         "label": "best",
-        "time": "A new node takes about 1 ⁄ 11 ≈ 9% of the keys; busiest 1.2 times the average",
+        "time": "At most 10% of the keys move; busiest 1.2 times the average",
         "space": "A ring table of 128 points per node",
-        "why": "It moves under 15% of the keys, and its busiest-node factor of 1.2 is the smallest of the options that meet the limits."
+        "why": "It moves at most 10% of the keys, within the limit of 15%, and its busiest-node factor of 1.2 is the smallest of the options that meet the limits."
       },
       {
         "id": "p-32",
         "name": "Ring with 32 virtual nodes per machine",
         "hint": "Fewer points, smaller table",
         "label": "valid",
-        "time": "About 9% of the keys move; busiest 1.3 times the average",
+        "time": "At most 12% of the keys move; busiest 1.3 times the average",
         "space": "A ring table of 32 points per node",
-        "why": "It meets both limits exactly, but its busiest-node factor of 1.3 is larger than 1.2, against the preference."
+        "why": "It meets both limits (12% is within 15%, and 1.3 is within 1.3), but its busiest-node factor of 1.3 is larger than 1.2, against the preference."
       },
       {
         "id": "p-1",
         "name": "Ring with one point per node",
         "hint": "The simplest ring",
         "label": "unsuitable",
-        "time": "About 9% of the keys move; busiest about 2.0 times the average",
+        "time": "At most 14% of the keys move; busiest about 2.0 times the average",
         "space": "One point per node",
         "why": "A busiest-node factor of about 2.0 exceeds 1.3, which breaks a hard constraint."
       },
@@ -107,7 +107,7 @@
     "id": "P52-repair",
     "level": 52,
     "title": "Repairing Replicas After a Long Outage",
-    "statement": "A node holds at most 72 GB. Hints are kept for 1 hour. A node that returns after any outage, including 5 hours, must be consistent for every key, even keys nobody reads, within 90 minutes of returning. A repair stream runs at 100 MB/s and a hash tree is built at 200 MB/s. The team prefers the scheme that transfers the fewest bytes when most keys already agree.",
+    "statement": "A node holds at most 72 GB. Hints are kept for 1 hour. A node that returns after any outage, including 5 hours, must be consistent for every key, even keys nobody reads, within 90 minutes of returning. A repair stream runs at 100 MB/s and a hash tree is built at 200 MB/s, both measured under the peak load and using bandwidth reserved for repair. Writes made while a repair runs reach the returning node as ordinary writes, and a streamed value is applied only if its timestamp is newer. The team prefers the scheme that transfers the fewest bytes when most keys already agree.",
     "examples": [
       "A node is down for 5 hours; its hints expired after the first hour."
     ],
