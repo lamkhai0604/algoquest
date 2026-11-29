@@ -13,10 +13,10 @@
 - **Aliasing.** Two reference variables refer to the same object. A change made through one is visible through the other.
 - **Pass-by-value.** Java passes arguments by value: the method receives a copy of the argument's value. For an object argument, the value copied is the reference, so the method can reach the same object.
 - **Reassignment.** Making a variable refer to a different object. Reassigning a parameter inside a method does not change the caller's variable.
-- **`null`.** The value of a reference that refers to no object. Using a field or method through `null` fails.
-- **`NullPointerException`.** The error Java raises when you use a member through a `null` reference.
+- **`null`.** The value of a reference that refers to no object. Using an instance field or method through `null` fails.
+- **`NullPointerException`.** The error Java raises when you use an instance member through a `null` reference.
 - **`==` on references.** Asks whether two variables refer to the same object, not whether the contents are equal.
-- **`.equals()`.** Asks whether two objects have equal contents. For `String` it compares the characters.
+- **`.equals()`.** Asks whether two objects are equal under their class's own rule. For `String` it compares the characters; the default `Object` version tests identity, so a class has to define its own rule.
 - **Immutable.** An object whose content cannot change after it is built. `String` is immutable.
 
 ## Problem hook
@@ -105,7 +105,7 @@ The cost is mental: to know the result you must follow which variables refer to 
 - Believing `Account b = a;` makes a copy. It makes a second name for the same object.
 - Believing Java passes objects by reference. It passes the reference by value: reassigning the parameter does not change the caller's variable.
 - Comparing strings with `==`. It tests identity, so two equal strings can give `false`; use `.equals()`.
-- Using a variable that may be `null` without checking. The program stops with a `NullPointerException`.
+- Using a variable that may be `null` without checking. An uncaught `NullPointerException` ends the program.
 - Thinking a method that receives an object cannot change it. It can, through the copied reference.
 
 ## Edge cases

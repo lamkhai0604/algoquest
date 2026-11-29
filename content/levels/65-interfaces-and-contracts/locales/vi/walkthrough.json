@@ -86,8 +86,14 @@
         "options": ["15", "35", "40", "30"],
         "answer": 2,
         "explanation": "Giáo sĩ tăng từ 10 lên 35. Sư tử đầu chim thêm 5, thành 40. Không bắt đầu lại từ 10, 35 là dòng trước.",
-        "hides": ["after griffin"]
-      }
+        "hides": ["after griffin", "cell"]
+      },
+      "markers": [
+        {
+          "index": 2,
+          "label": "?"
+        }
+      ]
     }
   },
   {

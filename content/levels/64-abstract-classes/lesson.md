@@ -106,7 +106,7 @@ It does bring one limit: a class can extend only one class, so using the single 
 
 - Trying `new GameCharacter("X")`. The compiler rejects it because the class is abstract.
 - Leaving an abstract method unimplemented in a concrete subclass. The subclass does not compile unless it is also marked `abstract`.
-- Giving an abstract method a body, or a normal method no body. Only abstract methods omit the body.
+- Giving an abstract method a body, or a normal method no body. In the code of this course only abstract methods omit the body (native methods are a rare exception).
 - Making a class abstract when it has real default behavior that makes sense by itself.
 - Forgetting that the abstract class constructor still runs, through `super(name)`, when a subclass object is built.
 

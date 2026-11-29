@@ -150,7 +150,7 @@ class BankAccount {
     }
 
     boolean deposit(long amountCents) {
-        if (amountCents <= 0) {
+        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {
             return false;
         }
         balanceCents = balanceCents + amountCents;
@@ -166,7 +166,8 @@ class BankAccount {
     }
 
     boolean transferTo(BankAccount target, long amountCents) {
-        if (target == null || target == this) {
+        if (target == null || target == this
+                || amountCents > Long.MAX_VALUE - target.balanceCents) {
             return false;
         }
         if (!withdraw(amountCents)) {

@@ -21,7 +21,7 @@
 
 ## [problem-hook] Vấn đề mở đầu
 
-Một chức năng thanh toán áp dụng giảm giá. Ban đầu chỉ có một quy tắc. Sau đó tiếp thị thêm “giảm 25 phần trăm”, rồi “giảm 500 cent”. Nếu `Checkout` chứa `if (type == "percent") ... else if (type == "flat") ...`, mỗi quy tắc mới đều buộc sửa và kiểm thử lại chức năng thanh toán; một sơ suất có thể làm sai giá của mọi người.
+Một chức năng thanh toán áp dụng giảm giá. Ban đầu chỉ có một quy tắc. Sau đó tiếp thị thêm “giảm 25 phần trăm”, rồi “giảm 500 cent”. Nếu `Checkout` chứa `if (type.equals("percent")) ... else if (type.equals("flat")) ...`, mỗi quy tắc mới đều buộc sửa và kiểm thử lại chức năng thanh toán; một sơ suất có thể làm sai giá của mọi người.
 
 SOLID đặt tên cho một số thói quen giúp giảm chi phí thay đổi. Bài này dùng ba nguyên tắc (SRP, OCP, DIP) trong một ví dụ và giới thiệu hai nguyên tắc còn lại (LSP và ISP) để bạn nhận ra chúng. Đây là hướng dẫn thiết kế khi thay đổi, không phải quy tắc của Java.
 
@@ -55,7 +55,7 @@ class PercentOff implements DiscountPolicy {
     private final int percent;
 
     PercentOff(int percent) {
-        this.percent = percent;
+        this.percent = Math.max(0, Math.min(100, percent));
     }
 
     public long apply(long priceCents) {
@@ -67,7 +67,7 @@ class FlatOff implements DiscountPolicy {
     private final long offCents;
 
     FlatOff(long offCents) {
-        this.offCents = offCents;
+        this.offCents = Math.max(0, offCents);
     }
 
     public long apply(long priceCents) {

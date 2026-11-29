@@ -300,7 +300,7 @@ public class Main {
         check("unknown title", false, library.lend("Hamlet", ann));
         check("no alert yet", 0, fake.messages.size());
         check("lend Emma", true, library.lend("Emma", ann));
-        check("alert at limit", "Ann: loan limit reached", fake.messages.get(0));
+        check("alert at limit", "[Ann: loan limit reached]", fake.messages.toString());
         check("limit blocks third", false, library.lend("Ulysses", ann));
         check("Bo cannot return Ann's book", false, library.giveBack("Dune", bo));
         check("Ann returns Dune", true, library.giveBack("Dune", ann));

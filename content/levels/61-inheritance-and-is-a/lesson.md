@@ -29,7 +29,7 @@ Inheritance lets the shared part live once in `GameCharacter`. Each subclass add
 
 A family recipe book has a base recipe for bread. Rye bread and sweet bread say "make the base bread, but add seeds" or "add sugar". They do not rewrite the base. If the base changes, both inherit the change.
 
-The test is a sentence: "a rye bread is a bread". If a sentence such as "a wheel is a car" sounds wrong, then a wheel should not extend a car; a car has wheels, which is composition (OOP 13).
+The test is a sentence: "a rye bread is a bread". If a sentence such as "a wheel is a car" sounds wrong, then a wheel should not extend a car; a car has wheels, which is HAS-A, or object composition (OOP 13).
 
 ## When to use
 
@@ -127,7 +127,7 @@ The cost is coupling. A subclass depends on the details of its superclass, so a 
 **Problem.** Decide whether each pair should use inheritance, then trace the template program.
 
 1. A `Warrior` is a `GameCharacter`: true, so `extends` fits.
-2. A `Sword` is a `GameCharacter`: false. A character has a sword, which is composition.
+2. A `Sword` is a `GameCharacter`: false. A character has a sword, which is HAS-A (object composition).
 3. `new Warrior("Bron", 120, 8)` runs `super("Bron", 120)` first, so `name` and `health` are set, then `armor` is set to 8.
 4. `w.describe()` is inherited and prints `Bron (120 hp)`; `m.describe()` prints `Ilyra (70 hp)`.
 5. `GameCharacter c = w;` makes a second reference to the warrior. `c.name` is `Bron`.

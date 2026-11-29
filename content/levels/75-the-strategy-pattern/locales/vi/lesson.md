@@ -21,7 +21,7 @@
 
 ## [problem-hook] Vấn đề mở đầu
 
-Danh sách công việc cần sắp theo ưu tiên ở màn hình này, theo tên ở màn hình khác, và màn hình mới cần theo hạn chót. Nếu phương thức sắp xếp chứa `if (mode == "priority") ... else if (mode == "title") ...`, mỗi thứ tự mới đều phải sửa nó, còn mã sắp xếp và quy tắc cho từng thứ tự bị trộn lẫn.
+Danh sách công việc cần sắp theo ưu tiên ở màn hình này, theo tên ở màn hình khác, và màn hình mới cần theo hạn chót. Nếu phương thức sắp xếp chứa `if (mode.equals("priority")) ... else if (mode.equals("title")) ...`, mỗi thứ tự mới đều phải sửa nó, còn mã sắp xếp và quy tắc cho từng thứ tự bị trộn lẫn.
 
 Strategy cho mỗi thứ tự một lớp nhỏ có phương thức `before(a, b)`. Danh sách giữ một đối tượng đó, dùng nó và đổi sang đối tượng khác bằng một lời gọi.
 

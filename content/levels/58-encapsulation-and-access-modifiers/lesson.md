@@ -15,7 +15,7 @@
 - **`private`.** Visible only inside the class that declares it. Other classes cannot read or write a private field.
 - **Getter.** A method that returns a field, such as `getBalanceCents()`. It lets others read without letting them write.
 - **Invariant.** A rule that must always be true for an object, for example "the balance is never below zero".
-- **Validation.** Checking a value before accepting it. Here, a deposit must be positive and a withdrawal must not exceed the balance.
+- **Validation.** Checking a value before accepting it. Here, a deposit must be positive and must not push the balance past the largest `long` value, and a withdrawal must not exceed the balance.
 - **Public interface.** The methods other code is allowed to call. Everything else is an internal detail of the class.
 - **Rejected operation.** A call that is refused. In this course it returns `false` and leaves the state unchanged.
 
@@ -49,7 +49,7 @@ class BankAccount {
     }
 
     boolean deposit(long amountCents) {
-        if (amountCents <= 0) {
+        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {
             return false;
         }
         balanceCents = balanceCents + amountCents;
@@ -91,7 +91,7 @@ false
 1200
 ```
 
-The field is `private`, so code in other classes, such as `Main`, cannot write `account.balanceCents`; it must call `deposit` or `withdraw`. Each method returns `false` and changes nothing when its rule fails. `getBalanceCents()` lets others read the balance.
+The field is `private`, so code in other classes, such as `Main`, cannot write `account.balanceCents`; it must call `deposit` or `withdraw`. Each method returns `false` and changes nothing when its rule fails; `deposit` also refuses an amount that would overflow the `long` balance. `getBalanceCents()` lets others read the balance.
 
 ## Complexity
 

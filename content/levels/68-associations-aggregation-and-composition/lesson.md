@@ -12,7 +12,7 @@
 
 - **Association.** One object knows or uses another, for example a member who borrows a book. It is the general relationship.
 - **Aggregation.** A whole has parts that can exist without it and can be shared, such as players on teams.
-- **Composition.** A whole owns its parts. The parts are created by the whole, are not shared, and have no meaning without it, such as the lines of an order.
+- **Composition.** A whole exclusively owns its parts. The parts are created by the whole, are not shared, and have no meaning without it, such as the lines of an order. This is the stricter UML sense (composite aggregation); in OOP 13 the same word meant any object that holds another as a field and delegates to it. Creating a part inside the whole is a common sign of ownership, but ownership is a design rule that you write down and enforce, not something Java checks.
 - **Lifetime.** How long an object exists. The lifetime of a part compared with its whole separates aggregation from composition.
 - **Multiplicity.** How many objects can be on each side of a relationship: one, many (`0..*`), and so on.
 - **Ownership.** The whole is responsible for creating and handling its parts, and no outside code keeps references to them.
@@ -29,7 +29,7 @@ Both cases are "has-a" in code, a field holding other objects, and look the same
 
 A library card holds a list of books borrowed: the books exist on their own and are returned to the shelf, so the card only aggregates them. A book has pages: tear the book up and the pages are gone, and nobody else uses those pages, so the book is composed of its pages.
 
-The quick question to ask is "if the whole disappears, should the part disappear too?" Yes: composition. No: aggregation or a plain association.
+The quick question to ask is "if the whole disappears, should the part disappear too?" Java has no automatic part destruction: a part "disappears" when no live reference to it remains, so the design must keep references from leaking out. Yes: composition. No: aggregation or a plain association.
 
 ## When to use
 

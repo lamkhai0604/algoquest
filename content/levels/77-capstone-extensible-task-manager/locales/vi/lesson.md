@@ -121,6 +121,12 @@ class Task {
     void markDone() {
         done = true;
     }
+
+    Task copy() {
+        Task result = new Task(id, title, priority);
+        result.done = done;
+        return result;
+    }
 }
 
 interface TaskOrder {
@@ -199,12 +205,12 @@ class TaskManager {
         this.order = order;
     }
 
-    Task add(String title, int priority) {
+    int add(String title, int priority) {
         Task task = new Task(nextId, title, priority);
         nextId = nextId + 1;
         tasks.add(task);
         publish("added " + task.getId());
-        return task;
+        return task.getId();
     }
 
     boolean complete(int id) {
@@ -225,7 +231,7 @@ class TaskManager {
             while (position > 0 && order.before(task, result.get(position - 1))) {
                 position = position - 1;
             }
-            result.add(position, task);
+            result.add(position, task.copy());
         }
         return result;
     }
@@ -264,11 +270,14 @@ public class Main {
         check("complete existing", true, manager.complete(2));
         check("complete twice", false, manager.complete(2));
         check("complete unknown", false, manager.complete(9));
+        check("rejected calls publish nothing", "[added 1, added 2, added 3, done 2]", recorder.events.toString());
         check("event for done", "done 2", recorder.events.get(3));
         check("text by priority", "[ ] Plan week\n[ ] Write report\n[x] Call Ann", manager.export("text"));
         manager.setOrder(new ByTitle());
         check("text by title", "[x] Call Ann\n[ ] Plan week\n[ ] Write report", manager.export("text"));
         check("csv header", "id,title,priority,done", manager.export("csv").split("\n")[0]);
+        manager.sorted().get(1).markDone();
+        check("a copy cannot bypass the manager", "[ ] Plan week", manager.export("text").split("\n")[1]);
         System.out.println(failures + " failures");
         System.out.println(manager.export("csv"));
     }
@@ -282,10 +291,12 @@ PASS events after adds
 PASS complete existing
 PASS complete twice
 PASS complete unknown
+PASS rejected calls publish nothing
 PASS event for done
 PASS text by priority
 PASS text by title
 PASS csv header
+PASS a copy cannot bypass the manager
 0 failures
 id,title,priority,done
 2,Call Ann,3,true

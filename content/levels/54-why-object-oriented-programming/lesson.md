@@ -94,7 +94,7 @@ There is a cost. A class needs a few more lines to write, and a beginner must le
 - Believing that OOP is always better. It helps when state and rules grow; for a small one-off calculation plain functions are shorter and just as correct.
 - Thinking that an object is only a bag of variables. Without the operations that protect and use the data, the object adds little.
 - Writing a class for every noun. A class should earn its place by holding state or rules, not by naming something.
-- Using `double` for money. Whole cents in a `long` give exact results for addition and subtraction.
+- Using `double` for money. Whole cents in a `long` give exact results for addition and subtraction as long as the values stay inside the `long` range.
 - Expecting the two programs above to behave differently. The output is the same; only the organization differs.
 
 ## Edge cases
@@ -134,5 +134,5 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 2. The field `balanceCents` is data; the method `deposit` is behavior (Template code).
 3. The wrong variable can be passed to a function and nothing reports the mistake, because nothing ties a balance to its owner (Problem hook).
 4. A program of a few lines with one value and one rule, such as applying a discount to two prices; a function is shorter and as correct (Worked example; Common mistakes).
-5. Whole cents in a long add and subtract exactly; decimal types can give small rounding errors (Key terms).
+5. Whole cents in a long add and subtract exactly within the `long` range; decimal types can give small rounding errors (Key terms).
 6. No, the work is the same; it changes how much a reader must keep in mind and where the rules live (Complexity).

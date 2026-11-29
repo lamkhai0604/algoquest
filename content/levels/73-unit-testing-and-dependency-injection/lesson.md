@@ -132,7 +132,7 @@ email to owner: low balance: 900
 
 ## Complexity
 
-A test costs the time to write it and a moment to run. A test of one object with fakes runs in microseconds, so thousands can run on every change.
+A test costs the time to write it and a moment to run. A test of one object with fakes is usually very fast (typically well under a millisecond on a normal computer), so thousands can run on every change.
 
 The cost of not testing grows with the code: each change needs manual checks, and a bug found late costs more to find. Dependency injection costs one constructor parameter per dependency, which is cheap compared with the freedom it gives.
 
@@ -157,7 +157,7 @@ The cost of not testing grows with the code: each change needs manual checks, an
 
 1. `Wallet(fake, 1500)`. `pay(200)` is accepted: balance 1300, above 1000, so no alert: `fake.sent` is `0`.
 2. `pay(5000)` is rejected: balance unchanged.
-3. `pay(400)`: balance 900, below 1000, so the notifier is called once with `low balance: 900`.
+3. `pay(400)`: balance 900, below 1000, so the notifier is called once with `low balance: 900`. In this version every accepted payment that leaves the balance below 1000 sends an alert, not only the payment that crosses the line.
 4. The seven checks all print `PASS`, and the run reports `0 failures`.
 
 **Milestone: Library Management.** It combines associations (OOP 15), a diagram-ready design (OOP 16), focused classes (OOP 17), an interface and dependency injection (OOP 18, 20) and tests:
@@ -300,7 +300,7 @@ public class Main {
         check("unknown title", false, library.lend("Hamlet", ann));
         check("no alert yet", 0, fake.messages.size());
         check("lend Emma", true, library.lend("Emma", ann));
-        check("alert at limit", "Ann: loan limit reached", fake.messages.get(0));
+        check("alert at limit", "[Ann: loan limit reached]", fake.messages.toString());
         check("limit blocks third", false, library.lend("Ulysses", ann));
         check("Bo cannot return Ann's book", false, library.giveBack("Dune", bo));
         check("Ann returns Dune", true, library.giveBack("Dune", ann));
@@ -328,7 +328,7 @@ PASS Bo can now borrow Dune
 
 `Library` receives a `Notifier`, so the test passes a `FakeNotifier` and reads its messages. The loan limit is 2: the second book sends the alert, and the third lend is refused.
 
-**Answer.** `0 failures` in both programs. A change that broke any rule would print a `FAIL` line naming the check.
+**Answer.** `0 failures` in both programs. A change that broke any rule would print a `FAIL` line naming the check (the `check` helper expects a non-null expected value; an exception thrown before it runs would stop the program instead).
 
 ## Check Your Understanding
 
@@ -350,4 +350,4 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 3. It counts calls and keeps the last message, which the test then compares (Template code).
 4. Rejected cases protect the rules; a bug there may let invalid actions through (Common mistakes).
 5. The check `alert sent once` would print `FAIL ... expected 1 but was 0` (Edge cases; Template code).
-6. It reads `fake.messages.get(0)` and compares it with `Ann: loan limit reached` (Worked example).
+6. It compares the whole list of messages in the fake with `[Ann: loan limit reached]`, so a missing or extra alert shows up as a named `FAIL` (Worked example).

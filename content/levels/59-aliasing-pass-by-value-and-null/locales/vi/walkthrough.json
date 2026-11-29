@@ -54,8 +54,14 @@
         ],
         "answer": 1,
         "explanation": "Hai biến tới A, phép gán đổi field A. Sao reference không sao object, nên `a` thấy 700.",
-        "hides": ["a.balanceCents"]
-      }
+        "hides": ["a.balanceCents", "cell", "A.balanceCents"]
+      },
+      "markers": [
+        {
+          "index": 0,
+          "label": "?"
+        }
+      ]
     }
   },
   {

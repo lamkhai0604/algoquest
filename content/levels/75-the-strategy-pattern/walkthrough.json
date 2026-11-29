@@ -83,8 +83,22 @@
         ],
         "answer": 1,
         "explanation": "Priorities are Plan 1, Write 2, Call 3, so the order is `Plan Write Call`. `Call Plan Write` is the alphabetical order used later.",
-        "hides": ["sorted by priority"]
-      }
+        "hides": ["sorted by priority", "cell"]
+      },
+      "markers": [
+        {
+          "index": 0,
+          "label": "?"
+        },
+        {
+          "index": 1,
+          "label": "?"
+        },
+        {
+          "index": 2,
+          "label": "?"
+        }
+      ]
     }
   },
   {

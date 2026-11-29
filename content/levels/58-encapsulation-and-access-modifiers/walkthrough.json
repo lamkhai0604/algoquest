@@ -2,7 +2,7 @@
   {
     "title": "Hide the field",
     "body": "`balanceCents` is `private`: only code inside `BankAccount` can use it. Other classes must call the methods. The constructor stores `0` when the opening value is negative.",
-    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
+    "code": "class BankAccount {\n    private long balanceCents;\n\n    BankAccount(long openingCents) {\n        balanceCents = openingCents < 0 ? 0 : openingCents;\n    }\n\n    boolean deposit(long amountCents) {\n        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents + amountCents;\n        return true;\n    }\n\n    boolean withdraw(long amountCents) {\n        if (amountCents <= 0 || amountCents > balanceCents) {\n            return false;\n        }\n        balanceCents = balanceCents - amountCents;\n        return true;\n    }\n\n    long getBalanceCents() {\n        return balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BankAccount account = new BankAccount(1000);\n        System.out.println(account.deposit(500));\n        System.out.println(account.withdraw(2000));\n        System.out.println(account.withdraw(300));\n        System.out.println(account.deposit(-50));\n        System.out.println(account.getBalanceCents());\n    }\n}",
     "lines": [2, 6],
     "visual": {
       "cells": [],
@@ -95,8 +95,14 @@
         ],
         "answer": 1,
         "explanation": "The balance is 1500 after the deposit. `withdraw(2000)` exceeds it, so it returns `false` and changes nothing. `withdraw(300)` is accepted, giving 1200. Withdrawals do change the balance when accepted.",
-        "hides": ["after withdraw(300)"]
-      }
+        "hides": ["after withdraw(300)", "cell"]
+      },
+      "markers": [
+        {
+          "index": 3,
+          "label": "?"
+        }
+      ]
     }
   },
   {

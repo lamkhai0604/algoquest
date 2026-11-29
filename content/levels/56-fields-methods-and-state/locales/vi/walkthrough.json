@@ -97,8 +97,14 @@
         ],
         "answer": 1,
         "explanation": "Chỉ gọi trên `b`. `b.count` từ 0 lên 1, `a.count` giữ 2 vì `a` là object khác. Không chia sẻ hay đặt lại số đếm.",
-        "hides": ["b.count"]
-      }
+        "hides": ["b.count", "cell"]
+      },
+      "markers": [
+        {
+          "index": 1,
+          "label": "?"
+        }
+      ]
     }
   },
   {

@@ -6,14 +6,14 @@
 - Explain why a constructor has no return type and the same name as its class.
 - Use `this` to tell a field apart from a parameter with the same name.
 - Predict what happens when a constructor parameter shadows a field.
-- Reject an invalid starting value inside the constructor.
+- Reject an invalid starting value inside the constructor, for example by storing `0` for a negative opening balance (the exercise at the end).
 
 ### Key terms
 
 - **Constructor.** Special code that runs once when `new` builds an object. It has the class name and no return type, and its job is to set the starting state.
 - **`this`.** A name that always refers to the object the code is running on. `this.balanceCents` is the field of that object.
 - **Shadowing.** A parameter or local variable that has the same name as a field hides the field inside that block. Writing `balanceCents` then means the parameter.
-- **Default constructor.** The empty constructor Java supplies only when you write no constructor. Once you write one, it is gone.
+- **Default constructor.** The parameterless constructor Java supplies only when you write no constructor; it calls the superclass constructor and does nothing else. Once you write one, it is gone.
 - **Valid state.** A state that obeys the rules of the concept. A balance below zero is not valid for the examples in this course.
 - **Parameter.** A variable in the header that receives a value from the caller. Here the opening balance.
 - **Initialization.** Giving a field its first value. Constructors are the usual place for it.

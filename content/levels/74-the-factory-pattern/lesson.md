@@ -136,7 +136,7 @@ The pattern does not remove the `if` chain; it moves it to one place. Adding a f
 ## Common mistakes
 
 - Calling `new` for concrete classes all over the client code, so the factory is bypassed.
-- Returning `null` for an unknown kind. The next call on it fails with a `NullPointerException`; a safe object or a clear result is better.
+- Returning `null` for an unknown kind. (Passing a `null` format to `create` is itself an error in this version: `equals` on it throws.) The next call on it fails with a `NullPointerException`; a safe object or a clear result is better.
 - Making the factory a dumping place for unrelated creation logic. It should only choose and create.
 - Using a factory for a class that has one implementation and will never change. A plain `new` is clearer.
 - Returning the concrete type instead of the interface, which brings the dependency back.
