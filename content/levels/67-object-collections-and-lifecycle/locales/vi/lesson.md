@@ -15,8 +15,8 @@
 - **Index.** Vị trí bắt đầu 0. `party.get(0)` là phần tử đầu.
 - **For-each loop.** `for (GameCharacter c : party)` thăm mọi phần tử theo thứ tự, không dùng chỉ số.
 - **Lifecycle.** Các giai đoạn: tạo bằng `new`, sử dụng, không còn truy cập được.
-- **Reachable.** Object còn truy cập được khi biến hoặc danh sách vẫn tham chiếu.
-- **Garbage collection.** Java giải phóng bộ nhớ object không còn truy cập được. Không tự xóa object.
+- **Reachable.** Object còn truy cập được nếu có thể đi tới nó từ biến của method đang chạy, static field hoặc một object reachable khác. Reference chỉ được giữ bởi một object không reachable thì không được tính.
+- **Garbage collection.** Java có thể thu hồi bộ nhớ của object không còn reachable vào thời điểm Java tự chọn. Bạn không tự xóa object.
 - **Simulation.** Chương trình mô phỏng tình huống từng bước. Mô phỏng game ở đây chạy Java thông thường, chỉ mô phỏng quy tắc đã viết.
 
 ## [problem-hook] Vấn đề mở đầu
@@ -98,13 +98,13 @@ Thêm ba nhân vật, mỗi người nhận 20 sát thương. Sera có 15 máu n
 
 ## [complexity] Chi phí và giới hạn
 
-`get(i)` mất thời gian hằng số, còn `add` ở cuối mất thời gian hằng số trung bình (thỉnh thoảng một lần `add` phải mở rộng vùng nhớ bên trong nên lâu hơn). `remove(i)` thời gian tỷ lệ số phần tử sau vì dịch trái. Vòng `n` phần tử kèm xóa tốn tối đa khoảng `n²` bước trường hợp xấu nhất, ổn cho đội nhỏ, tệ cho triệu phần tử.
+`get(i)` mất thời gian hằng số, còn `add` ở cuối có thời gian hằng số khấu hao (thỉnh thoảng một lần `add` phải mở rộng vùng nhớ bên trong nên lâu hơn, nhưng tính trung bình trên nhiều lần thêm thì chi phí mỗi lần vẫn hằng số). `remove(i)` mất thời gian tỷ lệ với số phần tử phía sau vì chúng phải dịch trái. Vòng `n` phần tử kèm xóa tốn tối đa khoảng `n²` bước trường hợp xấu nhất, ổn cho đội nhỏ, tệ cho triệu phần tử.
 
 Java giải phóng bộ nhớ: reference cuối tới object đã xóa mất đi thì object không còn truy cập được, bộ nhớ có thể dùng lại. Không có `delete`.
 
 ## [common-mistakes] Lỗi thường gặp
 
-- Xóa trong for-each. Java ném `ConcurrentModificationException`.
+- Xóa khỏi danh sách trong vòng for-each. Java thường ném `ConcurrentModificationException`, nhưng đôi khi (chẳng hạn khi xóa phần tử áp chót) âm thầm bỏ qua phần tử. Hãy duyệt lùi bằng chỉ số hoặc dùng `removeIf`.
 - Xóa khi duyệt tới mà không chỉnh `i`: bỏ qua phần tử sau chỗ xóa.
 - Chỉ số không tồn tại: `get(3)` trên danh sách ba phần tử ném `IndexOutOfBoundsException`.
 - Tin `remove` hủy object. Biến khác có thể còn tham chiếu.

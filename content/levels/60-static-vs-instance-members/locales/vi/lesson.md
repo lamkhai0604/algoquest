@@ -14,7 +14,7 @@
 - **`static` member (thành viên thuộc lớp, dùng chung giữa các đối tượng).** Field hoặc method thuộc chính class. Một bản, chia sẻ giữa mọi object.
 - **Class name call.** `Ticket.totalIssued()` gọi static method qua class, không cần object.
 - **Shared state.** Giá trị mọi object cùng class thấy. Đổi một chỗ là đổi cho tất cả.
-- **`final`.** Field được gán một lần trong constructor, không gán lại. Dùng cho giá trị như ID tài khoản.
+- **`final`.** Field chỉ được gán một lần: khi khai báo hoặc trong constructor. Sau đó không thể gán lại, dù object mà field tham chiếu tới vẫn có thể thay đổi. Dùng cho giá trị như ID tài khoản.
 - **Counter.** Field `static` tăng mỗi khi tạo object, ở đây sinh số duy nhất.
 - **Milestone.** Dự án kết hợp ý tưởng module. Ở đây là class `BankAccount` đầy đủ.
 - **Utility method.** Method `static` chỉ dùng tham số, không dùng state object.
@@ -99,7 +99,7 @@ In `Long` hai lần, vì `owner` là `static`: một `owner`, constructor thứ 
 
 ## [complexity] Chi phí và giới hạn
 
-Đọc, ghi static field mất thời gian hằng số như instance field. Khác thời gian tồn tại và chia sẻ: static field có một bản suốt lần chạy, instance field một bản mỗi object.
+Đọc hoặc ghi static field mất thời gian hằng số như instance field. Khác biệt nằm ở thời gian tồn tại và việc chia sẻ: static field có một bản cho mỗi class đã được nạp (trong chương trình nhỏ như ví dụ này là một bản suốt lần chạy), còn instance field có một bản cho mỗi object.
 
 Cần chú ý liên kết ẩn: mọi nhánh code đổi static field ảnh hưởng mọi object, nên ít chỗ đổi và phải rõ. Ở đây chỉ constructor đổi `issued`.
 
@@ -221,7 +221,7 @@ false
 2
 ```
 
-Chuyển 4000 thành công, chuyển 9000 bị từ chối vì Anna chỉ còn 6000, chuyển tới `null` bị từ chối. Bộ đếm class cho biết mở hai tài khoản.
+Chuyển 4000 thành công; chuyển 9000 bị từ chối vì Anna chỉ còn 6000; chuyển tới `null` cũng bị từ chối. `transferTo` còn từ chối khoản tiền mà tài khoản đích không thể nhận nếu không làm tràn `long`, nên không mất giá trị giữa hai tài khoản. Bộ đếm class cho biết đã mở hai tài khoản.
 
 ## [check-your-understanding] Nắm vững kiến thức
 

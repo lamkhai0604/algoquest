@@ -6,14 +6,14 @@
 - Giải thích vì sao constructor không có kiểu trả về, cùng tên class (lớp (bản mô tả để tạo đối tượng)).
 - Dùng `this` phân biệt field (trường dữ liệu của đối tượng) và tham số cùng tên.
 - Dự đoán khi tham số constructor che field.
-- Từ chối giá trị ban đầu không hợp lệ trong constructor.
+- Từ chối giá trị ban đầu không hợp lệ trong constructor, chẳng hạn lưu `0` nếu số dư mở âm (bài tập cuối).
 
 ### Thuật ngữ chính
 
 - **Constructor.** Code đặc biệt chạy một lần khi `new` tạo object. Cùng tên class, không kiểu trả về, nhiệm vụ là đặt state ban đầu.
 - **`this`.** Tên luôn tham chiếu object mà code đang chạy trên đó. `this.balanceCents` là field của object ấy.
 - **Shadowing.** Tham số hoặc biến cục bộ cùng tên field che field trong khối đó. Viết `balanceCents` lúc này nghĩa là tham số.
-- **Default constructor.** Constructor rỗng Java cung cấp chỉ khi bạn không viết constructor nào. Viết một constructor thì constructor mặc định không còn.
+- **Default constructor.** Constructor không tham số mà Java cung cấp chỉ khi bạn không viết constructor nào; nó gọi constructor của superclass và không làm gì khác. Khi bạn tự viết constructor, default constructor không còn được cung cấp.
 - **Valid state.** State theo quy tắc khái niệm. Số dư âm không hợp lệ trong ví dụ khóa này.
 - **Parameter.** Biến trong phần khai báo nhận giá trị bên gọi. Ở đây là số dư mở tài khoản.
 - **Initialization.** Cho field giá trị đầu tiên, thường trong constructor.

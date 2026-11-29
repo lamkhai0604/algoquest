@@ -87,7 +87,7 @@ Quy trình cố định: mỗi câu lệnh xác định biến reference (tham c
 - Cập nhật nhầm object trong bảng theo dõi. Object trước dấu chấm quyết định field đổi.
 - Nghĩ gọi method đổi mọi object cùng class. Method làm việc trên một object.
 - Nhầm biến cục bộ với field. Biến cục bộ mất khi method kết thúc, field ở cùng object.
-- Quên `return`. Method khai báo trả `int` phải trả giá trị trên mọi nhánh.
+- Quên `return`. Method khai báo trả `int` phải trả giá trị trên mọi nhánh kết thúc bình thường; method không thể chạy đến dấu ngoặc đóng mà không trả giá trị.
 - Đọc `count = count + 1` như phương trình. Là phép gán: tính vế phải rồi lưu.
 
 ## [edge-cases] Trường hợp biên
