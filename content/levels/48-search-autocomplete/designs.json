@@ -1,0 +1,65 @@
+[
+  {
+    "id": "D48-travel-search",
+    "level": 48,
+    "title": "A Travel App Search Box",
+    "prompt": "A travel app has a search box for destinations. While the user types, it suggests places that complete the typed text. Design the suggestions, using the full routine.",
+    "facts": [
+      "About 8 million daily users; measured: 30 million searches a day and 4 suggestion requests per search, after the app waits 120 ms for the user to pause; a log line is about 80 bytes; measured peak: 12,000 suggestion requests per second",
+      "An edge cache keyed by the typed prefix answers 70% of requests (measured) and keeps an entry for 2 minutes; the other requests go to suggestion servers",
+      "A suggestion server holds the whole index in memory and answers at most 3,000 lookups per second (measured); a load balancer sends each request to a random server, and the busiest server takes at most 1.25 times the average",
+      "The index holds 2 million place names and aliases; measured: 14 million trie nodes of 48 bytes each, with the 6 best candidates at every node; a server has 4 GB for the index",
+      "A key-value store node answers 20,000 reads per second and takes a bulk load of 100,000 entries per second (both measured); a read from a server takes 3 ms and an entry is 96 bytes",
+      "Delivery steps, measured: the network round trip between phone and edge up to 90 ms, the edge lookup 3 ms; on a miss, the round trip between edge and server 25 ms, the balancer 2 ms, the wait at the server at most 10 ms and the lookup 1 ms",
+      "Logs are counted in windows of 30 minutes; at peak a window holds 5.4 million log lines; a counting worker reads 150,000 lines per second and 2 workers run together; rebuilding the index from the counts takes 5 minutes; a new snapshot is copied to every server at 48 MB per second each, at the same time, and then switched in one step",
+      "Requirement: suggestions reach the phone within 150 ms of the request leaving it, when load is within the limits and no failure is in progress",
+      "Requirement: a place that is new or becomes popular appears in the suggestions within 60 minutes",
+      "Requirement: a place name that is blocked disappears within 15 minutes; the blocklist reaches every server within 2 minutes and is applied when the answer is built",
+      "If suggestions fail, typing and searching must still work"
+    ],
+    "scope": [
+      "Suggestions for one language while the user types, ranked by popularity",
+      "Personal suggestions, spelling correction and the search results themselves are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States up to 5 completions ranked by popularity, the 150 ms target for a healthy system, the 60-minute freshness target, the 15-minute removal target, and that typing and searching work when suggestions fail"
+      ],
+      "estimation": [
+        "Requests that reach servers: 30% × 12,000 = 3,600 per second",
+        "Servers: 1.25 × 3,600 ÷ n ≤ 3,000 gives n ≥ 1.5, so 2; after the loss of one, n − 1 ≥ 1.5, so 3 servers (the busiest of 2 takes 2,250)",
+        "Memory: 14,000,000 × 48 bytes = 672 MB for one snapshot, 1,344 MB for two during a switch, within 4 GB",
+        "Latency: a hit 93 ms; a miss 131 ms with the trie on the server, 134 ms with a key-value read; within 150",
+        "Freshness: 30 + 0.3 + 5 + 0.23 + 2 ≈ 37.5 minutes in the worst case with a snapshot copy (about 39.6 with a bulk load), within 60",
+        "Logs: 30,000,000 × 80 bytes = 2.4 GB a day, 72 GB for 30 days; counting 5.4 million lines at 300,000 per second takes 18 seconds"
+      ],
+      "design": [
+        "An edge cache keyed by the prefix in front of suggestion servers that answer from a precomputed trie or prefix table, not by scanning queries"
+      ],
+      "data": [
+        "Candidate lists ranked when the index is built, windowed counts from the query log, versioned snapshots with a check before the switch, and a blocklist applied when the answer is built"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as: a server lost and the others carrying 2,250 each; the edge cache lost and the servers rejecting the excess while searching works; a failed or bad build leaving the old snapshot in use; answers arriving out of order; and a summary that checks each requirement"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, the trie in memory on every server. Requirements: up to 5 completions of the typed prefix, ranked by popularity with recent searches favoured; suggestions within 150 ms of the request leaving the phone when load is within limits and no failure is in progress; a new or newly popular place appears within 60 minutes; a blocked name disappears within 15 minutes; typing and searching work when suggestions fail. Estimates: requests 12,000 per second at peak; 30% reach servers, so 3,600 per second; servers: 1.25 × 3,600 ÷ n ≤ 3,000 gives n ≥ 1.5, so 2, and after the loss of one 1.25 × 3,600 ÷ (n − 1) ≤ 3,000 gives n − 1 ≥ 1.5, so 3 servers (with 2 left the busiest takes 1.25 × 3,600 ÷ 2 = 2,250). Logs: 30,000,000 × 80 bytes = 2.4 GB a day, 72 GB for 30 days. Counting: 5.4 million lines ÷ (2 × 150,000 per second) = 18 seconds. Memory: 14,000,000 × 48 bytes = 672 MB; two snapshots during a switch 1,344 MB, within 4 GB. Latency: a hit 90 + 3 = 93 ms; a miss 90 + 3 + 25 + 2 + 10 + 1 = 131 ms; both within 150. Freshness, worst case: 30 minutes for the window, 18 seconds of counting, 5 minutes to rebuild, 672 MB ÷ 48 MB per second = 14 seconds to copy, and 2 minutes for the edge entry: 30 + 0.3 + 5 + 0.23 + 2 ≈ 37.5 minutes, within 60. Blocklist: 2 + 2 = 4 minutes, within 15. API: suggest(prefix) returns up to 5 completions and the prefix it answers; the search service writes one log line per search. Data: the trie with up to 6 candidates per node; windowed counts (window, query) → count; snapshots with a version; a blocklist. High-level: phone → edge cache keyed by the prefix → on a miss a load balancer → one of 3 suggestion servers holding a snapshot; in the background query log → counting job → index builder → snapshot store → servers. Deep dive: a lookup normalises the prefix, walks one node per character, drops blocked candidates and returns the first 5 of the 6. Every 30 minutes a new snapshot is built, checked (at least 90% of the current snapshot's nodes and every list sorted), copied to every server beside the current one and switched in one step; the previous snapshot is kept for a switch back. The app waits 120 ms after the last keystroke, cancels the earlier request, shows an answer only if its prefix equals the text now in the box, and gives up after 250 ms. Failures: a server lost, so the 2 that remain take at most 2,250 each, within 3,000; the edge cache lost, so 12,000 requests per second would reach 3 servers that handle 9,000, which reject the excess and phones show nothing while searching works; a failed build keeps the old snapshot and raises an alert; a bad build is stopped by the check. Summary: each requirement is met. Trade-off: lookups are the fastest and servers need no other store, but each server holds a full copy and loads every snapshot itself.",
+      "Design B, a prefix table in a key-value store. Requirements: up to 5 completions of the typed prefix, ranked by popularity with recent searches favoured; suggestions within 150 ms of the request leaving the phone when load is within limits and no failure is in progress; a new or newly popular place appears within 60 minutes; a blocked name disappears within 15 minutes; typing and searching work when suggestions fail. Estimates: requests 12,000 per second at peak; 30% reach servers, so 3,600 per second; servers: 1.25 × 3,600 ÷ n ≤ 3,000 gives n ≥ 1.5, so 2, and after the loss of one 1.25 × 3,600 ÷ (n − 1) ≤ 3,000 gives n − 1 ≥ 1.5, so 3 servers (with 2 left the busiest takes 1.25 × 3,600 ÷ 2 = 2,250). Logs: 30,000,000 × 80 bytes = 2.4 GB a day, 72 GB for 30 days. Counting: 5.4 million lines ÷ (2 × 150,000 per second) = 18 seconds. Store: one entry per trie node, 14,000,000 × 96 bytes ≈ 1.3 GB; 3,600 reads per second fit one node that answers 20,000, and 2 replicas survive the loss of one. Latency: a hit 93 ms; a miss 90 + 3 + 25 + 2 + 10 + 3 + 1 = 134 ms, within 150. Freshness, worst case: bulk load 14,000,000 ÷ 100,000 = 140 seconds, so 30 + 0.3 + 5 + 2.33 + 2 ≈ 39.6 minutes, within 60. Blocklist: 4 minutes, within 15. API: suggest(prefix) returns up to 5 completions and the prefix it answers; the search service writes one log line per search. Data: the trie with up to 6 candidates per node; windowed counts (window, query) → count; snapshots with a version; a blocklist. High-level: phone → edge cache → on a miss a load balancer → one of 3 stateless suggestion servers → the key-value store, which holds the entries of the current version; in the background query log → counting job → index builder → bulk load of a new version. Deep dive: a server reads the entry for the prefix, drops blocked candidates and returns the first 5. The builder loads the new version under new keys, checks it (entry count and sorted lists) and then changes one version number that servers read, so a switch back is a change of that number. The app waits 120 ms after the last keystroke, cancels the earlier request, shows an answer only if its prefix equals the text now in the box, and gives up after 250 ms. Failures: a server lost, handled as in Design A; a store node lost, so the other replica takes the 3,600 reads per second; the edge cache lost, as in Design A; a failed or bad build leaves the version number unchanged. Summary: each requirement is met. Trade-off: servers are stateless and need no snapshot loading, but each miss makes one more hop and a new version takes about 2 minutes longer to load."
+    ],
+    "reference": {
+      "assumptions": [
+        "The typed prefix is normalised (lower case, trimmed) and cut at 30 characters",
+        "The ranking score favours recent searches over older ones",
+        "Edge cache entries are keyed by the normalised prefix only"
+      ],
+      "design": "Requirements: up to 5 completions of the typed prefix; within 150 ms for a healthy system; a new or popular place within 60 minutes; a blocked name gone within 15 minutes; typing and searching work if suggestions fail.\nEstimates: 3,600 requests per second reach servers; 3 servers (2 carry the load, one spare); 672 MB for one snapshot and 1,344 MB for two; a hit 93 ms and a miss 131 ms (134 ms with a key-value read); freshness about 37.5 minutes in the worst case; blocklist 4 minutes; logs 2.4 GB a day.\nAPI: suggest(prefix) returns up to 5 completions and the prefix it answers; the search service logs every search. Data: a trie with up to 6 candidates per node, windowed counts, versioned snapshots, a blocklist.\nDesign and deep dive: phone → edge cache → suggestion servers with the whole index in memory, or stateless servers reading a prefix table from a key-value store. Candidate lists are ranked when the index is built; a lookup walks one node per character, drops blocked candidates and returns 5. Logs are counted in 30-minute windows; a new snapshot or version is built, checked (nodes at least 90% of the current one, lists sorted) and switched in one step, with the previous one kept. The app debounces, cancels earlier requests, shows an answer only if its prefix matches the box, and gives up after 250 ms.\nFailures: a server lost (2,250 each on 2 servers), the edge cache lost (servers reject the excess, search still works), a failed build (old snapshot stays), a bad build (the check stops it), a late log pipeline (older but correct suggestions). Summary: each requirement is met.",
+      "alternatives": [
+        "Rejected: a database query with LIKE on every keystroke, because a short prefix touches millions of rows at 12,000 requests per second",
+        "Rejected: ranking all queries below the prefix when the request arrives, because a prefix such as \"a\" matches too many to rank in a few milliseconds",
+        "Rejected: updating the live index on every search, because each search changes up to 30 nodes on every server and risks a half-updated index"
+      ]
+    },
+    "form": "routine"
+  }
+]

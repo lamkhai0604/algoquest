@@ -1,0 +1,30 @@
+[
+  {
+    "question": "A user types \"h\" and the shop's database must return the best 5 queries that start with it, millions of times a day. Which design answers in a few milliseconds?",
+    "options": [
+      "A trie in memory with the best candidates stored at each node",
+      "A database query with LIKE 'h%' on every keystroke",
+      "Reading every stored query and sorting it by count",
+      "Asking the user to type three letters first, then scanning"
+    ],
+    "answer": 0,
+    "explanation": "The candidates are ranked once when the snapshot is built, so a lookup walks one node per character and reads a stored list. A scan or a LIKE query touches millions of rows for a short prefix on every keystroke."
+  },
+  {
+    "question": "15,000 requests per second reach the servers, a server handles 5,000, and the busiest server takes 1.2 times the average. How many servers are needed to survive the loss of one?",
+    "options": ["3", "4", "5", "6"],
+    "answer": 2,
+    "explanation": "With 4 servers, one lost leaves 3 and the busiest would take 1.2 × 15,000 ÷ 3 = 6,000, over 5,000. With 5, four remain and the busiest takes 1.2 × 15,000 ÷ 4 = 4,500, within 5,000."
+  },
+  {
+    "question": "A new index snapshot is built every 10 minutes. Why does a server need memory for two snapshots?",
+    "options": [
+      "It answers from the old one while it loads the new one, then switches in one step",
+      "It keeps one for odd prefixes and one for even prefixes",
+      "The trie has to be stored twice for safety",
+      "It compares two answers for every request"
+    ],
+    "answer": 0,
+    "explanation": "Requests keep arriving during the copy, so the old snapshot stays in use until the new one is complete and checked. Then the server switches in one step and can free the old one, or keep it for a switch back."
+  }
+]
