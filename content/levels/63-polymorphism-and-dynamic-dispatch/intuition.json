@@ -1,0 +1,11 @@
+{
+  "question": "A `GameCharacter` variable holds an `Archer`. Which `attack()` runs when you call `c.attack()`?",
+  "options": [
+    "The base version, because the variable is a `GameCharacter`",
+    "The `Archer` version, because Java picks the method from the object's real class",
+    "Neither; the compiler stops the call",
+    "Both versions, one after the other"
+  ],
+  "answer": 1,
+  "explanation": "Dynamic dispatch chooses the override from the real object at run time. The variable's type only decides what the compiler allows you to write."
+}

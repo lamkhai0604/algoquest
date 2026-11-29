@@ -1,0 +1,11 @@
+{
+  "question": "Which relationship should be modelled with composition?",
+  "options": [
+    "A `Warrior` is a `GameCharacter`",
+    "A `GameCharacter` has a `Weapon`",
+    "A `Mage` is a `GameCharacter`",
+    "A `Cleric` is a `Healer`"
+  ],
+  "answer": 1,
+  "explanation": "\"Has a\" is composition. The other three read \"is a\", which are inheritance or interface implementation."
+}

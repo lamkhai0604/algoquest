@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What happens if you write `new GameCharacter(\"X\")` for an abstract class?",
+    "options": [
+      "It compiles and creates a plain character",
+      "Compile error",
+      "It runs and attacks for 0",
+      "Runtime error"
+    ],
+    "answer": 1,
+    "explanation": "An abstract class cannot be instantiated. The compiler reports the error before the program runs."
+  },
+  {
+    "question": "A concrete subclass inherits `abstract int attack();` and does not override it. What is the result?",
+    "options": [
+      "It compiles, and `attack()` returns 0",
+      "Compile error, unless the subclass is also abstract",
+      "Runtime error when `attack()` is called",
+      "The method is removed"
+    ],
+    "answer": 1,
+    "explanation": "Every concrete class must have a body for every inherited abstract method. Otherwise it must be declared `abstract` too."
+  },
+  {
+    "question": "In the template program, what is `report()` called?",
+    "options": [
+      "An overloaded method",
+      "A template method: finished code that calls an abstract step",
+      "A static method",
+      "A constructor"
+    ],
+    "answer": 1,
+    "explanation": "The base fixes the order of steps and leaves `attack()` for the subclass, which is the template method idea."
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "title": "An abstract base",
+    "body": "`abstract class GameCharacter` keeps the shared field `name`, one abstract method `attack()` with no body, and a finished method `report()` that uses it.",
+    "code": "abstract class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    abstract int attack();\n\n    String report() {\n        return name + \" hits for \" + attack();\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Mage extends GameCharacter {\n    Mage(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 15;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter[] party = { new Warrior(\"Bron\"), new Mage(\"Ilyra\") };\n        for (GameCharacter c : party) {\n            System.out.println(c.report());\n        }\n    }\n}",
+    "lines": [1, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "abstract method",
+          "value": "attack()"
+        },
+        {
+          "name": "finished method",
+          "value": "report()"
+        },
+        {
+          "name": "shared field",
+          "value": "name"
+        }
+      ]
+    }
+  },
+  {
+    "title": "A concrete subclass",
+    "body": "`Warrior extends GameCharacter` and overrides `attack()` with a body that returns 12. Now it can be built with `new`.",
+    "lines": [15, 22],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Warrior.attack()",
+          "value": "12"
+        },
+        {
+          "name": "can instantiate",
+          "value": "yes"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Another subclass",
+    "body": "`Mage` supplies its own `attack()`, returning 15. Both subclasses reuse `name` and `report()`.",
+    "lines": [26, 33],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Mage.attack()",
+          "value": "15"
+        },
+        {
+          "name": "reuses",
+          "value": "name, report()"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the template method",
+    "body": "The array holds a warrior and a mage as `GameCharacter`. `report()` is written once in the base. Predict the second line.",
+    "lines": [39, 41],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "Bron hits for 12"
+        },
+        {
+          "name": "line 2",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does the loop print for the mage?",
+        "options": [
+          "Ilyra hits for 12",
+          "Ilyra hits for 15",
+          "Ilyra hits for 0",
+          "It does not compile, because `report()` calls an abstract method"
+        ],
+        "answer": 1,
+        "explanation": "`report()` calls `attack()`, which is dispatched to `Mage.attack()`: 15. Calling an abstract method from a finished one is allowed; the concrete object always has a body for it.",
+        "hides": ["line 2"]
+      }
+    }
+  },
+  {
+    "title": "What the compiler enforces",
+    "body": "`new GameCharacter(\"X\")` would not compile, because the class is abstract. A concrete subclass without `attack()` would not compile either. Both mistakes are found before the program runs.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "new GameCharacter(...)",
+          "value": "compile error"
+        },
+        {
+          "name": "missing attack()",
+          "value": "compile error"
+        },
+        {
+          "name": "found at",
+          "value": "compile time"
+        }
+      ]
+    }
+  }
+]

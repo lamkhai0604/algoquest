@@ -1,0 +1,11 @@
+{
+  "question": "A subclass method is meant to override `int attack()` but is written `int Attack()`. Without `@Override`, what happens?",
+  "options": [
+    "It overrides the base method anyway",
+    "It compiles as a new, separate method and the base `attack()` keeps running",
+    "It does not compile",
+    "The program crashes when it runs"
+  ],
+  "answer": 1,
+  "explanation": "Java is case-sensitive, so `Attack()` is a different method. Without `@Override` the compiler has nothing to check. With `@Override` it reports an error."
+}

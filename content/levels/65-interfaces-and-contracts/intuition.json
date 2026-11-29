@@ -1,0 +1,11 @@
+{
+  "question": "A `Griffin` already extends `GameCharacter` and must also be treated as a `Flyer`. What is the right tool?",
+  "options": [
+    "Make `Flyer` a second superclass",
+    "Declare `Flyer` as an interface and write `implements Flyer`",
+    "Copy the `Flyer` code into `GameCharacter`",
+    "Use `static` methods"
+  ],
+  "answer": 1,
+  "explanation": "Java allows only one superclass, but any number of interfaces. An interface adds a role without needing a second parent."
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "title": "A list of characters",
+    "body": "`List<GameCharacter> party = new ArrayList<>();` creates an empty list. `add` appends a reference. After three adds the list holds Bron, Sera and Ilyra, and `size()` is 3.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    boolean isAlive() {\n        return health > 0;\n    }\n\n    void takeDamage(int amount) {\n        health = Math.max(0, health - amount);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<GameCharacter> party = new ArrayList<>();\n        party.add(new GameCharacter(\"Bron\", 30));\n        party.add(new GameCharacter(\"Sera\", 15));\n        party.add(new GameCharacter(\"Ilyra\", 40));\n        System.out.println(party.size());\n        for (GameCharacter c : party) {\n            c.takeDamage(20);\n        }\n        for (int i = party.size() - 1; i >= 0; i--) {\n            if (!party.get(i).isAlive()) {\n                party.remove(i);\n            }\n        }\n        System.out.println(party.size());\n        for (GameCharacter c : party) {\n            System.out.println(c.name + \" \" + c.health);\n        }\n    }\n}",
+    "lines": [24, 28],
+    "visual": {
+      "cells": ["Bron 30", "Sera 15", "Ilyra 40"],
+      "vars": [
+        {
+          "name": "size",
+          "value": "3"
+        },
+        {
+          "name": "element type",
+          "value": "GameCharacter"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["index 0", "index 1", "index 2"],
+      "columnLabels": ["character"]
+    }
+  },
+  {
+    "title": "Everyone takes 20 damage",
+    "body": "The for-each loop visits each element in order and calls `takeDamage(20)`. Sera's health goes to 0 because `Math.max(0, ...)` stops it from going negative.",
+    "lines": [29, 30],
+    "visual": {
+      "cells": ["Bron 10", "Sera 0", "Ilyra 20"],
+      "vars": [
+        {
+          "name": "Bron",
+          "value": "10"
+        },
+        {
+          "name": "Sera",
+          "value": "0"
+        },
+        {
+          "name": "Ilyra",
+          "value": "20"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["index 0", "index 1", "index 2"],
+      "columnLabels": ["character"]
+    }
+  },
+  {
+    "title": "Remove the dead, backward",
+    "body": "The loop starts at the last index. Index 2 is alive. Index 1 is dead, so `remove(1)` takes it out. Index 0 is alive. Going backward means the removal does not shift the elements still to be checked. Predict the size.",
+    "lines": [32, 37],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "removed index",
+          "value": "1"
+        },
+        {
+          "name": "size after",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "After the removal loop, what does `party.size()` print?",
+        "options": [
+          "3, because remove does not change the list",
+          "2, because the dead character was removed",
+          "1, because two characters were removed",
+          "0, because the loop ended"
+        ],
+        "answer": 1,
+        "explanation": "Only Sera was dead, so one element was removed: 3 − 1 = 2. `remove` does shrink the list, and Bron and Ilyra are alive.",
+        "hides": ["size after"]
+      }
+    }
+  },
+  {
+    "title": "Read what is left",
+    "body": "Two characters remain: Bron with 10 and Ilyra with 20. Sera's object is no longer in the list; if nothing else refers to it, Java can free it later.",
+    "lines": [29, 39],
+    "visual": {
+      "cells": ["Bron 10", "Ilyra 20"],
+      "vars": [
+        {
+          "name": "remaining",
+          "value": "Bron, Ilyra"
+        },
+        {
+          "name": "Sera",
+          "value": "unreachable"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["index 0", "index 1"],
+      "columnLabels": ["character"],
+      "reads": [0, 1]
+    }
+  },
+  {
+    "title": "The milestone: a simulator",
+    "body": "The simulator combines everything in Module 2: an abstract class with private state, subclasses, an interface (`Healer`), polymorphic `attack()`, and two lists. Each round the living heroes attack the first living monster, the monsters attack the first living hero and the cleric heals. The program prints `Heroes win` after four rounds.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\ninterface Healer {\n    int heal(GameCharacter target);\n}\n\nabstract class GameCharacter {\n    private final String name;\n    private int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    int getHealth() {\n        return health;\n    }\n\n    boolean isAlive() {\n        return health > 0;\n    }\n\n    void takeDamage(int amount) {\n        health = Math.max(0, health - amount);\n    }\n\n    void restore(int amount) {\n        if (isAlive()) {\n            health = health + amount;\n        }\n    }\n\n    abstract int attack();\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name, 100);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Mage extends GameCharacter {\n    Mage(String name) {\n        super(name, 60);\n    }\n\n    @Override\n    int attack() {\n        return 18;\n    }\n}\n\nclass Cleric extends GameCharacter implements Healer {\n    Cleric(String name) {\n        super(name, 70);\n    }\n\n    @Override\n    int attack() {\n        return 6;\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.restore(20);\n        return target.getHealth();\n    }\n}\n\nclass Monster extends GameCharacter {\n    private final int power;\n\n    Monster(String name, int health, int power) {\n        super(name, health);\n        this.power = power;\n    }\n\n    @Override\n    int attack() {\n        return power;\n    }\n}\n\npublic class Main {\n    static GameCharacter firstAlive(List<GameCharacter> side) {\n        for (GameCharacter c : side) {\n            if (c.isAlive()) {\n                return c;\n            }\n        }\n        return null;\n    }\n\n    static int countAlive(List<GameCharacter> side) {\n        int count = 0;\n        for (GameCharacter c : side) {\n            if (c.isAlive()) {\n                count = count + 1;\n            }\n        }\n        return count;\n    }\n\n    public static void main(String[] args) {\n        List<GameCharacter> heroes = new ArrayList<>();\n        heroes.add(new Warrior(\"Bron\"));\n        heroes.add(new Mage(\"Ilyra\"));\n        Cleric cleric = new Cleric(\"Mira\");\n        heroes.add(cleric);\n        List<GameCharacter> monsters = new ArrayList<>();\n        monsters.add(new Monster(\"Goblin\", 40, 9));\n        monsters.add(new Monster(\"Ogre\", 90, 20));\n\n        int round = 1;\n        while (firstAlive(heroes) != null && firstAlive(monsters) != null) {\n            for (GameCharacter hero : heroes) {\n                GameCharacter target = firstAlive(monsters);\n                if (hero.isAlive() && target != null) {\n                    target.takeDamage(hero.attack());\n                }\n            }\n            for (GameCharacter monster : monsters) {\n                GameCharacter target = firstAlive(heroes);\n                if (monster.isAlive() && target != null) {\n                    target.takeDamage(monster.attack());\n                }\n            }\n            if (cleric.isAlive() && firstAlive(heroes) != null) {\n                cleric.heal(firstAlive(heroes));\n            }\n            System.out.println(\"Round \" + round + \": \" + countAlive(heroes) + \" heroes, \"\n                + countAlive(monsters) + \" monsters\");\n            round = round + 1;\n        }\n        System.out.println(firstAlive(heroes) == null ? \"Monsters win\" : \"Heroes win\");\n    }\n}",
+    "lines": [125, 144],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "rounds",
+          "value": "4"
+        },
+        {
+          "name": "winner",
+          "value": "Heroes"
+        },
+        {
+          "name": "kind of program",
+          "value": "plain Java simulation"
+        }
+      ]
+    }
+  }
+]
