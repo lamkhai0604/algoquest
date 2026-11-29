@@ -117,7 +117,7 @@ Output:
 -1
 ```
 
-`OrderBefore` chooses the shipping by a string chain and returns `-1` for an unknown kind. `OrderAfter` holds a `Shipping` object, and each kind is a small class. For price 2000 and express shipping both versions give 2000 + 1500 = 3500. The unknown kind `"drone"` in the old version silently returns `-1`; in the new version such a kind cannot even be written.
+`OrderBefore` chooses the shipping by a string chain and returns `-1` for an unknown kind. `OrderAfter` holds a `Shipping` object, and each kind is a small class. For price 2000 and express shipping both versions give 2000 + 1500 = 3500. The unknown kind `"drone"` in the old version silently returns `-1`; in the new version there is no `Shipping` class for `"drone"`, so such a kind cannot be built without writing one. A text typed by a user must still be converted to a `Shipping` object, and that conversion is where an unknown text is handled (as in the factory of OOP 21).
 
 ## Complexity
 
@@ -148,7 +148,7 @@ The cost is the work of the change and the risk of breaking something. Reduce th
 2. Check first: run the old code on `express`, price 2000. It gives 2000 + 1500 = 3500.
 3. Step 1: introduce `interface Shipping { long cost(); }` and a class per kind.
 4. Step 2: make `OrderAfter` hold a `Shipping` and compute `priceCents + shipping.cost()`.
-5. Run again: 3500. Same result, so the step is safe.
+5. Run again: 3500. Same result for this input, so this step looks safe. A fuller check would also run `standard` and `pickup`.
 6. The `-1` case no longer exists: there is no way to ask for an unknown kind.
 
 **Answer.** `3500` before and after. The structure improved and the answer stayed the same.

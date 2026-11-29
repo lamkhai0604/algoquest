@@ -65,7 +65,7 @@ Lớp quản lý không nhắc tên lớp sắp thứ tự, listener hay bộ xu
 
 `add` mất thời gian hằng số; `complete` duyệt công việc nên thời gian tỷ lệ với số lượng; `sorted` dùng vòng lặp chèn từ OOP 22, tới khoảng `n²` phép so sánh; `export` sắp xếp rồi ghi mỗi việc một lần. Với danh sách cá nhân vài trăm việc, các chi phí này nhỏ.
 
-Chi phí thiết kế là số kiểu: bảy interface và lớp nhỏ cho chương trình vốn có thể chỉ cần một lớp. Lợi ích là các thay đổi ít tốn công trong ví dụ giải từng bước.
+Chi phí thiết kế là số kiểu: khoảng một chục interface và lớp nhỏ (mười một trong chương trình này) cho chương trình vốn có thể chỉ cần một lớp. Lợi ích là các thay đổi ít tốn công trong ví dụ giải từng bước.
 
 ## [common-mistakes] Lỗi thường gặp
 

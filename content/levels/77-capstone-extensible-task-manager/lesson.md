@@ -65,7 +65,7 @@ The manager never names a concrete order, listener or exporter, except that the 
 
 `add` takes constant time; `complete` scans the tasks, so it takes time proportional to their number; `sorted` uses the insertion loop from OOP 22, up to about `n²` comparisons; `export` sorts and then writes each task once. For a personal task list of a few hundred items these costs are small.
 
-The design cost is the number of types: seven small interfaces and classes for a program that could be one class. The reward is the cheap changes shown in the worked example.
+The design cost is the number of types: about a dozen small interfaces and classes (eleven in this program) for a program that could be one class. The reward is the cheap changes shown in the worked example.
 
 ## Common mistakes
 
