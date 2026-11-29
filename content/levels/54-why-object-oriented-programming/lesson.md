@@ -30,7 +30,7 @@ Object-oriented programming (OOP) is one way to prevent this. It puts the data o
 
 Think of a physical tool such as a kettle. You do not pass water, a heating element and a switch to a separate machine; the kettle holds its own parts, and you ask it to boil. You use the kettle through a few operations (fill, switch on) and do not care how the parts are arranged inside.
 
-An object works the same way: it holds its own data and offers operations. The limit of the comparison is that a real kettle cannot be copied with one line of code and a Java object can; objects in a program are created on demand, and many objects of the same kind exist at once.
+An object works the same way: it holds its own data and offers operations. The limit of the comparison is that a kettle is built once in a factory, while a program creates objects on demand with `new`, and many objects of the same kind exist at once, each with its own state.
 
 ## When to use
 
