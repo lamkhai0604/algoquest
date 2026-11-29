@@ -14,9 +14,12 @@ export type RoutineSection =
   | "failures"
   | "summary";
 
-export type DesignSection = ScaffoldSection | RoutineSection;
+/** A timed mock interview has one free-text answer and no headings (T-752). */
+export type MockSection = "answer";
 
-export type DesignForm = "scaffold" | "routine";
+export type DesignSection = ScaffoldSection | RoutineSection | MockSection;
+
+export type DesignForm = "scaffold" | "routine" | "mock";
 
 export type RubricCategory =
   "requirements" | "estimation" | "design" | "data" | "tradeoffs";

@@ -1018,8 +1018,9 @@ final class ContentValidator {
       }
       if (d.form() != null
           && !DesignPrompt.SCAFFOLD.equals(d.form())
-          && !DesignPrompt.ROUTINE.equals(d.form())) {
-        problems.add(where + ": form must be scaffold or routine");
+          && !DesignPrompt.ROUTINE.equals(d.form())
+          && !DesignPrompt.MOCK.equals(d.form())) {
+        problems.add(where + ": form must be scaffold, routine or mock");
       }
     }
     return problems;

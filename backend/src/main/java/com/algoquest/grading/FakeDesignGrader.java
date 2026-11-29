@@ -16,6 +16,17 @@ public class FakeDesignGrader implements DesignGrader {
     if (all.contains(FakeGrader.DOWN_MARKER)) {
       throw new GraderUnavailableException("fake grader was asked to fail");
     }
+    if (DesignPrompt.MOCK.equals(prompt.form())) {
+      String text = answer.get("answer");
+      return new DesignResult(
+          points(text, DesignResult.MAX_REQUIREMENTS),
+          points(text, DesignResult.MAX_ESTIMATION),
+          points(text, DesignResult.MAX_DESIGN),
+          points(text, DesignResult.MAX_DATA),
+          points(text, DesignResult.MAX_TRADEOFFS),
+          "Clear structure.",
+          "Explain each step in at least a sentence.");
+    }
     boolean routine = DesignPrompt.ROUTINE.equals(prompt.form());
     return new DesignResult(
         points(answer.get("requirements"), DesignResult.MAX_REQUIREMENTS),
