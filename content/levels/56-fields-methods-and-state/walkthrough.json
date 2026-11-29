@@ -1,0 +1,130 @@
+[
+  {
+    "title": "A class with one field and two methods",
+    "body": "`Counter` has a field `count`, a command method `increment` and a query method `current`. No object exists yet, so no state exists yet.",
+    "code": "class Counter {\n    int count;\n\n    void increment() {\n        count = count + 1;\n    }\n\n    int current() {\n        return count;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Counter a = new Counter();\n        Counter b = new Counter();\n        a.increment();\n        a.increment();\n        b.increment();\n        System.out.println(a.current());\n        System.out.println(b.current());\n    }\n}",
+    "lines": [1, 11],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "fields",
+          "value": "count"
+        },
+        {
+          "name": "commands",
+          "value": "increment"
+        },
+        {
+          "name": "queries",
+          "value": "current"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Create two counters",
+    "body": "`new Counter()` twice builds two objects. Every field starts at its default, so both counts are `0`.",
+    "lines": [15, 16],
+    "visual": {
+      "cells": ["0", "0"],
+      "vars": [
+        {
+          "name": "a.count",
+          "value": "0"
+        },
+        {
+          "name": "b.count",
+          "value": "0"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"]
+    }
+  },
+  {
+    "title": "Command on a",
+    "body": "`a.increment()` runs on the object `a` refers to. It reads `count`, adds 1 and stores it back. Only `a` changes.",
+    "lines": [17, 18],
+    "visual": {
+      "cells": ["2", "0"],
+      "vars": [
+        {
+          "name": "calls on a",
+          "value": "2"
+        },
+        {
+          "name": "a.count",
+          "value": "2"
+        },
+        {
+          "name": "b.count",
+          "value": "0"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"]
+    }
+  },
+  {
+    "title": "Command on b",
+    "body": "Before the reveal, predict the counts after `b.increment()`.",
+    "lines": [19, 19],
+    "visual": {
+      "cells": ["2", "1"],
+      "vars": [
+        {
+          "name": "a.count",
+          "value": "2"
+        },
+        {
+          "name": "b.count",
+          "value": "1"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"],
+      "predict": {
+        "question": "After `b.increment();`, what are `a.count` and `b.count`?",
+        "options": [
+          "`a.count` is 3 and `b.count` is 1",
+          "`a.count` is 2 and `b.count` is 1",
+          "`a.count` is 2 and `b.count` is 0",
+          "Both are 1"
+        ],
+        "answer": 1,
+        "explanation": "The call runs on `b` only. `b.count` goes from 0 to 1, and `a.count` stays at 2 because `a` is a different object. The counts are not shared and do not reset.",
+        "hides": ["b.count"]
+      }
+    }
+  },
+  {
+    "title": "Query the state",
+    "body": "`current()` only reads. `a.current()` returns 2 and `b.current()` returns 1. The same method name answered differently because each call ran on a different object.",
+    "lines": [20, 21],
+    "visual": {
+      "cells": ["2", "1"],
+      "vars": [
+        {
+          "name": "a.current()",
+          "value": "2"
+        },
+        {
+          "name": "b.current()",
+          "value": "1"
+        },
+        {
+          "name": "output",
+          "value": "2, then 1"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"],
+      "reads": [0, 1]
+    }
+  }
+]

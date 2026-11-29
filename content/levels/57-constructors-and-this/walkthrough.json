@@ -1,0 +1,121 @@
+[
+  {
+    "title": "A constructor with a shadowed name",
+    "body": "`BrokenAccount` has a constructor whose parameter is also called `balanceCents`. Inside the constructor, that name now means the parameter and hides the field.",
+    "code": "class BrokenAccount {\n    long balanceCents;\n\n    BrokenAccount(long balanceCents) {\n        balanceCents = balanceCents;\n    }\n}\n\nclass Account {\n    long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        BrokenAccount broken = new BrokenAccount(2500);\n        Account fixed = new Account(2500);\n        System.out.println(broken.balanceCents);\n        System.out.println(fixed.balanceCents);\n    }\n}",
+    "lines": [1, 7],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "field",
+          "value": "balanceCents"
+        },
+        {
+          "name": "parameter",
+          "value": "balanceCents"
+        },
+        {
+          "name": "name in constructor",
+          "value": "parameter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Create the broken account",
+    "body": "`new BrokenAccount(2500)` builds the object with field `0`, then runs the constructor with the argument 2500. The line `balanceCents = balanceCents;` copies the parameter onto itself. Predict the field before you reveal it.",
+    "lines": [19, 19],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "argument",
+          "value": "2500"
+        },
+        {
+          "name": "parameter",
+          "value": "2500"
+        },
+        {
+          "name": "field",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "After `new BrokenAccount(2500)`, what does the field `balanceCents` hold?",
+        "options": [
+          "2500, because the argument was passed",
+          "0, because the assignment changed only the parameter",
+          "null, because the constructor returns nothing",
+          "The program does not compile"
+        ],
+        "answer": 1,
+        "explanation": "The parameter hides the field, so `balanceCents = balanceCents;` assigns the parameter to itself. The field keeps its default `0`. It compiles, and a `long` field is never `null`.",
+        "hides": ["field"]
+      }
+    }
+  },
+  {
+    "title": "Read the field of the broken object",
+    "body": "`broken.balanceCents` reads the field, which is still `0`. No error was reported, which is why this bug is easy to miss.",
+    "lines": [21, 21],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "broken.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "error",
+          "value": "none"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Fix it with this",
+    "body": "`this.balanceCents` names the field of the object being built, and `balanceCents` on the right is the parameter. Now the argument is stored.",
+    "lines": [9, 15],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "this.balanceCents",
+          "value": "field"
+        },
+        {
+          "name": "balanceCents",
+          "value": "parameter"
+        },
+        {
+          "name": "assignment",
+          "value": "parameter into field"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Compare the results",
+    "body": "`fixed.balanceCents` prints 2500 while `broken.balanceCents` printed 0. The only difference is the word `this`.",
+    "lines": [20, 22],
+    "visual": {
+      "cells": ["0", "2500"],
+      "vars": [
+        {
+          "name": "broken",
+          "value": "0"
+        },
+        {
+          "name": "fixed",
+          "value": "2500"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["broken", "fixed"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0, 1]
+    }
+  }
+]

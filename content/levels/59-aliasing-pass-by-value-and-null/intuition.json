@@ -1,0 +1,11 @@
+{
+  "question": "A method receives an `Account` parameter and runs `acct = new Account(999);`. What does this change for the caller?",
+  "options": [
+    "The caller's variable now refers to the new account",
+    "Nothing: only the method's own copy of the reference changed",
+    "The old account is deleted immediately",
+    "The caller's account balance becomes 999"
+  ],
+  "answer": 1,
+  "explanation": "Java copies the reference into the parameter. Reassigning the parameter changes only that copy. The caller's variable and the old object are unchanged."
+}

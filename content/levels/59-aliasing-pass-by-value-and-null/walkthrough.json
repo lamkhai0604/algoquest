@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Two names for one object",
+    "body": "`new Account(500)` builds one object. `Account b = a;` copies the reference, not the object, so `a` and `b` both refer to it.",
+    "code": "class Account {\n    long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n}\n\npublic class Main {\n    static void clear(Account acct) {\n        acct.balanceCents = 0;\n    }\n\n    static void swapIn(Account acct) {\n        acct = new Account(999);\n    }\n\n    public static void main(String[] args) {\n        Account a = new Account(500);\n        Account b = a;\n        b.balanceCents = 700;\n        System.out.println(a.balanceCents);\n        swapIn(a);\n        System.out.println(a.balanceCents);\n        clear(a);\n        System.out.println(b.balanceCents);\n        String s1 = new String(\"hi\");\n        String s2 = new String(\"hi\");\n        System.out.println(s1 == s2);\n        System.out.println(s1.equals(s2));\n        Account none = null;\n        try {\n            none.balanceCents = 1;\n        } catch (NullPointerException e) {\n            System.out.println(\"NullPointerException\");\n        }\n    }\n}",
+    "lines": [19, 20],
+    "visual": {
+      "cells": ["500"],
+      "vars": [
+        {
+          "name": "a refers to",
+          "value": "object A"
+        },
+        {
+          "name": "b refers to",
+          "value": "object A"
+        },
+        {
+          "name": "objects",
+          "value": "1"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"]
+    }
+  },
+  {
+    "title": "Change through the alias",
+    "body": "`b.balanceCents = 700` changes object A. Reading it through `a` shows the same object. Predict what `println(a.balanceCents)` prints.",
+    "lines": [21, 22],
+    "visual": {
+      "cells": ["700"],
+      "vars": [
+        {
+          "name": "A.balanceCents",
+          "value": "700"
+        },
+        {
+          "name": "a.balanceCents",
+          "value": "?"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"],
+      "predict": {
+        "question": "After `b.balanceCents = 700;`, what does `a.balanceCents` print?",
+        "options": [
+          "500, because `a` was not touched",
+          "700, because `a` and `b` refer to the same object",
+          "0, because `b` is a copy",
+          "The program does not compile"
+        ],
+        "answer": 1,
+        "explanation": "Both variables refer to object A, and the assignment changed A's field. A reference copy is not an object copy, so `a` sees 700.",
+        "hides": ["a.balanceCents"]
+      }
+    }
+  },
+  {
+    "title": "Reassigning a parameter does nothing for the caller",
+    "body": "`swapIn(a)` copies the reference into the parameter `acct`. `acct = new Account(999)` points only that copy at a new object. The caller's `a` still refers to A, so the next line prints 700.",
+    "lines": [14, 16],
+    "visual": {
+      "cells": ["700", "999"],
+      "vars": [
+        {
+          "name": "a refers to",
+          "value": "object A"
+        },
+        {
+          "name": "acct refers to",
+          "value": "object B (999)"
+        },
+        {
+          "name": "printed",
+          "value": "700"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["balanceCents"]
+    }
+  },
+  {
+    "title": "Changing the object through the parameter works",
+    "body": "`clear(a)` copies the reference, and `acct.balanceCents = 0` changes object A itself. Reading it through `b` shows `0`.",
+    "lines": [10, 12],
+    "visual": {
+      "cells": ["0"],
+      "vars": [
+        {
+          "name": "A.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "b.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "printed",
+          "value": "0"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0]
+    }
+  },
+  {
+    "title": "Compare strings and meet null",
+    "body": "`==` asks whether two string variables refer to the same object: `false` for two separate objects. `.equals()` compares the characters: `true`. A `null` reference has no object, so using its field throws a `NullPointerException`.",
+    "lines": [27, 36],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "s1 == s2",
+          "value": "false"
+        },
+        {
+          "name": "s1.equals(s2)",
+          "value": "true"
+        },
+        {
+          "name": "none.balanceCents",
+          "value": "NullPointerException"
+        }
+      ]
+    }
+  }
+]

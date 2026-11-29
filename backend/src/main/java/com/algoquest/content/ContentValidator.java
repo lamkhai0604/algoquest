@@ -131,14 +131,14 @@ final class ContentValidator {
         problems.add(where + ": summary is missing");
       }
       if (!Tracks.known(level.track())) {
-        problems.add(where + ": track must be one of algorithms, system-design");
+        problems.add(where + ": track must be one of algorithms, system-design, oop");
       } else if (i > 0
           && !level.track().equals(levels.get(i - 1).track())
           && levels.subList(0, i).stream().anyMatch(l -> level.track().equals(l.track()))) {
         problems.add(where + ": levels of one track must be listed together");
       }
-      if (level.phase() < 1 || level.phase() > 4) {
-        problems.add(where + ": phase must be 1, 2, 3, or 4");
+      if (level.phase() < 1 || level.phase() > 5) {
+        problems.add(where + ": phase must be 1, 2, 3, 4, or 5");
       } else if (i > 0 && level.phase() < levels.get(i - 1).phase()) {
         problems.add(where + ": phase must not go back (levels are listed phase by phase)");
       }

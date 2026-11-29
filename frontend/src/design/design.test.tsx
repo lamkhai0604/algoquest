@@ -57,8 +57,20 @@ describe("design prompts", () => {
       ...base,
       "GET /api/v1/levels/1/designs": () =>
         json(200, [
-          { id: "D1-counter", title: "A Visit Counter", bestScore: null },
-          { id: "D1-feed", title: "A News Feed", bestScore: 74 },
+          {
+            id: "D1-counter",
+            title: "A Visit Counter",
+            form: "scaffold",
+            bestScore: null,
+            passedFirstTry: null,
+          },
+          {
+            id: "D1-feed",
+            title: "A News Feed",
+            form: "scaffold",
+            bestScore: 74,
+            passedFirstTry: false,
+          },
         ]),
     });
     renderSignedInAt("/levels/1");
@@ -203,5 +215,30 @@ describe("design prompts", () => {
     const body = JSON.parse(String(init?.body));
     expect(Object.keys(body.sections)).toEqual(["answer"]);
     expect(await screen.findByText("82/100")).toBeVisible();
+  });
+  it("counts first-try passes toward each mock track", async () => {
+    const mock = (id: string, passed: boolean | null) => ({
+      id,
+      title: id,
+      form: "mock",
+      bestScore: passed === null ? null : 80,
+      passedFirstTry: passed,
+    });
+    fakeApi({
+      ...base,
+      "GET /api/v1/levels/1/designs": () =>
+        json(200, [
+          mock("D53-j1-a", true),
+          mock("D53-j2-b", true),
+          mock("D53-j3-c", true),
+          mock("D53-j4-d", null),
+          mock("D53-m1-e", true),
+          mock("D53-m2-f", false),
+        ]),
+    });
+    renderSignedInAt("/levels/1");
+
+    expect(await screen.findByText(/3\/3 ready/)).toBeVisible();
+    expect(screen.getByText(/1\/3 counted mocks/)).toBeVisible();
   });
 });

@@ -1,0 +1,11 @@
+{
+  "question": "A program stores one number, a temperature, and has one operation, converting it to Fahrenheit. What is the best design?",
+  "options": [
+    "Plain code or a function is enough, because there is no group of data and rules to protect",
+    "A class is required, because every Java program must use objects",
+    "Two classes, one for the number and one for the operation",
+    "An object for each digit of the temperature"
+  ],
+  "answer": 0,
+  "explanation": "A single value with one operation has no state that needs its own rules, so a function is clear and correct. Java files do contain a class, but that is a container for the code and does not mean the design needs a domain object. Splitting a number or its digits into classes only adds parts."
+}

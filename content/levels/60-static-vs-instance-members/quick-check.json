@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does `static` mean for a field?",
+    "options": [
+      "Each object has its own copy",
+      "There is one copy shared by the class",
+      "The field cannot be read",
+      "The field is private"
+    ],
+    "answer": 1,
+    "explanation": "A static field belongs to the class itself. Instance fields are the per-object ones, and `static` does not affect visibility."
+  },
+  {
+    "question": "Why do both tickets print `Long` when `owner` is declared `static`?",
+    "options": [
+      "The constructor ran only once",
+      "There is one `owner`, and the second constructor overwrote the first value",
+      "Strings are always shared",
+      "`Long` is a reserved word"
+    ],
+    "answer": 1,
+    "explanation": "A static field has a single copy. Two constructor calls wrote to it, and the later one stayed. The constructor ran twice, and strings are not shared by this rule."
+  },
+  {
+    "question": "Which call is correct for a static method `totalIssued()` of `Ticket`?",
+    "options": [
+      "`Ticket.totalIssued()`",
+      "`new Ticket.totalIssued()`",
+      "`totalIssued.Ticket()`",
+      "`this.totalIssued()` in `main`"
+    ],
+    "answer": 0,
+    "explanation": "A static method is called through the class name. There is no `new` in the call, the order is reversed in the third option, and `main` is static, so it has no `this`."
+  }
+]
