@@ -59,7 +59,7 @@
     "title": "Finding Out Why a Page Is Slow",
     "prompt": "A product page calls 8 internal services for every view. A few times a day it becomes slow for some users, and the team cannot tell which service is at fault. Design what the team records so it can find the cause, within a storage budget.",
     "facts": [
-      "About 3,000 page views per second; each view makes 8 internal calls",
+      "About 3,000 page views per second; each view makes 9 internal calls",
       "About 1% of page views take more than 1 second; about 0.2% fail",
       "Measured: services write about 2 warning or error lines per 100 internal calls, each about 1 KB, with the error message",
       "A log line is about 1 KB; a trace of one page view (9 spans) is about 5 KB; a metric is a few numbers per service every 10 seconds",

@@ -31,7 +31,7 @@
     "title": "Tìm nguyên nhân trang chậm",
     "prompt": "Trang sản phẩm gọi 8 service nội bộ mỗi lượt xem. Vài lần mỗi ngày một số người thấy chậm, nhóm không biết service nào gây ra. Thiết kế dữ liệu cần ghi để tìm nguyên nhân trong ngân sách lưu trữ.",
     "facts": [
-      "Khoảng 3,000 lượt xem mỗi giây; mỗi lượt có 8 lời gọi nội bộ",
+      "Khoảng 3,000 lượt xem mỗi giây; mỗi lượt có 9 lời gọi nội bộ",
       "Khoảng 1% lượt xem quá 1 giây, khoảng 0.2% thất bại",
       "Đã đo: service ghi khoảng 2 dòng warning/error mỗi 100 lời gọi nội bộ, mỗi dòng khoảng 1 KB kèm thông báo lỗi",
       "Log line khoảng 1 KB; trace một lượt xem (9 span) khoảng 5 KB; metric vài số mỗi service mỗi 10 giây",
