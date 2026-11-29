@@ -28,17 +28,18 @@ public class GeminiDesignGrader implements DesignGrader {
 
   /** The heading the grader sees for each answer section. */
   static final Map<String, String> HEADINGS =
-      Map.of(
-          "requirements", "Requirements",
-          "estimate", "Estimate",
-          "components", "Components",
-          "failure", "Failure or trade-off",
-          "api", "API",
-          "data", "Data model",
-          "design", "High-level design",
-          "deepdive", "Deep dive",
-          "failures", "Failures",
-          "summary", "Summary");
+      Map.ofEntries(
+          Map.entry("requirements", "Requirements"),
+          Map.entry("estimate", "Estimate"),
+          Map.entry("components", "Components"),
+          Map.entry("failure", "Failure or trade-off"),
+          Map.entry("api", "API"),
+          Map.entry("data", "Data model"),
+          Map.entry("design", "High-level design"),
+          Map.entry("deepdive", "Deep dive"),
+          Map.entry("failures", "Failures"),
+          Map.entry("summary", "Summary"),
+          Map.entry("answer", "Design (one text, no headings)"));
 
   private final GeminiClient gemini;
   private final String systemPrompt = load();

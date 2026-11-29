@@ -10,7 +10,8 @@ import java.util.List;
  * {@code criteria} lists the task-specific points for each category; {@code fullMarkDesigns}
  * describes at least two different designs that earn full marks, so the grader does not reward one
  * shape only. Neither is sent to the learner. The {@code reference} design is shown only after a
- * graded answer.
+ * graded answer. The {@code mock} form (T-752) has no headings: one free-text answer written under
+ * the 45-minute clock of a mock interview.
  */
 public record DesignPrompt(
     String id,
@@ -26,6 +27,15 @@ public record DesignPrompt(
 
   public static final String SCAFFOLD = "scaffold";
   public static final String ROUTINE = "routine";
+  public static final String MOCK = "mock";
+
+  /** The single free-text answer of a timed mock interview (T-752). */
+  public static final List<String> MOCK_SECTIONS = List.of("answer");
+
+  /** The longest text of one heading, and of the single answer of a mock. */
+  public static final int MAX_SECTION = 2000;
+
+  public static final int MAX_MOCK_ANSWER = 12000;
 
   /** The four headings of early design prompts, in order. */
   public static final List<String> SCAFFOLD_SECTIONS =
@@ -43,7 +53,15 @@ public record DesignPrompt(
 
   /** The answer headings for this prompt, in order. */
   public List<String> sections() {
+    if (MOCK.equals(form)) {
+      return MOCK_SECTIONS;
+    }
     return ROUTINE.equals(form) ? ROUTINE_SECTIONS : SCAFFOLD_SECTIONS;
+  }
+
+  /** The longest allowed text for one heading of this prompt. */
+  public int maxSection() {
+    return MOCK.equals(form) ? MAX_MOCK_ANSWER : MAX_SECTION;
   }
 
   /** Task-specific points for each rubric category. */

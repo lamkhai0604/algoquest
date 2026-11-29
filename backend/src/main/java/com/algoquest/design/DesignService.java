@@ -31,7 +31,7 @@ public class DesignService {
   static final int DAILY_LIMIT = 3;
 
   static final int MIN_SECTION = 10;
-  static final int MAX_SECTION = 2000;
+  static final int MAX_SECTION = DesignPrompt.MAX_SECTION;
 
   private static final Logger log = LoggerFactory.getLogger(DesignService.class);
 
@@ -156,7 +156,7 @@ public class DesignService {
     Map<String, String> parts = new LinkedHashMap<>();
     for (String section : sections) {
       String text = request.get(section).strip();
-      if (text.length() < MIN_SECTION || text.length() > MAX_SECTION) {
+      if (text.length() < MIN_SECTION || text.length() > prompt.maxSection()) {
         throw invalid();
       }
       parts.put(section, text);
@@ -172,7 +172,9 @@ public class DesignService {
             + MIN_SECTION
             + " and "
             + MAX_SECTION
-            + " characters.");
+            + " characters (a mock answer up to "
+            + DesignPrompt.MAX_MOCK_ANSWER
+            + ").");
   }
 
   private DesignPrompt playable(UUID userId, String id) {

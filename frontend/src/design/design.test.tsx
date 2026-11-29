@@ -169,4 +169,39 @@ describe("design prompts", () => {
     expect(body.sections.deepdive).toBe("Text for 6. Deep dive");
     expect(await screen.findByText("82/100")).toBeVisible();
   });
+  it("hides a mock until the clock starts, then sends one free-text answer", async () => {
+    const mock: PromptView = {
+      ...VIEW,
+      id: "D53-mock",
+      form: "mock",
+      sections: ["answer"],
+    };
+    const fetchFn = fakeApi({
+      ...base,
+      "GET /api/v1/designs/D53-mock": () => json(200, mock),
+      "POST /api/v1/designs/D53-mock/answers": () => json(200, RESULT),
+    });
+    renderSignedInAt("/designs/D53-mock");
+
+    const start = await screen.findByRole("button", {
+      name: "Start the 45-minute clock",
+    });
+    expect(screen.queryByText(mock.prompt)).toBeNull();
+    await userEvent.click(start);
+
+    expect(screen.getByRole("timer")).toHaveTextContent("Time left");
+    expect(screen.getByText(mock.prompt)).toBeVisible();
+    await userEvent.type(
+      screen.getByLabelText("Your design"),
+      "Requirements first, then the estimates and the design.",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Grade my design" }),
+    );
+
+    const [, init] = fetchFn.mock.calls.find(([, i]) => i?.method === "POST")!;
+    const body = JSON.parse(String(init?.body));
+    expect(Object.keys(body.sections)).toEqual(["answer"]);
+    expect(await screen.findByText("82/100")).toBeVisible();
+  });
 });

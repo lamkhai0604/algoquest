@@ -8,6 +8,9 @@ with its facts and scope, and wrote a design under the prompt's headings. The FO
   sits under these headings: requirements under Requirements; estimation under Estimate; design
   under API, High-level design and Deep dive; data under Data model and Deep dive; tradeoffs under
   Failures and Summary.
+- mock: a timed mock interview with no headings; the learner wrote one text under the 45-minute
+  clock and chose the order. Look for the same evidence anywhere in the text and grade the five
+  categories as for the routine form; the text may be shorter than a routine answer.
 
 You receive: the prompt, its facts and scope, task criteria from the teacher for each rubric
 category, at least two different designs that earn full marks, and the learner's design.
