@@ -1,7 +1,7 @@
 [
   {
     "title": "Requirements",
-    "body": "A ride service for one city has **50,000 drivers online at peak**, each sending a location every **4 seconds**, and **400 ride requests per second** at peak. Requirements: (F1) drivers send locations; (F2) a rider requests a ride and the service finds the closest free drivers within 1 km; (F3) a driver is offered to one rider at a time. (N1) The first offer is pushed within 1 second of the request when an eligible candidate exists. (N2) A rider has a driver, or is told that none is free, within 60 seconds, the message included. (N3) A position older than 10 seconds is never used. (N4) After the loss of one index node, an area may show missing drivers for at most 12 seconds (no update is also lost meanwhile) and offers already made are not lost.",
+    "body": "A ride service for one city has **50,000 drivers online at peak**, each sending a location every **4 seconds**, and **400 ride requests per second** at peak. Requirements: (F1) drivers send locations; (F2) a rider requests a ride and the service finds the closest free drivers within 1 km; (F3) a driver is offered to one rider at a time. (N1) The first offer is pushed within 1 second of the request when no failure is in progress and an eligible candidate exists. (N2) A rider has a driver, or is told that none is free, within 60 seconds, the message included. (N3) A position older than 10 seconds is never used. (N4) After the loss of one index node, an area may show missing drivers for at most 12 seconds (no update is also lost meanwhile) and offers already made are not lost.",
     "visual": {
       "cells": [],
       "arch": {

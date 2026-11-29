@@ -1690,6 +1690,11 @@
           "term": "waiting room",
           "vi": "phòng chờ",
           "firstLevel": 51
+        },
+        {
+          "term": "payment authorization",
+          "vi": "xác thực thanh toán (tạm giữ tiền trên thẻ)",
+          "firstLevel": 51
         }
       ]
     },
