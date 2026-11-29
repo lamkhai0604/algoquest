@@ -28,7 +28,7 @@
         "name": "Authorize first, then claim the seat",
         "hint": "Authorize the payment, then conditionally set sold, and void if the claim fails",
         "label": "valid",
-        "time": "Up to 600 authorizations per second for 30 seconds can be in flight, so up to 18,000 voids",
+        "time": "Up to 10,000 authorizations in flight at once (the provider rate allows 600 per second for 30 seconds, 18,000, but only 10,000 customers exist at once); each lost race ends in a void",
         "space": "No hold records",
         "why": "A conditional write still prevents a double sale and a void is not a charge, so it meets the hard constraints, but many customers authorize and then lose the seat, against the preference."
       },
@@ -56,7 +56,7 @@
     "id": "P51-hold-extension",
     "level": 51,
     "title": "Extending a Hold at Pay Time",
-    "statement": "A hold lasts 240 seconds. When the customer presses pay the hold may have only seconds left. A payment authorization takes up to 30 seconds, a store failover takes up to 10 seconds, and the confirm takes up to 1 second after the authorization, so the seat must still be the customer's for 41 seconds after the click. The team prefers the shortest extension that is safe, so a failed payment blocks the seat for as short a time as possible.",
+    "statement": "A hold lasts 240 seconds. When the customer presses pay the hold may have only seconds left. A payment authorization takes up to 30 seconds, a store failover takes up to 10 seconds, and the confirm takes up to 1 second after the authorization, so the seat must still be the customer's for 41 seconds after the extension commits. The team prefers the shortest extension that is safe, so a failed payment blocks the seat for as short a time as possible.",
     "examples": [
       "A customer presses pay with 3 seconds left on the hold; the authorization takes 25 seconds."
     ],
@@ -68,25 +68,25 @@
     "approaches": [
       {
         "id": "e-45",
-        "name": "Extend to 45 seconds from the click",
+        "name": "Extend to expire 45 seconds after the write",
         "hint": "41 seconds plus a margin",
         "label": "best",
-        "time": "45 seconds from the click; margin 4 seconds over the 41 needed",
+        "time": "45 seconds after the extension commits, never shortening a longer hold; margin 4 seconds over the 41 needed",
         "space": "One conditional write",
         "why": "It covers the slowest path with a margin and blocks the seat for the shortest safe time."
       },
       {
         "id": "e-5min",
-        "name": "Extend to 5 minutes from the click",
+        "name": "Extend to expire 5 minutes after the write",
         "hint": "Plenty of time for any failure",
         "label": "valid",
-        "time": "300 seconds from the click",
+        "time": "300 seconds after the extension commits",
         "space": "One conditional write",
         "why": "It is safe, but a failed payment blocks the seat for 5 minutes instead of 45 seconds, against the preference."
       },
       {
         "id": "e-35",
-        "name": "Extend to 35 seconds from the click",
+        "name": "Extend to expire 35 seconds after the write",
         "hint": "A little over the authorization time",
         "label": "unsuitable",
         "time": "35 seconds is less than 41",
@@ -108,33 +108,34 @@
     "id": "P51-pay-retry",
     "level": 51,
     "title": "Retrying a Payment Safely",
-    "statement": "A customer double-clicks pay, or the phone retries after a timeout, so the same pay request can arrive twice, even concurrently. The customer must never have two authorizations or two captures for one seat, and a retry must give the same answer as the first request. The team prefers the scheme with the fewest calls to the payment provider.",
+    "statement": "A customer double-clicks pay, or the phone retries after a timeout, so the same pay request can arrive twice, even concurrently and at different servers. At the end of handling the customer must have at most one authorization in force and never two captures for one seat; an extra authorization that is voided within 2 seconds is allowed. A retry that arrives while the first request is still running must not start a second payment, and a retry must give the same answer as the first request. The team prefers the scheme with the fewest calls to the payment provider.",
     "examples": [
       "The phone sends pay, times out after 5 seconds, and sends it again while the first authorization is still running."
     ],
     "constraints": [
-      "No two authorizations or captures for one seat",
+      "At most one authorization in force at the end, never two captures",
+      "A concurrent retry must not start a second payment",
       "A retry returns the same answer as the first request",
       "Prefer the fewest provider calls"
     ],
     "approaches": [
       {
-        "id": "r-key",
-        "name": "One idempotency key per hold and attempt",
-        "hint": "The provider and the service treat a repeated key as the same request",
+        "id": "r-attempt-key",
+        "name": "One registered attempt per hold with operation-specific keys",
+        "hint": "A conditional insert registers the attempt; a retry finds it, waits for its result and reuses its keys",
         "label": "best",
-        "time": "One authorization call; a repeat returns the stored result",
-        "space": "A key and a result per attempt",
-        "why": "The repeated request has the same effect as the first, and only one provider call is made."
+        "time": "One authorization call; a concurrent retry waits for the pending result and a later retry reads the stored result",
+        "space": "An attempt record and a key per operation",
+        "why": "The attempt is registered atomically, so a double click or a retry at another server reuses it, and the provider also deduplicates by key; only one provider call is made."
       },
       {
         "id": "r-void-dup",
         "name": "Authorize every request, then void the extra ones",
-        "hint": "Let both through and clean up",
+        "hint": "Let each request through with the same key per request, then clean up",
         "label": "valid",
-        "time": "Two authorizations and one void for a double click",
+        "time": "Two authorizations and one void (within 2 seconds) for a double click",
         "space": "A record of each authorization",
-        "why": "It ends with one authorization and one capture, but a repeat costs extra provider calls and briefly reserves the amount twice, against the preference."
+        "why": "It ends with one authorization in force and one capture, which the relaxed constraint allows, but a double click costs three provider calls instead of one, against the preference."
       },
       {
         "id": "r-check",
@@ -143,7 +144,7 @@
         "label": "unsuitable",
         "time": "A lookup and a call",
         "space": "A payment record",
-        "why": "Two concurrent requests can both see no payment and both authorize, which breaks a hard constraint."
+        "why": "Two concurrent requests can both see no payment and both authorize, and nothing voids the second, so two authorizations stay in force, which breaks a hard constraint."
       },
       {
         "id": "r-disable",
@@ -152,7 +153,7 @@
         "label": "unsuitable",
         "time": "No server work",
         "space": "Nothing",
-        "why": "A timeout retry from the phone or a second device still sends a second request, which breaks a hard constraint."
+        "why": "A timeout retry from the phone or a second device still sends a second request and nothing deduplicates it, which breaks a hard constraint."
       }
     ]
   }

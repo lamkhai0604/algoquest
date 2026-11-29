@@ -25,6 +25,6 @@
       "Because the payment provider requires a longer hold"
     ],
     "answer": 1,
-    "explanation": "If the hold had 5 seconds left, a 30-second authorization would end after the hold and another customer could have the seat. Extending to 45 seconds from the click covers the slowest authorization plus the confirm."
+    "explanation": "If the hold had 5 seconds left, a 30-second authorization would end after the hold and another customer could have the seat. Extending to expire 45 seconds after the extension commits covers the slowest authorization plus the confirm."
   }
 ]
