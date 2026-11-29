@@ -1,0 +1,30 @@
+[
+  {
+    "question": "20,000 hold attempts arrive per second, a seat-store node handles 5,000 conditional writes per second, and the busiest node takes 1.5 times the average. How many nodes survive the loss of one?",
+    "options": ["6", "7", "8", "9"],
+    "answer": 1,
+    "explanation": "1.5 × 20,000 ÷ (n − 1) ≤ 5,000 gives n − 1 ≥ 6, so n = 7. Six nodes would suffice for the peak, and the seventh covers one loss."
+  },
+  {
+    "question": "A customer presses pay, the payment authorizes, but the conditional confirm on the seat fails because the hold was lost. What should the service do?",
+    "options": [
+      "Capture the payment and refund later",
+      "Void the authorization and tell the customer that the seat is gone",
+      "Retry the confirm until it succeeds",
+      "Sell a different seat without asking"
+    ],
+    "answer": 1,
+    "explanation": "Voiding moves no money, so the customer is never charged for a seat they do not get. Capturing first would turn the lost race into a refund, and a confirm that keeps failing means the seat is no longer the customer's."
+  },
+  {
+    "question": "A hold lasts 300 seconds and a payment authorization may take 30 seconds. Why extend the hold when the customer presses pay?",
+    "options": [
+      "Because 300 seconds is too long for most customers",
+      "Because the hold may be about to expire while the payment runs, leaving a paid customer without the seat",
+      "Because the seat map would otherwise be stale",
+      "Because the payment provider requires a longer hold"
+    ],
+    "answer": 1,
+    "explanation": "If the hold had 5 seconds left, a 30-second authorization would end after the hold and another customer could have the seat. Extending to 45 seconds from the click covers the slowest authorization plus the confirm."
+  }
+]
