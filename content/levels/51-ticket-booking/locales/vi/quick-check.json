@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Có 20,000 lần thử hold mỗi giây, node kho ghế xử lý 5,000 phép ghi có điều kiện mỗi giây, node bận nhất nhận 1.5 lần trung bình. Cần bao nhiêu node để vẫn đủ tải sau khi mất một?",
+    "options": ["6", "7", "8", "9"],
+    "answer": 1,
+    "explanation": "1.5 × 20,000 ÷ (n − 1) ≤ 5,000 cho n − 1 ≥ 6, nên n = 7. Sáu node đủ cho cao điểm, node thứ bảy dự phòng cho việc mất một node."
+  },
+  {
+    "question": "Khách bấm trả tiền, authorization thành công, nhưng confirm có điều kiện trên ghế thất bại vì hold đã mất. Service nên làm gì?",
+    "options": [
+      "Capture tiền rồi hoàn lại sau",
+      "Void authorization và báo khách đã mất ghế",
+      "Retry confirm đến khi thành công",
+      "Bán ghế khác mà không hỏi"
+    ],
+    "answer": 1,
+    "explanation": "Void không chuyển tiền, nên khách không bao giờ bị thu tiền cho ghế không nhận được. Capture trước sẽ biến việc thua tranh chấp thành hoàn tiền, confirm cứ thất bại nghĩa là ghế không còn thuộc khách."
+  },
+  {
+    "question": "Hold kéo dài 300 giây, authorization thanh toán có thể mất 30 giây. Vì sao gia hạn hold khi khách bấm trả tiền?",
+    "options": [
+      "Vì 300 giây quá lâu cho phần lớn khách",
+      "Vì hold có thể sắp hết hạn trong lúc thanh toán, khiến khách trả tiền mà không có ghế",
+      "Vì nếu không sơ đồ ghế sẽ bị cũ",
+      "Vì nhà cung cấp thanh toán yêu cầu hold lâu hơn"
+    ],
+    "answer": 1,
+    "explanation": "Nếu hold còn 5 giây, authorization 30 giây sẽ kết thúc sau hold, khách khác có thể đã lấy ghế. Gia hạn để hết hạn sau 45 giây từ lúc phép ghi gia hạn commit bao phủ authorization chậm nhất cộng confirm."
+  }
+]
