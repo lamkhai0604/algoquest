@@ -29,11 +29,11 @@ These symbols describe truth values. They do not explain causes, intentions, or 
 
 ## 4. Worked example
 
-Let `p` mean “the student is enrolled” and `q` mean “orientation is complete.” The account rule is `p ∧ q).
+Let `p` mean “the student is enrolled” and `q` mean “orientation is complete.” The account rule is `p ∧ q`.
 
 - If `p=T` and `q=T`, then `p ∧ q=T`: both requirements hold.
 - If `p=T` and `q=F`, then `p ∧ q=F`: orientation is missing.
-- If `p=F) and `q=T`, then `p ∧ q=F`: enrollment is missing.
+- If `p=F` and `q=T`, then `p ∧ q=F`: enrollment is missing.
 - If `p=F` and `q=F`, then `p ∧ q=F`: both requirements are missing.
 
 For an “empty OR reservation ended” rule, `p ∨ q` is true if the room is empty, if the reservation ended, or if both are true.
