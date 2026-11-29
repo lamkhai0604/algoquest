@@ -1,0 +1,11 @@
+{
+  "question": "A task list must be sortable by priority, title, and soon by due date. Which design follows Strategy?",
+  "options": [
+    "One `sorted(String mode)` method with an `if` for each mode",
+    "A `TaskOrder` interface with one class per ordering that the list holds",
+    "Three copies of the list class",
+    "A `static` flag"
+  ],
+  "answer": 1,
+  "explanation": "Strategy puts each ordering in its own class. A new ordering is a new class and the list stays unchanged."
+}

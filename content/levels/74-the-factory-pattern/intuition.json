@@ -1,0 +1,11 @@
+{
+  "question": "Several places in a program contain `if (format.equals(\"csv\")) { new CsvExporter() } ...`. What does a factory change?",
+  "options": [
+    "Nothing; it only renames the code",
+    "The choice of class is written in one place, and clients depend on the interface",
+    "The program becomes faster",
+    "Every client must be edited more often"
+  ],
+  "answer": 1,
+  "explanation": "A factory centralizes creation. A new format then needs one edit in the factory instead of one in every client."
+}

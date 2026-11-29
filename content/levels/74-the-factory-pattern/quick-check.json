@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why does the factory return an `Exporter` and not a `CsvExporter`?",
+    "options": [
+      "It is required by Java",
+      "So clients depend on the interface and can receive any implementation",
+      "To save memory",
+      "Because `CsvExporter` is abstract"
+    ],
+    "answer": 1,
+    "explanation": "The interface keeps clients independent of concrete classes."
+  },
+  {
+    "question": "What should a factory do for an unknown request in this lesson?",
+    "options": [
+      "Return `null`",
+      "Return a safe object that reports the problem",
+      "Delete the data",
+      "Stop the program"
+    ],
+    "answer": 1,
+    "explanation": "A safe object avoids a later `NullPointerException`."
+  },
+  {
+    "question": "After adding a `JsonExporter`, how many client classes need to change?",
+    "options": [
+      "All of them",
+      "Zero; only the factory gets one new line",
+      "Half of them",
+      "Only `main`"
+    ],
+    "answer": 1,
+    "explanation": "Clients ask for a format and use an `Exporter`."
+  }
+]

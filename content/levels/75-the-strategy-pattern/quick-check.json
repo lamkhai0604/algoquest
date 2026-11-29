@@ -1,0 +1,30 @@
+[
+  {
+    "question": "In the template, which class is the context?",
+    "options": ["`ByPriority`", "`TaskOrder`", "`TaskList`", "`Task`"],
+    "answer": 2,
+    "explanation": "The context uses a strategy without knowing which one it has."
+  },
+  {
+    "question": "What does `setOrder(new ByTitle())` do?",
+    "options": [
+      "Sorts the list immediately",
+      "Replaces the strategy used by later calls to `sorted()`",
+      "Deletes tasks",
+      "Creates a new list"
+    ],
+    "answer": 1,
+    "explanation": "It only changes the held strategy. Sorting happens in `sorted()`."
+  },
+  {
+    "question": "Why is Strategy not needed for a program that only ever sorts by priority?",
+    "options": [
+      "A single stable algorithm does not need interchangeable variants",
+      "Strategy only works with strings",
+      "Java forbids it",
+      "It is slower"
+    ],
+    "answer": 0,
+    "explanation": "The pattern pays for itself when variants exist or may change."
+  }
+]

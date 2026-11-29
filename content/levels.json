@@ -582,5 +582,37 @@
     "summary": "Write small tests, inject dependencies and use fakes, then combine Module 3 in a tested library system.",
     "phase": 5,
     "track": "oop"
+  },
+  {
+    "number": 74,
+    "slug": "the-factory-pattern",
+    "title": "The Factory Pattern",
+    "summary": "Create objects in one place and let clients depend on an interface, with a safe result for unknown requests.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 75,
+    "slug": "the-strategy-pattern",
+    "title": "The Strategy Pattern",
+    "summary": "Put each variation of an algorithm in its own class and swap it at run time.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 76,
+    "slug": "the-observer-pattern",
+    "title": "The Observer Pattern",
+    "summary": "Let a publisher notify subscribed listeners without knowing who they are.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 77,
+    "slug": "capstone-extensible-task-manager",
+    "title": "Capstone: An Extensible Task Manager",
+    "summary": "Combine classes, interfaces, a factory, a strategy and an observer in one tested program that grows by adding classes.",
+    "phase": 5,
+    "track": "oop"
   }
 ]
