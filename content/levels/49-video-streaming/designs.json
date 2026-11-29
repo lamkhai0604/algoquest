@@ -1,0 +1,64 @@
+[
+  {
+    "id": "D49-fitness-videos",
+    "level": 49,
+    "title": "A Fitness Class Video Library",
+    "prompt": "A fitness app lets members watch recorded classes on their phones and laptops. Instructors upload new classes every day. Design the video service, using the full routine.",
+    "facts": [
+      "About 2 million daily users; measured peak: 80,000 viewers at once, with an average delivered bitrate of 1.5 Mbps; videos last 20 minutes",
+      "The ladder is 0.3, 0.8, 1.8 and 4 Mbps, segments are 6 seconds long and a source file is 8 Mbps; the library has 5,000 videos and grows by 150 a day",
+      "A CDN answers 90% of requests (measured); an origin server sends at most 3 Gbps, and the busiest server takes at most 1.25 times the average",
+      "Uploads: measured peak of 40 videos within 10 minutes; each video is cut into chunks of 1 minute and each chunk is encoded in each rendition; one such task takes 16 seconds (15 seconds of encoding and 1 second of overhead); checking and publishing a video takes 60 seconds; the queue gives tasks to free workers in order",
+      "Start-up: the player starts on the 0.8 Mbps rendition; connection setup takes at most 0.3 s, the manifest 0.1 s and the request for the first segment 0.1 s; the target counts viewers whose throughput is at least 3 Mbps",
+      "Design B only: joining the chunks of a video into one file per rendition takes 45 seconds after the last task; a packaging server cuts and serves 600 segments per second from those files and adds 20 ms to a CDN miss",
+      "Requirement: playback starts within 3 seconds of pressing play for a viewer counted in the target, when the manifest and the first segment are at the CDN",
+      "Requirement: a video is watchable within 20 minutes of the end of its upload at the stated peak",
+      "Requirement: only holders of a valid signed address can play, and an address expires after 4 hours",
+      "Requirement: one lost origin server or up to 5 lost transcoding workers must not stop playback or breach the publishing time"
+    ],
+    "scope": [
+      "Uploading, preparing, storing and playing recorded classes with adapting quality, seeking and signed access",
+      "Live classes, comments, recommendations and captions are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States upload, playback with adapting quality, seeking, the 3 s start-up target under its conditions, the 20-minute publishing target at the stated peak, signed expiring access, and that one lost origin server or up to 5 lost workers breach nothing"
+      ],
+      "estimation": [
+        "Egress: 80,000 × 1.5 Mbps = 120 Gbps; 10% reach the origin, 12 Gbps",
+        "Origin servers: 1.25 × 12 ÷ n ≤ 3 gives n ≥ 5; after the loss of one, 6 servers (the 5 left send 3 Gbps each)",
+        "Storage: the ladder 6.9 Mbps × 1,200 s = 8,280 Mb ≈ 1.0 GB, the source 1,200 MB, 2,235 MB per video, about 11.2 TB for 5,000 videos and 335 GB added a day",
+        "Preparation: 80 tasks × 16 s = 1,280 worker-seconds per video, 51,200 for 40 videos; 51,200 ÷ N + 60 ≤ 1,200 gives N ≥ 45; take 50 (1,084 s ≈ 18.1 minutes, and 1,198 s with 5 lost, within 1,200); Design B adds 45 seconds and needs 52",
+        "Start-up: 6 s × 0.8 Mbps = 4.8 Mb ÷ 3 Mbps = 1.6 s, plus 0.5 s of setup, manifest and request: 2.1 s, within 3",
+        "Segment requests at the edge: 80,000 ÷ 6 ≈ 13,333 per second, 1,333 at the origin"
+      ],
+      "design": [
+        "Segments in several renditions with a manifest in object storage, served through a CDN with an origin sized for the misses, and chunk tasks on a queue that a publisher completes only when every output exists"
+      ],
+      "data": [
+        "Renditions named by video, rendition and number so a repeated task overwrites the same object; a manifest per video written last; a state per video; signed addresses with an expiry"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as: an origin server lost and the others sending 3 Gbps each; a worker lost and its task repeated; a burst beyond the stated peak waiting longer with an alert; a link shared and expiring; and a summary that checks each requirement"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, finished segments in object storage. Requirements: upload; play on any connection with the quality adapting; seek anywhere; start within 3 s when the manifest and first segment are at the CDN; watchable within 20 minutes of the end of an upload at the stated peak; playback only with a valid signed address that expires after 4 hours; one lost origin server or up to 5 lost workers breach nothing. Estimates: egress 80,000 × 1.5 Mbps = 120,000 Mbps = 120 Gbps; the CDN answers 90%, so 12 Gbps reach the origin; servers: 1.25 × 12 ÷ n ≤ 3 gives n ≥ 5, and after the loss of one n − 1 ≥ 5, so 6 servers (with 5 left the busiest sends 1.25 × 12 ÷ 5 = 3 Gbps). Segment requests at the edge 80,000 ÷ 6 ≈ 13,333 per second, of which 10% ≈ 1,333 reach the origin. Storage: the ladder is 0.3 + 0.8 + 1.8 + 4 = 6.9 Mbps, so 6.9 × 1,200 s = 8,280 Mb ≈ 1.0 GB per video; the source 8 × 1,200 ÷ 8 = 1,200 MB; 2,235 MB per video, 5,000 × 2,235 MB ≈ 11.2 TB, and 150 × 2,235 MB ≈ 335 GB added a day. Start-up: the 0.8 Mbps rendition's first segment is 6 s × 0.8 = 4.8 Mb ÷ 3 Mbps = 1.6 s; 0.3 + 0.1 + 0.1 + 1.6 = 2.1 s, within 3. Preparation: a video is 20 chunks × 4 renditions = 80 tasks × 16 s = 1,280 worker-seconds; 40 videos are 51,200. With N workers, 51,200 ÷ N + 60 ≤ 1,200 gives N ≥ 44.9, so 45 at least; take 50: 1,024 s + 60 = 1,084 s ≈ 18.1 minutes; with 5 lost, 51,200 ÷ 45 = 1,137.8 s + 60 ≈ 1,198 s, within 1,200. API: upload(video); play(video) returns a signed manifest address valid for 4 hours; the manifest lists each rendition's bitrate and segment addresses. Data: videos(id, state); the source in object storage; renditions as objects named (video, rendition, number); one manifest per video; a task queue of (video, rendition, chunk). High-level: viewer → CDN, which checks the signature → on a miss 6 origin servers → object storage; uploader → source storage → task queue → transcoders → object storage → publisher writing the manifest. Deep dive: every rendition is cut at the same 6-second boundaries, each segment starting with a keyframe; a worker writes its chunk's segments under fixed names and acknowledges the task, and an unacknowledged task returns to the queue; after 3 failures the video is marked failed; the publisher checks that all segments exist before writing the manifest and setting the state to ready. Adaptive bitrate: after each segment the player picks the highest rendition at most 0.8 times its measured throughput and steps down when its 20-second buffer falls under 8 seconds. Failures: an origin server lost, so the 5 left send at most 3 Gbps each; a worker lost, its task is repeated and overwrites the same objects; an expired link is refused at the CDN; a burst beyond 40 videos in 10 minutes waits longer and raises an alert; a new release makes the CDN send one request per missing segment for each location. Summary: each requirement is met. Trade-off: every segment is a ready file, so the origin only reads, but the number of objects is large (200 segments × 4 renditions × 5,000 videos = 4 million).",
+      "Design B, one file per rendition, segments cut on request. Requirements: upload; play on any connection with the quality adapting; seek anywhere; start within 3 s when the manifest and first segment are at the CDN; watchable within 20 minutes of the end of an upload at the stated peak; playback only with a valid signed address that expires after 4 hours; one lost origin server or up to 5 lost workers breach nothing. Estimates: egress 80,000 × 1.5 Mbps = 120,000 Mbps = 120 Gbps; the CDN answers 90%, so 12 Gbps reach the origin; servers: 1.25 × 12 ÷ n ≤ 3 gives n ≥ 5, and after the loss of one n − 1 ≥ 5, so 6 servers (with 5 left the busiest sends 1.25 × 12 ÷ 5 = 3 Gbps). Segment requests at the edge 80,000 ÷ 6 ≈ 13,333 per second, of which 10% ≈ 1,333 reach the origin. Storage: the ladder is 0.3 + 0.8 + 1.8 + 4 = 6.9 Mbps, so 6.9 × 1,200 s = 8,280 Mb ≈ 1.0 GB per video; the source 8 × 1,200 ÷ 8 = 1,200 MB; 2,235 MB per video, 5,000 × 2,235 MB ≈ 11.2 TB, and 150 × 2,235 MB ≈ 335 GB added a day. Start-up: the 0.8 Mbps rendition's first segment is 6 s × 0.8 = 4.8 Mb ÷ 3 Mbps = 1.6 s; 0.3 + 0.1 + 0.1 + 1.6 = 2.1 s, within 3. Preparation: tasks as in Design A, then 45 seconds to join chunks and 60 to publish: 51,200 ÷ N + 105 ≤ 1,200 gives N ≥ 46.8, so 47 at least; with 5 lost 52 − 5 = 47, so take 52: 984.6 s + 105 ≈ 1,090 s ≈ 18.2 minutes, and with 5 lost 51,200 ÷ 47 = 1,089.4 s + 105 ≈ 1,194 s, within 1,200. Packaging: 1,333 requests per second reach the origin; 1.25 × 1,333 ÷ (n − 1) ≤ 600 gives n − 1 ≥ 2.8, so 4 servers; the bandwidth limit of 6 servers is the larger, so 6. A miss takes 20 ms longer. API: upload(video); play(video) returns a signed manifest address valid for 4 hours; the manifest lists each rendition's bitrate and segment addresses. Data: videos(id, state); the source in object storage; renditions as objects named (video, rendition, number); one manifest per video; a task queue of (video, rendition, chunk). High-level: as in Design A, but the origin servers read byte ranges of the 4 rendition files and cut the segment that the manifest names; the object count is 4 files per video, 20,000 in all. Deep dive: the keyframe positions of each rendition are stored in an index, so a request for segment k becomes a range read; the join step runs after the last task and the publisher checks the files and the index before writing the manifest. Adaptive bitrate: after each segment the player picks the highest rendition at most 0.8 times its measured throughput and steps down when its 20-second buffer falls under 8 seconds. Failures: as in Design A for origin servers, workers, expired links and bursts; a failed join is repeated, since its output has a fixed name. Summary: each requirement is met. Trade-off: 20,000 objects instead of 4 million and no per-segment storage, but the origin does work for every miss and the join step adds 45 seconds to preparation."
+    ],
+    "reference": {
+      "assumptions": [
+        "The player starts on the second rendition and moves by the 0.8 rule",
+        "Every rendition is cut at the same boundaries, each segment starting with a keyframe",
+        "The CDN checks the signature at the edge"
+      ],
+      "design": "Requirements: upload; play on any connection with adapting quality; seek anywhere; start within 3 s under the stated conditions; watchable within 20 minutes of an upload at the stated peak; signed addresses that expire after 4 hours; one lost origin server or up to 5 lost workers breach nothing.\nEstimates: 120 Gbps at the edge and 12 Gbps at the origin; 6 origin servers (5 carry the load, one spare); 2,235 MB per video and about 11.2 TB in all; 80 tasks of 16 s per video, so 51,200 worker-seconds for the burst and at least 45 workers (50 chosen, about 18.1 minutes); start-up 2.1 s.\nAPI: upload; play returns a signed manifest address; segments are listed in the manifest. Data: video state, source, renditions named by video, rendition and number, one manifest per video, a task queue.\nDesign and deep dive: viewer → CDN → origin → object storage; uploader → queue → transcoders → object storage → publisher. Chunk tasks write fixed-name outputs and return to the queue if not acknowledged; the manifest is written after the publisher checks every output. The player picks each rendition at most 0.8 times its measured speed and steps down under 8 seconds of buffer. Design B keeps one file per rendition and cuts segments at the origin, with a join step.\nFailures: an origin server lost, a worker lost, a link shared, a burst beyond the peak, a new release. Summary: each requirement is met.",
+      "alternatives": [
+        "Rejected: one file at one quality, because slow viewers stall and quality cannot change",
+        "Rejected: one transcoding task per whole video, because a lost worker repeats the whole video and a burst waits behind long tasks",
+        "Rejected: publishing the manifest as soon as the first segments exist, because viewers would meet missing segments"
+      ]
+    },
+    "form": "routine"
+  }
+]

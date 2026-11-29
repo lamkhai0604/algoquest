@@ -1,0 +1,150 @@
+[
+  {
+    "id": "P49-store-video",
+    "level": 49,
+    "title": "Storing a Video for Many Connections",
+    "statement": "Viewers have between 0.5 and 20 Mbps, and a viewer's speed can change during a video. A video lasts 30 minutes and the ladder is 0.4, 1, 2.5 and 5 Mbps. Viewers must be able to seek to any minute and see video within 2 seconds, the quality must adapt while the video plays, and a CDN should answer most requests from its cache. The team prefers the simplest scheme that meets these.",
+    "examples": [
+      "A viewer on a train drops from 6 Mbps to 1.5 Mbps in the middle of a video and must keep watching without a long pause."
+    ],
+    "constraints": [
+      "The quality adapts while the video plays",
+      "Seek to any minute and see video within 2 seconds",
+      "Most requests answered by the CDN",
+      "Prefer the simplest scheme"
+    ],
+    "approaches": [
+      {
+        "id": "v-segments-ladder",
+        "name": "Short segments in each rendition, listed in a manifest",
+        "hint": "Cut every rendition at the same boundaries",
+        "label": "best",
+        "time": "A seek fetches one segment; the quality can change at every segment boundary",
+        "space": "450 segments of 4 s per rendition × 4 = 1,800 objects and a manifest per video",
+        "why": "The player chooses a rendition per segment, a seek is one request, and the CDN caches small whole files; the number of objects is the price, and it is the simplest scheme that meets all three needs."
+      },
+      {
+        "id": "v-rendition-files",
+        "name": "One file per rendition, with a keyframe index and byte-range requests",
+        "hint": "Switch by asking for another file's range",
+        "label": "valid",
+        "time": "A seek is a range request; a switch needs the index of the other file",
+        "space": "4 files per video and 4 indexes",
+        "why": "It meets every hard constraint with fewer objects, but the player must map times to byte ranges for each file and the CDN must cache ranges, which makes it more complex than segments."
+      },
+      {
+        "id": "v-one-file",
+        "name": "One 1080p file at 5 Mbps for everyone",
+        "hint": "Store a single file",
+        "label": "unsuitable",
+        "time": "A viewer needs 5 Mbps all the time",
+        "space": "1 file of 1,125 MB",
+        "why": "A viewer at 1.5 Mbps cannot keep up and the quality cannot adapt, which breaks a hard constraint, however simple the scheme is."
+      }
+    ]
+  },
+  {
+    "id": "P49-segment-length",
+    "level": 49,
+    "title": "Choosing the Segment Length",
+    "statement": "200,000 viewers watch at peak, and each asks for one segment per segment length. Playback must start within 2 seconds for a viewer at 5 Mbps: connection setup, the manifest and the request take 0.6 seconds, and the player starts on the 1 Mbps rendition. The quality can change only at a segment boundary and must be able to change within 6 seconds. The team prefers the fewest requests.",
+    "examples": [
+      "With 4-second segments, the first segment of the 1 Mbps rendition is 4 Mb and takes 0.8 seconds at 5 Mbps."
+    ],
+    "constraints": [
+      "Start within 2 seconds at 5 Mbps",
+      "The quality can change within 6 seconds",
+      "Prefer the fewest requests"
+    ],
+    "approaches": [
+      {
+        "id": "s-6",
+        "name": "6-second segments",
+        "hint": "The longest segment that meets both limits",
+        "label": "best",
+        "time": "Start 6 Mb ÷ 5 Mbps = 1.2 s + 0.6 = 1.8 s; 200,000 ÷ 6 ≈ 33,333 requests per second",
+        "space": "1 segment per 6 seconds in each rendition",
+        "why": "It starts in 1.8 s, changes quality within 6 s and makes the fewest requests of the options that meet both limits."
+      },
+      {
+        "id": "s-4",
+        "name": "4-second segments",
+        "hint": "A common middle length",
+        "label": "valid",
+        "time": "Start 0.8 + 0.6 = 1.4 s; 50,000 requests per second",
+        "space": "1.5 times as many objects as 6 seconds",
+        "why": "It meets both limits, but makes 50% more requests than 6-second segments, against the preference."
+      },
+      {
+        "id": "s-2",
+        "name": "2-second segments",
+        "hint": "Switch and start as fast as possible",
+        "label": "valid",
+        "time": "Start 0.4 + 0.6 = 1.0 s; 100,000 requests per second",
+        "space": "3 times as many objects as 6 seconds",
+        "why": "It meets both limits, but triples the requests of 6-second segments and the number of objects."
+      },
+      {
+        "id": "s-10",
+        "name": "10-second segments",
+        "hint": "Fewest requests of all",
+        "label": "unsuitable",
+        "time": "Start 2 s + 0.6 = 2.6 s; 20,000 requests per second",
+        "space": "Fewest objects",
+        "why": "It starts in 2.6 s and can change quality only every 10 seconds, so it breaks both hard constraints."
+      }
+    ]
+  },
+  {
+    "id": "P49-chunk-size",
+    "level": 49,
+    "title": "Splitting the Transcoding Work",
+    "statement": "A 30-minute video must be encoded in 4 renditions. A worker encodes at 3 times real time, so a chunk of c seconds takes c ÷ 3 seconds, plus 1 second of overhead per task. At most 100 videos arrive in a burst, and 160 workers take tasks in order. Publishing takes 60 seconds, and a video must be watchable within 30 minutes of the end of its upload. A failed task may repeat at most 30 seconds of work. The team prefers the fewest tasks.",
+    "examples": [
+      "A chunk of 60 seconds takes 20 + 1 = 21 seconds in one rendition."
+    ],
+    "constraints": [
+      "Burst of 100 videos published within 1,800 seconds including 60 seconds of publishing",
+      "A failed task repeats at most 30 seconds of work",
+      "Prefer the fewest tasks"
+    ],
+    "approaches": [
+      {
+        "id": "t-60",
+        "name": "Chunks of 60 seconds",
+        "hint": "One task per minute and rendition",
+        "label": "best",
+        "time": "Task 21 s; 120 tasks per video, 12,000 in all; 252,000 ÷ 160 = 1,575 s + 60 = 1,635 s",
+        "space": "Chunk outputs under fixed names",
+        "why": "It finishes in 1,635 s, a failure repeats 21 s, and it needs half the tasks of 30-second chunks."
+      },
+      {
+        "id": "t-30",
+        "name": "Chunks of 30 seconds",
+        "hint": "Shorter tasks, less repeated work",
+        "label": "valid",
+        "time": "Task 11 s; 240 tasks per video, 24,000 in all; 264,000 ÷ 160 = 1,650 s + 60 = 1,710 s",
+        "space": "Twice as many outputs",
+        "why": "It meets both limits with the least repeated work, but doubles the tasks and spends more time on overhead, against the preference."
+      },
+      {
+        "id": "t-120",
+        "name": "Chunks of 120 seconds",
+        "hint": "Fewer, longer tasks",
+        "label": "unsuitable",
+        "time": "Task 41 s; 60 tasks per video, 6,000 in all; 246,000 ÷ 160 ≈ 1,538 s + 60 = 1,598 s",
+        "space": "Fewest outputs",
+        "why": "It is fast enough and has the fewest tasks, but a failure repeats 41 seconds of work, which breaks a hard constraint."
+      },
+      {
+        "id": "t-whole",
+        "name": "One task per video and rendition",
+        "hint": "400 long tasks",
+        "label": "unsuitable",
+        "time": "Task 601 s; 400 tasks over 160 workers need 3 rounds: 1,803 s + 60 s",
+        "space": "Four outputs per video",
+        "why": "Three rounds take 1,803 s before publishing, past 1,800, and a failure repeats up to 601 seconds, so it breaks two hard constraints."
+      }
+    ]
+  }
+]

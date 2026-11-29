@@ -1580,6 +1580,41 @@
           "term": "blocklist",
           "vi": "danh sách chặn",
           "firstLevel": 48
+        },
+        {
+          "term": "transcoding",
+          "vi": "chuyển mã video",
+          "firstLevel": 49
+        },
+        {
+          "term": "rendition",
+          "vi": "phiên bản chất lượng của video",
+          "firstLevel": 49
+        },
+        {
+          "term": "bitrate ladder",
+          "vi": "bậc chất lượng (các mức bitrate)",
+          "firstLevel": 49
+        },
+        {
+          "term": "segment",
+          "vi": "đoạn video ngắn",
+          "firstLevel": 49
+        },
+        {
+          "term": "keyframe",
+          "vi": "khung hình gốc (giải mã không cần khung trước)",
+          "firstLevel": 49
+        },
+        {
+          "term": "manifest",
+          "vi": "tệp danh sách đoạn video",
+          "firstLevel": 49
+        },
+        {
+          "term": "adaptive bitrate",
+          "vi": "tự điều chỉnh chất lượng theo tốc độ mạng",
+          "firstLevel": 49
         }
       ]
     },

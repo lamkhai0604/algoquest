@@ -382,5 +382,13 @@
     "summary": "A case study: suggestions while the user types, from a trie with the best candidates at every node, a prefix-keyed edge cache, and an index rebuilt from counted logs and switched in one step.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 49,
+    "slug": "video-streaming",
+    "title": "Video Streaming",
+    "summary": "A case study: video stored as short segments in several qualities with a manifest, served through a CDN to players that pick each segment's quality, and prepared by chunk tasks on a queue and published when every output exists.",
+    "phase": 4,
+    "track": "system-design"
   }
 ]
