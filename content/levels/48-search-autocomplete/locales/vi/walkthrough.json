@@ -1,0 +1,530 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Website công thức nấu ăn có **20 triệu người dùng mỗi ngày**, mỗi người khoảng **6 lượt tìm mỗi ngày**; ứng dụng gửi khoảng **5 request gợi ý** mỗi lượt tìm. Yêu cầu: (F1) gợi ý tối đa 5 cách hoàn thành prefix đã gõ; (F2) xếp theo lượt tìm trong 24 giờ gần nhất; (F3) không gợi ý query bị chặn sau khi blocklist đến server và câu trả lời đã cache hết hạn. (N1) Gợi ý đến điện thoại trong 100 ms kể từ lúc request rời máy khi tải trong giới hạn và không có sự cố. (N2) Query đạt nhóm 5 tốt nhất của prefix xuất hiện trong 30 phút khi pipeline khỏe. (N3) Gợi ý bị chặn biến mất trong 10 phút. (N4) Gợi ý lỗi vẫn gõ và tìm được. Cao điểm đo được: **20,000 request mỗi giây**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "daily users",
+          "value": "20 triệu"
+        },
+        {
+          "name": "searches",
+          "value": "6 mỗi người mỗi ngày"
+        },
+        {
+          "name": "requests per search",
+          "value": "5, sau khi dừng 120 ms"
+        },
+        {
+          "name": "measured peak",
+          "value": "20,000 mỗi giây"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hành trình một request",
+    "body": "Ứng dụng chờ 120 ms sau phím cuối rồi gửi prefix đã chuẩn hóa. Request đi **điện thoại → edge cache**. Hit được trả ở đó. Miss đến **suggestion server** giữ toàn bộ index trong memory, duyệt trie đến prefix, đọc 8 ứng viên, bỏ ứng viên bị chặn và trả 5 đầu. Ở nền, **query log** cấp dữ liệu cho **counter job**, **index builder**, **index store**, nơi server nạp snapshot mới.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Blocklist",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho index",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Job đếm",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ dựng index",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 2],
+          [4, 2],
+          [5, 6],
+          [6, 7],
+          [7, 4]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 2]
+          },
+          {
+            "path": [5, 6, 7, 4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "answer on a hit",
+          "value": "từ edge cache"
+        },
+        {
+          "name": "answer on a miss",
+          "value": "từ memory server"
+        },
+        {
+          "name": "background",
+          "value": "đếm, dựng, chuyển"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Vì sao trie giữ candidate list?",
+    "body": "Database query `LIKE 'h%'` chạm hàng triệu dòng cho prefix ngắn trên mỗi phím gõ. **Trie** có một node mỗi prefix: gõ \"har\" đi qua 3 node. Mỗi node giữ **8 ứng viên tốt nhất**, xếp khi dựng snapshot, nên lookup không xếp hạng gì. Chi phí phụ thuộc độ dài prefix, không phụ thuộc số query khớp.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8,
+            "note": "Trie trong memory"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "lookup",
+          "value": "một node mỗi ký tự"
+        },
+        {
+          "name": "ranking",
+          "value": "làm lúc dựng"
+        },
+        {
+          "name": "candidates per node",
+          "value": "8, trả 5"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cần bao nhiêu memory?",
+    "body": "Index giữ **8 triệu** query được tìm ít nhất 3 lần trong 30 ngày gần nhất. Chúng chung prefix: trie có **60 triệu node**, mỗi node **40 bytes** (8 tham chiếu ứng viên và liên kết con). Khi chuyển, server giữ snapshot cũ lẫn mới, cần chỗ cho hai bản; server có 8 GB cho index.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8,
+            "note": "2 snapshot"
+          },
+          {
+            "kind": "db",
+            "label": "Kho index",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [[1, 0]],
+        "path": [1, 0]
+      },
+      "vars": [
+        {
+          "name": "trie nodes",
+          "value": "60 triệu"
+        },
+        {
+          "name": "bytes per node",
+          "value": "40"
+        },
+        {
+          "name": "index memory",
+          "value": "2.4 GB"
+        },
+        {
+          "name": "during a switch",
+          "value": "4.8 GB, trong 8 GB"
+        }
+      ],
+      "predict": {
+        "question": "Trie có 60 triệu node, mỗi node 40 bytes. Một snapshot cần bao nhiêu memory?",
+        "options": ["240 MB", "2.4 GB", "24 GB", "240 GB"],
+        "answer": 1,
+        "explanation": "60,000,000 × 40 bytes = 2,400,000,000 bytes = 2.4 GB. Hai snapshot khi chuyển cần 4.8 GB, vừa trong 8 GB server có.",
+        "hides": ["index memory"]
+      }
+    }
+  },
+  {
+    "title": "Edge cache và server",
+    "body": "Prefix đã gõ thường lặp: edge cache dùng key là prefix trả **75%** request (đã đo), giữ mục 5 phút. Trong 20,000 request mỗi giây, 25% đến server. Server trả **2,500 lookup mỗi giây**, bận nhất nhận tối đa **1.2 lần** trung bình, nên 1.2 × 5,000 ÷ n ≤ 2,500 cho n ≥ 2.4, tức 3. Mất một server: 1.2 × 5,000 ÷ (n − 1) ≤ 2,500 cho n − 1 ≥ 2.4: tổng **4 server**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8,
+            "note": "75% hit"
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "peak requests",
+          "value": "20,000 mỗi giây"
+        },
+        {
+          "name": "edge hit rate",
+          "value": "75%"
+        },
+        {
+          "name": "reaching servers",
+          "value": "5,000 mỗi giây"
+        },
+        {
+          "name": "servers",
+          "value": "4, một dự phòng"
+        }
+      ],
+      "predict": {
+        "question": "Có 20,000 request mỗi giây, edge cache trả 75%. Bao nhiêu request mỗi giây đến server?",
+        "options": ["1,500", "5,000", "15,000", "20,000"],
+        "answer": 1,
+        "explanation": "25% của 20,000 = 5,000 mỗi giây đến server; 15,000 còn lại trả tại edge. Server chịu 2,500, nên 2 chịu được trung bình, 4 dành chỗ cho máy bận nhất và mất một máy.",
+        "hides": ["reaching servers"]
+      }
+    }
+  },
+  {
+    "title": "Thời gian trả lời",
+    "body": "Hit: round trip mạng giữa máy và edge tối đa 60 ms, edge lookup 2 ms, nên **62 ms**. Miss thêm round trip edge–server (15 ms), balancer (2 ms), chờ server (tối đa 8 ms), lookup (1 ms): 60 + 2 + 15 + 2 + 8 + 1 = **88 ms**. Cả hai trong 100 ms khi khỏe như đã nêu. Edge cache hoặc server hỏng thì ứng dụng bỏ chờ sau 150 ms, không hiện gì.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8,
+            "note": "88 ms khi miss"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "hit",
+          "value": "62 ms"
+        },
+        {
+          "name": "miss",
+          "value": "88 ms"
+        },
+        {
+          "name": "target",
+          "value": "100 ms"
+        },
+        {
+          "name": "app gives up after",
+          "value": "150 ms"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Giữ gợi ý mới",
+    "body": "Search service ghi một dòng log mỗi lượt tìm. Mỗi **10 phút**, cửa sổ đóng, log đến counter job trong **1 phút**. Job đếm (cao điểm 2.4 triệu dòng, 2 worker mỗi worker 200,000 dòng mỗi giây: 6 giây), giữ số đếm từng cửa sổ trong 24 giờ gần nhất; điểm query là tổng chúng. Index builder tạo snapshot mới (**3 phút**), kiểm tra mất **30 giây**, sao chép đến mọi server ở 100 MB mỗi giây (2.4 GB) mất **24 giây**, chuyển đến mọi server trong **10 giây**. Xấu nhất query đạt nhóm 5 tốt nhất ngay sau cửa sổ đóng, câu trả lời cũ cuối có thể nằm ở edge thêm 5 phút. Bước nào muộn thì gợi ý cũ hơn nhưng vẫn đúng, N2 bị lỡ và có cảnh báo.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Job đếm",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ dựng index",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Kho index",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "window",
+          "value": "10 phút"
+        },
+        {
+          "name": "log delay",
+          "value": "tối đa 1 phút"
+        },
+        {
+          "name": "count and build",
+          "value": "6 s, 3 min, kiểm tra 30 s"
+        },
+        {
+          "name": "copy",
+          "value": "24 s, chuyển 10 s"
+        },
+        {
+          "name": "edge entry",
+          "value": "tối đa 5 phút"
+        },
+        {
+          "name": "worst-case wait",
+          "value": "20.2 phút"
+        }
+      ],
+      "predict": {
+        "question": "Query đạt nhóm 5 tốt nhất ngay sau cửa sổ đóng. Cửa sổ 10 phút, log trễ 1 phút, đếm 6 giây, dựng 3 phút, kiểm tra 30 giây, sao chép 24 giây, chuyển 10 giây, câu trả lời edge cũ cuối tối đa 5 phút. Khoảng bao lâu để mọi người có thể thấy?",
+        "options": ["8 phút", "14 phút", "20 phút", "30 phút"],
+        "answer": 2,
+        "explanation": "10 + 1 + 0.1 + 3 + 0.5 + 0.4 + 0.17 + 5 ≈ 20.2 phút, trong mục tiêu 30 phút. Cửa sổ lớn nhất, rồi đến thời gian sống mục edge.",
+        "hides": ["worst-case wait"]
+      }
+    }
+  },
+  {
+    "title": "Sự cố và tổng kết",
+    "body": "Mất server: 3 server còn lại nhận tối đa 1.2 × 5,000 ÷ 3 = 2,000 mỗi server, trong 2,500. Mất edge cache: 20,000 request mỗi giây đến 4 server chịu 10,000, nên từ chối phần dư; điện thoại không hiện gợi ý nhưng vẫn tìm được (N4). Build lỗi: snapshot cũ tiếp tục phục vụ. Build sai: kiểm tra (ít nhất 90% node hiện tại, danh sách đã sắp) chặn chuyển. Query bị chặn: blocklist đến server trong 1 phút, mục cũ hết hạn trong 5, nên biến mất trong 6 phút (N3). **Tổng kết:** F1 và F2 nhờ trie; F3 và N3 nhờ bộ lọc; N1 nhờ 88 ms; N2 nhờ cửa sổ và khoảng 20.2 phút khi khỏe; N4 nhờ fail open.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Điện thoại",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Server gợi ý",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Blocklist",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Kho index",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Job đếm",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Bộ dựng index",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 2],
+          [4, 2],
+          [5, 6],
+          [6, 7],
+          [7, 4]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 2]
+          },
+          {
+            "path": [4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "server lost",
+          "value": "2,000 mỗi máy, trong 2,500"
+        },
+        {
+          "name": "edge lost",
+          "value": "máy không hiện gì, vẫn tìm được"
+        },
+        {
+          "name": "blocked query gone in",
+          "value": "6 phút"
+        }
+      ]
+    }
+  }
+]

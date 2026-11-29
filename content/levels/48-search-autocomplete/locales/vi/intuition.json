@@ -1,0 +1,11 @@
+{
+  "question": "Thủ thư giữ hộp thẻ phân loại. Sau thẻ \"ha\" là danh sách ngắn năm tựa sách mượn nhiều nhất bắt đầu bằng \"ha\". Khách nói những chữ đầu. Thủ thư trả lời nhanh nhất bằng cách nào?",
+  "options": [
+    "Đọc danh sách trên thẻ của những chữ đó",
+    "Duyệt mọi kệ tìm tựa bắt đầu bằng những chữ đó",
+    "Xin khách chờ đến cuối ngày",
+    "Chọn ngẫu nhiên năm tựa"
+  ],
+  "answer": 0,
+  "explanation": "Công việc tìm sách mượn nhiều đã làm khi viết thẻ, nên trả lời chỉ cần đọc một lần. Với dịch vụ gợi ý, thẻ là candidate list trong trie; người đếm lượt mượn hằng ngày rồi viết hộp mới là pipeline dựng snapshot tiếp theo."
+}
