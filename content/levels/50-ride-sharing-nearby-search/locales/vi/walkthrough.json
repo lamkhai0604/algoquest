@@ -1,0 +1,535 @@
+[
+  {
+    "title": "Yêu cầu",
+    "body": "Dịch vụ gọi xe cho một thành phố có **50,000 tài xế trực tuyến lúc cao điểm**, mỗi người gửi vị trí mỗi **4 giây**, và **400 yêu cầu chuyến đi mỗi giây** lúc cao điểm. Yêu cầu: (F1) tài xế gửi vị trí; (F2) hành khách yêu cầu chuyến đi, service tìm tài xế rảnh gần nhất trong 1 km; (F3) mỗi tài xế chỉ nhận offer cho một hành khách tại một thời điểm. (N1) Offer đầu được đẩy trong 1 giây từ yêu cầu khi có ứng viên hợp lệ. (N2) Hành khách có tài xế hoặc được báo không ai rảnh trong 60 giây, tính cả message. (N3) Không bao giờ dùng vị trí cũ hơn 10 giây. (N4) Sau khi mất một node của index, khu vực có thể thiếu tài xế tối đa 12 giây (không đồng thời mất cập nhật trong lúc đó), offer đã gửi không mất.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App tài xế",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "drivers at peak",
+          "value": "50,000"
+        },
+        {
+          "name": "update period",
+          "value": "4 s"
+        },
+        {
+          "name": "requests at peak",
+          "value": "400 mỗi giây"
+        },
+        {
+          "name": "radius",
+          "value": "1 km"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Ba luồng qua hệ thống",
+    "body": "**Cập nhật:** điện thoại tài xế gửi vị trí tới **gateway**, nơi ghi vào **index vị trí**, ánh xạ cell tới tài xế trong bộ nhớ. **Tìm kiếm:** yêu cầu hành khách tới **service xử lý yêu cầu**, nơi đọc các cell quanh hành khách. **Ghép chuyến:** **ETA service** xếp hạng các ứng viên gần nhất, service xử lý yêu cầu **claim** một người trong kho **trạng thái tài xế**, rồi **bộ đẩy offer** gửi offer tới tài xế.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App tài xế",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "App hành khách",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Service yêu cầu",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "State tài xế",
+            "x": 9,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Đẩy offer",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 4],
+          [4, 2],
+          [4, 5],
+          [5, 6],
+          [6, 7]
+        ],
+        "path": [3, 4, 2],
+        "flows": [
+          {
+            "path": [0, 1, 2]
+          },
+          {
+            "path": [3, 4, 5, 6, 7]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "updating",
+          "value": "điện thoại → gateway → index"
+        },
+        {
+          "name": "searching",
+          "value": "đọc cell quanh hành khách"
+        },
+        {
+          "name": "matching",
+          "value": "xếp hạng, claim, offer"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cell và ring",
+    "body": "So sánh hành khách với mọi tài xế càng tốn khi đội xe lớn lên. Thay vào đó, bản đồ là lưới **cell cạnh 500 m**, index ánh xạ cell tới tài xế trong đó. Hành khách có thể đứng ở mép cell trung tâm, nên **k ring** chỉ vươn k × 500 m ra ngoài. Bán kính 1 km cần k = 2, tức (2 × 2 + 1)² = **25 cell**; một ring sẽ bỏ sót tài xế cách 800 m.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App hành khách",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Service yêu cầu",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8,
+            "note": "cell → tài xế"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "cell",
+          "value": "500 m"
+        },
+        {
+          "name": "radius",
+          "value": "1 km"
+        },
+        {
+          "name": "rings",
+          "value": "2"
+        },
+        {
+          "name": "cells per search",
+          "value": "25"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Cập nhật vị trí và node của index",
+    "body": "50,000 ÷ 4 = **12,500 cập nhật mỗi giây**. 15% chuyển tài xế sang cell khác và cần hai phép ghi (xóa và thêm), nên có 12,500 × 1.15 = **14,375 phép ghi index mỗi giây**. Node xử lý 5,000 phép ghi mỗi giây, node bận nhất nhận 1.4 lần trung bình: 1.4 × 14,375 ÷ n ≤ 5,000 cho n ≥ 4.03, nên cần 5, và để chịu mất một cần **6 node** (5 node còn lại nhận tối đa 4,025 phép ghi mỗi giây).",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App tài xế",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8,
+            "note": "6 node"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "updates",
+          "value": "12,500 mỗi giây"
+        },
+        {
+          "name": "index writes",
+          "value": "14,375 mỗi giây"
+        },
+        {
+          "name": "nodes",
+          "value": "6, một dự phòng"
+        }
+      ],
+      "predict": {
+        "question": "Có 12,500 cập nhật mỗi giây, 15% đổi cell và cần hai phép ghi. Đó là bao nhiêu phép ghi index mỗi giây?",
+        "options": ["12,500", "14,375", "15,000", "25,000"],
+        "answer": 1,
+        "explanation": "Mỗi cập nhật cần một phép ghi, 15% đổi cell cần thêm một: 12,500 × 1.15 = 14,375. Node xử lý 5,000 phép ghi mỗi giây, node bận nhất nhận 1.4 lần trung bình, nên 5 node gánh được tải và cần 6 node để chịu mất một.",
+        "hides": ["index writes"]
+      }
+    }
+  },
+  {
+    "title": "Tìm kiếm và xếp hạng",
+    "body": "400 yêu cầu × 25 cell = **10,000 lượt đọc cell mỗi giây**; với 5 node còn lại, node bận nhất nhận 1.4 × 10,000 ÷ 5 = 2,800, trong giới hạn 8,000. Trung bình 25 tài xế mỗi cell, 25 cell chứa 625 người, khoảng một nửa nằm trong hình tròn, nên còn khoảng 314. 10 người gần nhất tới ETA service, nơi trả lời trong 40 ms. Bộ nhớ nhỏ: 50,000 × 100 byte = 5 MB.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App hành khách",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Service yêu cầu",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2,
+            "note": "10 ứng viên"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ],
+        "path": [0, 1, 3]
+      },
+      "vars": [
+        {
+          "name": "cell reads",
+          "value": "10,000 mỗi giây"
+        },
+        {
+          "name": "drivers in 25 cells",
+          "value": "625"
+        },
+        {
+          "name": "inside the circle",
+          "value": "khoảng 314"
+        },
+        {
+          "name": "ETA call",
+          "value": "40 ms"
+        }
+      ],
+      "predict": {
+        "question": "400 yêu cầu mỗi giây, mỗi yêu cầu đọc 25 cell. Có bao nhiêu lượt đọc cell mỗi giây tới index?",
+        "options": ["400", "625", "10,000", "14,375"],
+        "answer": 2,
+        "explanation": "400 × 25 = 10,000 lượt đọc cell mỗi giây. Dù node bận nhất trong 5 node nhận 1.4 lần trung bình (2,800), vẫn dưới giới hạn 8,000 của node, nên tải ghi quyết định số node.",
+        "hides": ["cell reads"]
+      }
+    }
+  },
+  {
+    "title": "Claim trước khi gửi offer",
+    "body": "Index chỉ **đề xuất** ứng viên; hai hành khách có thể thấy cùng tài xế gần nhất. Quyết định nằm ở **claim**: phép ghi có điều kiện lên kho trạng thái tài xế chuyển free sang offered, với hạn 12 giây và ID của offer, **chỉ khi tài xế vẫn free**. Một hành khách thành công; người kia lấy ứng viên tiếp, mỗi yêu cầu thử claim tối đa 10 lần. Chấp nhận, từ chối và hết hạn cũng kiểm tra offer ID, nên chấp nhận muộn cho offer cũ không thay đổi gì. Claim cho các tài xế khác nhau không xung đột, nên không cần lock cả thành phố. Offer đầu mất 100 + 5 + 40 + 10 + 150 = **305 ms** khi claim thành công, và 395 ms sau 9 claim thất bại.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App hành khách",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Service yêu cầu",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "State tài xế",
+            "x": 9,
+            "y": 2,
+            "note": "compare-and-set"
+          },
+          {
+            "kind": "server",
+            "label": "Đẩy offer",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "claim",
+          "value": "free → offered nếu vẫn free"
+        },
+        {
+          "name": "claim time",
+          "value": "10 ms"
+        },
+        {
+          "name": "first offer",
+          "value": "305 ms, tối đa 395 ms"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Vị trí còn mới",
+    "body": "Vị trí cũ tối đa 4 + 1 + 0.5 = **5.5 giây** trong index. Mất một cập nhật khiến vị trí cũ 9.5 giây, vẫn trong **cửa sổ 10 giây**; mất hai cập nhật khiến tuổi mẫu vượt 10 giây tại thời điểm 0.5 giây sau lúc cập nhật thứ hai đáng lẽ đã đến, tài xế bị bỏ qua đến khi có cập nhật mới. Ở 20 m/s, vị trí cũ 9.5 giây có thể lệch 190 m, nên ETA là ước lượng. Sau khi mất node của index, các cell được chuyển sang node khác sau 5 giây và điền lại từ cập nhật tiếp, tối đa 4 giây cộng 1.5 giây để chuyển tới và đưa vào index: **10.5 giây**, trong 12.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App tài xế",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8,
+            "note": "bỏ qua nếu quá 10 s"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "normal age",
+          "value": "5.5 s"
+        },
+        {
+          "name": "one update lost",
+          "value": "9.5 s"
+        },
+        {
+          "name": "two updates lost",
+          "value": "bỏ qua khi tuổi quá 10 s"
+        },
+        {
+          "name": "node lost",
+          "value": "10.5 s để điền lại"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Offer, sự cố và tổng kết",
+    "body": "Offer kéo dài 12 giây, hành khách nhận tối đa 4 offer, từng offer một. Mỗi offer sau mất 10 + 150 = 160 ms để claim và đẩy: 0.305 + 4 × 12 + 3 × 0.16 + 0.15 cho message \"không có tài xế\" = 48.935 s, tối đa 6 claim thất bại thêm 60 ms: tối đa **49.0 giây**, trong 60. Mất node của index không ảnh hưởng claim vì chúng nằm trong kho riêng có replication. Trên 400 yêu cầu mỗi giây phải chờ trong service xử lý yêu cầu, không đạt N1 và hệ thống phát cảnh báo. **Tổng kết:** F1 nhờ ghi index; F2 nhờ 25 cell; F3 nhờ claim; N1 nhờ 305 ms (tối đa 395 ms); N2 nhờ 49.0 s; N3 nhờ cửa sổ; N4 nhờ 6 node và kho claim riêng.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "App tài xế",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Gateway",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Index vị trí",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "App hành khách",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Service yêu cầu",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "ETA service",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "State tài xế",
+            "x": 9,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Đẩy offer",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 4],
+          [4, 2],
+          [4, 5],
+          [5, 6],
+          [6, 7]
+        ],
+        "path": [3, 4, 5, 6, 7],
+        "flows": [
+          {
+            "path": [0, 1, 2]
+          },
+          {
+            "path": [3, 4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "offer",
+          "value": "12 s, tối đa 4"
+        },
+        {
+          "name": "worst case to no driver",
+          "value": "49.0 s"
+        },
+        {
+          "name": "node lost",
+          "value": "claim vẫn còn"
+        }
+      ],
+      "predict": {
+        "question": "Hành khách nhận tối đa 4 offer, mỗi offer 12 giây; mỗi offer sau mất 160 ms để claim và đẩy, sau offer đầu tại 305 ms; message \"không có tài xế\" mất 150 ms, tối đa 6 claim thêm thất bại, mỗi lần 10 ms. Trong trường hợp chậm nhất, bao lâu message tới?",
+        "options": ["12 giây", "30 giây", "49.0 giây", "60 giây"],
+        "answer": 2,
+        "explanation": "0.305 + 4 × 12 + 3 × 0.16 + 0.15 = 48.935 s; 6 claim thất bại thêm 60 ms, nên 48.995 s, khoảng 49.0 giây. Giới hạn 60 giây là yêu cầu, không phải trường hợp chậm nhất, nên thiết kế dư khoảng 11 giây.",
+        "hides": ["worst case to no driver"]
+      }
+    }
+  }
+]
