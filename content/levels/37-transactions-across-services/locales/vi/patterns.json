@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P37-split-or-merge",
+    "title": "Số dư và lịch sử của nó",
+    "statement": "Ứng dụng tích điểm có Balance service và Points History service, database riêng. Mỗi lần cấp điểm đổi số dư thành viên và thêm dòng lịch sử tương ứng. Yêu cầu atomic visibility qua mọi đường đọc hỗ trợ: người đọc thấy cặp cũ đầy đủ hoặc cặp mới đầy đủ, không số dư mới thiếu lịch sử hay ngược lại, kể cả lỗi giữa bước. Transaction database cục bộ cùng đọc cặp từ một database snapshot cung cấp điều đó. Nhóm bốn người sở hữu cả hai, deploy cùng nhau, nhu cầu lưu trữ và mở rộng giống nhau. Cao điểm 100 awards/s; một service/database gộp xử lý an toàn 1,000 awards/s, dữ liệu đủ 200 GB trong công suất 500 GB. Transaction gộp tối đa 8 ms. API phải xác nhận cấp điểm thành công trong 100 ms theo số đo khỏe. Saga hai service mất 20 ms mỗi bước cục bộ cộng hai chuyển message 10 ms, tổng khoảng 60 ms, nhưng API đọc phơi bày dòng đã commit ngay. Không có lọc pending-state, snapshot chung hoặc transaction xuyên database. Ranh giới nào phù hợp?",
+    "examples": [
+      "Sau cấp điểm, số dư mới và dòng lịch sử phải cùng xuất hiện; compensation sau không xóa được việc người đọc đã thấy cặp thiếu."
+    ],
+    "constraints": [
+      "Giữ số dư và lịch sử hiện nguyên tử thành một cặp qua mọi đường đọc hỗ trợ.",
+      "Đáp ứng tải 100 awards/s và 200 GB, xác nhận thành công khi khỏe trong 100 ms.",
+      "Dùng khả năng transaction/đọc đã nêu; không chấp nhận giai đoạn hiện trạng thái thiếu."
+    ],
+    "approaches": [
+      {
+        "id": "two-service-saga",
+        "name": "Giữ service riêng, compensate bước đầu nếu bước hai thất bại",
+        "hint": "Phục hồi việc đã commit bằng hành động mới",
+        "why": "Thời gian đáp ứng nhưng sau commit cục bộ đầu, trước bước hai, API đọc chỉ hiện nửa thay đổi. Compensation có thể sửa cặp về sau nhưng không cung cấp atomic visibility cho mọi lần đọc. Bài cấm rõ trạng thái trung gian; saga không phải một database transaction cô lập."
+      },
+      {
+        "id": "one-service-local-transaction",
+        "name": "Đặt cả hai record trong một service database, cập nhật bằng một transaction cục bộ",
+        "hint": "Chọn ranh giới theo dữ liệu đổi cùng nhau",
+        "why": "Transaction được cấp hiển thị cả hai thay đổi hoặc không thay đổi nào, kể cả abort. Tám mili giây trong 100 ms; 100 awards/s trong 1,000/s, 200 GB trong 500 GB. Cùng nhóm, deploy chung, cùng nhu cầu scale nên không có lý do đã nêu để giữ ranh giới phân tán giữa record gắn chặt."
+      },
+      {
+        "id": "separate-calls",
+        "name": "Gọi Balance rồi Points History, trả sau cả hai, không compensation",
+        "hint": "Tuần tự hai lời gọi API hiện có",
+        "why": "Record commit đầu hiển thị trước record sau. Nếu lời gọi hai thất bại, cặp thiếu còn tồn tại mãi. Chỉ trả sau cả hai không giấu commit đầu khỏi người đọc khác, nên vi phạm atomic visibility."
+      }
+    ]
+  },
+  {
+    "id": "P37-orchestrate-or-choreograph",
+    "title": "Bộ phận hỗ trợ cần theo dõi checkout",
+    "statement": "Checkout có năm bước: lưu đơn pending, giữ hàng, authorize thanh toán, đặt giao hàng, xác nhận đơn. Sau thanh toán, giao hàng rẽ hai nhánh pickup hoặc courier. Hỗ trợ phải tra mọi đơn và thấy trạng thái báo gần nhất của mỗi bước áp dụng, gồm pending hoặc failed, trong 1 giây từ báo cáo. Giả định: app service, broker và kho báo cáo khỏe; nhà cung cấp thanh toán có thể ngừng, khi đó bước báo pending. Mỗi bên lưu bền vững thay đổi cục bộ và status ra trong outbox. Báo cáo có order id, step id, branch, state và version đủ để loại báo cáo cũ hoặc trùng. Relay cộng broker tối đa 200 ms; áp dụng báo cáo vào trạng thái coordinator bền vững hoặc status view chỉ đọc tối đa 100 ms. Công suất đủ. Nhóm muốn một nơi đổi quy tắc nhánh và compensation. Nhà thanh toán ngoài hỗ trợ request payment/void idempotent nhưng không tham gia prepare/commit. Đặt giao hàng là reservation hủy được; dispatch thật và email ngoài workflow. Tác động đảo được có cancel-order, release-stock, void-authorization, cancel-delivery. Xác nhận cuối retry an toàn, không tạo từ chối nghiệp vụ mới khi các bước trước thành công. Cách phối hợp nào phù hợp?",
+    "examples": [
+      "Đơn có thể hiện stock reserved và payment pending để hỗ trợ nhận ra bước chưa xong dù nhà thanh toán ngừng."
+    ],
+    "constraints": [
+      "Chạy workflow năm bước và nhánh pickup/courier, compensate bước đảo được đã xong sau thất bại chắc chắn ở bước sau.",
+      "Mỗi bước và compensation idempotent; giữ bền vững message/trạng thái để tiếp tục được.",
+      "Hiện trạng thái báo gần nhất từng bước trong 1 giây theo giả định báo cáo khỏe; ưu tiên một nơi cho quy tắc nhánh/compensation."
+    ],
+    "approaches": [
+      {
+        "id": "orchestrator",
+        "name": "Dùng orchestrator bền vững chỉ đạo bước và lưu trạng thái báo về",
+        "hint": "Giữ định nghĩa workflow cùng tiến độ",
+        "why": "Orchestrator lưu tiến độ, chọn pickup/courier, chỉ đạo compensation ngược cho bước đảo được đã xong. Outbox và action key ổn định làm delivery/retry an toàn. Giới hạn báo cáo 300 ms dưới 1 giây, hỗ trợ đọc trạng thái từng bước đã ghi. Một định nghĩa workflow đúng ưu tiên đổi quy tắc một nơi."
+      },
+      {
+        "id": "events-and-status-view",
+        "name": "Choreography cho sự kiện bước/compensation, giữ status view chỉ đọc theo đơn",
+        "hint": "Tách phản ứng sự kiện khỏi view cho hỗ trợ",
+        "why": "Các bên phản ứng với sự kiện thành công hoặc thất bại chắc chắn để chạy nhánh và compensation ngược, dùng action key ổn định. View lưu báo cáo từng bước, loại version cũ/trùng, cho hỗ trợ xem trong 300 ms. Đáp ứng mọi yêu cầu cố định, kể cả observability; choreography không view đó chưa đảm bảo tra cứu hỗ trợ. Hợp lệ nhưng phân tán quy tắc nhánh/compensation giữa các bên và thêm view suy ra, ngược ưu tiên mềm một định nghĩa workflow."
+      },
+      {
+        "id": "two-phase-commit",
+        "name": "Cho cả năm service và nhà thanh toán tham gia một two-phase commit",
+        "hint": "Yêu cầu mọi bên prepare trước quyết định",
+        "why": "Nhà cung cấp ngoài không tham gia prepare/commit như đã nêu. Transaction đề xuất vì vậy không gồm tác động thanh toán của họ. Database hỗ trợ 2PC trong app service không thêm được khả năng đó vào API ngoài."
+      }
+    ]
+  },
+  {
+    "id": "P37-timeout",
+    "title": "Lời gọi thẻ không có phản hồi",
+    "statement": "Checkout gửi một charge request với key ổn định order123-charge. Client timeout sau 200 ms, không biết nhà cung cấp đã charge chưa. Giả định: nhà cung cấp giữ kết quả theo key và cùng tham số charge; lặp key không charge lần hai. Request gốc đạt succeeded/failed cuối trong 2 giây từ gửi đầu. Status lookup và lặp cùng key đều trả pending/succeeded/failed có thẩm quyền trong 100 ms; request bắt đầu sau chuyển trạng thái cuối trả kết quả đó; cho phép tối đa năm requests/s cho đơn. Các thao tác status và kho cục bộ vẫn hoạt động. App phải biết kết quả trong 5 giây từ gửi đầu, tiếp tục một lần khi xác nhận thành công hoặc hủy khi xác nhận thất bại. Không được đánh dấu hủy khi payment còn pending hoặc charge hai lần. Refund gửi trước khi có charge bị từ chối, không giữ chờ charge tương lai; từ chối không hủy request gốc. Không có khách yêu cầu hủy trong bài. Chính sách timeout nào phù hợp?",
+    "examples": [
+      "Lời gọi gốc có thể charge thành công sau client timeout. Refund sớm bị từ chối không ngăn charge sau đó."
+    ],
+    "constraints": [
+      "Xác định kết quả gốc trong 5 giây theo giới hạn trạng thái cuối và phản hồi đã cho.",
+      "Tiếp tục một lần sau xác nhận thành công, hủy sau xác nhận thất bại; không coi pending hoặc timeout là thất bại chắc chắn.",
+      "Giữ key/tham số charge, tôn trọng giới hạn năm provider requests/s cho đơn này."
+    ],
+    "approaches": [
+      {
+        "id": "refund-and-cancel",
+        "name": "Thử refund ngay sau timeout, đánh dấu đơn đã hủy",
+        "hint": "Bắt đầu compensation khi thiếu phản hồi",
+        "why": "Charge gốc có thể còn pending. Nếu chưa có charge, refund bị từ chối và không hủy gốc; gốc có thể thành công cho đơn đã hủy. Timeout không chứng minh thất bại, nên vi phạm chuyển trạng thái theo kết quả và để lại charge không khớp."
+      },
+      {
+        "id": "resolve-original-key",
+        "name": "Tra kết quả gốc hoặc lặp request giống hệt với key gốc; đợi 200 ms sau phản hồi pending rồi hỏi lại",
+        "hint": "Xác định thao tác đang diễn ra",
+        "why": "Không request nào dùng danh tính charge mới. Pending không kích hoạt compensation hoặc hủy. Đợi 200 ms sau mỗi phản hồi pending để thời điểm bắt đầu request cách nhau ít nhất 200 ms, giữ năm/s. Khi gốc đạt trạng thái cuối ở 2 s, tính thêm phản hồi đang bay 100 ms, chờ 200 ms, lookup cuối 100 ms: biết kết quả ở 2.4 s, dưới 5 s. Lưu bền vững, dùng chuyển trạng thái cục bộ idempotent để tiếp tục một lần khi thành công hoặc hủy khi thất bại chắc chắn."
+      },
+      {
+        "id": "retry-new-key",
+        "name": "Gửi charge request khác với key mới sau timeout",
+        "hint": "Tạo danh tính request mới",
+        "why": "Nhà cung cấp deduplicate theo key, nên key mới là thao tác mới. Lời gọi gốc timeout có thể thành công, lời gọi mới cũng thành công, charge đơn hai lần. Phản hồi lần hai nhanh hơn không sửa được vi phạm đó."
+      }
+    ]
+  }
+]

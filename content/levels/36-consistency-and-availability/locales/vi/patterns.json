@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P36-inventory",
+    "title": "Hàng giới hạn tại hai region",
+    "statement": "Cửa hàng bán hàng giới hạn ở US và Europe. Giả định: mỗi mặt hàng có region bán hàng làm home. Mỗi server có reservation cục bộ nguyên tử, không thể giữ cùng đơn vị cuối hai lần. Với layout theo home, mọi đổi tồn kho của mặt hàng qua một authority cố định. Không server hỏng hoặc chuyển home trong bài. Reservation cục bộ mất 5 ms, gồm overhead liên quan; round trip liên region thêm 90 ms. Xác nhận thành công tối đa 120 ms. Phân vùng mạng có thể kéo dài 10 phút trong khi hai region vẫn chạy. Lần không tới được home có thể bị từ chối, trả timeout trong 100 ms. Ở mức đều 200 attempts/s, 40% từ Europe, và tổng thể 90% là hàng có home cùng region người mua. Mọi layout đủ công suất và lưu trữ. Chấp nhận từ chối tối đa 50% khi phân vùng; giữa layout khả thi, nhóm ưu tiên ít từ chối hơn. Mỗi mặt hàng phải trong tồn kho thực, kể cả chỉ một đơn vị. Layout global-home đề xuất đặt mọi hàng ở US với cùng reservation nguyên tử và công suất.",
+    "examples": [
+      "Nếu hai region mất kết nối cùng xác nhận bán từ bản cục bộ còn một đơn vị, hai người được hứa cùng một đơn vị."
+    ],
+    "constraints": [
+      "Không xác nhận số bán của mặt hàng vượt tồn kho.",
+      "Xác nhận mua thành công trong 120 ms theo thời gian cho; trả từ chối không tới home trong 100 ms.",
+      "Trong phân vùng từ chối tối đa 50% lượt đều; ưu tiên ít từ chối hơn giữa layout khả thi."
+    ],
+    "approaches": [
+      {
+        "id": "independent-regional-copies",
+        "name": "Để mỗi region giữ hàng từ bản tồn kho replicate bất đồng bộ riêng",
+        "hint": "Quyết định bằng bản gần nhất",
+        "why": "Phản hồi nhanh nhưng hai region mất kết nối có thể cùng giữ đơn vị cuối từ bản riêng. Xác nhận hai lần bán cho một đơn vị, vi phạm không oversell. Hòa giải sau chỉ chọn người thắng bằng cách rút lại lời hứa đã đưa."
+      },
+      {
+        "id": "item-home",
+        "name": "Đưa mỗi reservation tới home region cố định của mặt hàng",
+        "hint": "Mỗi mặt hàng có một nơi quyết định",
+        "why": "Chỉ home cố định làm reservation nguyên tử, nên bản mất kết nối không bán cùng đơn vị. Cả hai thời gian thành công trong 120 ms. Khi phân vùng, 10% lượt phải qua region tới home bị từ chối: 0.1 × 200 = 20/s, hay 12,000 trong 600 giây. Dưới giới hạn 50%, ít hơn cách đặt mọi home tại US."
+      },
+      {
+        "id": "global-us-home",
+        "name": "Đặt authority reservation của mọi mặt hàng tại US",
+        "hint": "Một region quyết định toàn bộ tồn kho",
+        "why": "Một authority nguyên tử mỗi mặt hàng vẫn ngăn oversell. Cả 5 ms và 95 ms trong hạn xác nhận. Khi phân vùng, Europe chiếm 40% × 200 = 80 lượt từ chối/s, hay 48,000 trong 600 giây. Bốn mươi phần trăm trong mức 50% cho phép nên hợp lệ, nhưng nhiều từ chối và xác nhận từ xa hơn home từng mặt hàng."
+      }
+    ]
+  },
+  {
+    "id": "P36-like-counter",
+    "title": "Lượt thích khi đường truyền ngừng",
+    "statement": "Bài đăng hiển thị số like ở US và Europe. Chỉ có like mới, không unlike; mỗi sự kiện duy nhất được chấp nhận ở đúng một region và đếm một lần tại đó; truyền lại không là sự kiện mới. Hai region và kho cục bộ vẫn chạy. Đếm cục bộ và trả trang tổng tối đa 3 ms ở tải này; round trip liên region 90 ms. Mọi request tới region đang chạy phải nhận câu trả lời thành công cục bộ trong 20 ms, kể cả phân vùng tới 10 phút. Khi đường truyền khỏe, số hiển thị được thiếu like xa tối đa 30 giây. Trong phân vùng được phép thiếu like xa; sau nối lại phải gồm mọi like đã nhận trong 30 giây nếu không có like mới. Replication service cho sẵn đủ công suất trao đổi trạng thái mới nhất trong thời gian đó. Nó giữ số cộng dồn riêng mỗi region, thay bản cũ bằng tổng mới của region đó mà không đếm trạng thái trùng. Mọi like đã nhận phải còn sau merge. Dạng counter nào phù hợp?",
+    "examples": [
+      "Ví dụ: đóng góp hai region bắt đầu 60 và 40, tổng 100. Khi phân vùng, mỗi bên nhận một like mới; đóng góp thành 61 và 41, tổng hội tụ phải 102."
+    ],
+    "constraints": [
+      "Trả thành công mọi request cục bộ trong 20 ms, kể cả phân vùng đã nêu.",
+      "Cho số đếm từ xa cũ tới 30 giây khi nối, với ngoại lệ phân vùng rõ ràng và giới hạn hội tụ 30 giây sau nối lại.",
+      "Giữ mọi like duy nhất đã nhận khi merge; không có sự kiện giảm."
+    ],
+    "approaches": [
+      {
+        "id": "last-write-total",
+        "name": "Tăng tổng đầy đủ cục bộ và giữ tổng của region có timestamp mới nhất",
+        "hint": "Giải quyết hai bản bằng chọn một giá trị",
+        "why": "Hai region cùng bắt đầu 100, độc lập ghi 101. Last write wins chọn một 101 trong khi hai like đã nhận cần 102. Trả lời cục bộ nhưng mất lần tăng, vi phạm giữ dữ liệu; timestamp khác nhau không biến một tổng được chọn thành tổng cả hai thay đổi."
+      },
+      {
+        "id": "regional-components",
+        "name": "Giữ riêng đóng góp cộng dồn mỗi region rồi hiển thị tổng",
+        "hint": "Giữ hai nguồn tăng số đếm",
+        "why": "Request chỉ tăng đóng góp của region nhận nó, trả tổng các thành phần biết tại chỗ nên không chờ đường truyền xa, đáp ứng 20 ms. Khi phân vùng, thành phần kia có thể cũ như cho phép. Replication được cấp thay bản tổng region cũ thay vì cộng lại trạng thái sao chép nhiều lần. Sau nối lại, cộng mỗi đóng góp mới nhất một lần: tổng đầu 100 cộng một đóng góp mới mỗi phía thành 102. Không like đã nhận nào bị bỏ."
+      },
+      {
+        "id": "cross-region-counter",
+        "name": "Yêu cầu hai region xác nhận mỗi lần tăng và đọc tổng mới nhất",
+        "hint": "Phối hợp số đếm trước trả lời",
+        "why": "Dù đường khỏe, chỉ round trip 90 ms đã vượt giới hạn phản hồi 20 ms. Khi phân vùng, hai bên không lấy xác nhận nhau được, nên không thể trả thành công mọi request cục bộ. Độ mới mạnh hơn không đáp ứng availability yêu cầu."
+      }
+    ]
+  },
+  {
+    "id": "P36-username",
+    "title": "Một chủ cho mỗi username",
+    "statement": "Ứng dụng nhận username ASCII chữ thường bắt đầu bằng a–z. Tên không bao giờ thuộc hai người khác nhau. Authority tên hỗ trợ unique insert nguyên tử để tối đa một yêu cầu đồng thời cùng tên thành công; không ghi đè gán tên đã có. Reservation tốn tối đa 5 ms cục bộ gồm overhead; round trip US–Europe thêm 90 ms. Cao điểm tổng 100 attempts/s; mỗi authority xử lý an toàn 1,000/s, đủ lưu trữ. Gán thành công trong 150 ms khi đường khỏe. Phân vùng tới 10 phút, hai region vẫn chạy; region được từ chối nếu không tới authority cố định của tên, trả trong 100 ms. Home không đổi, không failover trong phân vùng. Hai bản đồ khả thi: mọi tên thuộc authority US, hoặc a–m ở US, n–z ở Europe. Sau đáp ứng duy nhất, công suất và phản hồi, nhóm muốn ít authority tên cần vận hành hơn.",
+    "examples": [
+      "Hai người khác region xin 'mira'. Cả hai phải tới cùng authority, chỉ được cấp cho tối đa một người."
+    ],
+    "constraints": [
+      "Mỗi username chính xác chỉ cấp cho tối đa một người, kể cả phân vùng.",
+      "Đáp ứng thành công trong 150 ms khi đường khỏe và công suất đã nêu; cho phép từ chối không tới authority trong 100 ms khi phân vùng.",
+      "Giữ bản đồ sở hữu đã chọn cố định; ưu tiên ít authority hơn giữa layout khả thi."
+    ],
+    "approaches": [
+      {
+        "id": "prefix-homes",
+        "name": "Đưa a–m tới authority US, n–z tới authority Europe",
+        "hint": "Partition quyền sở hữu bằng range tên cố định",
+        "why": "Chữ đầu xác định một authority cho từng tên chính xác. Hai bên xin 'mira' đều tới US, nơi uniqueness nguyên tử cho tối đa một người. Tối đa 100 attempts/s tới mỗi authority, dưới 1,000/s; 95 ms dưới 150 ms. Bên mất kết nối có authority xa được từ chối trong 100 ms như cho phép. Đáp ứng yêu cầu cố định nhưng vận hành hai authority khi một đã đủ."
+      },
+      {
+        "id": "regional-name-checks",
+        "name": "Để mỗi region kiểm tra và cấp tên trên bản bất đồng bộ riêng",
+        "hint": "Cấp tên bằng registry gần đó",
+        "why": "Khi phân vùng, hai bản có thể cùng thấy 'mira' trống rồi cấp cho người khác nhau. Uniqueness nguyên tử trong mỗi database cục bộ không tạo uniqueness giữa hai bên ghi độc lập. Hai lần cấp vi phạm duy nhất toàn cầu."
+      },
+      {
+        "id": "single-us-authority",
+        "name": "Gửi mọi reservation username tới một authority US",
+        "hint": "Tuần tự hóa sở hữu tên ở một nơi",
+        "why": "Mọi lượt tới cùng authority unique-insert nguyên tử, không thay chủ hiện có. Tối đa 100 attempts/s trong mức 1,000/s đo được, và từ xa 5 + 90 = 95 ms trong 150 ms. Khi phân vùng, bên không tới được từ chối trong giới hạn 100 ms được cấp. Đáp ứng yêu cầu cố định với ít authority hơn phương án range."
+      }
+    ]
+  }
+]

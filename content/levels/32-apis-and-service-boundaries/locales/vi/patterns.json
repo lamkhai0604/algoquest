@@ -1,0 +1,112 @@
+[
+  {
+    "id": "P32-live-status",
+    "title": "Cập nhật giao hàng vào giờ ăn tối",
+    "statement": "100,000 khách theo dõi trạng thái giao hàng trong 30 phút. Mỗi đơn đổi trạng thái khoảng 6 lần, màn hình chỉ nhận cập nhật. Thay đổi phải xuất hiện trong 2 giây. Bài giả định client ổn định, đã kết nối sau khởi động: SSE và WebSocket đều giữ được 120,000 kết nối và gửi từng sự kiện trong 1 giây; tổng lưu lượng sự kiện đo được dưới 500 mỗi giây. Server cho phép trung bình tối đa 1,000 request kiểm tra cập nhật đầu vào mỗi giây trên bất kỳ cửa sổ 30 giây nào. Long-poll được đề xuất kết thúc request chưa có thay đổi sau 30 giây rồi lập tức mở lại. Thiết lập kết nối và phục hồi sau lỗi mạng ngoài bài trạng thái ổn định này. Transport nào phù hợp nhất?",
+    "examples": [
+      "Giao hàng đổi từ cooking sang ready; khách chỉ cần nhận thay đổi đó."
+    ],
+    "constraints": [
+      "Gửi mỗi thay đổi trạng thái trong 2 giây ở trạng thái ổn định đã nêu.",
+      "Hỗ trợ cả 100,000 khách đã kết nối.",
+      "Giữ request kiểm tra cập nhật đầu vào tối đa 1,000 mỗi giây trên mỗi cửa sổ 30 giây."
+    ],
+    "approaches": [
+      {
+        "id": "sse",
+        "name": "Dùng server-sent events cho luồng trạng thái của từng khách",
+        "hint": "Giữ kết nối sự kiện từ server tới client",
+        "why": "Công suất giả định 120,000 kết nối lớn hơn 100,000, và 1 giây thấp hơn giới hạn trễ 2 giây. Server gửi sự kiện khi có thay đổi thay vì nhận kiểm tra lặp lại. Để so sánh, 30 phút = 1,800 giây, nên 100,000 × 6 ÷ 1,800 ≈ 333 sự kiện mỗi giây trung bình; cao điểm đã nêu dưới 500. SSE phù hợp luồng một chiều, không thêm nhắn hai chiều không dùng."
+      },
+      {
+        "id": "websocket",
+        "name": "Dùng một kết nối WebSocket mỗi khách",
+        "hint": "Giữ kết nối hỗ trợ cả hai chiều",
+        "why": "Theo giả định công suất và gửi dữ liệu đã cho, cách này đáp ứng mọi yêu cầu, không cần request kiểm tra lặp lại. Nhắn hai chiều không cần cho màn hình chỉ lắng nghe, nên SSE đơn giản hơn ở đây; WebSocket không phải vốn dĩ không phù hợp."
+      },
+      {
+        "id": "long-poll",
+        "name": "Dùng long polling, timeout 30 giây khi chưa đổi và lập tức kết nối lại",
+        "hint": "Giữ từng lần kiểm tra tới khi có sự kiện hoặc timeout",
+        "why": "Trong cửa sổ yên tĩnh, request vẫn hết hạn rồi mở lại: 100,000 ÷ 30 ≈ 3,333 kiểm tra đầu vào mỗi giây, vượt ngân sách 1,000. Mở lại sau sự kiện còn thêm kiểm tra. Long polling gửi thay đổi kịp thời được, nhưng cách triển khai cụ thể này vượt ngân sách request."
+      },
+      {
+        "id": "poll-five",
+        "name": "Poll mỗi 5 giây",
+        "hint": "Dùng bộ hẹn giờ cố định cho mỗi khách",
+        "why": "20,000 kiểm tra mỗi giây vượt ngân sách 1,000. Thay đổi ngay sau poll có thể chờ gần 5 giây tới lượt tiếp, vượt 2 giây. Trong 30 phút, mỗi app gửi 30 × 60 ÷ 5 = 360 kiểm tra cho khoảng 6 thay đổi."
+      }
+    ]
+  },
+  {
+    "id": "P32-history-paging",
+    "title": "Cuộn lịch sử khi đơn hàng mới liên tục đến",
+    "statement": "Khách có hàng trăm đơn, cuộn từ mới nhất, 20 đơn mỗi trang. Đơn mới có thể thêm đầu danh sách khi đang cuộn. Trong bài này created_at duy nhất với mỗi khách, không đổi; đơn mới luôn có thời điểm tạo muộn hơn; đơn hiện có không bị xóa hoặc sửa khi cuộn. Mọi đơn tồn tại lúc bắt đầu phải xuất hiện đúng một lần nếu khách cuộn tới hết; đơn mới hiển thị khi refresh. Mỗi phản hồi tối đa 20 đơn. Trang sâu phải seek tới điểm bắt đầu rồi chỉ đọc tối đa 20 dòng khớp tiếp theo, không đi qua mọi trang trước. Có index (customer_id, created_at). Cách phân trang nào phù hợp nhất?",
+    "examples": [
+      "Trang 1 hiển thị 20 đơn mới nhất. Một đơn mới được thêm trước khi khách yêu cầu trang 2."
+    ],
+    "constraints": [
+      "Hiển thị mỗi đơn có từ đầu đúng một lần trong toàn bộ lượt cuộn theo giả định chỉ thêm đã nêu.",
+      "Trả tối đa 20 đơn mỗi phản hồi.",
+      "Dùng index seek tới đầu mỗi trang; không quét số dòng phía trước tăng dần."
+    ],
+    "approaches": [
+      {
+        "id": "cursor",
+        "name": "Dùng thời điểm tạo cuối đã hiển thị làm cursor, đọc 20 đơn cũ hơn tiếp theo qua index",
+        "hint": "Tiếp tục từ ranh giới cố định",
+        "why": "Thời điểm tạo cố định, duy nhất xác định ranh giới cuối đã hiển thị. Thêm đơn mới hơn không dời ranh giới; tiếp tục tới thời điểm cũ hơn nghiêm ngặt sẽ đưa mọi đơn ban đầu vào đúng một lần. Index seek tới ranh giới mà không bước qua các trang trước. Mỗi phản hồi tối đa 20 đơn."
+      },
+      {
+        "id": "offset",
+        "name": "Dùng OFFSET 20 rồi OFFSET 40, tăng offset sau mỗi trang",
+        "hint": "Đếm số dòng bỏ qua",
+        "why": "Thêm đầu danh sách làm dời ranh giới cũ: phần tử ở vị trí 20 chuyển sang 21, nên bỏ 20 dòng có thể lặp nó. Vi phạm yêu cầu cuộn đúng một lần. Offset sâu còn phải bước qua số dòng trước tăng dần, vi phạm yêu cầu index seek."
+      },
+      {
+        "id": "whole-list",
+        "name": "Trả mọi đơn của khách rồi để browser chia trang",
+        "hint": "Tải danh sách một lần trước khi cuộn",
+        "why": "Dù browser tránh được lặp cho danh sách đã tải, trả hàng trăm đơn trong một phản hồi vượt mức cố định 20. Chuyển phân trang sang browser không đáp ứng giới hạn kích thước phản hồi."
+      }
+    ]
+  },
+  {
+    "id": "P32-service-split",
+    "title": "Mở rộng xử lý ảnh mà không làm chậm trang đơn hàng",
+    "statement": "Bốn kỹ sư duy trì một chương trình có quy trình deploy đang hoạt động tốt. Xử lý ảnh có tải tăng đột biến, phải deploy và mở rộng mà không thêm bản sao chương trình xử lý đơn hàng. Trang đơn hàng phải xong trong 120 ms. Giả định thời gian ở tải đã nêu: trang hiện mất tổng 60 ms; chuyển xử lý ảnh sang endpoint riêng không thêm lời gọi cho trang vì trang không cần xử lý ảnh. Phương án tách rộng hơn thêm ba lời gọi cho trang, mất 40 ms, 30 ms và 50 ms, đã gồm mạng; ba kết quả không phụ thuộc nhau. Công việc khác vẫn mất 60 ms, không tính overhead thêm trong ngân sách đơn giản này. Nhóm muốn ít chương trình deploy riêng nhất mà đáp ứng yêu cầu cố định. Nên tách gì?",
+    "examples": [
+      "Nhu cầu xử lý ảnh tăng trong khi lưu lượng đơn hàng ổn định."
+    ],
+    "constraints": [
+      "Deploy và mở rộng xử lý ảnh mà không deploy hoặc mở rộng chương trình xử lý đơn hàng.",
+      "Giữ trang đơn hàng trong 120 ms theo giả định thời gian đã cho."
+    ],
+    "approaches": [
+      {
+        "id": "extract-images",
+        "name": "Giữ xử lý đơn hàng cùng nhau, chỉ tách xử lý ảnh thành service riêng",
+        "hint": "Tách phần có tải khác biệt",
+        "why": "Image service mở rộng và deploy độc lập; trang đơn hàng không gọi thêm tới nó. Thời gian giả định 60 ms vẫn dưới 120 ms. Đáp ứng cả hai yêu cầu cứng với ít chương trình deploy hơn phương án tách rộng, đúng ưu tiên của nhóm nhỏ."
+      },
+      {
+        "id": "split-sequential",
+        "name": "Tách xử lý ảnh và ba phần phụ thuộc của trang thành service; gọi các phần phụ thuộc tuần tự",
+        "hint": "Đợi kết quả trước khi bắt đầu lời gọi tiếp",
+        "why": "Xử lý ảnh độc lập, nhưng chuỗi lời gọi tuần tự thêm 40 + 30 + 50 = 120 ms vào 60 ms ban đầu. Tổng latency 180 ms, vượt mục tiêu 120 ms. Quy mô nhóm không phải lý do duy nhất khiến phương án thất bại."
+      },
+      {
+        "id": "keep-monolith",
+        "name": "Giữ xử lý ảnh và đơn hàng trong cùng chương trình; thêm bản sao toàn chương trình lúc cao điểm",
+        "hint": "Mở rộng deployment hiện tại như một đơn vị",
+        "why": "Trang vẫn nhanh, nhưng xử lý ảnh vẫn deploy và mở rộng cùng chương trình đơn hàng. Thêm bản sao toàn chương trình vi phạm yêu cầu rõ về mở rộng và deploy độc lập."
+      },
+      {
+        "id": "split-parallel",
+        "name": "Tách xử lý ảnh và ba phần phụ thuộc; gọi các phần độc lập song song",
+        "hint": "Bắt đầu cùng lúc các lời gọi độc lập",
+        "why": "Xử lý ảnh mở rộng độc lập. Gọi song song chờ kết quả chậm nhất 50 ms, nên tổng giả định 60 + 50 = 110 ms, trong 120 ms. Đáp ứng mọi yêu cầu cố định, nhưng thêm chương trình làm tăng việc deploy và xử lý lỗi mạng cho bốn kỹ sư; chỉ tách ảnh phù hợp ưu tiên đơn giản hơn."
+      }
+    ]
+  }
+]

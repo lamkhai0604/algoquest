@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P35-when-to-shard",
+    "title": "Thêm người đọc, cùng bộ dữ liệu",
+    "statement": "Cổng khách hàng vượt công suất đọc database. Giả định cao điểm: dữ liệu 160 GB, ghi 800/s, đọc 8,000/s. Server chuẩn chứa 1 TB, áp dụng an toàn 2,000 writes/s, còn công suất 3,000 reads/s khi đang áp dụng 800 writes/s của tải này. Đọc được trễ tới 5 giây; replication test được cấp giữ trong giới hạn ở tải này. Ba read replica mỗi máy nhận 3,000 reads/s sau khi áp dụng mọi lần ghi. Server lớn hơn đã thử chứa được dữ liệu và xử lý ghi, nhưng chỉ còn 6,000 reads/s. Hoặc bốn hash shard chia đều dữ liệu, ghi, đọc; mỗi shard chuẩn xử lý an toàn phần tải, mọi query có customer_id. Mọi lựa chọn đủ đĩa cho dữ liệu được giao. Nhóm muốn tránh phân phối lại record hiện có nếu vẫn đáp ứng mọi yêu cầu. Chỉ xét cao điểm khỏe; phục hồi lỗi ngoài so sánh.",
+    "examples": [
+      "Leader giữ đủ 800 writes/s. Ba read replica đều nhận các lần ghi và phục vụ một phần 8,000 reads/s."
+    ],
+    "constraints": [
+      "Phục vụ 8,000 reads/s và 800 writes/s, giữ đủ 160 GB.",
+      "Giữ read lag trong 5 giây theo số đo đã cho.",
+      "Ưu tiên tránh phân phối lại record hiện có nếu có lựa chọn phù hợp."
+    ],
+    "approaches": [
+      {
+        "id": "four-hash-shards",
+        "name": "Chia dữ liệu khách hàng qua bốn hash shard",
+        "hint": "Chia bộ dữ liệu theo khách hàng",
+        "why": "Phân phối đều giả định cho mỗi shard 160/4 = 40 GB, 800/4 = 200 writes/s, 8,000/4 = 2,000 reads/s, trong giới hạn đo được. Mỗi query định tuyến theo customer_id. Đáp ứng yêu cầu, nhưng cần chuyển record cũ sang chủ mới. Lưu trữ và ghi chưa buộc làm thêm; ưu tiên đã nêu nghiêng về replica."
+      },
+      {
+        "id": "read-replicas",
+        "name": "Giữ leader, thêm ba read replica",
+        "hint": "Tách lưu lượng đọc khỏi leader ghi",
+        "why": "800 writes/s của leader dưới 2,000/s, 160 GB dưới 1 TB. Mỗi replica vẫn áp dụng mọi lần ghi; công suất 3,000 reads/s đã tính phần việc đó. Ba máy cung cấp 9,000 reads/s, trên 8,000/s, lag đo được trong 5 giây. Replication sao chép dữ liệu nhưng không phân phối lại quyền sở hữu record cũ, đúng ưu tiên nhóm."
+      },
+      {
+        "id": "larger-server",
+        "name": "Chuyển database sang server lớn hơn đã thử",
+        "hint": "Tăng công suất một máy",
+        "why": "Dữ liệu và ghi vừa, nhưng 6,000 reads/s đo được dưới yêu cầu 8,000/s. Chỉ đủ lưu trữ không giải quyết điểm nghẽn đọc."
+      }
+    ]
+  },
+  {
+    "id": "P35-hot-key",
+    "title": "Một tài khoản làm đầy shard",
+    "statement": "Event store dùng hash(account_id) trên 16 shard. Giả định: một tài khoản ghi 8,000 sự kiện độc lập, append-only mỗi giây. Một shard nhận an toàn 3,000 writes/s. Request lịch sử luôn có account_id và cửa sổ thời gian, không có event_id; phải liên hệ tối đa bốn shard, trả mọi sự kiện trong cửa sổ. Có thể gộp thứ tự bằng timestamp sau đọc; không transaction xuyên sự kiện. Nền tảng đặt tường minh bốn sub-key tài khoản này lên bốn shard dành riêng khác nhau, không có ghi khác. Định tuyến đều sự kiện mới qua chúng cho đúng 2,000 writes/s mỗi shard trong bài. Hash event_id thay thế chia ghi qua cả 16 shard nhưng lịch sử cần đủ 16. Không có index riêng ánh xạ account tới event. Mỗi layout đủ lưu trữ. Thay đổi partitioning nào đáp ứng tốt nhất cả ghi lẫn query?",
+    "examples": [
+      "account42#0 tới account42#3 giữ các sự kiện khác nhau cho account42; request lịch sử đọc và gộp bốn sub-key."
+    ],
+    "constraints": [
+      "Nhận đủ 8,000 writes/s, không shard nào vượt 3,000 writes/s.",
+      "Trả lịch sử tài khoản đầy đủ trong cửa sổ yêu cầu qua tối đa bốn shard.",
+      "Chỉ dùng key và routing đã nêu; không có lookup index riêng."
+    ],
+    "approaches": [
+      {
+        "id": "more-account-shards",
+        "name": "Gấp đôi số shard, vẫn giữ hash(account_id)",
+        "hint": "Tăng số đích đến",
+        "why": "Một account_id không đổi vẫn ánh xạ một shard. 8,000 writes/s vượt giới hạn 3,000/s của shard đó dù có 32 shard. Thêm đích giúp chia key khác nhau, không chia ghi của một hot key."
+      },
+      {
+        "id": "hash-event-id",
+        "name": "Partition bằng hash(event_id) qua 16 shard hiện có",
+        "hint": "Chọn key có nhiều giá trị phân biệt hơn",
+        "why": "8,000/16 = 500 writes/s nằm trong giới hạn ghi. Nhưng account_id và cửa sổ thời gian không xác định được đích event_id. Không index riêng, lịch sử đầy đủ phải hỏi cả 16 shard, vượt giới hạn query bốn shard."
+      },
+      {
+        "id": "four-account-subkeys",
+        "name": "Tách tài khoản thành bốn sub-key được định tuyến tới shard dành riêng khác nhau",
+        "hint": "Đổi đơn vị sở hữu sự kiện tài khoản",
+        "why": "Placement và routing đều đã nêu đặt 8,000/4 = 2,000 writes/s trên mỗi shard trong bốn shard riêng, dưới 3,000/s. Request suy ra bốn sub-key từ account_id, đọc cửa sổ thời gian trên từng key rồi gộp theo timestamp. Trả đủ sự kiện với bốn lượt liên hệ shard. Placement dành riêng quan trọng: chỉ tạo bốn tên không đảm bảo bốn shard vật lý khác nhau."
+      }
+    ]
+  },
+  {
+    "id": "P35-range-or-hash",
+    "title": "Đọc một dải sensor gần nhau",
+    "statement": "Service lưu số đo sensor ID từ 0 tới 999,999. Mỗi query đưa khoảng ID nằm trọn trong một trong bốn dải: 0–249,999; 250,000–499,999; 500,000–749,999; 750,000–999,999, để lấy số đo trong khoảng đó. Giả định cao điểm: 2,000 writes/s trải đều trên ID. Bốn server mỗi máy nhận an toàn 800 writes/s, đủ lưu trữ phần dữ liệu. Layout range bốn dải cho mỗi server 500 writes/s; hash(sensor_id) qua bốn server cũng cho 500 writes/s. Với toàn bộ tải đã nêu, query khoảng đầy đủ mất 20 ms ở range, 70 ms gồm gộp kết quả ở hash. Query phải xong trong 100 ms, liên hệ tối đa bốn shard. Nhóm ưu tiên ít liên hệ shard hơn giữa các layout đáp ứng giới hạn. Range hai dải cắt tại 500,000 gửi 1,000 writes/s tới mỗi server trong hai máy; không thêm công suất hoặc read index.",
+    "examples": [
+      "Khoảng 10,000–19,999 nằm trong dải đầu. Hash sensor ID làm khoảng này rải qua bốn shard."
+    ],
+    "constraints": [
+      "Duy trì đủ 2,000 writes/s, không vượt 800 writes/s mỗi server.",
+      "Trả đủ khoảng yêu cầu trong 100 ms và tối đa bốn lượt liên hệ shard.",
+      "Ưu tiên ít lượt liên hệ shard hơn giữa layout đáp ứng giới hạn cố định."
+    ],
+    "approaches": [
+      {
+        "id": "hash-four",
+        "name": "Hash sensor_id qua bốn shard",
+        "hint": "Phân phối từng sensor key",
+        "why": "Phân phối giả định giữ 500 writes/s dưới 800/s trên mỗi server. Scatter-gather trả đầy đủ khoảng trong 70 ms đo được với bốn lượt liên hệ, đáp ứng cả hai giới hạn. Hoạt động nhưng cần liên hệ nhiều shard hơn range cho query nằm trọn một dải."
+      },
+      {
+        "id": "range-four",
+        "name": "Dùng bốn dải sensor-ID đã nêu làm range shard",
+        "hint": "Giữ sensor ID lân cận cùng nhau",
+        "why": "Ghi trải trên sensor ID đã có thay vì dồn range mới nhất. Mỗi dải nhận 2,000/4 = 500 writes/s, dưới 800/s. Mọi khoảng được phép nằm trong một dải, nên câu trả lời đầy đủ chỉ liên hệ một shard và mất 20 ms đo được. Đáp ứng giới hạn với ít lượt liên hệ hơn hashing."
+      },
+      {
+        "id": "range-two",
+        "name": "Dùng hai range sensor-ID cắt tại 500,000",
+        "hint": "Giữ partition map nhỏ hơn",
+        "why": "Mỗi nửa nhận 2,000/2 = 1,000 writes/s, trên giới hạn server 800/s. Giữ range query cùng chỗ không giúp layout hai server chịu được tốc độ ghi yêu cầu."
+      }
+    ]
+  }
+]

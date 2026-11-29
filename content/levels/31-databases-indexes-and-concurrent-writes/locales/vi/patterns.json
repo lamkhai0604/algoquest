@@ -1,0 +1,107 @@
+[
+  {
+    "id": "P31-store-choice",
+    "title": "Catalog có các trường khác nhau",
+    "statement": "Cửa hàng nhỏ lưu một record cho mỗi sản phẩm. Máy ảnh có lens_mount và sensor_size; ghế có material và seat_height. Trang luôn tải toàn bộ một sản phẩm theo id. Các trường đang hỗ trợ đã biết, nhưng cửa hàng thường thêm trường riêng theo sản phẩm. Phải lưu và trả mọi trường được cung cấp. Bài này không có join xuyên sản phẩm hoặc quy tắc nhiều record. Nhóm muốn thêm trường mà không đổi schema bảng dùng chung. Thiết kế kho nào phù hợp nhất?",
+    "examples": [
+      "Trang máy ảnh tải cùng lúc id, name, lens_mount và sensor_size.",
+      "Trang ghế tải cùng lúc id, name, material và seat_height."
+    ],
+    "constraints": [
+      "Lưu và trả mọi trường sản phẩm được cung cấp.",
+      "Tải record sản phẩm đầy đủ theo id.",
+      "Hỗ trợ trường riêng mới theo sản phẩm; được phép đổi schema bảng nhưng sẽ thêm việc."
+    ],
+    "approaches": [
+      {
+        "id": "document-per-product",
+        "name": "Giữ một document mỗi sản phẩm, tra theo id duy nhất",
+        "hint": "Giữ các trường sản phẩm cùng nhau",
+        "why": "Document giữ mọi trường của sản phẩm cùng nhau và cho phép các sản phẩm có trường khác nhau. Nó đáp ứng mọi yêu cầu cố định và tránh đổi danh sách cột dùng chung khi thêm trường. Đây là sự phù hợp với access pattern, không khẳng định mọi document store đều nhanh hơn."
+      },
+      {
+        "id": "relational-optional-columns",
+        "name": "Dùng bảng quan hệ với primary key và cột tùy chọn; thêm cột khi có trường mới",
+        "hint": "Một danh sách cột dùng chung",
+        "why": "Cách này cũng giữ mọi trường và đọc sản phẩm đầy đủ theo id. Hỗ trợ trường mới bằng thêm cột, đúng yêu cầu cho phép. Hợp lệ, nhưng duy trì schema dùng chung thêm công việc khi loại sản phẩm đổi."
+      },
+      {
+        "id": "fixed-common-fields",
+        "name": "Dùng một bảng quan hệ với các cột hiện biết; bỏ trường mới tới lịch sửa schema",
+        "hint": "Cố định cột trước, mở rộng sau",
+        "why": "Đọc đơn giản, nhưng trường mới như trọng lượng ống kính bị mất tới khi đổi schema. Vi phạm yêu cầu lưu và trả mọi trường cung cấp. Phương án quan hệ phía trên vẫn hợp lệ vì thêm cột ngay khi trường xuất hiện."
+      }
+    ]
+  },
+  {
+    "id": "P31-login-index",
+    "title": "Đăng nhập bằng email",
+    "statement": "Bảng users có 10 triệu dòng và sáu cột, gồm id và email. Đã có primary-key index trên id. Có khoảng 300 lần đăng nhập email mỗi giây, ít insert. Email phải duy nhất kể cả hai đăng ký cùng lúc. Trong bài này, đo lookup email mất khoảng 1,000 ms khi không có email index, khoảng 500 ms trên server lớn hơn hiện có nhưng không có index đó, và khoảng 1 ms khi có email index. Mục tiêu tối đa 20 ms mỗi lookup ở tải đã đo. Ngân sách ghi cho phép tối đa ba phần việc logic mỗi insert: một dòng bảng cộng tối đa hai index entry. Nên hỗ trợ lookup email thế nào?",
+    "examples": [
+      "Đăng nhập tìm một địa chỉ email chính xác.",
+      "Hai đăng ký cố lưu cùng email vào cùng thời điểm."
+    ],
+    "constraints": [
+      "Lookup email tối đa 20 ms theo số đo đã nêu.",
+      "Database phải từ chối email trùng, kể cả đăng ký đồng thời.",
+      "Tối đa hai index tổng cộng, gồm primary-key index có sẵn."
+    ],
+    "approaches": [
+      {
+        "id": "unique-email",
+        "name": "Giữ primary-key index và thêm unique constraint trên email",
+        "hint": "Một cấu trúc tra cứu đồng thời thực thi quy tắc",
+        "why": "Unique constraint tạo email index và từ chối email trùng trong database. Mức đo 1 ms đáp ứng mục tiêu 20 ms. Tổng cộng hai index, nên mỗi insert làm 1 + 2 = 3 phần việc logic, trong ngân sách."
+      },
+      {
+        "id": "index-every-column",
+        "name": "Tạo index cho cả sáu cột, cho email index là unique",
+        "hint": "Hỗ trợ lookup trên mọi cột",
+        "why": "Cách này giữ email duy nhất và lookup đăng nhập nhanh, nhưng sáu index vượt giới hạn hai. Chi phí insert đơn giản hóa là 1 dòng bảng + 6 index entry = 7 phần việc, vượt ngân sách 3; các cột khác chưa có nhu cầu lookup được nêu."
+      },
+      {
+        "id": "larger-server",
+        "name": "Dùng server lớn hơn, chỉ giữ id index; kiểm tra email duy nhất trong mã ứng dụng",
+        "hint": "Thêm công suất, luồng truy cập email không đổi",
+        "why": "Mức đo 500 ms vẫn lớn hơn mục tiêu 20 ms vì không có email index. Kiểm tra riêng trong ứng dụng còn cho hai đăng ký cùng thấy email trống; không đáp ứng yêu cầu database đảm bảo duy nhất."
+      }
+    ]
+  },
+  {
+    "id": "P31-seat-claim",
+    "title": "Hai người mua, chỉ còn một chỗ",
+    "statement": "Buổi hòa nhạc bán chỗ không đánh số. Dòng database có id, seats_left và version. Khoảng 2,000 lần mua mỗi giây, nhiều lần cùng một buổi. Mỗi lần thành công chiếm đúng một chỗ. Không lần nào được thành công khi seats_left là 0; ứng dụng chỉ xác nhận sau khi database commit lượt chiếm. Được phép chờ hoặc retry; lần không thành công có thể nhận thông báo rõ sold-out hoặc try-again. Thanh toán ngoài phạm vi. Cách chiếm chỗ nào phù hợp nhất?",
+    "examples": ["Với seats_left = 1, hai người cùng cố chiếm một chỗ."],
+    "constraints": [
+      "Không bao giờ xác nhận số lượt chiếm thành công vượt chỗ có sẵn; seats_left không được âm.",
+      "Chỉ xác nhận sau khi thay đổi database đã commit.",
+      "Được chờ và retry; báo thất bại rõ thay vì xác nhận lượt chiếm không thành công."
+    ],
+    "approaches": [
+      {
+        "id": "conditional-decrement",
+        "name": "Giảm seats_left bằng một conditional update với điều kiện seats_left > 0",
+        "hint": "Kiểm tra còn chỗ ngay trong lần ghi",
+        "why": "Database chỉ đổi số lượng khi seats_left > 0. Chỉ xác nhận nếu cập nhật một dòng và transaction commit; 0 dòng cập nhật nghĩa là không bán. Đáp ứng mọi yêu cầu mà không cần application read riêng hay vòng retry theo version. Vẫn có thể chờ khi tranh chấp, không phải lock-free."
+      },
+      {
+        "id": "lock-first",
+        "name": "Khóa dòng buổi hòa nhạc, đọc seats_left, chỉ giảm khi dương rồi commit",
+        "hint": "Để người mua cạnh tranh chờ đến lượt",
+        "why": "Giữ lock suốt kiểm tra, giảm và commit ngăn transaction khác đổi dòng ở giữa. Chỉ xác nhận sau commit; nếu số lượng là 0 thì trả sold out. Đáp ứng mọi yêu cầu, nhưng transaction dài gây chờ nhiều khi tranh chấp cao, nên giữ phần việc trong lock ngắn."
+      },
+      {
+        "id": "application-check",
+        "name": "Đọc seats_left, rồi ghi giá trị giảm riêng, không điều kiện hoặc lock",
+        "hint": "Kiểm tra ở ứng dụng trước khi ghi",
+        "why": "Hai lần mua có thể cùng đọc 1 rồi cùng ghi 0. Cả hai lần ghi có thể commit, cả hai người được xác nhận dù chỉ có một chỗ. Vi phạm yêu cầu không bán vượt; đọc nhanh không khép được khoảng trống đó."
+      },
+      {
+        "id": "version-check",
+        "name": "Đọc số lượng và version; giảm với điều kiện đúng version và số lượng dương, tăng version rồi retry khi xung đột",
+        "hint": "Phát hiện thay đổi trước khi commit",
+        "why": "Update chỉ thành công khi version lưu vẫn khớp và seats_left > 0; nó tăng version để lần cạnh tranh dùng version cũ không thể cùng thành công. Chỉ xác nhận sau commit thành công. Retry bằng lượt đọc mới hoặc trả try again đều được yêu cầu cho phép. Xung đột thường xuyên có thể lãng phí công hơn một conditional decrement."
+      }
+    ]
+  }
+]

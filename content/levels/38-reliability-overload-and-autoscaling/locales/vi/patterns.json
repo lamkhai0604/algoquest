@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P38-where-to-copy",
+    "title": "Nên thêm bản sao ở đâu",
+    "statement": "Mỗi request qua load balancer (hoạt động 99.99% thời gian), một server (99.5%) và database có standby riêng (99.95%). Cần đủ cả ba. Mục tiêu availability 99.9% trong tháng. Giả định: lỗi các phần và các bản sao độc lập; health check load balancer chuyển tải khỏi server hỏng trong vài giây; thêm server hoặc bản database tốn bằng nhau; nhóm muốn thay đổi rẻ nhất đạt mục tiêu. Chọn cách nào?",
+    "examples": [
+      "Hiện tại: 0.9999 × 0.995 × 0.9995 ≈ 0.9944, khoảng 99.44%, khoảng 4 giờ ngừng trong tháng 30 ngày."
+    ],
+    "constraints": [
+      "Đạt ít nhất 99.9% cho cả đường đi.",
+      "Dùng số availability và giả định độc lập đã cho.",
+      "Ưu tiên ít bản sao thêm nhất."
+    ],
+    "approaches": [
+      {
+        "id": "second-server",
+        "name": "Thêm server thứ hai sau load balancer",
+        "hint": "Sao phần đang giới hạn toàn hệ thống",
+        "why": "Server đơn là phần yếu nhất. Hai bản cùng ngừng chỉ 0.005 × 0.005 = 0.000025 thời gian. Cả đường thành 0.9999 × 0.999975 × 0.9995 ≈ 0.99937, trên 99.9%, với một bản thêm."
+      },
+      {
+        "id": "three-servers",
+        "name": "Thêm hai server, tổng ba",
+        "hint": "Thêm bản sao cùng phần",
+        "why": "Đạt mục tiêu nhưng cả đường gần như không cải thiện: load balancer và database giờ đặt trần khoảng 99.94%. Chi phí gấp đôi một server thêm để lấy rất ít lợi ích."
+      },
+      {
+        "id": "database-copy",
+        "name": "Thêm bản sao database",
+        "hint": "Sao phần vốn đã mạnh",
+        "why": "Database đã ở 99.95%. Dù database hoàn hảo, vẫn chỉ 0.9999 × 0.995 ≈ 99.49% vì server đơn 99.5% còn hỏng khoảng 3.6 giờ mỗi tháng. Không đạt mục tiêu."
+      }
+    ]
+  },
+  {
+    "id": "P38-search-timeout",
+    "title": "Timeout cho lời gọi tìm kiếm",
+    "statement": "Trang sản phẩm gọi search service. Đã đo: 999 trên mỗi 1,000 phản hồi tới trong 120 ms. Vài lần mỗi tuần search treo, lời gọi chờ tới 10 giây. Trang nhận đều 100 request mỗi giây, tổng 300 worker; trang khác cần tối đa 200 lúc cao điểm, nên search chỉ giữ tối đa 100. Giả định: mỗi trang dành tối đa 450 ms cho search gồm retry; search lặp lại an toàn; khi search lỗi, hiển thị sản phẩm không có kết quả search. Nhóm muốn phục hồi một phản hồi mất khi còn đủ thời gian cho một retry. Chính sách nào phù hợp?",
+    "examples": [
+      "Worker bận ≈ request mỗi giây × số giây mỗi request giữ worker."
+    ],
+    "constraints": [
+      "Dành tối đa 450 ms cho search mỗi trang, gồm retry.",
+      "Giữ tối đa 100 worker cho search khi treo, chừa 200 cho trang khác.",
+      "Ưu tiên phục hồi một phản hồi bị mất."
+    ],
+    "approaches": [
+      {
+        "id": "timeout-150-one-retry",
+        "name": "Timeout sau 150 ms, retry một lần sau chờ ngẫu nhiên 0–100 ms",
+        "hint": "Cao hơn phản hồi bình thường một ít, đủ một retry",
+        "why": "150 ms cao hơn chút so với 120 ms mà 999 trên 1,000 phản hồi đạt, nên lời gọi thường hiếm timeout. Một retry có jitter phục hồi phản hồi mất mà vẫn trong 450 ms; khi treo giữ tối đa 40 worker, trong 100 cho phép, chừa 260 cho trang khác."
+      },
+      {
+        "id": "timeout-400-no-retry",
+        "name": "Timeout sau 400 ms, không retry",
+        "hint": "Một lần chờ dài",
+        "why": "Trong 450 ms và giữ tối đa 40 worker, trong 100 cho phép, nhưng mất một phản hồi luôn khiến trang thiếu kết quả search, ngược ưu tiên đã nêu."
+      },
+      {
+        "id": "no-timeout",
+        "name": "Chờ search service bao lâu cũng được",
+        "hint": "Tin vào phần phụ thuộc",
+        "why": "Khi treo, riêng search cần 1,000 worker, vượt xa phần 100 và tổng 300, khiến mọi trang ngừng. Cũng vi phạm giới hạn 450 ms."
+      }
+    ]
+  },
+  {
+    "id": "P38-noisy-client",
+    "title": "Một đối tác gửi quá nhiều",
+    "statement": "Server API hoàn thành khoảng 1,800 request mỗi giây. Bình thường client khác gửi 850 mỗi giây, đối tác khoảng 50. App đối tác lỗi vòng lặp gửi 1,500 mỗi giây, tổng đến 2,350. Mỗi client gửi key nhận diện; kiểm tra đếm gần như không tốn gì; client khác phải vẫn phục vụ bình thường; server thêm mất khoảng 5 phút; vòng lặp và lời gọi thật đối tác cùng key; nhóm muốn giữ một phần lưu lượng đối tác hơn chặn toàn bộ. Cách nào phù hợp?",
+    "examples": [
+      "Request bị từ chối nhận “too many requests” ngay, không làm công việc."
+    ],
+    "constraints": [
+      "Client khác không bị từ chối hoặc chậm.",
+      "Server giữ dưới giới hạn 1,800 mỗi giây.",
+      "Ưu tiên giữ một phần lưu lượng đối tác hoạt động."
+    ],
+    "approaches": [
+      {
+        "id": "per-client-limit",
+        "name": "Giới hạn theo client, như đối tác 200 request mỗi giây, từ chối phần còn lại",
+        "hint": "Đếm request theo client key",
+        "why": "Đối tác bị giới hạn tổng 200 request mỗi giây. Lời gọi thật chia phần này với vòng lặp, nên một số bị từ chối nhưng vẫn có phần qua, khác chặn toàn bộ. Server gánh khoảng 1,050 trên 1,800, client khác không đổi. Cách đếm theo thời gian là SD 17; ý tưởng là giới hạn mỗi client."
+      },
+      {
+        "id": "block-partner",
+        "name": "Chặn hoàn toàn key đối tác tới khi sửa lỗi",
+        "hint": "Dừng nguồn gây lỗi",
+        "why": "Bảo vệ client khác ngay nhưng từ chối mọi request đối tác, kể cả thật, ngược ưu tiên."
+      },
+      {
+        "id": "random-shedding",
+        "name": "Từ chối ngẫu nhiên khoảng một phần tư mọi request",
+        "hint": "Chia tải bị loại cho mọi người",
+        "why": "Giữ server dưới giới hạn nhưng từ chối khoảng 210 request mỗi giây của client khác, vi phạm phục vụ bình thường. Lỗi một client thành sự cố của tất cả."
+      }
+    ]
+  }
+]

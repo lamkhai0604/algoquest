@@ -1,0 +1,107 @@
+[
+  {
+    "id": "P29-login-session",
+    "title": "Giữ đăng nhập khi chuyển server",
+    "statement": "Một website bán vé chạy bốn server giống nhau sau load balancer (bộ cân bằng tải). Hai yêu cầu cố định: người dùng phải giữ đăng nhập khi request tiếp theo đến server khác, và đăng xuất phải có hiệu lực trên mọi server ngay lập tức. Thiết kế nào đáp ứng tốt nhất cả hai?",
+    "examples": [
+      "Người dùng đăng nhập trên Server 1, bấm Buy và request đến Server 3",
+      "Người dùng đăng xuất; request một giây sau trên Server 2 phải bị từ chối"
+    ],
+    "constraints": [
+      "Hiện có bốn server, có thể thêm lúc cao điểm",
+      "Cả hai yêu cầu phải đúng ngay cả khi một server hỏng"
+    ],
+    "approaches": [
+      {
+        "id": "sticky",
+        "name": "Sticky sessions: load balancer luôn đưa một người dùng về cùng server, nơi giữ session trong bộ nhớ",
+        "hint": "Lần nào cũng cùng server",
+        "why": "Cách này né vấn đề thay vì đáp ứng: request không bao giờ tới server khác. Khi server đó hỏng, người dùng mất session và bị đăng xuất, vi phạm yêu cầu đầu."
+      },
+      {
+        "id": "shared-store",
+        "name": "Lưu session trong session store dùng chung mà mọi server đọc",
+        "hint": "Một nơi cho mọi server",
+        "why": "Server nào cũng đọc được session, và xóa session sẽ đăng xuất người dùng ở mọi nơi ngay lập tức. Đổi lại cần vận hành và giữ sẵn sàng thêm một thành phần."
+      },
+      {
+        "id": "token-revocation",
+        "name": "Token có chữ ký chứa session, kèm kiểm tra mọi request với danh sách token đã đăng xuất dùng chung",
+        "hint": "Token có cách thu hồi",
+        "why": "Cách này đáp ứng cả hai: server nào cũng kiểm tra được token, và danh sách dùng chung làm đăng xuất có hiệu lực ngay. Mỗi request vẫn cần một lần tra cứu trong danh sách token đã đăng xuất nhỏ hơn session đầy đủ; nhóm phải vận hành cả ký token lẫn danh sách. Độ phức tạp thêm khiến đây không phải lựa chọn đầu tiên."
+      },
+      {
+        "id": "token-only",
+        "name": "Token có chữ ký chứa session, không lưu gì trên server",
+        "hint": "Để người dùng mang dữ liệu theo",
+        "why": "Server nào cũng đọc được token, nhưng token đã cấp vẫn hợp lệ tới khi hết hạn, nên đăng xuất không thể có hiệu lực ngay."
+      }
+    ]
+  },
+  {
+    "id": "P29-mixed-requests",
+    "title": "Request nhanh và chậm trên cùng service",
+    "statement": "Một service ảnh chạy bốn server giống nhau. Phần lớn request trả thumbnail nhỏ trong khoảng 20 ms, nhưng khoảng 1 trên 20 request chuyển đổi ảnh lớn và mất khoảng 3 giây. Người dùng phàn nàn có trang chậm dù tải trung bình server không cao. Nhóm muốn thay đổi đơn giản nhất giúp thời gian chờ đều hơn. Load balancer nên chọn server thế nào?",
+    "examples": [
+      "Server 2 nhận ba lần chuyển đổi liên tiếp và có queue, trong khi Server 4 rảnh"
+    ],
+    "constraints": [
+      "Bốn server giống nhau",
+      "Ưu tiên chỉ đổi thiết lập load balancer"
+    ],
+    "approaches": [
+      {
+        "id": "round-robin",
+        "name": "Round robin: lần lượt từng server",
+        "hint": "Số request bằng nhau",
+        "why": "Round robin chia đều số request, không chia đều lượng công việc. Service đang dùng cách này, nên các lần chuyển đổi chậm vẫn có thể dồn vào một server."
+      },
+      {
+        "id": "least-connections",
+        "name": "Least connections: đưa mỗi request tới server có ít request đang mở nhất",
+        "hint": "Ai ít bận nhất ngay lúc này?",
+        "why": "Server đang chuyển đổi mất 3 giây giữ kết nối mở, nên nhận ít request mới hơn. Chỉ cần đổi một thiết lập, đúng mục tiêu của nhóm."
+      },
+      {
+        "id": "separate-pools",
+        "name": "Đưa chuyển đổi vào nhóm server riêng theo path (Layer 7), thumbnail vào nhóm khác",
+        "hint": "Tách hai loại công việc",
+        "why": "Cách này giữ thumbnail nhanh ngay cả khi chuyển đổi tăng đột biến, nên hoạt động tốt. Nó cần thêm cấu hình và tính công suất cho hai nhóm, nên chưa phải thay đổi đơn giản nhất được yêu cầu."
+      }
+    ]
+  },
+  {
+    "id": "P29-small-tool",
+    "title": "Công cụ nội bộ cho 50 người",
+    "statement": "Công cụ đặt phòng họp của công ty có 50 người dùng và khoảng 5 request mỗi giây lúc bận nhất. Nó chạy trên một server nhỏ, bận khoảng 10% thời gian. Nếu công cụ ngừng, nhân viên có thể đặt phòng qua email, nên chấp nhận ngừng tối đa một giờ, có kế hoạch hay bất ngờ. Dữ liệu được sao lưu mỗi đêm; nhóm đã thử khởi động server mới từ bản sao lưu trong khoảng 20 phút. Chi phí thấp hơn được ưu tiên. Năm sau công ty dự kiến có 80 người dùng. Nên mở rộng công cụ thế nào?",
+    "examples": [
+      "Hiện tại: 5 request mỗi giây, server bận 10% thời gian",
+      "Năm sau: khoảng 80 ÷ 50 × 5 = 8 request mỗi giây",
+      "Nếu server hỏng: khôi phục bản sao lưu trong khoảng 20 phút"
+    ],
+    "constraints": [
+      "Chấp nhận ngừng tối đa một giờ, có kế hoạch hoặc bất ngờ",
+      "Ưu tiên chi phí thấp hơn"
+    ],
+    "approaches": [
+      {
+        "id": "keep-one",
+        "name": "Giữ một server; chỉ chuyển sang máy lớn hơn (scale up) khi bắt đầu bận",
+        "hint": "Đã có vấn đề cần giải quyết chưa?",
+        "why": "Tăng từ 50 lên 80 người dùng làm tải tăng 80 ÷ 50 = 1.6 lần, nên server từ bận khoảng 10% lên khoảng 16%. Nếu hỏng, khôi phục bản sao lưu mất khoảng 20 phút, trong giới hạn một giờ. Một server đáp ứng mọi yêu cầu với chi phí thấp nhất."
+      },
+      {
+        "id": "two-servers",
+        "name": "Chạy hai server sau load balancer",
+        "hint": "Chịu được một server hỏng",
+        "why": "Cách này hoạt động và chịu được một server hỏng, nhưng ở đây chấp nhận ngừng một giờ, nên đang trả tiền cho sự bảo vệ công cụ không cần."
+      },
+      {
+        "id": "many-regions",
+        "name": "Chạy mười server ở ba region với tự động mở rộng",
+        "hint": "Chuẩn bị cho hàng triệu người",
+        "why": "Công cụ chỉ cần một phần nhỏ công suất một server. Cách này tốn gấp nhiều lần, thêm các thành phần có thể hỏng mà không đem lợi ích ở mức 8 request mỗi giây."
+      }
+    ]
+  }
+]
