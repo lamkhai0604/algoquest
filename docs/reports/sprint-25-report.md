@@ -18,7 +18,7 @@
 
 | Task                         | Implemented                                                                       | Verified                                   | Merged                    |
 | ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------- |
-| T-757 Track registration     | Validator, labels, Learning Path section                                          | Frontend and backend tests, smoke          | PR #176 and #181          |
+| T-757 Track registration     | Validator, labels, Learning Path section                                          | Frontend and backend tests, smoke          | PR #176          |
 | T-760 to T-766 OOP 1 to 7    | Module 1 English                                                                  | Java compiled and run; content check in CI | PR #176                   |
 | T-771 OOP 8 to 14            | Module 2 English                                                                  | As above                                   | PR #179                   |
 | T-773 OOP 15 to 20           | Module 3 English                                                                  | As above                                   | PR #183                   |
