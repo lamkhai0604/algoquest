@@ -1,0 +1,11 @@
+{
+  "question": "A publisher mails a book one chapter at a time, in large print, normal and pocket editions, with a table of contents that says where each edition of each chapter can be fetched. A reader's mailbox fills slowly on some days. What lets her keep reading?",
+  "options": [
+    "She asks for each chapter in the edition her mailbox can take that day",
+    "She waits until the whole book is printed in her edition",
+    "She asks the publisher to print one edition for everyone",
+    "She reads only the chapters whose pages arrive fast"
+  ],
+  "answer": 0,
+  "explanation": "Choosing the edition chapter by chapter lets the story go on when the mailbox is slow and returns to large print when it speeds up. A player does the same with renditions and segments, and the table of contents is the manifest."
+}

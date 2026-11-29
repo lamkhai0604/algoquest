@@ -1580,6 +1580,81 @@
           "term": "blocklist",
           "vi": "danh sách chặn",
           "firstLevel": 48
+        },
+        {
+          "term": "transcoding",
+          "vi": "chuyển mã video",
+          "firstLevel": 49
+        },
+        {
+          "term": "rendition",
+          "vi": "phiên bản chất lượng của video",
+          "firstLevel": 49
+        },
+        {
+          "term": "bitrate ladder",
+          "vi": "bậc chất lượng (các mức bitrate)",
+          "firstLevel": 49
+        },
+        {
+          "term": "segment",
+          "vi": "đoạn video ngắn",
+          "firstLevel": 49
+        },
+        {
+          "term": "keyframe",
+          "vi": "khung hình gốc (giải mã không cần khung trước)",
+          "firstLevel": 49
+        },
+        {
+          "term": "manifest",
+          "vi": "tệp danh sách đoạn video",
+          "firstLevel": 49
+        },
+        {
+          "term": "adaptive bitrate",
+          "vi": "tự điều chỉnh chất lượng theo tốc độ mạng",
+          "firstLevel": 49
+        },
+        {
+          "term": "cell",
+          "vi": "ô (vùng lưới) trên bản đồ",
+          "firstLevel": 50
+        },
+        {
+          "term": "geospatial index",
+          "vi": "chỉ mục theo vị trí địa lý",
+          "firstLevel": 50
+        },
+        {
+          "term": "location update",
+          "vi": "bản cập nhật vị trí",
+          "firstLevel": 50
+        },
+        {
+          "term": "candidate search",
+          "vi": "tìm các ứng viên gần đó",
+          "firstLevel": 50
+        },
+        {
+          "term": "ring",
+          "vi": "vòng ô xung quanh",
+          "firstLevel": 50
+        },
+        {
+          "term": "freshness window",
+          "vi": "khoảng thời gian vị trí còn được coi là mới",
+          "firstLevel": 50
+        },
+        {
+          "term": "offer",
+          "vi": "lời đề nghị chuyến đi gửi cho tài xế",
+          "firstLevel": 50
+        },
+        {
+          "term": "claim",
+          "vi": "đặt chỗ độc quyền cho một tài xế",
+          "firstLevel": 50
         }
       ]
     },

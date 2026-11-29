@@ -1,0 +1,560 @@
+[
+  {
+    "title": "Requirements",
+    "body": "An online-course site has **200,000 viewers at peak** with an average delivered bitrate of **2 Mbps**, and videos of 30 minutes. Requirements: (F1) upload a video; (F2) play it with the quality adapting on connections of at least 0.5 Mbps; (F3) seek to any point. (N1) Playback starts within 2 seconds under stated conditions. (N2) A video is watchable within 30 minutes of the end of its upload, even for a burst of **100 uploads ending at once**, with idle workers. (N3) Only holders of a valid signed address can play, until it expires. (N4) One origin server, or up to 10 transcoding workers unavailable at the start of a burst plus one failure during it, can fail without stopping playback or breaching N2.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "viewers at peak",
+          "value": "200,000"
+        },
+        {
+          "name": "average bitrate",
+          "value": "2 Mbps"
+        },
+        {
+          "name": "video length",
+          "value": "30 minutes"
+        },
+        {
+          "name": "upload burst",
+          "value": "100 videos in 5 minutes"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Two paths through the system",
+    "body": "**Playing:** the viewer asks the service for a signed manifest address, fetches the manifest, then fetches segments from the **CDN edge**; on a miss the edge asks the **origin**, which reads the **segment store**. **Preparing:** the **uploader** puts the source file in storage and queues chunk tasks in the **task queue**; **transcoders** encode them and write segments; the **publisher** checks that every segment exists, writes the manifest and marks the video ready.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Uploader",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Task queue",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Publisher",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 3]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [4, 5, 6, 7, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "playing",
+          "value": "manifest, then segments via the CDN"
+        },
+        {
+          "name": "preparing",
+          "value": "queued chunk tasks"
+        },
+        {
+          "name": "publishing",
+          "value": "after every segment exists"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Segments and a manifest",
+    "body": "One large file at one quality stalls viewers below its bitrate and cannot change quality. Instead each video is cut into **4-second segments** in several **renditions**, every segment starting with a **keyframe** and every rendition cut at the same boundaries. The **manifest** lists each rendition's bitrate and its segments in order. Seeking means reading the manifest, computing the segment that holds the time, and fetching it; switching quality is choosing another rendition's next segment.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8,
+            "note": "caches segments"
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "segment",
+          "value": "4 seconds, starts at a keyframe"
+        },
+        {
+          "name": "manifest",
+          "value": "renditions and segment list"
+        },
+        {
+          "name": "seek",
+          "value": "fetch one segment"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The ladder and its storage",
+    "body": "Every video gets the ladder **0.4, 1, 2.5 and 5 Mbps**, 8.9 Mbps in all. A 30-minute video lasts 1,800 seconds, so the renditions together take 8.9 × 1,800 = 16,020 Mb. The source file at 10 Mbps adds 10 × 1,800 ÷ 8 = 2,250 MB.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Uploader",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Task queue",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "ladder",
+          "value": "0.4, 1, 2.5, 5 Mbps"
+        },
+        {
+          "name": "video length",
+          "value": "1,800 seconds"
+        },
+        {
+          "name": "renditions together",
+          "value": "16,020 Mb"
+        },
+        {
+          "name": "storage per video",
+          "value": "2.0 GB"
+        }
+      ],
+      "predict": {
+        "question": "The ladder is 8.9 Mbps in all and a video lasts 1,800 seconds. About how much storage do all its renditions take?",
+        "options": ["1.1 GB", "2.0 GB", "4.5 GB", "16 GB"],
+        "answer": 1,
+        "explanation": "8.9 Mbps × 1,800 s = 16,020 Mb, and 16,020 ÷ 8 = 2,002.5 MB, about 2.0 GB. A single 5 Mbps file would take 1,125 MB, so the ladder costs less than twice as much and lets every viewer watch.",
+        "hides": ["storage per video"]
+      }
+    }
+  },
+  {
+    "title": "The CDN and the origin",
+    "body": "The edge carries 200,000 × 2 Mbps = **400 Gbps**. A CDN serves **95% of the bytes** (measured), so **5%** reach the origin. An origin server sends at most 4 Gbps and the busiest takes 1.2 times the average, so 1.2 × 20 ÷ n ≤ 4 gives n ≥ 6, and after the loss of one **7 servers**. Segment requests at the edge: 200,000 ÷ 4 = 50,000 per second.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8,
+            "note": "95% hits"
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "edge egress",
+          "value": "400 Gbps"
+        },
+        {
+          "name": "CDN byte hit rate",
+          "value": "95%"
+        },
+        {
+          "name": "origin bandwidth",
+          "value": "20 Gbps"
+        },
+        {
+          "name": "origin servers",
+          "value": "7, one spare"
+        }
+      ],
+      "predict": {
+        "question": "The edge carries 400 Gbps and the CDN serves 95% of the bytes. How much bandwidth reaches the origin?",
+        "options": ["4 Gbps", "20 Gbps", "95 Gbps", "380 Gbps"],
+        "answer": 1,
+        "explanation": "5% of 400 Gbps = 20 Gbps reach the origin; the CDN carries the other 380 Gbps. With a server sending 4 Gbps and the busiest at 1.2 times the average, 6 servers carry it and 7 survive the loss of one.",
+        "hides": ["origin bandwidth"]
+      }
+    }
+  },
+  {
+    "title": "Preparing a burst of uploads",
+    "body": "A video is cut into **1-minute chunks**; each chunk is encoded in each of the 4 renditions, so 30 × 4 = 120 tasks. A task takes **21 seconds** (20 s of encoding, 1 s of overhead). Tasks are indivisible, so 100 videos make **12,000 tasks** (252,000 worker-seconds), and N idle workers finish them in ceil(12,000 ÷ N) **waves** of 21 seconds. After the last task, checking and publishing all the manifests take 60 seconds. So ceil(12,000 ÷ N) × 21 + 60 ≤ 1,800 allows at most 82 waves.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Uploader",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Task queue",
+            "x": 3,
+            "y": 2,
+            "note": "120 tasks a video"
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Publisher",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "tasks per video",
+          "value": "120 at 21 s, 12,000 in all"
+        },
+        {
+          "name": "waves allowed",
+          "value": "at most 82"
+        },
+        {
+          "name": "target",
+          "value": "1,800 s including 60 s to publish"
+        },
+        {
+          "name": "workers needed",
+          "value": "147 at least"
+        }
+      ],
+      "predict": {
+        "question": "12,000 tasks of 21 seconds run on idle workers in waves, and 60 seconds go to publishing, within 1,800 seconds in all. At least how many workers are needed?",
+        "options": ["67", "147", "252", "1,800"],
+        "answer": 1,
+        "explanation": "At most (1,800 − 60) ÷ 21 = 82.9, so 82 waves; 12,000 ÷ 82 = 146.3, so 147 workers at least. Dividing the worker-seconds (252,000 ÷ 1,740 = 144.8) would give 145, but 145 workers need 83 waves and finish after 1,803 s. With 160 workers it takes 75 waves, 1,635 s; with 150 left, 80 waves, 1,740 s.",
+        "hides": ["workers needed"]
+      }
+    }
+  },
+  {
+    "title": "Start-up and choosing a rendition",
+    "body": "The player starts on the 1 Mbps rendition: 4 s × 1 Mbps = 4 Mb, which a viewer at 5 Mbps downloads in 0.8 s. Connection setup 0.3 s, manifest 0.1 s and the request 0.1 s make **1.3 seconds** in all. After each segment the player picks the highest rendition at most **0.8 times** its measured throughput: at 3 Mbps the limit is 2.4 Mbps, so it picks 1 Mbps. If the buffer (about 20 seconds) falls under 8 seconds, it steps down.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8,
+            "note": "picks rendition"
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "path": [0, 1, 2, 3]
+      },
+      "vars": [
+        {
+          "name": "start-up",
+          "value": "0.3 + 0.1 + 0.1 + 0.8 = 1.3 s"
+        },
+        {
+          "name": "rule",
+          "value": "highest rendition at most 0.8 × speed"
+        },
+        {
+          "name": "at 3 Mbps",
+          "value": "picks 1 Mbps"
+        },
+        {
+          "name": "buffer",
+          "value": "20 s target, step down under 8 s"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Failures and summary",
+    "body": "An origin server lost: the 6 left send at most 4 Gbps each. A worker lost: its task returns to the queue and the output has a fixed name, so a repeat overwrites it; with 10 workers unavailable the burst finishes in 29 minutes, and one failure during it adds at most 51 seconds (1,791 s). A link shared: it works until it expires after 2 hours, and the CDN checks its signature on every request. A burst bigger than 100 videos, or a second burst before the queue is empty: videos wait longer, N2 is missed and an alert is raised. **Summary:** F1 and F3 by upload and segments; F2 by the ladder and the 0.8 rule; N1 by 1.3 s; N2 by 160 workers; N3 by signed addresses; N4 by 7 servers and queued tasks.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Viewer",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "CDN edge",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Origin",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Segment store",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "client",
+            "label": "Uploader",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Task queue",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Transcoders",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Publisher",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 3]
+        ],
+        "path": [0, 1, 2, 3],
+        "flows": [
+          {
+            "path": [4, 5, 6, 7, 3]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "origin server lost",
+          "value": "6 left at 4 Gbps"
+        },
+        {
+          "name": "10 workers unavailable",
+          "value": "29 minutes"
+        },
+        {
+          "name": "link shared",
+          "value": "works until it expires"
+        }
+      ]
+    }
+  }
+]

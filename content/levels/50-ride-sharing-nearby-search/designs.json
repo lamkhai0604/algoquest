@@ -1,0 +1,64 @@
+[
+  {
+    "id": "D50-courier-dispatch",
+    "level": 50,
+    "title": "A Courier Dispatch Service",
+    "prompt": "A delivery company wants to send the closest free courier to each new order in a city. Couriers move all day, and each order must be offered to one courier at a time. Design the dispatch service, using the full routine.",
+    "facts": [
+      "A courier-delivery service for one city: measured peak of 20,000 couriers online, each sending a location every 10 seconds, and 150 orders per second; 10% of updates move a courier into another cell",
+      "The map is a grid of 1 km cells and a search covers a 3 km radius from anywhere in the centre cell, reading the centre cell and as many rings as the radius needs; an in-memory index node handles 3,000 writes per second and 10,000 cell reads per second (separate limits, measured), and the busiest node takes at most 1.25 times the average; a record takes 100 bytes",
+      "Delays (measured): an order reaches the service in at most 100 ms; reading the cells and filtering takes 10 ms; the ETA service ranks the 10 closest candidates in 60 ms; a claim (a conditional write) takes 10 ms; an offer reaches the courier's phone in at most 250 ms; the claim store handles 5,000 conditional writes per second per node and is replicated on 3 nodes",
+      "Updates: a location takes at most 1 second to reach the service and 0.5 seconds to be indexed; a lost index node is detected within 5 seconds, and its cells refill from the couriers' next updates",
+      "Offers: one courier at a time; an offer is valid for 20 seconds; at most 3 offers are made for an order; each later offer takes 10 ms to claim plus 250 ms to push",
+      "Design B only: the index is a database table with a spatial index, so a move to another cell is one write; a node handles 1,500 location writes per second and 1,000 radius queries per second (separate limits, measured), the busiest node takes at most 1.25 times the average, and a radius query takes 40 ms in place of the 10 ms cell search",
+      "Requirement: the first offer is pushed within 2 seconds of the order when no failure is in progress",
+      "Requirement: an order is offered a courier, or the customer is told that none is free, within 90 seconds",
+      "Requirement: a location older than 25 seconds is never used; a courier who misses one update must still be usable, and a courier who misses two updates in a row must not be",
+      "Requirement: a courier is never offered two orders at once; after the loss of one index node, an area may show missing couriers for at most 20 seconds, and offers already made are not lost"
+    ],
+    "scope": [
+      "Receiving courier locations, finding nearby free couriers, ranking them, claiming one and offering the order",
+      "Pricing, payments, routing and batching several orders per courier are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States location updates, finding free couriers within 3 km, one offer at a time, the 2 s target for the first offer, the 90 s target for an offer or \"none free\", the 25 s location limit with one missed update tolerated and two not, never two orders for one courier, and the 20 s limit after the loss of one index node with offers kept"
+      ],
+      "estimation": [
+        "Updates: 2,000 per second; with 10% costing two writes, 2,200 index writes per second; 1.25 × 2,200 ÷ n ≤ 3,000 needs 1 node and 2 after a loss (Design B: 2,000 writes, 3 nodes)",
+        "Rings: a 3 km radius with 1 km cells needs 3 rings, (2 × 3 + 1)² = 49 cells; 150 × 49 = 7,350 cell reads per second, 9,187.5 on the one node left, within 10,000",
+        "First offer: 100 + 10 + 60 + 10 + 250 = 430 ms (Design B 460 ms), within 2 s",
+        "Time to the end: 0.43 + 3 × 20 + 2 × 0.26 = 60.95 s (Design B 60.98 s), within 90 s",
+        "Freshness: 10 + 1 + 0.5 = 11.5 s; 21.5 s after one missed update, usable; 31.5 s after two, ignored",
+        "Node loss: 5 s detection plus 10 s for the next updates is 15 s, within 20 s"
+      ],
+      "design": [
+        "Either an in-memory grid of cells placed on nodes by a hash of the cell ID, or a database with a spatial index, in both cases proposing candidates that an ETA service ranks, with a claim as a conditional write on a separate replicated courier state store and an offer pushed to one courier at a time"
+      ],
+      "data": [
+        "A location record per courier with its time, a map from cell to couriers (or a spatial index), a courier state record with free, offered and busy and an offer expiry, and orders"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as: an index node lost and the one left taking 2,750 writes per second with areas refilling in 15 s; a courier who does not answer and the offer expiring after 20 s; two orders choosing the same courier and one conditional write failing; more than 150 orders per second waiting with an alert; and a summary that checks each requirement"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, an in-memory grid of cells. Requirements: couriers send locations; an order finds the closest free couriers within 3 km; one courier is offered one order at a time; first offer within 2 s; offered or told none is free within 90 s; locations older than 25 s never used (one missed update tolerated, two not); after one lost index node an area may miss couriers for at most 20 s and offers are not lost. Estimates: 20,000 ÷ 10 = 2,000 updates per second; with 10% costing two writes, 2,000 × 1.1 = 2,200 index writes per second; 1.25 × 2,200 ÷ n ≤ 3,000 gives n ≥ 0.92, so 1, and after the loss of one 2 nodes (the one left takes 2,750 writes per second). A search reaches k km beyond the centre cell, so a 3 km radius needs k = 3 rings: (2 × 3 + 1)² = 49 cells; 150 × 49 = 7,350 cell reads per second, and with one node left 1.25 × 7,350 = 9,187.5, within 10,000. Memory 20,000 × 100 bytes = 2 MB. First offer: 100 + 10 + 60 + 10 + 250 = 430 ms, within 2 s. Time to the end: 0.43 + 3 × 20 + 2 × 0.26 = 60.95 s, within 90. Freshness: a location is at most 10 + 1 + 0.5 = 11.5 s old at the index; after one missed update 21.5 s, within 25; after two 31.5 s, ignored. Node loss: 5 s to detect plus 10 s for the next updates is 15 s, within 20. Claims: at most 150 × 3 = 450 per second, far below 5,000. API: updateLocation(courier, lat, lon); createOrder(customer, lat, lon); offer and accept messages to couriers. Data: the index maps cell to couriers with location and time and courier to cell; a courier state record (free, offered, busy, offer expiry) in a replicated store with a conditional write; orders. High-level: courier phone → gateway → index node chosen by a hash of the cell ID; order → request service → read 49 cells → ETA service for the 10 closest → claim in the courier state store → push the offer. Deep dive: the index only proposes candidates; the decision is the claim, a conditional write that sets the courier from free to offered with a 20-second expiry only if the courier is still free, and a rider who loses it takes the next candidate; offers go one at a time, and on a decline or after 20 seconds the claim is released and the next candidate is tried, up to 3 offers, then the customer is told that none is free; locations older than 25 seconds are skipped. Failures: an index node lost, so the one left takes 2,750 writes per second and 9,187.5 reads per second and its cells refill in 15 s; a courier who does not answer, so the offer expires; two orders choosing the same courier, so one conditional write fails; more than 150 orders per second wait and an alert is raised. Summary: each requirement is met. Trade-off: the grid is fast and small (2 MB, 2 nodes), but it answers only questions about cells and positions are rebuilt after a node is lost.",
+      "Design B, a database table with a spatial index. Requirements: couriers send locations; an order finds the closest free couriers within 3 km; one courier is offered one order at a time; first offer within 2 s; offered or told none is free within 90 s; locations older than 25 s never used (one missed update tolerated, two not); after one lost index node an area may miss couriers for at most 20 s and offers are not lost. Estimates: 2,000 updates per second are 2,000 writes (a move to another cell is one write); 1.25 × 2,000 ÷ n ≤ 1,500 gives n ≥ 1.67, so 2, and after the loss of one n − 1 ≥ 1.67, so 3 nodes (the 2 left take 1.25 × 2,000 ÷ 2 = 1,250 writes per second). Queries: 150 radius queries per second; with 2 nodes left 1.25 × 150 ÷ 2 ≈ 94, far below 1,000, so writes decide. First offer: 100 + 40 + 60 + 10 + 250 = 460 ms, within 2 s. Time to the end: 0.46 + 3 × 20 + 2 × 0.26 = 60.98 s, within 90. Freshness as in Design A: 11.5 s, 21.5 s after one missed update, 31.5 s after two (ignored). Node loss: 5 s to detect plus 10 s for the next updates is 15 s, within 20. API: updateLocation(courier, lat, lon); createOrder(customer, lat, lon); offer and accept messages to couriers. Data: the index maps cell to couriers with location and time and courier to cell; a courier state record (free, offered, busy, offer expiry) in a replicated store with a conditional write; orders. High-level: as in Design A, but the request service sends one radius query, which the database answers from its spatial index, and the 10 closest go to the ETA service. Deep dive: the claim, the one-at-a-time offers with a 20-second expiry and the 25-second location limit are as in Design A; the query filters by distance and by the time of the stored location. Failures: as in Design A for a lost node (areas refill from the next updates within 15 s), a courier who does not answer and two orders choosing the same courier. Summary: each requirement is met. Trade-off: one query can combine distance with other conditions and no cell logic is needed, but it needs 3 nodes instead of 2 and the first offer takes 460 ms instead of 430 ms."
+    ],
+    "reference": {
+      "assumptions": [
+        "Cells are placed on nodes by a hash of the cell ID so a busy area does not sit on one node",
+        "The index only proposes candidates and the claim decides",
+        "Offers go to one courier at a time"
+      ],
+      "design": "Requirements: couriers send locations; an order finds free couriers within 3 km; one courier is offered one order at a time; first offer within 2 s; offered or told none is free within 90 s; locations older than 25 s are never used; one lost index node is tolerated for 20 s with offers kept.\nEstimates: 2,200 index writes per second, so 2 nodes (one spare); 49 cells per search and 7,350 cell reads per second; first offer 430 ms; end 60.95 s; freshness 11.5 s, 21.5 s after one missed update; node loss 15 s.\nAPI: updateLocation; createOrder; offer and accept messages. Data: cell to couriers with location and time; courier state with a conditional write; orders.\nDesign and deep dive: courier phone → gateway → index node; order → request service → 49 cells → ETA service → claim → offer. The claim sets the courier from free to offered only if still free, with a 20-second expiry; offers are one at a time and at most 3.\nFailures: an index node lost, a courier who does not answer, two orders choosing the same courier, a burst of orders. Summary: each requirement is met.",
+      "alternatives": [
+        "Rejected: comparing the order with every courier, because the cost grows with the fleet and the order rate",
+        "Rejected: reading the courier's state and then writing it, because two orders can both read free",
+        "Rejected: one lock for the whole city, because claims for different couriers would wait for each other"
+      ]
+    },
+    "form": "routine"
+  }
+]

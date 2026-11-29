@@ -1,7 +1,7 @@
 [
   {
     "title": "Requirements",
-    "body": "A recipe website has **20 million daily users**, each making about **6 searches a day**; the app sends about **5 suggestion requests** per search. Requirements: (F1) suggest up to 5 completions of the typed prefix; (F2) rank them by popularity, favouring recent searches; (F3) never suggest a blocked query. (N1) Suggestions reach the phone within 100 ms of the request leaving it, when load is within limits and no failure is in progress. (N2) A query that becomes popular appears within 30 minutes. (N3) A blocked suggestion disappears within 10 minutes. (N4) If suggestions fail, typing and searching still work. Measured peak: **20,000 requests per second**.",
+    "body": "A recipe website has **20 million daily users**, each making about **6 searches a day**; the app sends about **5 suggestion requests** per search. Requirements: (F1) suggest up to 5 completions of the typed prefix; (F2) rank them by the number of searches in the last 24 hours; (F3) do not suggest a blocked query once the blocklist has reached the servers and cached answers have expired. (N1) Suggestions reach the phone within 100 ms of the request leaving it, when load is within limits and no failure is in progress. (N2) A query whose score reaches the 5 best of a prefix appears within 30 minutes when the pipeline is healthy. (N3) A blocked suggestion disappears within 10 minutes. (N4) If suggestions fail, typing and searching still work. Measured peak: **20,000 requests per second**.",
     "visual": {
       "cells": [],
       "arch": {
@@ -193,7 +193,7 @@
   },
   {
     "title": "How much memory",
-    "body": "The index keeps the **8 million** queries searched at least 3 times in the last 30 days. They share prefixes: the trie has **60 million nodes** of **40 bytes** each (8 candidate references and a child link). During a switch a server holds the old and the new snapshot, so it needs room for two copies; a server has 8 GB for the index.",
+    "body": "The index keeps the **8 million** queries with a score of at least 3, where the score is the number of searches in the last 24 hours. They share prefixes: the trie has **60 million nodes** of **40 bytes** each (8 candidate references and a child link). During a switch a server holds the old and the new snapshot, so it needs room for two copies; a server has 8 GB for the index.",
     "visual": {
       "cells": [],
       "arch": {
@@ -357,7 +357,7 @@
   },
   {
     "title": "Keeping suggestions fresh",
-    "body": "The search service writes a log line per search. Every **10 minutes** the counter job counts the window's lines (2.4 million at peak, 2 workers at 200,000 lines per second each: 6 seconds), adds them to the running totals, and the index builder writes a new snapshot (**3 minutes**). The snapshot is checked, copied to every server at 100 MB per second (2.4 GB: **24 seconds**) and switched in one step. In the worst case a query crosses the threshold just after a window closes, then waits for the next close, and its edge entry may live 5 more minutes.",
+    "body": "The search service writes a log line per search. Every **10 minutes** a window closes and its lines reach the counter job within **1 minute**. The job counts them (2.4 million at peak, 2 workers at 200,000 lines per second each: 6 seconds) and keeps one count per window for the last 24 hours; a query's score is the sum of those counts. The index builder writes a new snapshot (**3 minutes**), a check takes **30 seconds**, the copy to every server at 100 MB per second (2.4 GB) takes **24 seconds**, and the switch reaches every server within **10 seconds**. In the worst case a query reaches the 5 best just after a window closes, and the last old answer may sit at the edge for 5 more minutes. If a stage is late, suggestions are older but correct, N2 is missed and an alert is raised.",
     "visual": {
       "cells": [],
       "arch": {
@@ -407,12 +407,16 @@
           "value": "10 minutes"
         },
         {
+          "name": "log delay",
+          "value": "up to 1 minute"
+        },
+        {
           "name": "count and build",
-          "value": "6 s and 3 min"
+          "value": "6 s, 3 min, check 30 s"
         },
         {
           "name": "copy",
-          "value": "24 seconds"
+          "value": "24 s, switch 10 s"
         },
         {
           "name": "edge entry",
@@ -420,21 +424,21 @@
         },
         {
           "name": "worst-case wait",
-          "value": "18.5 minutes"
+          "value": "20.2 minutes"
         }
       ],
       "predict": {
-        "question": "A query becomes popular just after a window closes. Window 10 minutes, counting 6 seconds, rebuild 3 minutes, copy 24 seconds, edge entry up to 5 minutes. About how long until every user can see it?",
-        "options": ["8 minutes", "13 minutes", "18.5 minutes", "30 minutes"],
+        "question": "A query reaches the 5 best just after a window closes. Window 10 minutes, log delay 1 minute, counting 6 seconds, rebuild 3 minutes, check 30 seconds, copy 24 seconds, switch 10 seconds, last old edge answer up to 5 minutes. About how long until every user can see it?",
+        "options": ["8 minutes", "14 minutes", "20 minutes", "30 minutes"],
         "answer": 2,
-        "explanation": "10 + 0.1 + 3 + 0.4 + 5 = 18.5 minutes, within the 30-minute target. The window is the biggest part, then the lifetime of the edge entry.",
+        "explanation": "10 + 1 + 0.1 + 3 + 0.5 + 0.4 + 0.17 + 5 ≈ 20.2 minutes, within the 30-minute target. The window is the biggest part, then the lifetime of the edge entry.",
         "hides": ["worst-case wait"]
       }
     }
   },
   {
     "title": "Failures and summary",
-    "body": "A server lost: the 3 that remain take at most 1.2 × 5,000 ÷ 3 = 2,000 each, within 2,500. The edge cache lost: 20,000 requests per second would reach 4 servers that handle 10,000, so they reject the excess and phones show no suggestions while searching works (N4). A failed build: the old snapshot keeps serving. A bad build: the check (at least 90% of the current nodes, lists sorted) stops the switch. A blocked query: the blocklist reaches servers in 1 minute and entries expire within 5, so within 6 minutes (N3). **Summary:** F1 and F2 by the trie; F3 and N3 by the filter; N1 by 88 ms; N2 by windows and 18.5 minutes; N4 by failing open.",
+    "body": "A server lost: the 3 that remain take at most 1.2 × 5,000 ÷ 3 = 2,000 each, within 2,500. The edge cache lost: 20,000 requests per second would reach 4 servers that handle 10,000, so they reject the excess and phones show no suggestions while searching works (N4). A failed build: the old snapshot keeps serving. A bad build: the check (at least 90% of the current nodes, lists sorted) stops the switch. A blocked query: the blocklist reaches servers in 1 minute and old entries expire within 5, so it is gone within 6 minutes (N3). **Summary:** F1 and F2 by the trie; F3 and N3 by the filter; N1 by 88 ms; N2 by windows and about 20.2 minutes when healthy; N4 by failing open.",
     "visual": {
       "cells": [],
       "arch": {

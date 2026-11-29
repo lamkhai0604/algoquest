@@ -1,0 +1,11 @@
+{
+  "question": "A taxi rank has a wall map divided into labelled squares. Each driver who radios in puts a magnet on his square and moves it when he crosses into another; magnets that have not moved for a while are taken down. A dispatcher looks at the rider's square and the squares around it, writes a driver's name in a ledger and then phones him, so a colleague does not call the same man. Which part of this keeps one driver from being sent to two riders?",
+  "options": [
+    "The ledger entry made before the call",
+    "The squares around the rider",
+    "Taking down old magnets",
+    "The radio updates from drivers"
+  ],
+  "answer": 0,
+  "explanation": "Looking at squares only proposes candidates; writing the name in the ledger first is the decision, and a colleague who finds the name there picks another driver. The service does the same with a conditional write on the driver's state."
+}
