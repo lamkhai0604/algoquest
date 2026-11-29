@@ -193,7 +193,7 @@
   },
   {
     "title": "How much memory",
-    "body": "The index keeps the **8 million** queries searched at least 3 times in the last 30 days. They share prefixes: the trie has **60 million nodes** of **40 bytes** each (8 candidate references and a child link). During a switch a server holds the old and the new snapshot, so it needs room for two copies; a server has 8 GB for the index.",
+    "body": "The index keeps the **8 million** queries with a score of at least 3, where the score is the number of searches in the last 24 hours. They share prefixes: the trie has **60 million nodes** of **40 bytes** each (8 candidate references and a child link). During a switch a server holds the old and the new snapshot, so it needs room for two copies; a server has 8 GB for the index.",
     "visual": {
       "cells": [],
       "arch": {
