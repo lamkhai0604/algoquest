@@ -1,0 +1,11 @@
+{
+  "question": "A diagram shows `Order \"1\" *-- \"1..*\" OrderLine`, where `*--` is composition. What does it say?",
+  "options": [
+    "An order owns one or more lines, and the lines have no life without the order",
+    "An order extends an order line",
+    "An order line is shared by many orders",
+    "An order has no lines"
+  ],
+  "answer": 0,
+  "explanation": "Composition means ownership. The multiplicity `1..*` says at least one line. Extending is a different line, and shared parts would be aggregation."
+}

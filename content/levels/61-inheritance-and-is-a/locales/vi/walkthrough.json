@@ -1,0 +1,128 @@
+[
+  {
+    "title": "Viết phần chung một lần",
+    "body": "`GameCharacter` có field, method mọi nhân vật cần. Phần riêng chiến binh/pháp sư không ở đây.",
+    "code": "class GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    String describe() {\n        return name + \" (\" + health + \" hp)\";\n    }\n}\n\nclass Warrior extends GameCharacter {\n    int armor;\n\n    Warrior(String name, int health, int armor) {\n        super(name, health);\n        this.armor = armor;\n    }\n}\n\nclass Mage extends GameCharacter {\n    int mana;\n\n    Mage(String name, int health, int mana) {\n        super(name, health);\n        this.mana = mana;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Warrior w = new Warrior(\"Bron\", 120, 8);\n        Mage m = new Mage(\"Ilyra\", 70, 50);\n        System.out.println(w.describe());\n        System.out.println(m.describe());\n        System.out.println(w.armor + \" \" + m.mana);\n        GameCharacter c = w;\n        System.out.println(c.name);\n        System.out.println(w instanceof GameCharacter);\n        System.out.println(c instanceof Mage);\n    }\n}",
+    "lines": [1, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "shared fields",
+          "value": "name, health"
+        },
+        {
+          "name": "shared method",
+          "value": "describe"
+        },
+        {
+          "name": "class",
+          "value": "GameCharacter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Mở rộng",
+    "body": "`class Warrior extends GameCharacter` nghĩa là đã có `name`, `health`, `describe()`. Chỉ thêm `armor`. Constructor bắt đầu `super(name, health)`, chạy constructor superclass.",
+    "lines": [15, 20],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Warrior adds",
+          "value": "armor"
+        },
+        {
+          "name": "inherited",
+          "value": "name, health, describe()"
+        },
+        {
+          "name": "first statement",
+          "value": "super(name, health)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Tạo chiến binh và pháp sư",
+    "body": "Mỗi `new` tạo một object gồm field kế thừa và thêm. Bảng hiện field từng object.",
+    "lines": [35, 36],
+    "visual": {
+      "cells": ["Bron", "120", "8", "Ilyra", "70", "50"],
+      "vars": [
+        {
+          "name": "w.armor",
+          "value": "8"
+        },
+        {
+          "name": "m.mana",
+          "value": "50"
+        },
+        {
+          "name": "objects",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["w (Warrior)", "m (Mage)"],
+      "columnLabels": ["name", "health", "armor or mana"]
+    }
+  },
+  {
+    "title": "Dùng method kế thừa",
+    "body": "`w.describe()` không viết trong `Warrior` vẫn chạy vì kế thừa. Dự đoán bản pháp sư in gì.",
+    "lines": [37, 39],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "w.describe()",
+          "value": "Bron (120 hp)"
+        },
+        {
+          "name": "m.describe()",
+          "value": "?"
+        },
+        {
+          "name": "w.armor and m.mana",
+          "value": "8 50"
+        }
+      ],
+      "predict": {
+        "question": "`m.describe()` in gì?",
+        "options": [
+          "Ilyra (70 hp)",
+          "Ilyra (50 mana)",
+          "Lỗi biên dịch vì `Mage` không có `describe`",
+          "null"
+        ],
+        "answer": 0,
+        "explanation": "`describe()` kế thừa từ `GameCharacter`, dùng `name`, `health` kế thừa. Không dùng `mana`; subclass có method kế thừa.",
+        "hides": ["m.describe()"]
+      }
+    }
+  },
+  {
+    "title": "Upcast, hỏi kiểu",
+    "body": "`GameCharacter c = w;` là upcast: chiến binh là nhân vật, không cần ép kiểu. Qua `c` đọc `name`. `c instanceof Mage` là `false` vì object là chiến binh.",
+    "lines": [40, 43],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "c.name",
+          "value": "Bron"
+        },
+        {
+          "name": "w instanceof GameCharacter",
+          "value": "true"
+        },
+        {
+          "name": "c instanceof Mage",
+          "value": "false"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "title": "A listener contract",
+    "body": "`TaskListener` promises one method, `onEvent(String event)`. The board will call it for every subscribed listener.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\ninterface TaskListener {\n    void onEvent(String event);\n}\n\nclass Board {\n    private final List<String> tasks = new ArrayList<>();\n    private final List<TaskListener> listeners = new ArrayList<>();\n\n    void addListener(TaskListener listener) {\n        listeners.add(listener);\n    }\n\n    void removeListener(TaskListener listener) {\n        listeners.remove(listener);\n    }\n\n    void add(String title) {\n        tasks.add(title);\n        publish(\"added \" + title);\n    }\n\n    void complete(String title) {\n        if (tasks.remove(title)) {\n            publish(\"completed \" + title);\n        }\n    }\n\n    private void publish(String event) {\n        for (TaskListener listener : listeners) {\n            listener.onEvent(event);\n        }\n    }\n}\n\nclass LogListener implements TaskListener {\n    public void onEvent(String event) {\n        System.out.println(\"log: \" + event);\n    }\n}\n\nclass CountListener implements TaskListener {\n    int count = 0;\n\n    public void onEvent(String event) {\n        count = count + 1;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Board board = new Board();\n        LogListener log = new LogListener();\n        CountListener counter = new CountListener();\n        board.addListener(log);\n        board.addListener(counter);\n        board.add(\"Write\");\n        board.add(\"Call\");\n        board.removeListener(log);\n        board.complete(\"Write\");\n        board.complete(\"Missing\");\n        System.out.println(counter.count);\n    }\n}",
+    "lines": [4, 5],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "listener contract",
+          "value": "onEvent(event)"
+        },
+        {
+          "name": "publisher",
+          "value": "Board"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The publisher keeps a list",
+    "body": "`Board` stores listeners in a list. `addListener` and `removeListener` change it. `publish` calls each listener once.",
+    "lines": [8, 31],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "listeners",
+          "value": "list of TaskListener"
+        },
+        {
+          "name": "publish",
+          "value": "calls each"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Two listeners",
+    "body": "`LogListener` prints a line. `CountListener` increases a counter. The board knows neither class.",
+    "lines": [38, 44],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "LogListener",
+          "value": "prints"
+        },
+        {
+          "name": "CountListener",
+          "value": "counts"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the count",
+    "body": "Two tasks are added with both listeners. Then the log listener is removed and `Write` is completed; `Missing` is not on the board. Predict the final count.",
+    "lines": [59, 64],
+    "visual": {
+      "cells": ["1", "1", "1", "0"],
+      "vars": [
+        {
+          "name": "events while both subscribed",
+          "value": "2"
+        },
+        {
+          "name": "complete Write",
+          "value": "1 more event"
+        },
+        {
+          "name": "counter.count",
+          "value": "?"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": [
+        "added Write",
+        "added Call",
+        "completed Write",
+        "completed Missing"
+      ],
+      "columnLabels": ["counter heard it"],
+      "predict": {
+        "question": "What does `counter.count` print at the end?",
+        "options": ["2", "3", "4", "5"],
+        "answer": 1,
+        "explanation": "Two `added` events plus the `completed Write` event make 3. The counter never unsubscribed, so it heard the third event. `complete(\"Missing\")` publishes nothing because the task is not on the board.",
+        "hides": ["counter.count"]
+      }
+    }
+  },
+  {
+    "title": "Read the log",
+    "body": "The log printed `added Write` and `added Call`, and nothing after it was removed. The same events reached both listeners until the removal.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "log lines",
+          "value": "2"
+        },
+        {
+          "name": "counter",
+          "value": "3"
+        },
+        {
+          "name": "board knows listener classes",
+          "value": "no"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "question": "Vì sao để `Wallet` nhận `Notifier` tốt hơn viết `new EmailNotifier()` bên trong?",
+  "options": [
+    "Mã ngắn hơn",
+    "Kiểm thử truyền fake vào được và không gửi email thật",
+    "Java không cho dùng `new` trong hàm khởi tạo",
+    "Ví chạy nhanh hơn"
+  ],
+  "answer": 1,
+  "explanation": "Injection cho bên gọi chọn đối tượng phụ thuộc. Khi kiểm thử, bên gọi cấp fake."
+}

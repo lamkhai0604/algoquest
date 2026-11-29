@@ -1,0 +1,11 @@
+{
+  "question": "Phát biểu nào đúng về `Car car1 = new Car();`?",
+  "options": [
+    "`car1` là biến reference tham chiếu object Car mới",
+    "`car1` chính là object Car",
+    "`Car` là biến, `car1` là class",
+    "`new` sao xe đã có"
+  ],
+  "answer": 0,
+  "explanation": "Biến `car1` giữ cách tìm object do `new Car()` tạo. Không phải object; `Car` là class và kiểu; `new` tạo mới, không sao object."
+}

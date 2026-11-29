@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao `Report` nhận `Output` qua hàm khởi tạo thay vì tự tạo `ConsoleOutput`?",
+    "options": [
+      "Để chạy nhanh hơn",
+      "Để phụ thuộc vào interface và dùng bất kỳ đầu ra nào mà không sửa `Report`",
+      "Vì Java yêu cầu",
+      "Để giấu dữ liệu"
+    ],
+    "answer": 1,
+    "explanation": "Phụ thuộc vào interface giảm coupling. Lớp cụ thể được chọn ở bên ngoài."
+  },
+  {
+    "question": "Điều gì phải đúng sau refactoring?",
+    "options": [
+      "Đầu ra đổi theo hướng tốt hơn",
+      "Cùng đầu vào vẫn cho cùng hành vi",
+      "Số lớp ít đi",
+      "Không có interface"
+    ],
+    "answer": 1,
+    "explanation": "Refactoring thay đổi cấu trúc, giữ nguyên hành vi."
+  },
+  {
+    "question": "Cặp nào là mục tiêu?",
+    "options": [
+      "Cohesion thấp, coupling thấp",
+      "Cohesion cao, coupling cao",
+      "Cohesion cao, coupling thấp",
+      "Cohesion thấp, coupling cao"
+    ],
+    "answer": 2,
+    "explanation": "Mỗi lớp nên có một việc rõ ràng (cohesion cao) và ít phụ thuộc chi tiết của lớp khác (coupling thấp)."
+  }
+]

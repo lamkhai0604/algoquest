@@ -1,0 +1,130 @@
+[
+  {
+    "title": "Class một field, hai method",
+    "body": "`Counter` có field `count`, command `increment`, query `current`. Chưa có object, chưa có state.",
+    "code": "class Counter {\n    int count;\n\n    void increment() {\n        count = count + 1;\n    }\n\n    int current() {\n        return count;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Counter a = new Counter();\n        Counter b = new Counter();\n        a.increment();\n        a.increment();\n        b.increment();\n        System.out.println(a.current());\n        System.out.println(b.current());\n    }\n}",
+    "lines": [1, 11],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "fields",
+          "value": "count"
+        },
+        {
+          "name": "commands",
+          "value": "increment"
+        },
+        {
+          "name": "queries",
+          "value": "current"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Tạo hai bộ đếm",
+    "body": "Hai lần `new Counter()` tạo hai object. Field mặc định nên cả hai số đếm `0`.",
+    "lines": [15, 16],
+    "visual": {
+      "cells": ["0", "0"],
+      "vars": [
+        {
+          "name": "a.count",
+          "value": "0"
+        },
+        {
+          "name": "b.count",
+          "value": "0"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"]
+    }
+  },
+  {
+    "title": "Command trên a",
+    "body": "`a.increment()` chạy trên object mà `a` tham chiếu. Đọc `count`, thêm 1, lưu lại. Chỉ `a` đổi.",
+    "lines": [17, 18],
+    "visual": {
+      "cells": ["2", "0"],
+      "vars": [
+        {
+          "name": "calls on a",
+          "value": "2"
+        },
+        {
+          "name": "a.count",
+          "value": "2"
+        },
+        {
+          "name": "b.count",
+          "value": "0"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"]
+    }
+  },
+  {
+    "title": "Command trên b",
+    "body": "Trước khi xem đáp án, dự đoán số đếm sau `b.increment()`.",
+    "lines": [19, 19],
+    "visual": {
+      "cells": ["2", "1"],
+      "vars": [
+        {
+          "name": "a.count",
+          "value": "2"
+        },
+        {
+          "name": "b.count",
+          "value": "1"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"],
+      "predict": {
+        "question": "Sau `b.increment();`, `a.count`, `b.count` là gì?",
+        "options": [
+          "`a.count` là 3, `b.count` là 1",
+          "`a.count` là 2, `b.count` là 1",
+          "`a.count` là 2, `b.count` là 0",
+          "Cả hai là 1"
+        ],
+        "answer": 1,
+        "explanation": "Chỉ gọi trên `b`. `b.count` từ 0 lên 1, `a.count` giữ 2 vì `a` là object khác. Không chia sẻ hay đặt lại số đếm.",
+        "hides": ["b.count"]
+      }
+    }
+  },
+  {
+    "title": "Query state",
+    "body": "`current()` chỉ đọc. `a.current()` trả 2, `b.current()` trả 1. Cùng tên method trả khác vì chạy trên object khác.",
+    "lines": [20, 21],
+    "visual": {
+      "cells": ["2", "1"],
+      "vars": [
+        {
+          "name": "a.current()",
+          "value": "2"
+        },
+        {
+          "name": "b.current()",
+          "value": "1"
+        },
+        {
+          "name": "output",
+          "value": "2, then 1"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["a", "b"],
+      "columnLabels": ["count"],
+      "reads": [0, 1]
+    }
+  }
+]

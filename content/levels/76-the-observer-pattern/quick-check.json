@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What happens after `removeListener(log)`?",
+    "options": [
+      "The logger still receives events",
+      "The logger receives no more events",
+      "The board stops working",
+      "The logger is deleted from memory immediately"
+    ],
+    "answer": 1,
+    "explanation": "The board no longer calls it. Memory is released later if nothing else refers to it."
+  },
+  {
+    "question": "Why is `Observer` an example of loose coupling?",
+    "options": [
+      "The publisher depends only on the listener interface",
+      "The listeners share one class",
+      "The board is `static`",
+      "Events are numbers"
+    ],
+    "answer": 0,
+    "explanation": "The publisher does not know the concrete listener classes."
+  },
+  {
+    "question": "Which is a risk of the pattern?",
+    "options": [
+      "Listeners that are never unsubscribed stay alive and keep receiving events",
+      "Listeners cannot be added",
+      "The publisher must know every listener",
+      "Events cannot carry text"
+    ],
+    "answer": 0,
+    "explanation": "The publisher holds references to its listeners until they are removed."
+  }
+]

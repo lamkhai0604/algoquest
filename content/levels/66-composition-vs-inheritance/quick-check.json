@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Why can a `GameCharacter` change its attack by calling `equip(new Bow())`?",
+    "options": [
+      "`equip` creates a subclass",
+      "The field `weapon` is replaced and `attack()` delegates to the new object",
+      "Java copies the old weapon",
+      "`attack()` is static"
+    ],
+    "answer": 1,
+    "explanation": "The behavior comes from the held object, so replacing the object changes the behavior."
+  },
+  {
+    "question": "What is the main risk when `weapon` is `null` and `attack()` runs?",
+    "options": [
+      "It returns 0",
+      "A `NullPointerException`",
+      "A compile error",
+      "The weapon is created automatically"
+    ],
+    "answer": 1,
+    "explanation": "There is no object to call `damage()` on. A real class prevents this with a check in `equip` and the constructor."
+  },
+  {
+    "question": "For 3 character kinds and 4 weapons, how many classes does composition with a `Weapon` interface need?",
+    "options": ["12", "7", "4", "3"],
+    "answer": 1,
+    "explanation": "3 character classes plus 4 weapon classes make 7. Inheritance would need one class per combination, 12."
+  }
+]

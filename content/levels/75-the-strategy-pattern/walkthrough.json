@@ -1,0 +1,112 @@
+[
+  {
+    "title": "The strategy interface",
+    "body": "`TaskOrder` has one method: `before(a, b)` is `true` when `a` should come first. Every ordering is a class that implements it.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Task {\n    final String title;\n    final int priority;\n\n    Task(String title, int priority) {\n        this.title = title;\n        this.priority = priority;\n    }\n}\n\ninterface TaskOrder {\n    boolean before(Task a, Task b);\n}\n\nclass ByPriority implements TaskOrder {\n    public boolean before(Task a, Task b) {\n        return a.priority < b.priority;\n    }\n}\n\nclass ByTitle implements TaskOrder {\n    public boolean before(Task a, Task b) {\n        return a.title.compareTo(b.title) < 0;\n    }\n}\n\nclass TaskList {\n    private final List<Task> tasks = new ArrayList<>();\n    private TaskOrder order;\n\n    TaskList(TaskOrder order) {\n        this.order = order;\n    }\n\n    void setOrder(TaskOrder order) {\n        this.order = order;\n    }\n\n    void add(Task task) {\n        tasks.add(task);\n    }\n\n    List<Task> sorted() {\n        List<Task> result = new ArrayList<>();\n        for (Task task : tasks) {\n            int position = result.size();\n            while (position > 0 && order.before(task, result.get(position - 1))) {\n                position = position - 1;\n            }\n            result.add(position, task);\n        }\n        return result;\n    }\n}\n\npublic class Main {\n    static String titles(List<Task> tasks) {\n        StringBuilder out = new StringBuilder();\n        for (Task t : tasks) {\n            out.append(t.title).append(\" \");\n        }\n        return out.toString().trim();\n    }\n\n    public static void main(String[] args) {\n        TaskList list = new TaskList(new ByPriority());\n        list.add(new Task(\"Write\", 2));\n        list.add(new Task(\"Call\", 3));\n        list.add(new Task(\"Plan\", 1));\n        System.out.println(titles(list.sorted()));\n        list.setOrder(new ByTitle());\n        System.out.println(titles(list.sorted()));\n    }\n}",
+    "lines": [14, 15],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "strategy",
+          "value": "TaskOrder"
+        },
+        {
+          "name": "question it answers",
+          "value": "does a come before b?"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Two concrete strategies",
+    "body": "`ByPriority` compares the priority numbers. `ByTitle` compares the titles alphabetically. Each is a few lines.",
+    "lines": [18, 30],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "ByPriority",
+          "value": "a.priority < b.priority"
+        },
+        {
+          "name": "ByTitle",
+          "value": "a.title before b.title"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The context holds one",
+    "body": "`TaskList` keeps a `TaskOrder` field and uses it in `sorted()`. It never names `ByPriority` or `ByTitle`, so adding a strategy needs no edit here.",
+    "lines": [30, 38],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "context",
+          "value": "TaskList"
+        },
+        {
+          "name": "field",
+          "value": "order (TaskOrder)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Sort by priority",
+    "body": "The list holds Write (2), Call (3) and Plan (1). `sorted()` inserts each task before the tasks it should precede. Predict the order.",
+    "lines": [69, 73],
+    "visual": {
+      "cells": ["Plan", "Write", "Call"],
+      "vars": [
+        {
+          "name": "tasks",
+          "value": "Write 2, Call 3, Plan 1"
+        },
+        {
+          "name": "sorted by priority",
+          "value": "?"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["position 0", "position 1", "position 2"],
+      "columnLabels": ["title"],
+      "predict": {
+        "question": "With `ByPriority`, what does `titles(list.sorted())` print?",
+        "options": [
+          "Write Call Plan",
+          "Plan Write Call",
+          "Call Plan Write",
+          "Call Write Plan"
+        ],
+        "answer": 1,
+        "explanation": "Priorities are Plan 1, Write 2, Call 3, so the order is `Plan Write Call`. `Call Plan Write` is the alphabetical order used later.",
+        "hides": ["sorted by priority"]
+      }
+    }
+  },
+  {
+    "title": "Swap the strategy",
+    "body": "`list.setOrder(new ByTitle())` replaces the strategy. The same `sorted()` code now gives `Call Plan Write`. Nothing in `TaskList` changed.",
+    "lines": [74, 75],
+    "visual": {
+      "cells": ["Call", "Plan", "Write"],
+      "vars": [
+        {
+          "name": "strategy now",
+          "value": "ByTitle"
+        },
+        {
+          "name": "sorted by title",
+          "value": "Call Plan Write"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["position 0", "position 1", "position 2"],
+      "columnLabels": ["title"],
+      "reads": [0, 1, 2]
+    }
+  }
+]

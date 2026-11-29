@@ -1,0 +1,35 @@
+[
+  {
+    "question": "`private` làm gì với field?",
+    "options": [
+      "Ẩn với mọi method, kể cả của class",
+      "Chỉ code cùng class dùng được",
+      "Biến thành hằng số",
+      "Cho mọi class dùng"
+    ],
+    "answer": 1,
+    "explanation": "Thành viên private chỉ thấy trong class riêng. Không ẩn với method cùng class, không phải `final`, trái với public."
+  },
+  {
+    "question": "Gọi `withdraw(2000)` khi số dư 1500 thì sao?",
+    "options": [
+      "Số dư thành -500",
+      "Trả `false`, số dư giữ 1500",
+      "Chương trình sập",
+      "Số dư thành 0"
+    ],
+    "answer": 1,
+    "explanation": "Quy tắc \"không âm\" khiến từ chối. Trả `false`, giữ state nguyên."
+  },
+  {
+    "question": "Cách tốt nhất cho code ngoài đọc số dư an toàn?",
+    "options": [
+      "Đặt field public",
+      "Getter như `getBalanceCents()`",
+      "Method trả field rồi đặt về 0",
+      "Field `static`"
+    ],
+    "answer": 1,
+    "explanation": "Getter trả giá trị không cho ghi. Field public cho ghi; hai lựa chọn kia đổi hành vi hoặc ý nghĩa dữ liệu."
+  }
+]

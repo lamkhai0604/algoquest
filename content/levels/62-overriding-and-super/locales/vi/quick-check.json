@@ -1,0 +1,30 @@
+[
+  {
+    "question": "`super.attack()` trong `Warrior.attack()` làm gì?",
+    "options": [
+      "Gọi lại method `Warrior`",
+      "Chạy bản superclass của `attack()`",
+      "Tạo `GameCharacter` mới",
+      "Trả `null`"
+    ],
+    "answer": 1,
+    "explanation": "`super` chỉ phần superclass của object nên gọi bản gốc. Gọi `attack()` không `super` sẽ gọi lại bản ghi đè."
+  },
+  {
+    "question": "Cặp nào là overloading, không overriding?",
+    "options": [
+      "`int attack()` ở gốc, `int attack()` ở subclass",
+      "`int attack()` và `int attack(int boost)` cùng class",
+      "`@Override int attack()` và `int attack()`",
+      "Hai class có method tên `attack`"
+    ],
+    "answer": 1,
+    "explanation": "Overloading cùng tên khác tham số. Overriding cùng chữ ký trong subclass."
+  },
+  {
+    "question": "Trong mẫu, `new GameCharacter(\"Rookie\").attack()` trả gì sau khi `Warrior`, `Archer` ghi đè `attack()`?",
+    "options": ["12", "9", "5", "0"],
+    "answer": 2,
+    "explanation": "Ghi đè chỉ ảnh hưởng object subclass. `GameCharacter` thường vẫn dùng gốc."
+  }
+]

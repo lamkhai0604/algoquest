@@ -1,0 +1,151 @@
+[
+  {
+    "title": "Data and responsibilities",
+    "body": "`Task` holds data with private fields and getters. `TaskManager` coordinates. Each has one job (OOP 17).",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Task {\n    private final int id;\n    private final String title;\n    private final int priority;\n    private boolean done;\n\n    Task(int id, String title, int priority) {\n        this.id = id;\n        this.title = title;\n        this.priority = priority;\n    }\n\n    int getId() {\n        return id;\n    }\n\n    String getTitle() {\n        return title;\n    }\n\n    int getPriority() {\n        return priority;\n    }\n\n    boolean isDone() {\n        return done;\n    }\n\n    void markDone() {\n        done = true;\n    }\n}\n\ninterface TaskOrder {\n    boolean before(Task a, Task b);\n}\n\nclass ByPriority implements TaskOrder {\n    public boolean before(Task a, Task b) {\n        return a.getPriority() < b.getPriority();\n    }\n}\n\nclass ByTitle implements TaskOrder {\n    public boolean before(Task a, Task b) {\n        return a.getTitle().compareTo(b.getTitle()) < 0;\n    }\n}\n\ninterface TaskListener {\n    void onEvent(String event);\n}\n\nclass RecordingListener implements TaskListener {\n    final List<String> events = new ArrayList<>();\n\n    public void onEvent(String event) {\n        events.add(event);\n    }\n}\n\ninterface Exporter {\n    String export(List<Task> tasks);\n}\n\nclass TextExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder();\n        for (Task t : tasks) {\n            out.append(t.isDone() ? \"[x] \" : \"[ ] \").append(t.getTitle()).append(\"\\n\");\n        }\n        return out.toString().trim();\n    }\n}\n\nclass CsvExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder(\"id,title,priority,done\");\n        for (Task t : tasks) {\n            out.append(\"\\n\").append(t.getId()).append(\",\").append(t.getTitle()).append(\",\")\n                .append(t.getPriority()).append(\",\").append(t.isDone());\n        }\n        return out.toString();\n    }\n}\n\nclass ExporterFactory {\n    static Exporter create(String format) {\n        if (format.equals(\"csv\")) {\n            return new CsvExporter();\n        }\n        return new TextExporter();\n    }\n}\n\nclass TaskManager {\n    private final List<Task> tasks = new ArrayList<>();\n    private final List<TaskListener> listeners = new ArrayList<>();\n    private TaskOrder order = new ByPriority();\n    private int nextId = 1;\n\n    void addListener(TaskListener listener) {\n        listeners.add(listener);\n    }\n\n    void setOrder(TaskOrder order) {\n        this.order = order;\n    }\n\n    Task add(String title, int priority) {\n        Task task = new Task(nextId, title, priority);\n        nextId = nextId + 1;\n        tasks.add(task);\n        publish(\"added \" + task.getId());\n        return task;\n    }\n\n    boolean complete(int id) {\n        for (Task task : tasks) {\n            if (task.getId() == id && !task.isDone()) {\n                task.markDone();\n                publish(\"done \" + id);\n                return true;\n            }\n        }\n        return false;\n    }\n\n    List<Task> sorted() {\n        List<Task> result = new ArrayList<>();\n        for (Task task : tasks) {\n            int position = result.size();\n            while (position > 0 && order.before(task, result.get(position - 1))) {\n                position = position - 1;\n            }\n            result.add(position, task);\n        }\n        return result;\n    }\n\n    String export(String format) {\n        return ExporterFactory.create(format).export(sorted());\n    }\n\n    private void publish(String event) {\n        for (TaskListener listener : listeners) {\n            listener.onEvent(event);\n        }\n    }\n}\n\npublic class Main {\n    static int failures = 0;\n\n    static void check(String name, Object expected, Object actual) {\n        if (expected.equals(actual)) {\n            System.out.println(\"PASS \" + name);\n        } else {\n            failures = failures + 1;\n            System.out.println(\"FAIL \" + name + \": expected \" + expected + \" but was \" + actual);\n        }\n    }\n\n    public static void main(String[] args) {\n        TaskManager manager = new TaskManager();\n        RecordingListener recorder = new RecordingListener();\n        manager.addListener(recorder);\n        manager.add(\"Write report\", 2);\n        manager.add(\"Call Ann\", 3);\n        manager.add(\"Plan week\", 1);\n        check(\"events after adds\", \"[added 1, added 2, added 3]\", recorder.events.toString());\n        check(\"complete existing\", true, manager.complete(2));\n        check(\"complete twice\", false, manager.complete(2));\n        check(\"complete unknown\", false, manager.complete(9));\n        check(\"event for done\", \"done 2\", recorder.events.get(3));\n        check(\"text by priority\", \"[ ] Plan week\\n[ ] Write report\\n[x] Call Ann\", manager.export(\"text\"));\n        manager.setOrder(new ByTitle());\n        check(\"text by title\", \"[x] Call Ann\\n[ ] Plan week\\n[ ] Write report\", manager.export(\"text\"));\n        check(\"csv header\", \"id,title,priority,done\", manager.export(\"csv\").split(\"\\n\")[0]);\n        System.out.println(failures + \" failures\");\n        System.out.println(manager.export(\"csv\"));\n    }\n}",
+    "lines": [4, 32],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Task",
+          "value": "data"
+        },
+        {
+          "name": "TaskManager",
+          "value": "coordinates"
+        },
+        {
+          "name": "fields",
+          "value": "private"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Three extension points",
+    "body": "`TaskOrder` (strategy), `TaskListener` (observer) and `Exporter` (factory product) are the places where new behavior plugs in. The manager uses only these interfaces.",
+    "lines": [37, 57],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "TaskOrder",
+          "value": "how to order"
+        },
+        {
+          "name": "TaskListener",
+          "value": "who to tell"
+        },
+        {
+          "name": "Exporter",
+          "value": "how to write"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The manager wires them together",
+    "body": "`TaskManager` keeps tasks, one order and a list of listeners. `add` creates a task and publishes an event. `complete` refuses a done or unknown task. `export` asks the factory for an exporter.",
+    "lines": [99, 148],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "uses",
+          "value": "TaskOrder, TaskListener, ExporterFactory"
+        },
+        {
+          "name": "names concrete exporter",
+          "value": "no"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the events",
+    "body": "The test adds three tasks, completes task 2, completes it again and tries id 9. Predict how many events the recorder holds.",
+    "lines": [171, 178],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "adds",
+          "value": "3 events"
+        },
+        {
+          "name": "complete(2)",
+          "value": "1 event"
+        },
+        {
+          "name": "complete(2) again and complete(9)",
+          "value": "?"
+        },
+        {
+          "name": "recorder events",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "After the adds and the three `complete` calls, how many events does `recorder.events` hold?",
+        "options": ["3", "4", "5", "6"],
+        "answer": 1,
+        "explanation": "Three `added` events and one `done 2` event make 4. The second `complete(2)` finds the task already done and the call for id 9 finds nothing, so neither publishes an event.",
+        "hides": ["recorder events"]
+      }
+    }
+  },
+  {
+    "title": "Strategy at work",
+    "body": "Ordered by priority the text export lists Plan week (1), Write report (2), Call Ann (3). After `setOrder(new ByTitle())` the same export lists Call Ann, Plan week, Write report. Task 2 is marked done in both.",
+    "lines": [179, 181],
+    "visual": {
+      "cells": [
+        "Plan week",
+        "Write report",
+        "Call Ann",
+        "Call Ann",
+        "Plan week",
+        "Write report"
+      ],
+      "vars": [
+        {
+          "name": "by priority",
+          "value": "Plan, Write, Call"
+        },
+        {
+          "name": "by title",
+          "value": "Call, Plan, Write"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["by priority", "by title"],
+      "columnLabels": ["first", "second", "third"]
+    }
+  },
+  {
+    "title": "Extend it without editing the manager",
+    "body": "A `PriorityDescending` order, a `ConsoleListener` and a `JsonExporter` are three new classes. Only the exporter needs one factory line. `TaskManager` stays as it is. This is the capstone test of the design.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "new order",
+          "value": "1 class"
+        },
+        {
+          "name": "new listener",
+          "value": "1 class"
+        },
+        {
+          "name": "new export",
+          "value": "1 class + 1 factory line"
+        },
+        {
+          "name": "edits in TaskManager",
+          "value": "0"
+        }
+      ]
+    }
+  }
+]

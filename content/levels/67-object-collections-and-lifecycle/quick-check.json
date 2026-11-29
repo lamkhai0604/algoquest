@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does `new ArrayList<>()` give you for `List<GameCharacter> party`?",
+    "options": [
+      "A fixed array of three characters",
+      "An empty, growable list of `GameCharacter` references",
+      "A list of `String`",
+      "A static method"
+    ],
+    "answer": 1,
+    "explanation": "The list starts empty and grows with `add`. The element type is the one in the angle brackets."
+  },
+  {
+    "question": "Why does the removal loop start at `party.size() - 1`?",
+    "options": [
+      "Because lists start at 1",
+      "So that removing an element does not shift elements that are still to be visited",
+      "Because for-each is faster",
+      "To avoid `Math.max`"
+    ],
+    "answer": 1,
+    "explanation": "Removing index `i` moves the later elements left. Going backward visits those elements first, so none is skipped."
+  },
+  {
+    "question": "After `party.remove(1)`, what happens to the removed `GameCharacter` object if no variable refers to it?",
+    "options": [
+      "It is deleted at once by the program",
+      "It becomes unreachable and Java may free its memory later",
+      "It stays in the list",
+      "It is copied to the end of the list"
+    ],
+    "answer": 1,
+    "explanation": "Java uses garbage collection. You do not delete objects yourself, and an unreachable object cannot be used again."
+  }
+]

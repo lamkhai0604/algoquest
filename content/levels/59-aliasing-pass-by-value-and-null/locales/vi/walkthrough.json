@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Hai tên cho một object",
+    "body": "`new Account(500)` tạo một object. `Account b = a;` sao reference, không sao object, nên `a`, `b` cùng tham chiếu nó.",
+    "code": "class Account {\n    long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n}\n\npublic class Main {\n    static void clear(Account acct) {\n        acct.balanceCents = 0;\n    }\n\n    static void swapIn(Account acct) {\n        acct = new Account(999);\n    }\n\n    public static void main(String[] args) {\n        Account a = new Account(500);\n        Account b = a;\n        b.balanceCents = 700;\n        System.out.println(a.balanceCents);\n        swapIn(a);\n        System.out.println(a.balanceCents);\n        clear(a);\n        System.out.println(b.balanceCents);\n        String s1 = new String(\"hi\");\n        String s2 = new String(\"hi\");\n        System.out.println(s1 == s2);\n        System.out.println(s1.equals(s2));\n        Account none = null;\n        try {\n            none.balanceCents = 1;\n        } catch (NullPointerException e) {\n            System.out.println(\"NullPointerException\");\n        }\n    }\n}",
+    "lines": [19, 20],
+    "visual": {
+      "cells": ["500"],
+      "vars": [
+        {
+          "name": "a refers to",
+          "value": "object A"
+        },
+        {
+          "name": "b refers to",
+          "value": "object A"
+        },
+        {
+          "name": "objects",
+          "value": "1"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"]
+    }
+  },
+  {
+    "title": "Đổi qua alias",
+    "body": "`b.balanceCents = 700` đổi object A. Đọc qua `a` là cùng object. Dự đoán `println(a.balanceCents)` in gì.",
+    "lines": [21, 22],
+    "visual": {
+      "cells": ["700"],
+      "vars": [
+        {
+          "name": "A.balanceCents",
+          "value": "700"
+        },
+        {
+          "name": "a.balanceCents",
+          "value": "?"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"],
+      "predict": {
+        "question": "Sau `b.balanceCents = 700;`, `a.balanceCents` in gì?",
+        "options": [
+          "500, vì chưa chạm `a`",
+          "700, vì `a` và `b` tới cùng object",
+          "0, vì `b` là bản sao",
+          "Không biên dịch được"
+        ],
+        "answer": 1,
+        "explanation": "Hai biến tới A, phép gán đổi field A. Sao reference không sao object, nên `a` thấy 700.",
+        "hides": ["a.balanceCents"]
+      }
+    }
+  },
+  {
+    "title": "Gán lại tham số không đổi biến bên gọi",
+    "body": "`swapIn(a)` sao reference vào tham số `acct`. `acct = new Account(999)` chỉ cho bản sao tới object mới. `a` bên gọi vẫn tới A, dòng sau in 700.",
+    "lines": [14, 16],
+    "visual": {
+      "cells": ["700", "999"],
+      "vars": [
+        {
+          "name": "a refers to",
+          "value": "object A"
+        },
+        {
+          "name": "acct refers to",
+          "value": "object B (999)"
+        },
+        {
+          "name": "printed",
+          "value": "700"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["object A", "object B"],
+      "columnLabels": ["balanceCents"]
+    }
+  },
+  {
+    "title": "Đổi object qua tham số có hiệu lực",
+    "body": "`clear(a)` sao reference, `acct.balanceCents = 0` đổi chính A. Đọc qua `b` thấy `0`.",
+    "lines": [10, 12],
+    "visual": {
+      "cells": ["0"],
+      "vars": [
+        {
+          "name": "A.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "b.balanceCents",
+          "value": "0"
+        },
+        {
+          "name": "printed",
+          "value": "0"
+        }
+      ],
+      "rows": 1,
+      "rowLabels": ["object A"],
+      "columnLabels": ["balanceCents"],
+      "reads": [0]
+    }
+  },
+  {
+    "title": "So chuỗi và gặp null",
+    "body": "`==` hỏi hai biến chuỗi tới cùng object không: `false` cho hai object riêng. `.equals()` so ký tự: `true`. Reference `null` không có object, dùng field ném `NullPointerException`.",
+    "lines": [27, 36],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "s1 == s2",
+          "value": "false"
+        },
+        {
+          "name": "s1.equals(s2)",
+          "value": "true"
+        },
+        {
+          "name": "none.balanceCents",
+          "value": "NullPointerException"
+        }
+      ]
+    }
+  }
+]

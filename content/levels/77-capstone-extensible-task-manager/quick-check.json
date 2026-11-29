@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Which interface represents the Observer pattern in the capstone?",
+    "options": ["`TaskOrder`", "`TaskListener`", "`Exporter`", "`Task`"],
+    "answer": 1,
+    "explanation": "`TaskListener` receives events from the manager."
+  },
+  {
+    "question": "After `complete(2)` succeeded once, what does the second `complete(2)` do?",
+    "options": [
+      "Returns `true` and publishes `done 2` again",
+      "Returns `false` and publishes nothing",
+      "Throws an exception",
+      "Deletes the task"
+    ],
+    "answer": 1,
+    "explanation": "A task that is already done cannot be completed again."
+  },
+  {
+    "question": "What is the main evidence that the design is extensible?",
+    "options": [
+      "It has many classes",
+      "New orders, listeners and formats are added as new classes without editing the manager",
+      "It uses `static` methods",
+      "It has comments"
+    ],
+    "answer": 1,
+    "explanation": "Extensibility is measured by how few existing classes a change touches."
+  }
+]

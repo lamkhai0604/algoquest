@@ -1,0 +1,128 @@
+[
+  {
+    "title": "A part that lives on its own",
+    "body": "`Player` is an ordinary class. A `Team` keeps a list of players, but it does not create them: players come in through `add`. This is aggregation.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Player {\n    private final String name;\n\n    Player(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n}\n\nclass Team {\n    private final String name;\n    private final List<Player> players = new ArrayList<>();\n\n    Team(String name) {\n        this.name = name;\n    }\n\n    void add(Player player) {\n        players.add(player);\n    }\n\n    int size() {\n        return players.size();\n    }\n}\n\nclass OrderLine {\n    private final String item;\n    private final int quantity;\n    private final long unitCents;\n\n    OrderLine(String item, int quantity, long unitCents) {\n        this.item = item;\n        this.quantity = quantity;\n        this.unitCents = unitCents;\n    }\n\n    long totalCents() {\n        return quantity * unitCents;\n    }\n}\n\nclass Order {\n    private final List<OrderLine> lines = new ArrayList<>();\n\n    void addLine(String item, int quantity, long unitCents) {\n        lines.add(new OrderLine(item, quantity, unitCents));\n    }\n\n    long totalCents() {\n        long total = 0;\n        for (OrderLine line : lines) {\n            total = total + line.totalCents();\n        }\n        return total;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Player mai = new Player(\"Mai\");\n        Team reds = new Team(\"Reds\");\n        Team blues = new Team(\"Blues\");\n        reds.add(mai);\n        blues.add(mai);\n        reds = null;\n        System.out.println(blues.size() + \" \" + mai.getName());\n\n        Order order = new Order();\n        order.addLine(\"pen\", 3, 150);\n        order.addLine(\"book\", 1, 1200);\n        System.out.println(order.totalCents());\n    }\n}",
+    "lines": [16, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "relationship",
+          "value": "Team aggregates Player"
+        },
+        {
+          "name": "players created by",
+          "value": "outside code"
+        },
+        {
+          "name": "sharing",
+          "value": "allowed"
+        }
+      ]
+    }
+  },
+  {
+    "title": "One player, two teams",
+    "body": "`mai` is added to `reds` and to `blues`. Both lists hold a reference to the same object. Predict what `blues.size()` is after `reds = null`.",
+    "lines": [67, 73],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "reds",
+          "value": "dropped"
+        },
+        {
+          "name": "blues.size()",
+          "value": "?"
+        },
+        {
+          "name": "mai",
+          "value": "still exists"
+        }
+      ],
+      "predict": {
+        "question": "After `reds = null`, what does the program print for `blues.size()` and the player's name?",
+        "options": [
+          "`0 null`, because the player was removed with the team",
+          "`1 Mai`, because the other team and the player are unaffected",
+          "`2 Mai`, because both teams still have her",
+          "It throws an exception"
+        ],
+        "answer": 1,
+        "explanation": "Setting `reds` to `null` only drops the reference to the first team. `blues` still has one player, and `mai` is still referenced from `blues`. Aggregation lets parts outlive one whole.",
+        "hides": ["blues.size()"]
+      }
+    }
+  },
+  {
+    "title": "Parts created by the whole",
+    "body": "`Order.addLine` calls `new OrderLine(...)` itself and stores it. Outside code never sees the line objects. This is composition.",
+    "lines": [33, 33],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "OrderLine created by",
+          "value": "Order.addLine"
+        },
+        {
+          "name": "shared",
+          "value": "no"
+        },
+        {
+          "name": "relationship",
+          "value": "Order composes OrderLine"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Add up the order",
+    "body": "Two lines are added: 3 pens at 150 and 1 book at 1200. The order sums them through its own list.",
+    "lines": [75, 78],
+    "visual": {
+      "cells": ["pen", "450", "book", "1200"],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "450"
+        },
+        {
+          "name": "line 2",
+          "value": "1200"
+        },
+        {
+          "name": "order.totalCents()",
+          "value": "1650"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["line 1", "line 2"],
+      "columnLabels": ["item", "total cents"],
+      "reads": [1, 3]
+    }
+  },
+  {
+    "title": "Choose by lifetime",
+    "body": "Ask \"if the whole goes away, should the part?\" Teams and players: no, so aggregation. Orders and lines: yes, so composition. Members and borrowed books: they only know each other, an association.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Team - Player",
+          "value": "aggregation"
+        },
+        {
+          "name": "Order - OrderLine",
+          "value": "composition"
+        },
+        {
+          "name": "Member - Book",
+          "value": "association"
+        }
+      ]
+    }
+  }
+]

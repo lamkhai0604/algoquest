@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why does `Report` take an `Output` in its constructor and not create a `ConsoleOutput` itself?",
+    "options": [
+      "To be faster",
+      "So it depends on an interface and any output can be used without editing `Report`",
+      "Because Java requires it",
+      "To hide the data"
+    ],
+    "answer": 1,
+    "explanation": "Depending on the interface lowers coupling. The concrete class is chosen outside."
+  },
+  {
+    "question": "What must be true after a refactoring?",
+    "options": [
+      "The output changes in a better way",
+      "The behavior is the same for the same inputs",
+      "The class count is smaller",
+      "There are no interfaces"
+    ],
+    "answer": 1,
+    "explanation": "A refactoring changes structure, not behavior."
+  },
+  {
+    "question": "Which pair is the goal?",
+    "options": [
+      "Low cohesion, low coupling",
+      "High cohesion, high coupling",
+      "High cohesion, low coupling",
+      "Low cohesion, high coupling"
+    ],
+    "answer": 2,
+    "explanation": "Each class should have one clear job (high cohesion) and depend on few details of others (low coupling)."
+  }
+]

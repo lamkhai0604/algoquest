@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Sau `removeListener(log)` thì sao?",
+    "options": [
+      "Bộ nhật ký vẫn nhận sự kiện",
+      "Bộ nhật ký không nhận sự kiện nữa",
+      "Bảng ngừng hoạt động",
+      "Bộ nhật ký bị xóa khỏi bộ nhớ ngay"
+    ],
+    "answer": 1,
+    "explanation": "Bảng không gọi nó nữa. Bộ nhớ được giải phóng sau nếu không còn gì tham chiếu tới nó."
+  },
+  {
+    "question": "Vì sao `Observer` là ví dụ của coupling lỏng?",
+    "options": [
+      "Publisher chỉ phụ thuộc interface listener",
+      "Các listener dùng chung một lớp",
+      "Bảng là `static`",
+      "Sự kiện là các số"
+    ],
+    "answer": 0,
+    "explanation": "Publisher không biết các lớp listener cụ thể."
+  },
+  {
+    "question": "Rủi ro nào thuộc mẫu này?",
+    "options": [
+      "Listener không được hủy đăng ký sẽ tiếp tục tồn tại và nhận sự kiện",
+      "Không thể thêm listener",
+      "Publisher phải biết từng listener",
+      "Sự kiện không thể mang văn bản"
+    ],
+    "answer": 0,
+    "explanation": "Publisher giữ tham chiếu tới listener cho tới khi gỡ chúng."
+  }
+]

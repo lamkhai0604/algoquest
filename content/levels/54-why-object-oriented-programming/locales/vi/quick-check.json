@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Object giữ chung những gì?",
+    "options": [
+      "Chỉ dữ liệu",
+      "Chỉ thao tác",
+      "Dữ liệu (state) và thao tác xử lý nó (behavior)",
+      "Chỉ tên class"
+    ],
+    "answer": 2,
+    "explanation": "Object giữ state và method dùng hoặc đổi state đó. Chỉ dữ liệu là nhóm biến, chỉ thao tác là các hàm."
+  },
+  {
+    "question": "Trong bản object của ngân hàng, vì sao `anna.deposit(5000)` không đổi số dư Ben?",
+    "options": [
+      "Vì `deposit` là hàm static",
+      "Vì mỗi object có `balanceCents` riêng, lời gọi chạy trên object trước dấu chấm",
+      "Vì số dư Ben là `final`",
+      "Vì Java sao mọi object trước lời gọi method"
+    ],
+    "answer": 1,
+    "explanation": "Mỗi `BankAccount` tạo bằng `new` có field riêng. Gọi trên `anna` chỉ đổi field object đó. Method không static, không có `final`, Java không sao object."
+  },
+  {
+    "question": "Khi nào có lẽ không đáng viết class?",
+    "options": [
+      "Có nhiều thứ cùng loại",
+      "Dữ liệu có nhiều phần chung quy tắc",
+      "Chương trình chỉ có một giá trị và một thao tác",
+      "Quy tắc đổi dữ liệu nên ở một chỗ"
+    ],
+    "answer": 2,
+    "explanation": "Một giá trị, một thao tác không có state hay quy tắc cần nhóm, hàm ngắn hơn. Ba trường hợp kia là nơi object giúp ích."
+  }
+]

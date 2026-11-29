@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Interface nào thể hiện mẫu Observer trong dự án tổng hợp?",
+    "options": ["`TaskOrder`", "`TaskListener`", "`Exporter`", "`Task`"],
+    "answer": 1,
+    "explanation": "`TaskListener` nhận sự kiện từ trình quản lý."
+  },
+  {
+    "question": "Sau khi `complete(2)` thành công một lần, `complete(2)` lần hai làm gì?",
+    "options": [
+      "Trả `true` và phát lại `done 2`",
+      "Trả `false` và không phát gì",
+      "Ném ngoại lệ",
+      "Xóa công việc"
+    ],
+    "answer": 1,
+    "explanation": "Việc đã xong không thể được hoàn thành lại."
+  },
+  {
+    "question": "Bằng chứng chính cho thấy thiết kế dễ mở rộng hành vi là gì?",
+    "options": [
+      "Có nhiều lớp",
+      "Thêm thứ tự, listener và định dạng bằng lớp mới mà không sửa lớp quản lý",
+      "Dùng phương thức `static`",
+      "Có chú thích"
+    ],
+    "answer": 1,
+    "explanation": "Khả năng mở rộng hành vi được đo bằng số lớp hiện có mà thay đổi phải đụng tới."
+  }
+]

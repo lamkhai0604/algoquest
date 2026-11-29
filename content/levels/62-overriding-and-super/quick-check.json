@@ -1,0 +1,30 @@
+[
+  {
+    "question": "What does `super.attack()` do inside `Warrior.attack()`?",
+    "options": [
+      "Calls the `Warrior` method again",
+      "Runs the superclass version of `attack()`",
+      "Creates a new `GameCharacter`",
+      "Returns `null`"
+    ],
+    "answer": 1,
+    "explanation": "`super` refers to the superclass part of the object, so the call runs the base method. Calling `attack()` without `super` would call the override again."
+  },
+  {
+    "question": "Which pair is overloading, not overriding?",
+    "options": [
+      "`int attack()` in the base and `int attack()` in a subclass",
+      "`int attack()` and `int attack(int boost)` in the same class",
+      "`@Override int attack()` and `int attack()`",
+      "Two classes with a method called `attack`"
+    ],
+    "answer": 1,
+    "explanation": "Overloading uses the same name with different parameters. Overriding uses the same signature in a subclass."
+  },
+  {
+    "question": "In the template program, what does `new GameCharacter(\"Rookie\").attack()` return after `Warrior` and `Archer` override `attack()`?",
+    "options": ["12", "9", "5", "0"],
+    "answer": 2,
+    "explanation": "Overrides affect only objects of the subclasses. A plain `GameCharacter` still uses the base method."
+  }
+]

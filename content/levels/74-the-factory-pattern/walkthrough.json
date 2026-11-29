@@ -1,0 +1,116 @@
+[
+  {
+    "title": "A product interface",
+    "body": "`Exporter` is the product interface: any exporter turns a list of tasks into text. Clients will see only this type.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Task {\n    final String title;\n    final int priority;\n\n    Task(String title, int priority) {\n        this.title = title;\n        this.priority = priority;\n    }\n}\n\ninterface Exporter {\n    String export(List<Task> tasks);\n}\n\nclass CsvExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder(\"title,priority\");\n        for (Task t : tasks) {\n            out.append(\"\\n\").append(t.title).append(\",\").append(t.priority);\n        }\n        return out.toString();\n    }\n}\n\nclass TextExporter implements Exporter {\n    public String export(List<Task> tasks) {\n        StringBuilder out = new StringBuilder();\n        for (Task t : tasks) {\n            out.append(\"- \").append(t.title).append(\" (p\").append(t.priority).append(\")\\n\");\n        }\n        return out.toString().trim();\n    }\n}\n\nclass UnsupportedExporter implements Exporter {\n    private final String format;\n\n    UnsupportedExporter(String format) {\n        this.format = format;\n    }\n\n    public String export(List<Task> tasks) {\n        return \"unsupported format: \" + format;\n    }\n}\n\nclass ExporterFactory {\n    static Exporter create(String format) {\n        if (format.equals(\"csv\")) {\n            return new CsvExporter();\n        }\n        if (format.equals(\"text\")) {\n            return new TextExporter();\n        }\n        return new UnsupportedExporter(format);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Task> tasks = new ArrayList<>();\n        tasks.add(new Task(\"Write report\", 2));\n        tasks.add(new Task(\"Call Ann\", 1));\n        System.out.println(ExporterFactory.create(\"csv\").export(tasks));\n        System.out.println(ExporterFactory.create(\"text\").export(tasks));\n        System.out.println(ExporterFactory.create(\"xml\").export(tasks));\n    }\n}",
+    "lines": [14, 15],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "product",
+          "value": "Exporter"
+        },
+        {
+          "name": "method",
+          "value": "export(tasks)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Concrete products",
+    "body": "`CsvExporter` and `TextExporter` implement the interface in different ways. `UnsupportedExporter` is a safe stand-in for unknown formats.",
+    "lines": [18, 50],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "CsvExporter",
+          "value": "title,priority lines"
+        },
+        {
+          "name": "TextExporter",
+          "value": "- title (pN) lines"
+        },
+        {
+          "name": "UnsupportedExporter",
+          "value": "reports the format"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The factory chooses",
+    "body": "`ExporterFactory.create(format)` checks the format and returns a new exporter. It is the only place that names the concrete classes.",
+    "lines": [50, 58],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "only code with new CsvExporter",
+          "value": "ExporterFactory"
+        },
+        {
+          "name": "returns",
+          "value": "Exporter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the unknown format",
+    "body": "The client asks for `csv`, `text` and `xml`. Predict what the third call prints.",
+    "lines": [15, 69],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "csv",
+          "value": "header and two rows"
+        },
+        {
+          "name": "text",
+          "value": "two bullet lines"
+        },
+        {
+          "name": "xml",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does `ExporterFactory.create(\"xml\").export(tasks)` print?",
+        "options": [
+          "A `NullPointerException`",
+          "`unsupported format: xml`",
+          "Nothing",
+          "`title,priority`"
+        ],
+        "answer": 1,
+        "explanation": "The factory returns an `UnsupportedExporter` for any format it does not know, and that object reports the format. A plain `null` would have failed at the call.",
+        "hides": ["xml"]
+      }
+    }
+  },
+  {
+    "title": "Add a format later",
+    "body": "A `JsonExporter` is one new class plus one line in the factory. The client in `main` is not edited. The decision now has one home.",
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "new class",
+          "value": "JsonExporter"
+        },
+        {
+          "name": "edits in factory",
+          "value": "1 line"
+        },
+        {
+          "name": "edits in clients",
+          "value": "0"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "question": "Hai object `Counter`, `a`, `b` đều bắt đầu 0. Gọi `a.increment()` ba lần, `b.increment()` một lần. `b.current()` trả gì?",
+  "options": [
+    "1, vì `b` tăng một lần",
+    "4, vì dùng chung số đếm",
+    "3, vì lời gọi cuối thắng",
+    "0, vì query đặt lại số đếm"
+  ],
+  "answer": 0,
+  "explanation": "Mỗi object có `count` riêng. Chỉ gọi trên `b` một lần nên số đếm 1. Không chia sẻ giữa object, query không đổi state."
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Câu đầu constructor subclass phải là gì khi superclass chỉ có constructor có tham số?",
+    "options": [
+      "`this.name = name;`",
+      "Gọi `super(...)` với đối số khớp",
+      "Câu lệnh `return`",
+      "Không gì, Java thêm"
+    ],
+    "answer": 1,
+    "explanation": "Java chỉ thêm `super()` khi superclass có constructor không tham số. Nếu không, subclass gọi constructor tồn tại, phải đứng đầu."
+  },
+  {
+    "question": "Sau `GameCharacter c = new Warrior(\"Bron\", 120, 8);`, câu nào biên dịch được?",
+    "options": [
+      "`c.armor`",
+      "`c.describe()`",
+      "`c.mana`",
+      "`c.health = armor`"
+    ],
+    "answer": 1,
+    "explanation": "Biến kiểu `GameCharacter`, chỉ dùng thành viên của nó. `armor` thuộc `Warrior`, `mana` thuộc `Mage`."
+  },
+  {
+    "question": "Câu nào mô tả đúng nhất `instanceof`?",
+    "options": [
+      "Sao object",
+      "`true` khi object thuộc class hoặc subclass của nó",
+      "Đổi object thành chuỗi",
+      "`true` chỉ khi đúng class chính xác"
+    ],
+    "answer": 1,
+    "explanation": "`w instanceof GameCharacter` là `true` cho chiến binh dù class chính xác `Warrior`. Với `null` là `false`."
+  }
+]

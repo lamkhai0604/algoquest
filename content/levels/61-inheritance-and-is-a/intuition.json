@@ -1,0 +1,11 @@
+{
+  "question": "Which pair passes the IS-A test, so that inheritance is a reasonable choice?",
+  "options": [
+    "`Car` and `Wheel`",
+    "`Warrior` and `GameCharacter`",
+    "`BankAccount` and `Customer`",
+    "`Sword` and `GameCharacter`"
+  ],
+  "answer": 1,
+  "explanation": "A warrior is a character. A car has wheels, an account has a customer and a character has a sword, which are all has-a relationships and belong to composition."
+}

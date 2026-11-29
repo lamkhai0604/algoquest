@@ -1,0 +1,11 @@
+{
+  "question": "Danh sách cần sắp theo ưu tiên, tên và sắp tới là hạn chót. Thiết kế nào theo Strategy?",
+  "options": [
+    "Một phương thức `sorted(String mode)` có `if` cho mỗi chế độ",
+    "Interface `TaskOrder` với mỗi thứ tự một lớp, được danh sách giữ",
+    "Ba bản sao lớp danh sách",
+    "Một cờ `static`"
+  ],
+  "answer": 1,
+  "explanation": "Strategy đặt mỗi thứ tự trong lớp riêng. Thứ tự mới là lớp mới, danh sách giữ nguyên."
+}

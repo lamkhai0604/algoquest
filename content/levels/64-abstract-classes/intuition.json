@@ -1,0 +1,11 @@
+{
+  "question": "Which description fits a good use of an abstract class?",
+  "options": [
+    "A base with shared fields and finished code whose one step differs per subclass",
+    "A base that is used alone with `new` in most places",
+    "A class with only static methods",
+    "A class that every other class must extend"
+  ],
+  "answer": 0,
+  "explanation": "Abstract classes suit ideas with shared state and some open steps. A class used alone should be concrete, and a class of only static methods needs no inheritance."
+}

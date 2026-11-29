@@ -1,0 +1,6 @@
+{
+  "question": "A `Playlist` holds songs, and the same song can be in many playlists and stays in the library when a playlist is deleted. Which relationship is this?",
+  "options": ["Composition", "Aggregation", "Inheritance", "No relationship"],
+  "answer": 1,
+  "explanation": "The songs are shared and outlive the playlist, which is aggregation. Composition would need the songs to belong only to this playlist."
+}

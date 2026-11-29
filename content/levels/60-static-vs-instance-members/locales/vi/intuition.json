@@ -1,0 +1,11 @@
+{
+  "question": "Class `Student` phải ghi tổng học sinh từng tạo. Số đó ở đâu?",
+  "options": [
+    "Field `static` của `Student`",
+    "Instance field mỗi học sinh",
+    "Biến cục bộ constructor",
+    "Field tên học sinh"
+  ],
+  "answer": 0,
+  "explanation": "Tổng nói về class, cần một bản: static field. Instance field cho mỗi học sinh số riêng, biến cục bộ mất sau constructor."
+}

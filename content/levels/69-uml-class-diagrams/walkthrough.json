@@ -1,0 +1,129 @@
+[
+  {
+    "title": "Read a class box",
+    "body": "Each box lists the name, the fields and the methods that matter. `-` means private, `+` means other classes may call it. `Book` has two private fields and three public methods.",
+    "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Book {\n    private final String title;\n    private boolean onLoan;\n\n    Book(String title) {\n        this.title = title;\n    }\n\n    String getTitle() {\n        return title;\n    }\n\n    boolean isOnLoan() {\n        return onLoan;\n    }\n\n    void setOnLoan(boolean onLoan) {\n        this.onLoan = onLoan;\n    }\n}\n\nclass Member {\n    private final String name;\n    private final List<Book> borrowed = new ArrayList<>();\n\n    Member(String name) {\n        this.name = name;\n    }\n\n    String getName() {\n        return name;\n    }\n\n    void add(Book book) {\n        borrowed.add(book);\n    }\n\n    int borrowedCount() {\n        return borrowed.size();\n    }\n}\n\nclass Library {\n    private final List<Book> books = new ArrayList<>();\n\n    void addBook(Book book) {\n        books.add(book);\n    }\n\n    boolean lend(String title, Member member) {\n        for (Book book : books) {\n            if (book.getTitle().equals(title) && !book.isOnLoan()) {\n                book.setOnLoan(true);\n                member.add(book);\n                return true;\n            }\n        }\n        return false;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Library library = new Library();\n        library.addBook(new Book(\"Dune\"));\n        Member ann = new Member(\"Ann\");\n        System.out.println(library.lend(\"Dune\", ann));\n        System.out.println(library.lend(\"Dune\", ann));\n        System.out.println(library.lend(\"Emma\", ann));\n        System.out.println(ann.borrowedCount());\n    }\n}",
+    "lines": [4, 25],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "class",
+          "value": "Book"
+        },
+        {
+          "name": "- fields",
+          "value": "title, onLoan"
+        },
+        {
+          "name": "+ methods",
+          "value": "getTitle, isOnLoan, setOnLoan"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Read a relationship",
+    "body": "`Library \"1\" o-- \"0..*\" Book` reads: one library aggregates zero or more books. In code this is the field `books` of type `List<Book>`.",
+    "lines": [46, 49],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Library to Book",
+          "value": "aggregation"
+        },
+        {
+          "name": "multiplicity",
+          "value": "1 to 0..*"
+        },
+        {
+          "name": "code",
+          "value": "List<Book> books"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Another relationship",
+    "body": "`Member \"1\" --> \"0..*\" Book` reads: a member knows the books it borrowed. In code it is the field `borrowed`.",
+    "lines": [25, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Member to Book",
+          "value": "association"
+        },
+        {
+          "name": "code",
+          "value": "List<Book> borrowed"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the lending results",
+    "body": "The program adds `Dune`, creates `ann` and calls `lend` three times. Predict the second result.",
+    "lines": [67, 73],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "lend Dune first",
+          "value": "true"
+        },
+        {
+          "name": "lend Dune second",
+          "value": "?"
+        },
+        {
+          "name": "lend Emma",
+          "value": "false"
+        }
+      ],
+      "predict": {
+        "question": "What does the second `library.lend(\"Dune\", ann)` return?",
+        "options": [
+          "`true`, because the same member asks again",
+          "`false`, because the book is already on loan",
+          "`false`, because there is no such book",
+          "It throws an exception"
+        ],
+        "answer": 1,
+        "explanation": "The first call sets `onLoan` to `true`, so the second finds the book but it is not free. `lend(\"Emma\", ann)` is `false` for a different reason: no such book.",
+        "hides": ["lend Dune second"]
+      }
+    }
+  },
+  {
+    "title": "Check the diagram against the code",
+    "body": "Every field and relationship in the diagram has a counterpart in the code, and the program output `true false false 1` follows from it. If a line in the diagram had no code behind it, one of them would be wrong.",
+    "visual": {
+      "cells": ["true", "false", "false", "1"],
+      "vars": [
+        {
+          "name": "diagram and code",
+          "value": "agree"
+        },
+        {
+          "name": "output",
+          "value": "true false false 1"
+        },
+        {
+          "name": "borrowedCount",
+          "value": "1"
+        }
+      ],
+      "rows": 4,
+      "rowLabels": [
+        "lend Dune",
+        "lend Dune again",
+        "lend Emma",
+        "borrowedCount"
+      ],
+      "columnLabels": ["result"],
+      "reads": [0, 1, 2, 3]
+    }
+  }
+]

@@ -1802,6 +1802,216 @@
           "firstLevel": 53
         }
       ]
+    },
+    {
+      "group": "Object-oriented programming",
+      "terms": [
+        {
+          "term": "class",
+          "vi": "lớp (bản mô tả để tạo đối tượng)",
+          "firstLevel": 54
+        },
+        {
+          "term": "object",
+          "vi": "đối tượng (gồm dữ liệu và hành vi)",
+          "firstLevel": 54
+        },
+        {
+          "term": "reference",
+          "vi": "tham chiếu (giá trị dùng để tìm đến đối tượng)",
+          "firstLevel": 55
+        },
+        {
+          "term": "field",
+          "vi": "trường dữ liệu của đối tượng",
+          "firstLevel": 54
+        },
+        {
+          "term": "method",
+          "vi": "phương thức",
+          "firstLevel": 54
+        },
+        {
+          "term": "constructor",
+          "vi": "hàm khởi tạo",
+          "firstLevel": 57
+        },
+        {
+          "term": "encapsulation",
+          "vi": "đóng gói (giữ dữ liệu và quy tắc thay đổi trong lớp)",
+          "firstLevel": 58
+        },
+        {
+          "term": "alias",
+          "vi": "bí danh (tham chiếu khác tới cùng đối tượng)",
+          "firstLevel": 59
+        },
+        {
+          "term": "static member",
+          "vi": "thành viên thuộc lớp, dùng chung giữa các đối tượng",
+          "firstLevel": 60
+        },
+        {
+          "term": "inheritance",
+          "vi": "kế thừa",
+          "firstLevel": 61
+        },
+        {
+          "term": "superclass",
+          "vi": "lớp cha",
+          "firstLevel": 61
+        },
+        {
+          "term": "subclass",
+          "vi": "lớp con",
+          "firstLevel": 61
+        },
+        {
+          "term": "overriding",
+          "vi": "ghi đè phương thức kế thừa",
+          "firstLevel": 61
+        },
+        {
+          "term": "polymorphism",
+          "vi": "đa hình",
+          "firstLevel": 63
+        },
+        {
+          "term": "dynamic dispatch",
+          "vi": "chọn phương thức lúc chạy theo class thực tế",
+          "firstLevel": 63
+        },
+        {
+          "term": "abstract class",
+          "vi": "lớp trừu tượng",
+          "firstLevel": 64
+        },
+        {
+          "term": "interface",
+          "vi": "giao diện (hợp đồng phương thức)",
+          "firstLevel": 61
+        },
+        {
+          "term": "composition",
+          "vi": "kết hợp đối tượng theo quan hệ có-một",
+          "firstLevel": 61
+        },
+        {
+          "term": "list",
+          "vi": "danh sách có thứ tự, có thể thêm và xóa phần tử",
+          "firstLevel": 67
+        },
+        {
+          "term": "association",
+          "vi": "liên kết giữa các đối tượng",
+          "firstLevel": 68
+        },
+        {
+          "term": "aggregation",
+          "vi": "tập hợp các đối tượng tồn tại độc lập",
+          "firstLevel": 68
+        },
+        {
+          "term": "UML",
+          "vi": "ngôn ngữ mô hình hóa thống nhất",
+          "firstLevel": 69
+        },
+        {
+          "term": "class diagram",
+          "vi": "sơ đồ lớp",
+          "firstLevel": 69
+        },
+        {
+          "term": "cohesion",
+          "vi": "mức gắn kết nội bộ của lớp",
+          "firstLevel": 70
+        },
+        {
+          "term": "coupling",
+          "vi": "mức phụ thuộc giữa các lớp",
+          "firstLevel": 60
+        },
+        {
+          "term": "refactoring",
+          "vi": "tái cấu trúc mà giữ nguyên hành vi",
+          "firstLevel": 70
+        },
+        {
+          "term": "code smell",
+          "vi": "dấu hiệu thiết kế mã có vấn đề",
+          "firstLevel": 72
+        },
+        {
+          "term": "unit test",
+          "vi": "kiểm thử đơn vị",
+          "firstLevel": 73
+        },
+        {
+          "term": "dependency injection",
+          "vi": "truyền đối tượng phụ thuộc từ bên ngoài",
+          "firstLevel": 73
+        },
+        {
+          "term": "Single Responsibility",
+          "vi": "mỗi lớp một lý do thay đổi",
+          "firstLevel": 71
+        },
+        {
+          "term": "Open/Closed",
+          "vi": "mở rộng mà không sửa mã đang hoạt động",
+          "firstLevel": 71
+        },
+        {
+          "term": "Liskov Substitution",
+          "vi": "lớp con giữ cam kết của lớp cha",
+          "firstLevel": 71
+        },
+        {
+          "term": "Interface Segregation",
+          "vi": "tách interface nhỏ, chuyên trách",
+          "firstLevel": 71
+        },
+        {
+          "term": "Dependency Inversion",
+          "vi": "phụ thuộc vào trừu tượng",
+          "firstLevel": 71
+        },
+        {
+          "term": "design pattern",
+          "vi": "mẫu thiết kế",
+          "firstLevel": 74
+        },
+        {
+          "term": "factory",
+          "vi": "bộ phận tạo đối tượng",
+          "firstLevel": 74
+        },
+        {
+          "term": "strategy",
+          "vi": "mẫu hoán đổi thuật toán",
+          "firstLevel": 66
+        },
+        {
+          "term": "observer",
+          "vi": "mẫu thông báo cho đối tượng theo dõi",
+          "firstLevel": 76
+        },
+        {
+          "term": "listener",
+          "vi": "đối tượng lắng nghe sự kiện",
+          "firstLevel": 76
+        },
+        {
+          "term": "publisher",
+          "vi": "đối tượng phát thông báo",
+          "firstLevel": 76
+        },
+        {
+          "term": "extensibility",
+          "vi": "khả năng mở rộng hành vi",
+          "firstLevel": 77
+        }
+      ]
     }
   ]
 }

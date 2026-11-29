@@ -79,7 +79,7 @@ What to keep in mind is the count. One class can have any number of objects, and
 - Saying "car1 is the object". `car1` is a reference variable; the object is what it refers to.
 - Expecting that two objects of one class share their field values. Each object has its own copy of every field.
 - Forgetting that a field has a default value and not a random one. A `String` field is `null` until assigned, and `null` is not the same as an empty string.
-- Writing `Car car1;` and then using `car1.color`. The variable refers to no object yet, and the program fails when it runs.
+- Using a reference that holds `null`, for example `Car spare = null;` followed by `spare.speed = 10;`. There is no object, so the program fails when it runs. A local variable that was never assigned at all does not compile.
 - Confusing the class name with the variable name. `Car` is the type; `car1` is the variable.
 
 ## Edge cases
@@ -110,7 +110,7 @@ Close the lesson and explain each question below in your own words, aloud or in 
 3. Is `car1` the car itself? Explain what it is.
 4. After `car1.speed = 50;`, what is `car2.speed` in the template program, and why?
 5. What is the default value of an unassigned `int` field, `boolean` field and `String` field?
-6. Why is `Car spare;` followed immediately by `spare.speed = 10;` a mistake?
+6. Why does `Car spare = null;` followed immediately by `spare.speed = 10;` fail?
 
 ### Reference points
 
@@ -121,4 +121,4 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 3. No. It is a reference variable that tells Java where to find the object (Key terms; Common mistakes).
 4. `0`, because `car2` refers to a different object with its own `speed` field (Template code; Worked example).
 5. `0`, `false` and `null` (Key terms; Edge cases).
-6. `spare` refers to no object, so there is no field to write; the program fails when it runs (Common mistakes; Edge cases).
+6. `spare` holds `null`, so there is no object and no field to write; the program throws a `NullPointerException` when it runs. A local variable that was never assigned does not compile (Common mistakes; Edge cases).

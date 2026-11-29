@@ -1,0 +1,102 @@
+[
+  {
+    "title": "A mixed party",
+    "body": "`GameCharacter[] party` holds three objects of three classes: a warrior, an archer and a plain character. The array's element type is the superclass.",
+    "code": "class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    int attack() {\n        return 5;\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 12;\n    }\n}\n\nclass Archer extends GameCharacter {\n    Archer(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 9;\n    }\n\n    int aimedShot() {\n        return 20;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter[] party = {\n            new Warrior(\"Bron\"),\n            new Archer(\"Sera\"),\n            new GameCharacter(\"Rookie\")\n        };\n        int total = 0;\n        for (GameCharacter c : party) {\n            System.out.println(c.name + \" attacks for \" + c.attack());\n            total = total + c.attack();\n        }\n        System.out.println(total);\n        GameCharacter first = party[1];\n        if (first instanceof Archer) {\n            Archer a = (Archer) first;\n            System.out.println(a.aimedShot());\n        }\n    }\n}",
+    "lines": [41, 45],
+    "visual": {
+      "cells": ["Warrior", "Archer", "GameCharacter"],
+      "vars": [
+        {
+          "name": "static type",
+          "value": "GameCharacter"
+        },
+        {
+          "name": "real classes",
+          "value": "Warrior, Archer, GameCharacter"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["party[0]", "party[1]", "party[2]"],
+      "columnLabels": ["real class"]
+    }
+  },
+  {
+    "title": "One loop, three behaviors",
+    "body": "`c.attack()` is the same text for every element, but each object runs its own version. Predict the second line of output before you reveal it.",
+    "lines": [47, 49],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "line 1",
+          "value": "Bron attacks for 12"
+        },
+        {
+          "name": "line 2",
+          "value": "?"
+        },
+        {
+          "name": "line 3",
+          "value": "Rookie attacks for 5"
+        }
+      ],
+      "predict": {
+        "question": "What does the loop print for the archer?",
+        "options": [
+          "Sera attacks for 5, because the variable type is `GameCharacter`",
+          "Sera attacks for 9, because the object's real class is `Archer`",
+          "Sera attacks for 20, because the archer has `aimedShot`",
+          "It does not compile"
+        ],
+        "answer": 1,
+        "explanation": "Dynamic dispatch uses the real class of the object, so `Archer.attack()` runs and returns 9. The variable's type decides only which methods the compiler allows. `aimedShot()` is a different method.",
+        "hides": ["line 2"]
+      }
+    }
+  },
+  {
+    "title": "Add up the damage",
+    "body": "The loop adds each result: 12, then 9, then 5. The total is 26. The loop does not name any subclass.",
+    "lines": [51, 51],
+    "visual": {
+      "cells": ["12", "9", "5"],
+      "vars": [
+        {
+          "name": "total",
+          "value": "26"
+        },
+        {
+          "name": "subclasses named in loop",
+          "value": "0"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["Warrior", "Archer", "GameCharacter"],
+      "columnLabels": ["attack()"],
+      "reads": [0, 1, 2]
+    }
+  },
+  {
+    "title": "Check before you cast",
+    "body": "`first` has the static type `GameCharacter`, so `first.aimedShot()` would not compile. `first instanceof Archer` is `true` for this object, so the cast to `Archer` is safe and `aimedShot()` returns 20.",
+    "lines": [52, 55],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first instanceof Archer",
+          "value": "true"
+        },
+        {
+          "name": "a.aimedShot()",
+          "value": "20"
+        },
+        {
+          "name": "cast without check",
+          "value": "ClassCastException possible"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,120 @@
+[
+  {
+    "title": "Spot the smells",
+    "body": "`shipping()` tests a string in a chain, returns `-1` for anything unknown, and would need a new branch for each new kind. Three smells: a type-testing chain, a magic value and a closed design.",
+    "code": "class OrderBefore {\n    String kind;\n    long priceCents;\n\n    OrderBefore(String kind, long priceCents) {\n        this.kind = kind;\n        this.priceCents = priceCents;\n    }\n\n    long shipping() {\n        if (kind.equals(\"standard\")) {\n            return 500;\n        } else if (kind.equals(\"express\")) {\n            return 1500;\n        } else if (kind.equals(\"pickup\")) {\n            return 0;\n        }\n        return -1;\n    }\n}\n\ninterface Shipping {\n    long cost();\n}\n\nclass Standard implements Shipping {\n    public long cost() {\n        return 500;\n    }\n}\n\nclass Express implements Shipping {\n    public long cost() {\n        return 1500;\n    }\n}\n\nclass Pickup implements Shipping {\n    public long cost() {\n        return 0;\n    }\n}\n\nclass OrderAfter {\n    private final Shipping shipping;\n    private final long priceCents;\n\n    OrderAfter(Shipping shipping, long priceCents) {\n        this.shipping = shipping;\n        this.priceCents = priceCents;\n    }\n\n    long totalCents() {\n        return priceCents + shipping.cost();\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderBefore before = new OrderBefore(\"express\", 2000);\n        System.out.println(before.priceCents + before.shipping());\n        OrderAfter after = new OrderAfter(new Express(), 2000);\n        System.out.println(after.totalCents());\n        System.out.println(new OrderBefore(\"drone\", 2000).shipping());\n    }\n}",
+    "lines": [10, 18],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "smell 1",
+          "value": "type-testing chain"
+        },
+        {
+          "name": "smell 2",
+          "value": "magic value -1"
+        },
+        {
+          "name": "smell 3",
+          "value": "edit per new kind"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Take a safety net first",
+    "body": "Before changing anything, record what the old code gives: for `express` and price 2000 the total is 2000 + 1500 = 3500.",
+    "lines": [60, 61],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "old total",
+          "value": "3500"
+        },
+        {
+          "name": "check to repeat",
+          "value": "same input after the change"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Extract the variation",
+    "body": "`Shipping` has one method, `cost()`. `Standard`, `Express` and `Pickup` return 500, 1500 and 0. The chain's branches have become classes.",
+    "lines": [22, 44],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Standard",
+          "value": "500"
+        },
+        {
+          "name": "Express",
+          "value": "1500"
+        },
+        {
+          "name": "Pickup",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the refactored result",
+    "body": "`OrderAfter` holds a `Shipping` and returns `priceCents + shipping.cost()`. Predict the total for an express order of 2000.",
+    "lines": [44, 62],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "OrderAfter total",
+          "value": "?"
+        },
+        {
+          "name": "OrderBefore total",
+          "value": "3500"
+        }
+      ],
+      "predict": {
+        "question": "What does `new OrderAfter(new Express(), 2000).totalCents()` return?",
+        "options": [
+          "2000, because shipping is not included",
+          "3500, the same as before the refactoring",
+          "1500, the shipping only",
+          "-1"
+        ],
+        "answer": 1,
+        "explanation": "The total is price plus shipping: 2000 + 1500 = 3500. A refactoring must give the same result as the old code. The `-1` value belonged to the old chain for unknown kinds.",
+        "hides": ["OrderAfter total"]
+      }
+    }
+  },
+  {
+    "title": "Compare and clean up",
+    "body": "Both versions print 3500. In the old version `\"drone\"` returns `-1`; in the new version no `Shipping` class exists for it, so it must be handled where text is converted to an object. The structure improved and the answer stayed the same for this input.",
+    "lines": [61, 64],
+    "visual": {
+      "cells": ["3500", "3500"],
+      "vars": [
+        {
+          "name": "old",
+          "value": "3500"
+        },
+        {
+          "name": "new",
+          "value": "3500"
+        },
+        {
+          "name": "unknown kind old",
+          "value": "-1"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["OrderBefore", "OrderAfter"],
+      "columnLabels": ["total for express 2000"]
+    }
+  }
+]
