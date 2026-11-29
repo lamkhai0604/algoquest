@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does an interface method look like in the interface itself?",
+    "options": [
+      "A signature with no body",
+      "A method with a body and a private field",
+      "A constructor",
+      "A static counter"
+    ],
+    "answer": 0,
+    "explanation": "The interface states the signature only. The class that implements it supplies the body."
+  },
+  {
+    "question": "Which of these does not compile?",
+    "options": [
+      "`Healer h = new Cleric(\"Mira\");`",
+      "`Healer h = new Healer();`",
+      "`Flyer f = new Griffin(\"Aero\");`",
+      "`Healer[] hs = { new Cleric(\"Mira\") };`"
+    ],
+    "answer": 1,
+    "explanation": "An interface cannot be instantiated. A variable of an interface type must hold an object of a class that implements it."
+  },
+  {
+    "question": "A class implements `Healer` but declares `int heal(GameCharacter t)` without `public`. What happens?",
+    "options": [
+      "It compiles",
+      "Compile error, because the implementation is less visible than the interface method",
+      "It runs but heals nothing",
+      "The method becomes private"
+    ],
+    "answer": 1,
+    "explanation": "Interface methods are public. An implementing method cannot reduce that access, so `public` is required."
+  }
+]

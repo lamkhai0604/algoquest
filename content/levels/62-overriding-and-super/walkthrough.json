@@ -1,0 +1,117 @@
+[
+  {
+    "title": "The base method",
+    "body": "`GameCharacter.attack()` returns 5. Any subclass that does not override it inherits this behavior.",
+    "code": "class GameCharacter {\n    String name;\n\n    GameCharacter(String name) {\n        this.name = name;\n    }\n\n    int attack() {\n        return 5;\n    }\n}\n\nclass Warrior extends GameCharacter {\n    Warrior(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return super.attack() + 7;\n    }\n}\n\nclass Archer extends GameCharacter {\n    Archer(String name) {\n        super(name);\n    }\n\n    @Override\n    int attack() {\n        return 9;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        GameCharacter base = new GameCharacter(\"Rookie\");\n        Warrior warrior = new Warrior(\"Bron\");\n        Archer archer = new Archer(\"Sera\");\n        System.out.println(base.attack());\n        System.out.println(warrior.attack());\n        System.out.println(archer.attack());\n    }\n}",
+    "lines": [8, 9],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "GameCharacter.attack()",
+          "value": "5"
+        },
+        {
+          "name": "overridden by",
+          "value": "nobody yet"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Extend with super",
+    "body": "`Warrior` overrides `attack()` with `@Override`. `super.attack()` runs the base method (5) and the override adds 7.",
+    "lines": [13, 20],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "super.attack()",
+          "value": "5"
+        },
+        {
+          "name": "added",
+          "value": "7"
+        },
+        {
+          "name": "Warrior.attack()",
+          "value": "12"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Replace the behavior",
+    "body": "`Archer` overrides `attack()` and returns 9 without calling `super`. The base logic is ignored.",
+    "lines": [24, 31],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Archer.attack()",
+          "value": "9"
+        },
+        {
+          "name": "calls super",
+          "value": "no"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the three calls",
+    "body": "`main` builds a base character, a warrior and an archer and calls `attack()` on each. Predict the warrior's result.",
+    "lines": [37, 42],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "base.attack()",
+          "value": "5"
+        },
+        {
+          "name": "warrior.attack()",
+          "value": "?"
+        },
+        {
+          "name": "archer.attack()",
+          "value": "9"
+        }
+      ],
+      "predict": {
+        "question": "What does `warrior.attack()` return?",
+        "options": [
+          "5, because the base method wins",
+          "12, because the override adds 7 to the base result",
+          "7, because only the override runs",
+          "9, because every subclass returns 9"
+        ],
+        "answer": 1,
+        "explanation": "The override calls `super.attack()` (5) and adds 7, so the result is 12. The override does run, but it also uses the base value. 9 is the archer's result.",
+        "hides": ["warrior.attack()"]
+      }
+    }
+  },
+  {
+    "title": "Same call, different behavior",
+    "body": "The same method name gave 5, 12 and 9. The object decides which version runs. This is the basis of OOP 10.",
+    "lines": [40, 42],
+    "visual": {
+      "cells": ["5", "12", "9"],
+      "vars": [
+        {
+          "name": "output",
+          "value": "5, 12, 9"
+        },
+        {
+          "name": "call",
+          "value": "attack()"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["base", "warrior", "archer"],
+      "columnLabels": ["attack()"],
+      "reads": [0, 1, 2]
+    }
+  }
+]

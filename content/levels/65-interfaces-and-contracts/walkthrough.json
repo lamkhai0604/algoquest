@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Two small contracts",
+    "body": "`Healer` promises one method, `heal`. `Flyer` promises `altitude`. Neither has a body or any field.",
+    "code": "interface Healer {\n    int heal(GameCharacter target);\n}\n\ninterface Flyer {\n    String altitude();\n}\n\nabstract class GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n}\n\nclass Cleric extends GameCharacter implements Healer {\n    Cleric(String name) {\n        super(name, 80);\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.health = target.health + 25;\n        return target.health;\n    }\n}\n\nclass Griffin extends GameCharacter implements Flyer, Healer {\n    Griffin(String name) {\n        super(name, 100);\n    }\n\n    @Override\n    public String altitude() {\n        return \"high\";\n    }\n\n    @Override\n    public int heal(GameCharacter target) {\n        target.health = target.health + 5;\n        return target.health;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Cleric cleric = new Cleric(\"Mira\");\n        Griffin griffin = new Griffin(\"Aero\");\n        Healer[] healers = { cleric, griffin };\n        GameCharacter hurt = new Cleric(\"Tom\");\n        hurt.health = 10;\n        for (Healer h : healers) {\n            System.out.println(h.heal(hurt));\n        }\n        Flyer f = griffin;\n        System.out.println(f.altitude());\n    }\n}",
+    "lines": [1, 6],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Healer",
+          "value": "heal(target)"
+        },
+        {
+          "name": "Flyer",
+          "value": "altitude()"
+        },
+        {
+          "name": "fields",
+          "value": "none"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Implement an interface",
+    "body": "`Cleric extends GameCharacter implements Healer`. It supplies `heal` with a `public` body that adds 25 health to the target and returns the new health.",
+    "lines": [19, 27],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Cleric.heal",
+          "value": "adds 25"
+        },
+        {
+          "name": "modifier",
+          "value": "public"
+        },
+        {
+          "name": "also extends",
+          "value": "GameCharacter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Implement two interfaces",
+    "body": "`Griffin` implements `Flyer` and `Healer`. Its heal adds only 5. The same class has two roles.",
+    "lines": [31, 44],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Griffin roles",
+          "value": "Flyer, Healer"
+        },
+        {
+          "name": "Griffin.heal",
+          "value": "adds 5"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Loop over the interface type",
+    "body": "`Healer[] healers` holds a cleric and a griffin. The target `hurt` has 10 health. Predict the second printed value.",
+    "lines": [52, 56],
+    "visual": {
+      "cells": ["10", "35", "40"],
+      "vars": [
+        {
+          "name": "after cleric",
+          "value": "35"
+        },
+        {
+          "name": "after griffin",
+          "value": "?"
+        }
+      ],
+      "rows": 3,
+      "rowLabels": ["start", "after cleric", "after griffin"],
+      "columnLabels": ["hurt.health"],
+      "predict": {
+        "question": "After the griffin heals, what does the loop print?",
+        "options": ["15", "35", "40", "30"],
+        "answer": 2,
+        "explanation": "The cleric raised the health from 10 to 35. The griffin adds 5 to that value, so the result is 40. It does not start again from 10, and 35 is the previous line.",
+        "hides": ["after griffin"]
+      }
+    }
+  },
+  {
+    "title": "Use the other role",
+    "body": "`Flyer f = griffin;` uses only the `Flyer` contract. `f.altitude()` returns `high`. The same object is a `Healer` in one place and a `Flyer` in another.",
+    "lines": [58, 59],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "f.altitude()",
+          "value": "high"
+        },
+        {
+          "name": "static type of f",
+          "value": "Flyer"
+        }
+      ]
+    }
+  }
+]

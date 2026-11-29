@@ -478,5 +478,61 @@
     "summary": "Separate per-object state from class-level state, then combine Module 1 in a complete BankAccount class.",
     "phase": 5,
     "track": "oop"
+  },
+  {
+    "number": 61,
+    "slug": "inheritance-and-is-a",
+    "title": "Inheritance and the IS-A Relationship",
+    "summary": "Reuse fields and methods with extends and super, apply the IS-A test, and learn what you can use through a superclass variable.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 62,
+    "slug": "overriding-and-super",
+    "title": "Overriding and `super`",
+    "summary": "Change inherited behavior with overriding, check it with @Override, and extend it with super.method().",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 63,
+    "slug": "polymorphism-and-dynamic-dispatch",
+    "title": "Polymorphism and Dynamic Dispatch",
+    "summary": "Process mixed objects through one superclass type and see that the real class picks the method at run time.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 64,
+    "slug": "abstract-classes",
+    "title": "Abstract Classes",
+    "summary": "Describe an idea with shared state and open steps, and let the compiler force subclasses to fill them.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 65,
+    "slug": "interfaces-and-contracts",
+    "title": "Interfaces and Contracts",
+    "summary": "Name capabilities as contracts that unrelated classes can implement, and use them as variable types.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 66,
+    "slug": "composition-vs-inheritance",
+    "title": "Composition vs Inheritance",
+    "summary": "Choose between IS-A and HAS-A, and swap behavior at run time by replacing the part an object holds.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 67,
+    "slug": "object-collections-and-lifecycle",
+    "title": "Object Collections, Lifecycle, and the Game Character Simulator",
+    "summary": "Keep many objects in a List, remove them safely, follow an object's life, and combine Module 2 in a small simulator.",
+    "phase": 5,
+    "track": "oop"
   }
 ]

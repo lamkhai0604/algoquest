@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What must be the first statement of a subclass constructor when the superclass has only a constructor with parameters?",
+    "options": [
+      "`this.name = name;`",
+      "A `super(...)` call with matching arguments",
+      "A `return` statement",
+      "Nothing; Java adds it"
+    ],
+    "answer": 1,
+    "explanation": "Java can add `super()` only when the superclass has a constructor without parameters. Otherwise the subclass must call a constructor that exists, and the call must come first."
+  },
+  {
+    "question": "After `GameCharacter c = new Warrior(\"Bron\", 120, 8);`, which statement compiles?",
+    "options": [
+      "`c.armor`",
+      "`c.describe()`",
+      "`c.mana`",
+      "`c.health = armor`"
+    ],
+    "answer": 1,
+    "explanation": "The variable has type `GameCharacter`, so only its members are available. `armor` belongs to `Warrior` and `mana` to `Mage`."
+  },
+  {
+    "question": "Which sentence best describes `instanceof`?",
+    "options": [
+      "It copies an object",
+      "It is `true` when the object is of the class or a subclass of it",
+      "It converts an object to a string",
+      "It is `true` only for the exact class"
+    ],
+    "answer": 1,
+    "explanation": "`w instanceof GameCharacter` is `true` for a warrior, even though the exact class is `Warrior`. It is `false` for `null`."
+  }
+]

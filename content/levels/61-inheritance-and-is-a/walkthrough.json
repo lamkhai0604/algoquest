@@ -1,0 +1,128 @@
+[
+  {
+    "title": "Write the shared part once",
+    "body": "`GameCharacter` has the fields and the method that every character needs. Nothing special to a warrior or a mage lives here.",
+    "code": "class GameCharacter {\n    String name;\n    int health;\n\n    GameCharacter(String name, int health) {\n        this.name = name;\n        this.health = health;\n    }\n\n    String describe() {\n        return name + \" (\" + health + \" hp)\";\n    }\n}\n\nclass Warrior extends GameCharacter {\n    int armor;\n\n    Warrior(String name, int health, int armor) {\n        super(name, health);\n        this.armor = armor;\n    }\n}\n\nclass Mage extends GameCharacter {\n    int mana;\n\n    Mage(String name, int health, int mana) {\n        super(name, health);\n        this.mana = mana;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Warrior w = new Warrior(\"Bron\", 120, 8);\n        Mage m = new Mage(\"Ilyra\", 70, 50);\n        System.out.println(w.describe());\n        System.out.println(m.describe());\n        System.out.println(w.armor + \" \" + m.mana);\n        GameCharacter c = w;\n        System.out.println(c.name);\n        System.out.println(w instanceof GameCharacter);\n        System.out.println(c instanceof Mage);\n    }\n}",
+    "lines": [1, 10],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "shared fields",
+          "value": "name, health"
+        },
+        {
+          "name": "shared method",
+          "value": "describe"
+        },
+        {
+          "name": "class",
+          "value": "GameCharacter"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Extend it",
+    "body": "`class Warrior extends GameCharacter` means a warrior has `name`, `health` and `describe()` already. It adds only `armor`. The constructor starts with `super(name, health)`, which runs the superclass constructor.",
+    "lines": [15, 20],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Warrior adds",
+          "value": "armor"
+        },
+        {
+          "name": "inherited",
+          "value": "name, health, describe()"
+        },
+        {
+          "name": "first statement",
+          "value": "super(name, health)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Build a warrior and a mage",
+    "body": "Each `new` builds one object with the inherited and the added fields. The tables show the fields of each object.",
+    "lines": [35, 36],
+    "visual": {
+      "cells": ["Bron", "120", "8", "Ilyra", "70", "50"],
+      "vars": [
+        {
+          "name": "w.armor",
+          "value": "8"
+        },
+        {
+          "name": "m.mana",
+          "value": "50"
+        },
+        {
+          "name": "objects",
+          "value": "2"
+        }
+      ],
+      "rows": 2,
+      "rowLabels": ["w (Warrior)", "m (Mage)"],
+      "columnLabels": ["name", "health", "armor or mana"]
+    }
+  },
+  {
+    "title": "Use an inherited method",
+    "body": "`w.describe()` is not written in `Warrior`, yet it works: it is inherited. Predict what it prints for the mage.",
+    "lines": [37, 39],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "w.describe()",
+          "value": "Bron (120 hp)"
+        },
+        {
+          "name": "m.describe()",
+          "value": "?"
+        },
+        {
+          "name": "w.armor and m.mana",
+          "value": "8 50"
+        }
+      ],
+      "predict": {
+        "question": "What does `m.describe()` print?",
+        "options": [
+          "Ilyra (70 hp)",
+          "Ilyra (50 mana)",
+          "Compile error, because `Mage` has no `describe`",
+          "null"
+        ],
+        "answer": 0,
+        "explanation": "`describe()` is inherited from `GameCharacter` and uses the inherited `name` and `health`. `mana` is not part of it, and inherited methods are available to the subclass.",
+        "hides": ["m.describe()"]
+      }
+    }
+  },
+  {
+    "title": "Upcast and ask the type",
+    "body": "`GameCharacter c = w;` is an upcast: a warrior is a character, so no cast is needed. Through `c` you can read `name`. `c instanceof Mage` is `false` because the object is a warrior.",
+    "lines": [40, 43],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "c.name",
+          "value": "Bron"
+        },
+        {
+          "name": "w instanceof GameCharacter",
+          "value": "true"
+        },
+        {
+          "name": "c instanceof Mage",
+          "value": "false"
+        }
+      ]
+    }
+  }
+]

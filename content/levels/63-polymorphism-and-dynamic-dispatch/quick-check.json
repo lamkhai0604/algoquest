@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why can a loop over `GameCharacter[]` call `attack()` without knowing the subclasses?",
+    "options": [
+      "Because all subclasses share the method name and each object runs its own version",
+      "Because the loop converts every object to the base class",
+      "Because `attack()` is a static method",
+      "Because arrays copy objects"
+    ],
+    "answer": 0,
+    "explanation": "Every element is a `GameCharacter`, so the call compiles; at run time the real class picks the version. Nothing is converted and `attack()` is not static."
+  },
+  {
+    "question": "What happens at `(Archer) party[0]` when `party[0]` is a `Warrior`?",
+    "options": [
+      "It returns `null`",
+      "It compiles but throws a `ClassCastException` when run",
+      "It does not compile",
+      "It converts the warrior into an archer"
+    ],
+    "answer": 1,
+    "explanation": "The cast is checked at run time against the real class. The compiler accepts it because `Archer` is a subclass of `GameCharacter`."
+  },
+  {
+    "question": "What is the safest way to call `aimedShot()` on a `GameCharacter` variable named `c`?",
+    "options": [
+      "`c.aimedShot()`",
+      "`if (c instanceof Archer) { ((Archer) c).aimedShot(); }`",
+      "`(Archer) c.aimedShot()`",
+      "`c.attack().aimedShot()`"
+    ],
+    "answer": 1,
+    "explanation": "Check the real class first, then cast. The first option does not compile, and the third casts the result of the call, not the variable."
+  }
+]
