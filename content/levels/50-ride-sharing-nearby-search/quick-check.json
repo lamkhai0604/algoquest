@@ -1,0 +1,25 @@
+[
+  {
+    "question": "Cells are 250 m wide and the search radius is 1 km. How many cells does a search read when it covers the radius from anywhere in the centre cell?",
+    "options": ["25", "49", "81", "121"],
+    "answer": 2,
+    "explanation": "k rings reach k × 250 m, so 1 km needs k = 4, and (2 × 4 + 1)² = 81 cells. Smaller cells give a tighter circle but many more reads per search."
+  },
+  {
+    "question": "30,000 drivers send a location every 6 seconds and 10% of updates change cell and cost two writes. A node handles 2,500 writes per second and the busiest takes 1.5 times the average. How many nodes survive the loss of one?",
+    "options": ["3", "4", "5", "6"],
+    "answer": 2,
+    "explanation": "30,000 ÷ 6 = 5,000 updates per second; × 1.1 = 5,500 writes. 1.5 × 5,500 ÷ (n − 1) ≤ 2,500 gives n − 1 ≥ 3.3, so 4 nodes carry it and 5 survive a loss."
+  },
+  {
+    "question": "Two riders are shown the same nearest driver at the same moment. Which design gives the driver to only one of them without making unrelated claims wait?",
+    "options": [
+      "A conditional write per driver that sets free to offered only if still free",
+      "Reading the driver's state and then writing it",
+      "One lock for the whole city",
+      "Offering the driver to both and keeping the first answer"
+    ],
+    "answer": 0,
+    "explanation": "A conditional write lets exactly one request win and the other take the next candidate, and claims for different drivers do not touch each other. Read-then-write lets both read free, and a city lock makes unrelated claims wait."
+  }
+]
