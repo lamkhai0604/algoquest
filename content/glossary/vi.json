@@ -1695,6 +1695,36 @@
           "term": "payment authorization",
           "vi": "xác thực thanh toán (tạm giữ tiền trên thẻ)",
           "firstLevel": 51
+        },
+        {
+          "term": "key-value store",
+          "vi": "kho lưu dữ liệu theo cặp khóa và giá trị",
+          "firstLevel": 52
+        },
+        {
+          "term": "replication factor",
+          "vi": "số bản sao của mỗi khóa",
+          "firstLevel": 52
+        },
+        {
+          "term": "hinted handoff",
+          "vi": "nút khác giữ hộ bản ghi (gợi ý) rồi chuyển lại khi nút hỏng quay về",
+          "firstLevel": 52
+        },
+        {
+          "term": "read repair",
+          "vi": "sửa bản sao cũ khi đọc",
+          "firstLevel": 52
+        },
+        {
+          "term": "anti-entropy",
+          "vi": "so sánh định kỳ để đồng bộ các bản sao",
+          "firstLevel": 52
+        },
+        {
+          "term": "last-write-wins",
+          "vi": "bản ghi có dấu thời gian lớn hơn thắng",
+          "firstLevel": 52
         }
       ]
     },

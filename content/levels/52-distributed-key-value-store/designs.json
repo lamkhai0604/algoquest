@@ -1,0 +1,63 @@
+[
+  {
+    "id": "D52-config-store",
+    "level": 52,
+    "title": "A Configuration and Feature-Flag Store",
+    "prompt": "A company needs a store for its configuration and feature flags that every service reads constantly. Values are small, a read must return a recent write, and a machine failure must not stop the services. Design the key-value store, using the full routine.",
+    "facts": [
+      "A configuration and feature-flag store: measured 50 million keys with 2 KB values, 3 copies of each key, peak of 30,000 reads and 2,000 writes per second",
+      "A node stores at most 100 GB and handles 12,000 replica operations per second (reads and writes together); the busiest node takes at most 1.25 times the average (in Design A with 128 virtual nodes per machine; in Design B including leader placement)",
+      "Latency (measured): a network hop takes 0.5 ms one way; a replica write takes 3 ms and a replica read 2 ms; a replica that has not replied within 40 ms counts as failed; a client times out after 20 ms and may retry once at another node",
+      "Failure detection: a node is declared dead 5 seconds after its last heartbeat; clocks of different nodes differ by at most 5 ms",
+      "Repair (measured): a hint or a log segment is kept for 1 hour; a hash tree is built at 200 MB/s per node; a repair or snapshot stream runs at 100 MB/s",
+      "Design A only: a write goes to all 3 replicas and succeeds when 2 have stored it; a read goes to all 3 replicas and returns the newest of the first 2 replies; the newest is decided by timestamp, the larger timestamp wins; hints do not count toward the 2; hints are delivered when the node returns; anti-entropy runs once an hour",
+      "Design B only: each partition has 3 replicas with one leader; the leader serves every read of its partition from its own copy under a 5-second lease (so a new leader can be elected only after the old lease has expired, which has already happened by the time a failure is detected), and a write is committed when the leader and one follower have stored it; electing a new leader takes 3 seconds after detection; a follower that was down more than 1 hour receives a snapshot of its data",
+      "Requirement: with at most one thing failing per request (a slow replica, a dead replica, a dead leader or a dead coordinator) an operation succeeds or returns an error within 50 ms",
+      "Requirement: a read that starts after a write was acknowledged returns that write or a newer one when at most one replica of the key is unavailable (in Design A also when no other write to the key is within the 5 ms clock error)",
+      "Requirement: after the loss of one node, operations on its keys may fail for at most 15 seconds; a node that returns after any outage is consistent within 90 minutes; with two replicas of a key unavailable, operations on that key fail instead of returning unsafe answers"
+    ],
+    "scope": [
+      "Placing keys on nodes, replicating them, the read and write paths, and repairing copies after failures",
+      "Range scans, transactions across keys, secondary indexes and concurrent writers that must both survive are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States put and get, the 50 ms limit with at most one failure per request, a read after an acknowledged write returning it or a newer value, the 15 s limit after the loss of one node, the 90-minute consistency after an outage, and failing safely with two replicas of a key down"
+      ],
+      "estimation": [
+        "Storage: 50 million × 2 KB × 3 = 300 GB; 1.25 × 300 ÷ n ≤ 100 needs 4 nodes",
+        "Replica operations: Design A 2,000 × 3 + 30,000 × 3 = 96,000 per second, 10 nodes and 11 after a loss; Design B 30,000 + 2,000 × 3 = 36,000 per second, 4 nodes and 5 after a loss (93.75 GB each with 4)",
+        "Latency: A put 5 ms and get 4 ms, B put 5 ms and get 3 ms; an error after 41.5 ms when the quorum or majority is unreachable; a retry after a dead coordinator 25 ms",
+        "Loss of one node: A 0 s of failures, B 5 + 3 = 8 s for its leaders, within 15 s",
+        "Repair: A hints about 3.9 GB for 1 hour and anti-entropy 3,600 + 187.5 + 375 ≈ 69 minutes; B log replay or a snapshot of at most 93.75 GB in about 16 minutes, within 90 minutes"
+      ],
+      "design": [
+        "Either a consistent-hashing ring with 128 virtual nodes per machine and strict quorums W = 2 and R = 2, with hints, read repair and hourly anti-entropy, or partitions each with a leader under a lease and a majority commit, with log replay and snapshots for repair"
+      ],
+      "data": [
+        "Key to value, timestamp and tombstone on each replica, the ring or partition map, hints or logs, and request IDs for retries"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as: one replica down; a lost node, with no failures in Design A and 8 s of errors for its leaders in Design B; two replicas of a key down and the 41.5 ms error; a dead coordinator and the 25 ms retry; a long outage and the repair time; and a summary that checks each requirement"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, a ring with quorum replication. Requirements: put and get; success or error within 50 ms with at most one failure per request; a read after an acknowledged write returns it or a newer value with at most one replica of the key unavailable; operations on a lost node's keys may fail for at most 15 s; a returning node is consistent within 90 minutes; with two replicas of a key down, operations fail safely. Estimates: storage 50 million × 2 KB = 100 GB; × 3 = 300 GB; 1.25 × 300 ÷ n ≤ 100 gives 4. Replica operations: 2,000 × 3 + 30,000 × 3 = 96,000 per second; 1.25 × 96,000 ÷ n ≤ 12,000 gives n ≥ 10, and after the loss of one n − 1 ≥ 10, so 11 nodes (the 10 left hold at most 1.25 × 300 ÷ 10 = 37.5 GB). Latency: put 0.5 + 0.5 + 3 + 0.5 + 0.5 = 5 ms; get 0.5 + 0.5 + 2 + 0.5 + 0.5 = 4 ms; a dead or slow replica changes nothing; quorum unreachable: 0.5 + 0.5 + 40 + 0.5 = 41.5 ms to an error; dead coordinator 20 + 5 = 25 ms; all within 50. Loss of one node: no operation fails (2 of 3 replicas answer), so 0 s of failures. Repair: hints for 1 hour are 2,000 × 3 ÷ 11 ≈ 545 writes per second × 2 KB ≈ 1.1 MB/s, about 3.9 GB. After a longer outage anti-entropy: building the tree for at most 37.5 GB takes 37,500 ÷ 200 = 187.5 s, streaming everything 37,500 ÷ 100 = 375 s, so with an hourly scan 3,600 + 187.5 + 375 = 4,162.5 s ≈ 69 minutes, within 90. API: put(key, value, requestId), get(key). Data: key to (value, timestamp, tombstone) on each replica; the ring or the partition map; hints or logs. High-level: client → any node as coordinator → 3 replicas on the ring (128 virtual nodes per machine); gossip for membership; hinted handoff; read repair; hourly anti-entropy. Deep dive: placement by consistent hashing on the next 3 distinct physical nodes; strict quorum W = 2, R = 2, so any read set shares a replica with any acknowledged write set, and the larger timestamp wins, which orders two writes within the 5 ms clock error arbitrarily; hints do not count toward W; read repair; anti-entropy with hash trees. Failures: one replica down, so operations continue and hints accumulate; two replicas of a key down, so that key's operations fail after 41.5 ms; a dead coordinator, so a 25 ms retry; a long outage, so anti-entropy within about 69 minutes; a slow replica, so the other two answer; overload above 96,000 replica operations per second. Summary: each requirement is met. Trade-off: no failures on node loss, but 11 nodes, three replica reads per get, and an order of close writes that depends on clocks.",
+      "Design B, a leader per partition with majority commit. Requirements: put and get; success or error within 50 ms with at most one failure per request; a read after an acknowledged write returns it or a newer value with at most one replica of the key unavailable; operations on a lost node's keys may fail for at most 15 s; a returning node is consistent within 90 minutes; with two replicas of a key down, operations fail safely. Estimates: storage as in Design A: 300 GB. Replica operations: reads go to the leader only, 30,000, and each write goes to 3 replicas, 2,000 × 3 = 6,000, so 36,000 per second; 1.25 × 36,000 ÷ n ≤ 12,000 gives n ≥ 3.75, so 4, and after the loss of one n − 1 ≥ 3.75, so 5 nodes (storage with 4 left: 1.25 × 300 ÷ 4 = 93.75 GB, within 100). Latency: put 0.5 (to the leader) + 0.5 + 3 + 0.5 (a follower's ack) + 0.5 = 5 ms; get 0.5 + 2 + 0.5 = 3 ms; a dead follower changes nothing; majority unreachable: 41.5 ms to an error; with a dead leader the client times out after 20 ms and gets an error, within 50. Loss of one node: its leaders fail for 5 s detection + 3 s election = 8 s (the 5-second lease has expired by detection), within 15. Repair: a follower down up to 1 hour replays the leader's log; after a longer outage it receives a snapshot of at most 93.75 GB, 93,750 ÷ 100 = 937.5 s ≈ 16 minutes, within 90. API: put(key, value, requestId), get(key). Data: key to (value, timestamp, tombstone) on each replica; the ring or the partition map; hints or logs. High-level: client → the partition leader (or any node that forwards) → 2 followers; a partition map by gossip; a leader lease. Deep dive: reads from the leader's copy under the lease return every acknowledged write in the real order, with no dependence on clocks; a write commits when the leader and one follower have stored it, so any new leader, which must have the committed entries, has every acknowledged write; a returning follower replays the log or loads a snapshot. Failures: one follower down, so operations continue; a leader lost, so 8 s of errors for its partitions and then operations resume; two replicas of a partition down, so writes and reads fail after 41.5 ms; a long outage, so a snapshot within about 16 minutes; overload above 36,000 replica operations per second. Summary: each requirement is met. Trade-off: 5 nodes and one read per get, and operations in the real order, but up to 8 seconds of errors for a lost leader's keys."
+    ],
+    "reference": {
+      "assumptions": [
+        "Keys are placed by consistent hashing with virtual nodes",
+        "Copies are on 3 distinct physical nodes",
+        "An error is preferred to an unsafe answer"
+      ],
+      "design": "Requirements: put and get; success or error within 50 ms; a read after an acknowledged write returns it or a newer value; operations on a lost node's keys may fail for at most 15 s; a returning node consistent within 90 minutes; fail safely with two replicas down.\nEstimates: 300 GB of data; 96,000 replica operations per second, so 11 nodes (10 plus a spare); put 5 ms, get 4 ms; error after 41.5 ms; hints about 3.9 GB; anti-entropy about 69 minutes.\nAPI: put and get with request IDs. Data: key to value, timestamp, tombstone; ring; hints.\nDesign and deep dive: client → coordinator → 3 replicas on a ring with 128 virtual nodes per machine; strict quorum W = 2, R = 2 with the larger timestamp winning; hints that do not count toward W; read repair; hourly anti-entropy.\nFailures: one replica down, two replicas of a key down, a dead coordinator, a long outage. Summary: each requirement is met.",
+      "alternatives": [
+        "Rejected: placing keys by hash modulo the number of nodes, because adding a node would move almost every key",
+        "Rejected: asynchronous replication that acknowledges before any copy exists, because a node failure would lose acknowledged writes",
+        "Rejected: counting hints toward the write quorum, because a read of two replicas could miss them"
+      ]
+    },
+    "form": "routine"
+  }
+]

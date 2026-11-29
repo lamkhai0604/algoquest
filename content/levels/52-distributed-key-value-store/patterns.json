@@ -1,0 +1,158 @@
+[
+  {
+    "id": "P52-placement",
+    "level": 52,
+    "title": "Placing Keys on Nodes",
+    "statement": "A store has 10 nodes and will add an 11th. Adding a node must move at most 15% of the keys, and the busiest node must carry at most 1.3 times the average load. The team prefers the placement with the smallest busiest-node factor. Measured: with 1 point per node on the ring the busiest node carries about 2.0 times the average; with 32 points per node 1.3; with 128 points per node 1.2.",
+    "examples": [
+      "With hash modulo n, going from 10 to 11 nodes changes the remainder of about 10 keys in 11."
+    ],
+    "constraints": [
+      "Adding a node moves at most 15% of the keys",
+      "The busiest node carries at most 1.3 times the average",
+      "Prefer the smallest busiest-node factor"
+    ],
+    "approaches": [
+      {
+        "id": "p-128",
+        "name": "Ring with 128 virtual nodes per machine",
+        "hint": "Many small arcs per node",
+        "label": "best",
+        "time": "A new node takes about 1 ⁄ 11 ≈ 9% of the keys; busiest 1.2 times the average",
+        "space": "A ring table of 128 points per node",
+        "why": "It moves under 15% of the keys, and its busiest-node factor of 1.2 is the smallest of the options that meet the limits."
+      },
+      {
+        "id": "p-32",
+        "name": "Ring with 32 virtual nodes per machine",
+        "hint": "Fewer points, smaller table",
+        "label": "valid",
+        "time": "About 9% of the keys move; busiest 1.3 times the average",
+        "space": "A ring table of 32 points per node",
+        "why": "It meets both limits exactly, but its busiest-node factor of 1.3 is larger than 1.2, against the preference."
+      },
+      {
+        "id": "p-1",
+        "name": "Ring with one point per node",
+        "hint": "The simplest ring",
+        "label": "unsuitable",
+        "time": "About 9% of the keys move; busiest about 2.0 times the average",
+        "space": "One point per node",
+        "why": "A busiest-node factor of about 2.0 exceeds 1.3, which breaks a hard constraint."
+      },
+      {
+        "id": "p-mod",
+        "name": "Hash modulo the number of nodes",
+        "hint": "key mod n",
+        "label": "unsuitable",
+        "time": "About 10 keys in 11 (91%) move",
+        "space": "No table",
+        "why": "Moving about 91% of the keys exceeds the limit of 15%, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P52-quorum",
+    "level": 52,
+    "title": "Choosing the Copies and Quorums",
+    "statement": "A store keeps N copies of each key. Reads must see every acknowledged write, so R + W > N must hold. With one replica of a key down, both reads and writes of that key must still succeed, and with two down they may fail. Each extra copy costs storage and write traffic, so the team prefers the fewest copies.",
+    "examples": [
+      "With N = 3, W = 2 and R = 2, a read and a write each reach 2 of 3 replicas and must share one."
+    ],
+    "constraints": [
+      "R + W > N",
+      "With one replica down both reads and writes succeed",
+      "Prefer the fewest copies"
+    ],
+    "approaches": [
+      {
+        "id": "q-322",
+        "name": "N = 3, W = 2, R = 2",
+        "hint": "Majorities of 3",
+        "label": "best",
+        "time": "Tolerates one replica down; 3 copies per key",
+        "space": "3 copies",
+        "why": "It meets every hard constraint with the fewest copies."
+      },
+      {
+        "id": "q-533",
+        "name": "N = 5, W = 3, R = 3",
+        "hint": "Majorities of 5",
+        "label": "valid",
+        "time": "Tolerates two replicas down; 5 copies per key",
+        "space": "5 copies",
+        "why": "It meets every hard constraint, but it keeps 5 copies instead of 3, against the preference."
+      },
+      {
+        "id": "q-331",
+        "name": "N = 3, W = 3, R = 1",
+        "hint": "Write to all, read from one",
+        "label": "unsuitable",
+        "time": "A write needs all 3 replicas",
+        "space": "3 copies",
+        "why": "With one replica down no write can reach 3 replicas, which breaks a hard constraint."
+      },
+      {
+        "id": "q-311",
+        "name": "N = 3, W = 1, R = 1",
+        "hint": "The fastest settings",
+        "label": "unsuitable",
+        "time": "1 + 1 is not greater than 3",
+        "space": "3 copies",
+        "why": "A read can hit a replica that missed the write, so an acknowledged write may not be seen, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P52-repair",
+    "level": 52,
+    "title": "Repairing Replicas After a Long Outage",
+    "statement": "A node holds at most 72 GB. Hints are kept for 1 hour. A node that returns after any outage, including 5 hours, must be consistent for every key, even keys nobody reads, within 90 minutes of returning. A repair stream runs at 100 MB/s and a hash tree is built at 200 MB/s. The team prefers the scheme that transfers the fewest bytes when most keys already agree.",
+    "examples": [
+      "A node is down for 5 hours; its hints expired after the first hour."
+    ],
+    "constraints": [
+      "Consistent for every key within 90 minutes of returning, after any outage",
+      "Hints are kept for 1 hour only",
+      "Prefer the fewest bytes transferred when most keys agree"
+    ],
+    "approaches": [
+      {
+        "id": "a-merkle",
+        "name": "Hints plus hourly anti-entropy with hash trees",
+        "hint": "Compare trees and stream only differing keys",
+        "label": "best",
+        "time": "At most 3,600 + 360 + 720 = 4,680 s = 78 minutes; usually only the differing keys move",
+        "space": "A hash tree per range",
+        "why": "It repairs every key, including unread ones, within the limit, and transfers only the differences."
+      },
+      {
+        "id": "a-full",
+        "name": "Hints plus an hourly full copy of each range",
+        "hint": "Stream everything to the returning node",
+        "label": "valid",
+        "time": "At most 3,600 + 720 = 4,320 s = 72 minutes; 72 GB moves every time",
+        "space": "No trees",
+        "why": "It repairs every key within the limit, but it streams the whole 72 GB even when most keys agree, against the preference."
+      },
+      {
+        "id": "a-hints",
+        "name": "Hinted handoff only",
+        "hint": "Replay what was missed",
+        "label": "unsuitable",
+        "time": "Hints cover only the first hour",
+        "space": "Hints",
+        "why": "After a 5-hour outage the writes of hours 2 to 5 have no hints, so keys stay stale, which breaks a hard constraint."
+      },
+      {
+        "id": "a-read",
+        "name": "Read repair only",
+        "hint": "Fix stale replicas when a key is read",
+        "label": "unsuitable",
+        "time": "Only keys that are read are fixed",
+        "space": "Nothing",
+        "why": "Keys that nobody reads stay stale indefinitely, which breaks a hard constraint."
+      }
+    ]
+  }
+]
