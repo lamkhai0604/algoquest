@@ -1,0 +1,64 @@
+[
+  {
+    "id": "D51-festival-booking",
+    "level": 51,
+    "title": "A Festival Ticket Sale",
+    "prompt": "A festival sells reserved seats for its opening night online, and everyone arrives at the same minute. Design the booking service, using the full routine.",
+    "facts": [
+      "An opening-night sale of 12,000 seats for a festival: measured 100,000 customers in the first 60 seconds, at most 6,000 hold attempts per second, and at most 400 customers per second pressing pay",
+      "Delays (measured): a request reaches the service in at most 100 ms; the admission check takes 5 ms; the answer reaches the phone in at most 100 ms",
+      "Seat store: seats are placed on nodes by a hash of the seat ID, each node leads some seat partitions and follows others, so after a loss the leaders move to the remaining nodes; a node handles 3,000 conditional writes per second and the busiest takes at most 1.3 times the average; every write is acknowledged by a majority of 3 copies and takes 25 ms; a seat record takes 200 bytes",
+      "A lost node is detected within 5 seconds and a new leader is elected within 5 seconds; writes to seats on that node fail with \"retry\" in between",
+      "Payment provider: an authorization takes at most 30 seconds (the client timeout, queueing included), a capture at most 2 seconds and a void at most 2 seconds; the provider handles 600 authorizations per second; every call carries an idempotency key; an authorization moves no money and a void releases it",
+      "Holds and payment: a hold lasts 240 seconds; when the customer presses pay the hold is extended to 45 seconds from that moment if it is still theirs; the sale is confirmed before the capture",
+      "Design B only: holds live in an in-memory hold store that is not replicated; a set-if-absent, an extension or a release takes 3 ms; one hold-store node handles 8,000 operations per second and the busiest takes at most 1.3 times the average; a hold record takes 100 bytes; the seat store is written only to confirm a sale (a conditional write from free to sold, 25 ms); a replacement hold-store node starts empty 5 seconds after a loss is detected and reloads the sold seats from the seat store in 2 seconds before serving",
+      "Requirement: a hold attempt is answered within 500 ms",
+      "Requirement: a seat is never sold twice, and a customer is never charged for a seat they do not get",
+      "Requirement: in the worst case a ticket is issued within 60 seconds of pressing pay",
+      "Requirement: after the loss of one node its seats are unavailable for at most 15 seconds; committed sales are never lost, and a hold lost to a failure costs the customer only a new hold"
+    ],
+    "scope": [
+      "Showing the seat map, holding a seat, paying, confirming the sale and issuing the ticket",
+      "Pricing, resale, refund policy and choosing several seats as a block are out of scope"
+    ],
+    "criteria": {
+      "requirements": [
+        "States the seat map, holding, paying and the ticket, the 500 ms answer for a hold, never selling a seat twice and never charging for a seat not received, the 60 s limit from pressing pay to the ticket in the worst case, and the 15 s limit with sales kept after the loss of one node"
+      ],
+      "estimation": [
+        "Writes: for Design A 6,000 holds plus 800 pay writes = 6,800 per second; 1.3 × 6,800 ÷ n ≤ 3,000 needs 3 nodes and 4 after a loss (Design B: 6,800 hold-store operations, 3 nodes, plus 2 seat-store nodes)",
+        "Hold answer: 100 + 5 + 25 + 100 = 230 ms (Design B 100 + 5 + 3 + 100 = 208 ms), within 500 ms",
+        "Pay to ticket in the worst case: 100 + 25 + 30,000 + 25 + 2,000 + 100 = 32.25 s (Design B 32.23 s), within 60 s",
+        "Margin: 45 − 30.025 = 14.975 s, longer than the 10 s failover",
+        "Node loss: 5 + 5 = 10 s of retries (Design B hold store: 5 + 2 = 7 s and up to 5,200 holds lost), within 15 s"
+      ],
+      "design": [
+        "Either holds in the seat record with lazy expiry on a replicated, partitioned seat store, or holds in an in-memory hold store with sales confirmed in the seat store, in both cases with the booking service extending the hold at pay time, authorizing, confirming with a conditional write and capturing last"
+      ],
+      "data": [
+        "Seat records with state, hold ID and expiry (or a hold store plus sold seats), orders, and payments identified by an idempotency key"
+      ],
+      "tradeoffs": [
+        "Names failures with conditions, such as: a node lost and 10 s of retries with sales kept; the hold expiring during payment and the extension with a 15 s margin; authorization succeeded but confirm failed and the void; capture failed and the cancel after 10 minutes; a double click and the same key; overload above 6,000 attempts per second and a waiting room; and a summary that checks each requirement"
+      ]
+    },
+    "fullMarkDesigns": [
+      "Design A, holds in the seat record with lazy expiry. Requirements: customers see the seat map, hold a seat, pay and receive a ticket; an unpaid hold expires; hold answered within 500 ms; never sold twice, never charged for a seat not received; ticket within 60 s of pay in the worst case; after one lost node its seats are unavailable at most 15 s, sales never lost. Estimates: writes at peak: 6,000 holds plus 2 × 400 pay writes (extension and confirm) = 6,800 per second; 1.3 × 6,800 ÷ n ≤ 3,000 gives n ≥ 2.95, so 3, and after the loss of one 4 nodes (the 3 left take at most 1.3 × 6,800 ÷ 3 ≈ 2,947 writes per second). Memory 12,000 × 200 bytes = 2.4 MB. Hold answer: 100 + 5 + 25 + 100 = 230 ms, within 500. Pay to ticket in the worst case: 100 + 25 (extension) + 30,000 (authorization) + 25 (confirm) + 2,000 (capture) + 100 = 32,250 ms = 32.25 s, within 60. Margin: 45 − 30.025 = 14.975 s, longer than the 10 s failover (5 + 5), so a confirm retried after a failover still finds the hold. Provider load: 400 pay clicks per second is below 600. API: getSeatMap, holdSeat(event, seat) returning a hold ID or \"taken\", pay(holdId, card, key), getTicket. Data: seats(id, state, holdId, holdExpiresAt, orderId); orders(id, holdId, seat, status); payments by idempotency key. High-level: customer app → booking service → seat store; change events → seat map cache; booking service → payment provider and ticket issuer. Deep dive: holdSeat is one conditional write that sets the seat to held with a hold ID and an expiry of now + 240 s only if the seat is free or its hold has expired, so no cleaning job is needed; pay extends the hold with a conditional write on the same hold ID (it fails if the hold expired, and nobody is authorized), then authorizes, then confirms with a conditional write (sold only if held with this hold ID and unexpired), then captures; a failed confirm voids the authorization; idempotency keys cover retries. Failures: a node lost, so its seats fail with \"retry\" for about 10 s and holds and sales survive in the majority copies; the hold expiring during payment, prevented by the extension with a 15 s margin; authorization succeeded but confirm failed, so void and tell the customer; capture failed, so retry for 10 minutes, then cancel the sale and void; a double click, so the same key; overload above 6,000 attempts per second, so a waiting room and an alert. Summary: each requirement is met. Trade-off: one store keeps holds across failures, but every hold is a replicated write, so the seat store needs 4 nodes.",
+      "Design B, holds in an in-memory hold store. Requirements: customers see the seat map, hold a seat, pay and receive a ticket; an unpaid hold expires; hold answered within 500 ms; never sold twice, never charged for a seat not received; ticket within 60 s of pay in the worst case; after one lost node its seats are unavailable at most 15 s, sales never lost. Estimates: hold-store operations at peak: 6,000 holds, 400 extensions and 400 releases = 6,800 per second; 1.3 × 6,800 ÷ n ≤ 8,000 gives n ≥ 1.1, so 2, and after the loss of one 3 nodes. The seat store takes only confirmations, 400 per second: 1.3 × 400 ÷ n ≤ 3,000 gives 1, and after the loss of one 2 nodes; 5 nodes in all. Hold records: at most 12,000 × 100 bytes = 1.2 MB. Hold answer: 100 + 5 + 3 + 100 = 208 ms, within 500. Pay to ticket in the worst case: 100 + 3 + 30,000 + 25 + 2,000 + 100 = 32,228 ms = 32.23 s, within 60. Margin 45 − 30.025 = 14.975 s. A lost hold-store node: 5 s detection plus 2 s reload is 7 s of unavailability for its seats, within 15, and the holds on it are lost, at most 1.3 × 12,000 ÷ 3 = 5,200 customers, who hold again. A lost seat-store node: 10 s, within 15. API: getSeatMap, holdSeat(event, seat) returning a hold ID or \"taken\", pay(holdId, card, key), getTicket. Data: seats(id, state, holdId, holdExpiresAt, orderId); orders(id, holdId, seat, status); payments by idempotency key. High-level: as in Design A, with a hold store between the booking service and the seat store; the seat map cache is rebuilt from sales and holds. Deep dive: holdSeat is a set-if-absent in the hold store with a hold ID and a 240-second expiry, refused if the seat is sold; pay extends the hold to 45 s, authorizes, then confirms: the booking service checks that the hold still carries this hold ID and then writes the seat store with a conditional write from free to sold, so even a lost hold can never produce two sales (the second conditional write fails and its authorization is voided); then it captures and releases the hold. Failures: a hold-store node lost, so its holds are lost, customers whose hold is gone are told to pick again, and one whose authorization was already running fails its confirm and is voided; the same failures and retries as Design A for payments; a seat-store node lost, so 10 s of \"retry\" with committed sales kept. Summary: each requirement is met. Trade-off: holds are faster (208 ms) and the seat store sees only sales, but there are 5 nodes in two stores instead of 4 in one, and a hold-store failure costs up to 5,200 customers their hold."
+    ],
+    "reference": {
+      "assumptions": [
+        "Seats are placed on nodes by a hash of the seat ID",
+        "Holds expire by themselves",
+        "Money is captured only after the seat is confirmed"
+      ],
+      "design": "Requirements: see the map, hold, pay, ticket; hold within 500 ms; never sold twice, never charged for a seat not received; ticket within 60 s in the worst case; node loss tolerated for 15 s with sales kept.\nEstimates: 6,800 writes per second, so 4 seat-store nodes (3 plus a spare); hold 230 ms; pay to ticket 32.25 s; margin 14.975 s; failover 10 s.\nAPI: getSeatMap, holdSeat, pay with a key, getTicket. Data: seats with state, hold ID and expiry; orders; payments by key.\nDesign and deep dive: customer app → booking service → seat store; change events → seat map cache; payment provider. The hold is one conditional write with lazy expiry; pay extends the hold to 45 s, authorizes, confirms with a conditional write on the hold ID, then captures; a failed confirm voids.\nFailures: a node lost, the hold expiring during payment, confirm failed after authorization, capture failed, a double click, overload. Summary: each requirement is met.",
+      "alternatives": [
+        "Rejected: reading the seat and then writing it, because two customers can both read free and both pay",
+        "Rejected: a lock held while the customer pays, because thousands of customers would hold locks for minutes",
+        "Rejected: charging first and looking for the seat afterwards, because every lost race would need a refund"
+      ]
+    },
+    "form": "routine"
+  }
+]

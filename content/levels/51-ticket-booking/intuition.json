@@ -1,0 +1,11 @@
+{
+  "question": "A box office puts a coloured peg with a time on a seat of the wall plan when a customer says \"this one\". The customer then goes to the cashier. The cashier first checks that the peg is still the customer's and unexpired, then charges, then tears the ticket. Which step prevents two customers from being sold the same seat?",
+  "options": [
+    "Placing the peg in one motion, only if the seat has no valid peg",
+    "Showing the plan on the wall",
+    "Charging the customer first",
+    "Tearing the ticket last"
+  ],
+  "answer": 0,
+  "explanation": "The peg is the hold, and placing it only if no valid peg is on the seat is the atomic claim: one of two simultaneous customers gets it. The other steps order payment and the ticket, but do not decide who gets the seat."
+}
