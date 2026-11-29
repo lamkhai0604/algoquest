@@ -1,0 +1,160 @@
+[
+  {
+    "id": "P53-clock",
+    "level": 53,
+    "title": "Planning the 45 Minutes",
+    "statement": "A mid-level mock lasts 45 minutes and has eight steps: requirements, estimates, API, data model, high-level design, deep dive, failures and summary. Measured from graded mocks: an answer with fewer minutes than the following in a step usually falls below half of that category's points: requirements 5, estimates 5, API 2, data model 3, high-level design 6, deep dive 10, failures 5, summary 3. The last 2 minutes are kept to check the hard requirements against the design. The team prefers the plan with the longest deep dive.",
+    "examples": [
+      "A plan of 5, 5, 3, 4, 8, 10, 5 and 3 minutes plus the 2-minute check adds up to 45."
+    ],
+    "constraints": [
+      "Every step gets at least its minimum",
+      "The steps and the 2-minute check add up to at most 45 minutes",
+      "Prefer the longest deep dive"
+    ],
+    "approaches": [
+      {
+        "id": "c-long",
+        "name": "Minimums everywhere, the spare minutes to the deep dive",
+        "hint": "5, 5, 2, 3, 6, 14, 5, 3 and the 2-minute check",
+        "label": "best",
+        "time": "45 minutes; deep dive 14 minutes",
+        "space": "No step below its minimum",
+        "why": "It meets every minimum within 45 minutes, and its 14-minute deep dive is the longest among the plans that do."
+      },
+      {
+        "id": "c-std",
+        "name": "The routine's standard plan",
+        "hint": "5, 5, 3, 4, 8, 10, 5, 3 and the 2-minute check",
+        "label": "valid",
+        "time": "45 minutes; deep dive 10 minutes",
+        "space": "No step below its minimum",
+        "why": "It meets every minimum within 45 minutes, but its deep dive is 10 minutes, shorter than 14, against the preference."
+      },
+      {
+        "id": "c-draw",
+        "name": "Draw first",
+        "hint": "2, 3, 3, 4, 20, 8, 3, 2 and no final check",
+        "label": "unsuitable",
+        "time": "45 minutes; deep dive 8 minutes",
+        "space": "Several steps below their minimum",
+        "why": "Requirements (2 of 5), estimates (3 of 5), failures (3 of 5), the summary (2 of 3) and the deep dive (8 of 10) are below their minimums, and there is no final check, which breaks a hard constraint."
+      },
+      {
+        "id": "c-long52",
+        "name": "Generous time for every step",
+        "hint": "6, 6, 3, 4, 9, 12, 6, 4 and the 2-minute check",
+        "label": "unsuitable",
+        "time": "52 minutes",
+        "space": "No step below its minimum",
+        "why": "The plan adds up to 52 minutes, beyond the 45 allowed, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P53-peak",
+    "level": 53,
+    "title": "A Burst of Writes",
+    "statement": "In a mid-level mock the prompt says that class sign-up opens at 9:00 and brings 9,000 writes per second for at most 30 seconds. Each accepted write must be on disk before the reply, and a write must be readable within 5 seconds. A database node handles 3,000 writes per second and the busiest node takes at most 1.2 times the average. A queue stores a write on disk and handles 20,000 writes per second. The team prefers the fewest database nodes.",
+    "examples": [
+      "Key-based partitioning sends each key to one node; a queue in front of one database lets the database take writes at its own pace."
+    ],
+    "constraints": [
+      "Each accepted write is on disk before the reply",
+      "A write is readable within 5 seconds",
+      "A database node handles 3,000 writes per second, the busiest at most 1.2 times the average",
+      "Prefer the fewest database nodes"
+    ],
+    "approaches": [
+      {
+        "id": "b-4",
+        "name": "Partition by key across 4 database nodes",
+        "hint": "Each write goes straight to its node",
+        "label": "best",
+        "time": "1.2 × 9,000 ÷ 4 = 2,700 writes per second per node",
+        "space": "4 database nodes",
+        "why": "The busiest node takes 2,700, within 3,000, and writes are readable at once; 4 is the fewest nodes that fit (3 would need 3,600)."
+      },
+      {
+        "id": "b-5",
+        "name": "Partition by key across 5 database nodes",
+        "hint": "More room per node",
+        "label": "valid",
+        "time": "1.2 × 9,000 ÷ 5 = 2,160 writes per second per node",
+        "space": "5 database nodes",
+        "why": "It meets every hard constraint, but it uses 5 nodes where 4 are enough, against the preference."
+      },
+      {
+        "id": "b-3",
+        "name": "Partition by key across 3 database nodes",
+        "hint": "The average is exactly the limit",
+        "label": "unsuitable",
+        "time": "1.2 × 9,000 ÷ 3 = 3,600 writes per second per node",
+        "space": "3 database nodes",
+        "why": "The busiest node would take 3,600, above 3,000, which breaks a hard constraint."
+      },
+      {
+        "id": "b-queue",
+        "name": "A durable queue in front of one database node",
+        "hint": "Absorb the burst, apply it at the node's pace",
+        "label": "unsuitable",
+        "time": "Backlog (9,000 − 3,000) × 30 = 180,000 writes; all 270,000 applied after 270,000 ÷ 3,000 = 90 seconds",
+        "space": "1 database node and a queue",
+        "why": "The last write becomes readable after about 90 seconds, beyond the 5 seconds allowed, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P53-change",
+    "level": 53,
+    "title": "When the Interviewer Changes a Number",
+    "statement": "Halfway through a mid-level mock, the interviewer says reads will grow from 2,000 to 20,000 per second. Replies must stay within 50 ms and data must be at most 2 seconds old. A database node answers 5,000 reads per second and a cache node 50,000. Measured: a cache with a 2-second expiry answers 85% of the reads; a cache with a 60-second expiry answers 98%; a read replica of the database is at most 1 second behind. The team prefers the fewest nodes in all.",
+    "examples": [
+      "A cache with an expiry returns the stored copy until the expiry passes."
+    ],
+    "constraints": [
+      "Reads stay within 50 ms",
+      "Data is at most 2 seconds old",
+      "20,000 reads per second are served",
+      "Prefer the fewest nodes in all"
+    ],
+    "approaches": [
+      {
+        "id": "x-cache2",
+        "name": "One cache node with a 2-second expiry in front of the database",
+        "hint": "85% of the reads never reach the database",
+        "label": "best",
+        "time": "Database 15% × 20,000 = 3,000 reads per second; cache 20,000 per second",
+        "space": "1 cache node and 1 database node, 2 in all",
+        "why": "The database takes 3,000, within 5,000, the cache 20,000, within 50,000, and data is at most 2 seconds old; it needs the fewest nodes."
+      },
+      {
+        "id": "x-replicas",
+        "name": "Read replicas of the database",
+        "hint": "Spread the reads over 4 nodes",
+        "label": "valid",
+        "time": "20,000 ÷ 5,000 = 4 replicas; at most 1 second behind",
+        "space": "4 read replicas besides the main database, 5 nodes in all",
+        "why": "It meets every hard constraint (1 second is within 2), but it needs 5 nodes where the cache needs 2, against the preference."
+      },
+      {
+        "id": "x-cache60",
+        "name": "One cache node with a 60-second expiry",
+        "hint": "98% hit rate, the database almost idle",
+        "label": "unsuitable",
+        "time": "Database 2% × 20,000 = 400 reads per second",
+        "space": "1 cache node and 1 database node",
+        "why": "Data can be 60 seconds old, beyond the 2 seconds allowed, which breaks a hard constraint."
+      },
+      {
+        "id": "x-same",
+        "name": "Keep the single database node",
+        "hint": "No change to the design",
+        "label": "unsuitable",
+        "time": "20,000 reads per second against 5,000 per node",
+        "space": "1 database node",
+        "why": "The node can answer only 5,000 of the 20,000 reads per second, so replies exceed 50 ms or fail, which breaks a hard constraint."
+      }
+    ]
+  }
+]

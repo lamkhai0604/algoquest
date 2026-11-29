@@ -414,5 +414,13 @@
     "summary": "A case study: placing keys with consistent hashing and virtual nodes, replicating each key on three nodes with strict quorums, surviving failures with hinted handoff, and repairing copies with read repair and hash-tree anti-entropy.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 53,
+    "slug": "mock-system-design-interviews",
+    "title": "Mock System Design Interviews",
+    "summary": "Timed practice on unseen prompts for the junior and mid-level tracks: the 45-minute clock, the rubric and its pass standard, how a broken hard requirement caps the score, and how to use feedback to choose the next prompt.",
+    "phase": 4,
+    "track": "system-design"
   }
 ]

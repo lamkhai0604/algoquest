@@ -1,0 +1,30 @@
+[
+  {
+    "question": "A mock is scored 19, 13, 23, 18 and 8 in the five categories (requirements, estimation, design, data, trade-offs and failures). What is the result?",
+    "options": [
+      "Pass: the total is 81",
+      "Does not pass: trade-offs and failures has less than half of its 20 points",
+      "Does not pass: the total is under 90",
+      "Pass: four categories are above half"
+    ],
+    "answer": 1,
+    "explanation": "19 + 13 + 23 + 18 + 8 = 81, above 70, but the last category has 8 points, below the minimum of 10 (half of 20). Every category needs at least half of its points."
+  },
+  {
+    "question": "A design meets every category's criteria but its reply time is 350 ms, and the prompt says replies within 200 ms. What is the highest possible score?",
+    "options": ["100", "90", "60", "40"],
+    "answer": 2,
+    "explanation": "A design that breaks a stated hard requirement scores at most 60 and does not pass, whatever the other scores."
+  },
+  {
+    "question": "A mock of the mid-level track does not pass. What is the next step?",
+    "options": [
+      "Try the same prompt again at once",
+      "Read the feedback and the reference design, then try a different unseen prompt of the same track",
+      "Move on to the advanced track",
+      "Pass the junior track again"
+    ],
+    "answer": 1,
+    "explanation": "After a mock that does not pass, the learner reads the feedback and the reference design, then tries a different unseen prompt of the same track."
+  }
+]
