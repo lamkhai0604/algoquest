@@ -98,7 +98,7 @@ Thêm ba nhân vật, mỗi người nhận 20 sát thương. Sera có 15 máu n
 
 ## [complexity] Chi phí và giới hạn
 
-`add` cuối và `get(i)` thời gian hằng số. `remove(i)` thời gian tỷ lệ số phần tử sau vì dịch trái. Vòng `n` phần tử kèm xóa tốn tối đa khoảng `n²` bước trường hợp xấu nhất, ổn cho đội nhỏ, tệ cho triệu phần tử.
+`get(i)` mất thời gian hằng số, còn `add` ở cuối mất thời gian hằng số trung bình (thỉnh thoảng một lần `add` phải mở rộng vùng nhớ bên trong nên lâu hơn). `remove(i)` thời gian tỷ lệ số phần tử sau vì dịch trái. Vòng `n` phần tử kèm xóa tốn tối đa khoảng `n²` bước trường hợp xấu nhất, ổn cho đội nhỏ, tệ cho triệu phần tử.
 
 Java giải phóng bộ nhớ: reference cuối tới object đã xóa mất đi thì object không còn truy cập được, bộ nhớ có thể dùng lại. Không có `delete`.
 

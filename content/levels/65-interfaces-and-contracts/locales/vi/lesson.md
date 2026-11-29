@@ -2,7 +2,7 @@
 
 ## [objectives] Mục tiêu học tập
 
-- Khai báo `interface` như hợp đồng method (phương thức) không thân.
+- Khai báo `interface` như hợp đồng gồm các chữ ký method (dạng dùng trong khóa này; Java còn cho phép default method, không học ở đây).
 - Triển khai một hoặc nhiều interface (giao diện (hợp đồng phương thức)) trong class (lớp (bản mô tả để tạo đối tượng)) bằng `implements`.
 - Dùng kiểu interface cho biến, mảng hoặc tham số.
 - Giải thích vì sao class implements nhiều interface nhưng extends một class.
@@ -10,7 +10,7 @@
 
 ### Thuật ngữ chính
 
-- **Interface.** Danh sách có tên các chữ ký method class cam kết cung cấp. Không có instance field.
+- **Interface.** Danh sách có tên các chữ ký method class cam kết cung cấp. Trong khóa này chỉ chứa chữ ký; không bao giờ có instance field.
 - **`implements`.** Từ khóa class dùng để cam kết cung cấp mọi method interface.
 - **Contract.** Điều bên gọi dựa vào: tên method, tham số, ý nghĩa. Interface nêu, class thực hiện.
 - **Implementation.** Code class cung cấp thân mỗi method interface.

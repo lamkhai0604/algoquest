@@ -21,7 +21,7 @@
 
 ## [problem-hook] Vấn đề mở đầu
 
-Game muốn chiến binh, pháp sư mang kiếm hoặc cung, đổi vũ khí giữa trận. Inheritance tạo class mỗi tổ hợp: `SwordWarrior`, `BowWarrior`, `SwordMage`, `BowMage`. Đổi vũ khí phải thay object bằng object class khác, mỗi vũ khí mới tăng gấp đôi số class.
+Game muốn chiến binh, pháp sư mang kiếm hoặc cung, đổi vũ khí giữa trận. Inheritance tạo class mỗi tổ hợp: `SwordWarrior`, `BowWarrior`, `SwordMage`, `BowMage`. Đổi vũ khí phải thay object bằng object class khác, mỗi vũ khí mới thêm một class cho mỗi loại nhân vật.
 
 Composition dùng một `GameCharacter` và field kiểu interface `Weapon`. Vũ khí là object khác, thay bằng một phép gán.
 

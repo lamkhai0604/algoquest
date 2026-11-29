@@ -2,7 +2,7 @@
 
 ## Learning objectives
 
-- Declare an `interface` as a contract of methods without bodies.
+- Declare an `interface` as a contract of method signatures (the form used in this course; Java also allows default methods, which are not covered here).
 - Implement one or more interfaces in a class with `implements`.
 - Use an interface type for a variable, an array or a parameter.
 - Explain why a class can implement many interfaces but extend only one class.
@@ -10,7 +10,7 @@
 
 ### Key terms
 
-- **Interface.** A named list of method signatures that a class promises to provide. It holds no instance fields.
+- **Interface.** A named list of method signatures that a class promises to provide. In this course it contains only signatures; it never holds instance fields.
 - **`implements`.** The keyword a class uses to promise that it provides every method of an interface.
 - **Contract.** What callers may rely on: the method names, parameters and meaning. The interface states it; the class fulfills it.
 - **Implementation.** The class code that gives each interface method its body.
