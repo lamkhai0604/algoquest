@@ -1,0 +1,142 @@
+[
+  {
+    "id": "P48-find-completions",
+    "level": 48,
+    "title": "Finding the Best Completions of a Prefix",
+    "statement": "A search box keeps 10 million queries. For each typed prefix it must return the 5 most popular queries that start with it, within 1 ms of lookup time, at 5,000 lookups per second per server. A prefix of one character can match up to 1 million queries. Popularity changes at most every 10 minutes. The team prefers the least memory.",
+    "examples": [
+      "The prefix \"ha\" matches 40,000 queries; the answer is the 5 with the highest counts."
+    ],
+    "constraints": [
+      "The 5 most popular queries that start with the prefix",
+      "At most 1 ms of lookup time, even for one character",
+      "Popularity changes at most every 10 minutes",
+      "Prefer the least memory"
+    ],
+    "approaches": [
+      {
+        "id": "f-trie-top-k",
+        "name": "A trie with the 8 best candidates stored at every node",
+        "hint": "Rank once when the index is built",
+        "label": "best",
+        "time": "One node per character, then read 8 entries: about 20 steps at most",
+        "space": "60 million nodes × 40 bytes = 2.4 GB for 10 million queries of 30 characters",
+        "why": "Ranking happens when the snapshot is built, so a lookup never ranks anything and costs the same for \"a\" as for a long prefix; the nodes share prefixes, so it uses less memory than one entry per prefix."
+      },
+      {
+        "id": "f-prefix-table",
+        "name": "A table from every prefix to its 5 best queries",
+        "hint": "One entry per prefix, no tree",
+        "label": "valid",
+        "time": "One hash lookup",
+        "space": "Without shared prefixes: up to 300 million entries (10 million queries × 30 characters) of about 64 bytes, up to 19 GB",
+        "why": "It is as fast and also ranks at build time, but it stores every prefix as a separate key, so it needs several times the memory of the trie when memory is the stated preference."
+      },
+      {
+        "id": "f-sorted-scan",
+        "name": "A sorted list of queries, binary search for the range, then rank the range",
+        "hint": "Find the range, then pick the top",
+        "label": "unsuitable",
+        "time": "About 24 steps to find the range, then a pass over up to 1,000,000 queries",
+        "space": "10 million queries, no extra index",
+        "why": "For a prefix of one character, ranking up to 1,000,000 queries takes far longer than 1 ms, which breaks a hard constraint, even though the memory is the least."
+      },
+      {
+        "id": "f-like-query",
+        "name": "A database query with LIKE on every keystroke",
+        "hint": "Ask the database each time",
+        "label": "unsuitable",
+        "time": "A range read of up to a million rows per request; 5,000 per second would overload it",
+        "space": "The table itself",
+        "why": "It ranks at request time and touches millions of rows for short prefixes, so it misses 1 ms and the request rate."
+      }
+    ]
+  },
+  {
+    "id": "P48-keep-fresh",
+    "level": 48,
+    "title": "Keeping Suggestions Fresh",
+    "statement": "A search service logs 4,000 searches per second at peak. A query that becomes popular must appear in the suggestions within 30 minutes. 4 suggestion servers each hold a 2.4 GB index in memory, and the index changes only by replacing it. Counting 10 minutes of logs takes 6 seconds, building a new index takes 3 minutes, and copying it to a server takes 24 seconds. A half-updated index must never be visible. The team prefers the fewest changes to the live index.",
+    "examples": [
+      "A query that nobody searched before is searched 5,000 times in 10 minutes; it should be suggested within 30 minutes."
+    ],
+    "constraints": [
+      "A popular query appears within 30 minutes",
+      "A half-updated index is never visible",
+      "Prefer the fewest changes to the live index"
+    ],
+    "approaches": [
+      {
+        "id": "k-window-snapshot",
+        "name": "Count the logs in 10-minute windows, build a new snapshot, check it and switch to it",
+        "hint": "Replace the index, never edit it",
+        "label": "best",
+        "time": "Worst case 10 min + 6 s + 3 min + 24 s ≈ 13.5 min before any edge entry lifetime",
+        "space": "Two snapshots of 2.4 GB on a server during the switch",
+        "why": "Many searches become one build and one switch, nothing is edited while servers answer, and the check can stop a bad build; 13.5 minutes leaves room for an edge entry of a few minutes within 30."
+      },
+      {
+        "id": "k-update-live",
+        "name": "Update the live index on every search",
+        "hint": "Add 1 to each node on the path",
+        "label": "valid",
+        "time": "Up to 30 node updates per search, so up to 120,000 updates per second at 4,000 searches per second, on every server",
+        "space": "The index plus locks or versions",
+        "why": "The suggestions are always fresh, but every server applies every update, lists are re-ranked all the time, and a reader can see a half-updated path, which is hard to avoid; it uses far more changes to the live index than the stated preference allows."
+      },
+      {
+        "id": "k-daily-rebuild",
+        "name": "Rebuild the index once a day",
+        "hint": "One big batch at night",
+        "label": "unsuitable",
+        "time": "Up to 24 hours before a popular query appears",
+        "space": "Two snapshots during the switch",
+        "why": "It is simple and safe, but it misses the 30-minute target by many hours, which breaks a hard constraint."
+      }
+    ]
+  },
+  {
+    "id": "P48-cache-prefixes",
+    "level": 48,
+    "title": "Where to Cache Suggestions",
+    "statement": "A suggestion service receives 20,000 requests per second at peak. A server answers 2,500 lookups per second, and the busiest server takes 1.2 times the average. Measured: 75% of requests ask for one of the 2 million most common prefixes, and an answer may be 5 minutes old. A user types a few prefixes and rarely repeats one. Answers must arrive within 100 ms. The team prefers the fewest servers.",
+    "examples": [
+      "Thousands of users type \"ha\" within a minute and all need the same answer."
+    ],
+    "constraints": [
+      "20,000 requests per second at peak",
+      "Answers within 100 ms",
+      "An answer may be up to 5 minutes old",
+      "Prefer the fewest servers"
+    ],
+    "approaches": [
+      {
+        "id": "c-edge-prefix",
+        "name": "An edge cache keyed by the prefix, entries kept for 5 minutes",
+        "hint": "Share answers across users",
+        "label": "best",
+        "time": "75% answered at the edge; 5,000 requests per second reach servers; 4 servers with one spare",
+        "space": "2 million common prefixes × about 200 bytes = 400 MB at the edge",
+        "why": "Thousands of users share one entry, so only 25% of requests reach servers: 1.2 × 5,000 ÷ (n − 1) ≤ 2,500 gives 4 servers, instead of 11 without a cache."
+      },
+      {
+        "id": "c-more-servers",
+        "name": "No cache; add servers",
+        "hint": "Answer every request from memory",
+        "label": "valid",
+        "time": "1.2 × 20,000 ÷ (n − 1) ≤ 2,500 gives n − 1 ≥ 9.6, so 11 servers",
+        "space": "The whole index on 11 servers",
+        "why": "It works and has no staleness, but it needs almost 3 times as many servers as the cached design, against the stated preference."
+      },
+      {
+        "id": "c-per-user",
+        "name": "A cache per user, keyed by user and prefix",
+        "hint": "Remember each user's answers",
+        "label": "unsuitable",
+        "time": "Few repeats, so almost every request reaches a server",
+        "space": "An entry for every user and prefix",
+        "why": "A user rarely repeats a prefix, so the hit rate is near zero and the servers still see about 20,000 requests per second, which they cannot carry with 4 servers."
+      }
+    ]
+  }
+]

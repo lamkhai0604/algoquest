@@ -1540,6 +1540,46 @@
           "term": "sender",
           "vi": "bên gửi thông báo",
           "firstLevel": 45
+        },
+        {
+          "term": "prefix",
+          "vi": "tiền tố (phần đầu của từ đang gõ)",
+          "firstLevel": 48
+        },
+        {
+          "term": "trie",
+          "vi": "cây tiền tố",
+          "firstLevel": 48
+        },
+        {
+          "term": "candidate list",
+          "vi": "danh sách gợi ý ứng viên",
+          "firstLevel": 48
+        },
+        {
+          "term": "query log",
+          "vi": "nhật ký tìm kiếm",
+          "firstLevel": 48
+        },
+        {
+          "term": "counting window",
+          "vi": "khung thời gian đếm",
+          "firstLevel": 48
+        },
+        {
+          "term": "index snapshot",
+          "vi": "bản chụp chỉ mục",
+          "firstLevel": 48
+        },
+        {
+          "term": "debounce",
+          "vi": "chờ người dùng ngừng gõ",
+          "firstLevel": 48
+        },
+        {
+          "term": "blocklist",
+          "vi": "danh sách chặn",
+          "firstLevel": 48
         }
       ]
     },

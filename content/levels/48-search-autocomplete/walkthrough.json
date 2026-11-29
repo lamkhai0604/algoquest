@@ -1,0 +1,526 @@
+[
+  {
+    "title": "Requirements",
+    "body": "A recipe website has **20 million daily users**, each making about **6 searches a day**; the app sends about **5 suggestion requests** per search. Requirements: (F1) suggest up to 5 completions of the typed prefix; (F2) rank them by popularity, favouring recent searches; (F3) never suggest a blocked query. (N1) Suggestions reach the phone within 100 ms of the request leaving it, when load is within limits and no failure is in progress. (N2) A query that becomes popular appears within 30 minutes. (N3) A blocked suggestion disappears within 10 minutes. (N4) If suggestions fail, typing and searching still work. Measured peak: **20,000 requests per second**.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "daily users",
+          "value": "20 million"
+        },
+        {
+          "name": "searches",
+          "value": "6 per user a day"
+        },
+        {
+          "name": "requests per search",
+          "value": "5, after a 120 ms pause"
+        },
+        {
+          "name": "measured peak",
+          "value": "20,000 per second"
+        }
+      ]
+    }
+  },
+  {
+    "title": "One request, end to end",
+    "body": "The app waits 120 ms after the last keystroke, then sends the normalised prefix. It goes **phone → edge cache**. A hit is answered there. A miss goes to a **suggestion server**, which holds the whole index in memory, walks the trie to the prefix, reads the node's 8 candidates, drops blocked ones and returns the first 5. In the background, the **query log** feeds a **counter job**, an **index builder** and the **index store**, from which servers load new snapshots.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Blocklist",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Index store",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Counter job",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Index builder",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 2],
+          [4, 2],
+          [5, 6],
+          [6, 7],
+          [7, 4]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 2]
+          },
+          {
+            "path": [5, 6, 7, 4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "answer on a hit",
+          "value": "from the edge cache"
+        },
+        {
+          "name": "answer on a miss",
+          "value": "from a server's memory"
+        },
+        {
+          "name": "background",
+          "value": "counts, builds, switches"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Why a trie with candidate lists",
+    "body": "A database query `LIKE 'h%'` touches millions of rows for a short prefix, on every keystroke. A **trie** has one node per prefix: typing \"har\" walks 3 nodes. Each node stores its **8 best candidates**, ranked when the snapshot is built, so a lookup never ranks anything. The cost of a lookup depends on the length of the prefix, not on how many queries match it.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8,
+            "note": "trie in memory"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "lookup",
+          "value": "one node per character"
+        },
+        {
+          "name": "ranking",
+          "value": "done at build time"
+        },
+        {
+          "name": "candidates per node",
+          "value": "8, return 5"
+        }
+      ]
+    }
+  },
+  {
+    "title": "How much memory",
+    "body": "The index keeps the **8 million** queries searched at least 3 times in the last 30 days. They share prefixes: the trie has **60 million nodes** of **40 bytes** each (8 candidate references and a child link). During a switch a server holds the old and the new snapshot, so it needs room for two copies; a server has 8 GB for the index.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8,
+            "note": "2 snapshots"
+          },
+          {
+            "kind": "db",
+            "label": "Index store",
+            "x": 9,
+            "y": 5
+          }
+        ],
+        "links": [[1, 0]],
+        "path": [1, 0]
+      },
+      "vars": [
+        {
+          "name": "trie nodes",
+          "value": "60 million"
+        },
+        {
+          "name": "bytes per node",
+          "value": "40"
+        },
+        {
+          "name": "index memory",
+          "value": "2.4 GB"
+        },
+        {
+          "name": "during a switch",
+          "value": "4.8 GB, within 8 GB"
+        }
+      ],
+      "predict": {
+        "question": "The trie has 60 million nodes of 40 bytes each. How much memory does one snapshot need?",
+        "options": ["240 MB", "2.4 GB", "24 GB", "240 GB"],
+        "answer": 1,
+        "explanation": "60,000,000 × 40 bytes = 2,400,000,000 bytes = 2.4 GB. Two snapshots during a switch need 4.8 GB, which fits in the 8 GB a server has.",
+        "hides": ["index memory"]
+      }
+    }
+  },
+  {
+    "title": "Edge cache and servers",
+    "body": "Typed prefixes repeat: the edge cache, keyed by the prefix, answers **75%** of requests (measured) and keeps an entry for 5 minutes. Of 20,000 requests per second, 25% reach the servers. A server answers **2,500 lookups per second**, and the busiest takes at most **1.2 times** the average, so 1.2 × 5,000 ÷ n ≤ 2,500 gives n ≥ 2.4, which means 3. After the loss of one, 1.2 × 5,000 ÷ (n − 1) ≤ 2,500 gives n − 1 ≥ 2.4: **4 servers** in all.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8,
+            "note": "75% hits"
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "peak requests",
+          "value": "20,000 per second"
+        },
+        {
+          "name": "edge hit rate",
+          "value": "75%"
+        },
+        {
+          "name": "reaching servers",
+          "value": "5,000 per second"
+        },
+        {
+          "name": "servers",
+          "value": "4, one spare"
+        }
+      ],
+      "predict": {
+        "question": "20,000 requests per second arrive and the edge cache answers 75% of them. How many requests per second reach the servers?",
+        "options": ["1,500", "5,000", "15,000", "20,000"],
+        "answer": 1,
+        "explanation": "25% of 20,000 = 5,000 per second reach the servers; the other 15,000 are answered at the edge. A server handles 2,500, so 2 would carry the average and 4 give room for the busiest server and the loss of one.",
+        "hides": ["reaching servers"]
+      }
+    }
+  },
+  {
+    "title": "How long an answer takes",
+    "body": "On a hit: the network round trip between phone and edge takes up to 60 ms and the edge lookup 2 ms, so **62 ms**. On a miss, add the round trip between edge and server (15 ms), the balancer (2 ms), the wait at the server (at most 8 ms) and the lookup (1 ms): 60 + 2 + 15 + 2 + 8 + 1 = **88 ms**. Both are within 100 ms under the stated healthy conditions. If the edge cache or the servers fail, the app gives up after 150 ms and shows nothing.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8,
+            "note": "88 ms on a miss"
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2]
+        ],
+        "path": [0, 1, 2]
+      },
+      "vars": [
+        {
+          "name": "hit",
+          "value": "62 ms"
+        },
+        {
+          "name": "miss",
+          "value": "88 ms"
+        },
+        {
+          "name": "target",
+          "value": "100 ms"
+        },
+        {
+          "name": "app gives up after",
+          "value": "150 ms"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Keeping suggestions fresh",
+    "body": "The search service writes a log line per search. Every **10 minutes** the counter job counts the window's lines (2.4 million at peak, 2 workers at 200,000 lines per second each: 6 seconds), adds them to the running totals, and the index builder writes a new snapshot (**3 minutes**). The snapshot is checked, copied to every server at 100 MB per second (2.4 GB: **24 seconds**) and switched in one step. In the worst case a query crosses the threshold just after a window closes, then waits for the next close, and its edge entry may live 5 more minutes.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Counter job",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Index builder",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "kind": "db",
+            "label": "Index store",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "path": [0, 1, 2, 3, 4]
+      },
+      "vars": [
+        {
+          "name": "window",
+          "value": "10 minutes"
+        },
+        {
+          "name": "count and build",
+          "value": "6 s and 3 min"
+        },
+        {
+          "name": "copy",
+          "value": "24 seconds"
+        },
+        {
+          "name": "edge entry",
+          "value": "up to 5 minutes"
+        },
+        {
+          "name": "worst-case wait",
+          "value": "18.5 minutes"
+        }
+      ],
+      "predict": {
+        "question": "A query becomes popular just after a window closes. Window 10 minutes, counting 6 seconds, rebuild 3 minutes, copy 24 seconds, edge entry up to 5 minutes. About how long until every user can see it?",
+        "options": ["8 minutes", "13 minutes", "18.5 minutes", "30 minutes"],
+        "answer": 2,
+        "explanation": "10 + 0.1 + 3 + 0.4 + 5 = 18.5 minutes, within the 30-minute target. The window is the biggest part, then the lifetime of the edge entry.",
+        "hides": ["worst-case wait"]
+      }
+    }
+  },
+  {
+    "title": "Failures and summary",
+    "body": "A server lost: the 3 that remain take at most 1.2 × 5,000 ÷ 3 = 2,000 each, within 2,500. The edge cache lost: 20,000 requests per second would reach 4 servers that handle 10,000, so they reject the excess and phones show no suggestions while searching works (N4). A failed build: the old snapshot keeps serving. A bad build: the check (at least 90% of the current nodes, lists sorted) stops the switch. A blocked query: the blocklist reaches servers in 1 minute and entries expire within 5, so within 6 minutes (N3). **Summary:** F1 and F2 by the trie; F3 and N3 by the filter; N1 by 88 ms; N2 by windows and 18.5 minutes; N4 by failing open.",
+    "visual": {
+      "cells": [],
+      "arch": {
+        "nodes": [
+          {
+            "kind": "client",
+            "label": "Phone",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "kind": "cache",
+            "label": "Edge cache",
+            "x": 3,
+            "y": 8
+          },
+          {
+            "kind": "server",
+            "label": "Suggest server",
+            "x": 6,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Blocklist",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "kind": "db",
+            "label": "Index store",
+            "x": 9,
+            "y": 5
+          },
+          {
+            "kind": "db",
+            "label": "Query log",
+            "x": 0,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Counter job",
+            "x": 3,
+            "y": 2
+          },
+          {
+            "kind": "server",
+            "label": "Index builder",
+            "x": 6,
+            "y": 2
+          }
+        ],
+        "links": [
+          [0, 1],
+          [1, 2],
+          [3, 2],
+          [4, 2],
+          [5, 6],
+          [6, 7],
+          [7, 4]
+        ],
+        "path": [0, 1, 2],
+        "flows": [
+          {
+            "path": [3, 2]
+          },
+          {
+            "path": [4, 2]
+          }
+        ]
+      },
+      "vars": [
+        {
+          "name": "server lost",
+          "value": "2,000 each, within 2,500"
+        },
+        {
+          "name": "edge lost",
+          "value": "phones show nothing, search works"
+        },
+        {
+          "name": "blocked query gone in",
+          "value": "6 minutes"
+        }
+      ]
+    }
+  }
+]

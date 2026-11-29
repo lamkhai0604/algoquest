@@ -1,0 +1,11 @@
+{
+  "question": "A librarian keeps a box of divider cards. Behind the card \"ha\" is a short list of the five most borrowed titles that start with \"ha\". A visitor says the first letters. What is the quickest way for the librarian to answer?",
+  "options": [
+    "Read the list on the card for those letters",
+    "Go through every shelf for titles that start with those letters",
+    "Ask the visitor to wait until the end of the day",
+    "Pick five titles at random"
+  ],
+  "answer": 0,
+  "explanation": "The work of finding the most borrowed titles was done when the cards were written, so answering is one read. In a suggestion service the cards are the candidate lists in the trie, and a helper who counts the day's loans and writes a new box is the pipeline that builds the next snapshot."
+}
