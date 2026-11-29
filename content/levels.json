@@ -374,5 +374,13 @@
     "summary": "A case study: messages numbered per conversation by one writer, reconnect and catch-up by number, and sent, delivered and read receipts kept as two markers per user and conversation.",
     "phase": 4,
     "track": "system-design"
+  },
+  {
+    "number": 48,
+    "slug": "search-autocomplete",
+    "title": "Search Autocomplete",
+    "summary": "A case study: suggestions while the user types, from a trie with the best candidates at every node, a prefix-keyed edge cache, and an index rebuilt from counted logs and switched in one step.",
+    "phase": 4,
+    "track": "system-design"
   }
 ]
