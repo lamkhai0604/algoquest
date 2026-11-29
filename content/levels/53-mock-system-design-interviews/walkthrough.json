@@ -353,7 +353,7 @@
   },
   {
     "title": "Minutes 35–40: failures",
-    "body": "Database down: reads return the last list, posts fail and teachers retry later. Queue down: posts are saved with `pushed = false`, and a sweeper queues them when it returns, so pushes are late but not lost. One server down: the other carries 20 per second with ease. Cache lost: the next read refills it, about 5 reads per second on average. Each failure has its condition and what users see.",
+    "body": "Database down: reads return the last list, posts fail and teachers retry later. A sender is down: its message returns to the queue and the sender restarts within 30 seconds, so the push takes 90 seconds at most. A server fails after saving a post and before queueing it: the row has `pushed = false` and the sweeper queues it within 10 seconds, so the push takes 70 seconds at most. One server down: the other carries 20 per second with ease. Cache lost: the next read refills it, about 5 reads per second on average. Each failure has its condition and what users see.",
     "visual": {
       "cells": [],
       "arch": {

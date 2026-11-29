@@ -37,7 +37,7 @@ Bảo đảm áp dụng cho tập ba replica cố định, khi không có phép 
 ## [when-to-use] Khi nào nên dùng
 
 - **Consistent hashing với virtual node:** khi dữ liệu trải trên nhiều máy có thể tham gia hoặc rời đi, tra cứu bằng khóa chính xác.
-- **N = 3 với W = 2 và R = 2:** khi phép đọc cần thấy phép ghi đã xác nhận dù một bản sao ngừng hoạt động, phép ghi vẫn tiếp tục.
+- **N = 3 với W = 2 và R = 2:** khi phép đọc cần thấy phép ghi đã xác nhận dù một bản sao ngừng hoạt động, phép ghi vẫn tiếp tục, miễn tập replica cố định và không có phép ghi cạnh tranh trong khoảng sai số đồng hồ (5 ms trong mô hình bài này).
 - **Hinted handoff:** khi thời gian ngừng hoạt động ngắn so với khoảng node có thể giữ backlog (lượng việc đang chờ) các phép ghi cho node đó.
 - **Anti-entropy bằng cây hash:** khi replica có thể khác nhau vì ngừng lâu hoặc mất message (thông điệp), so sánh toàn bộ sẽ phải chuyển quá nhiều dữ liệu.
 - **Last-write-wins:** khi hiếm có ghi đồng thời vào một khóa, đôi khi sai thứ tự vẫn chấp nhận được (cài đặt, hồ sơ, cache (bộ nhớ đệm)), không bao giờ dùng cho bộ đếm hoặc số dư.

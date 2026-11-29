@@ -1,0 +1,30 @@
+[
+  {
+    "question": "Mock được 19, 13, 23, 18 và 8 điểm ở năm hạng mục (yêu cầu, ước lượng, thiết kế, dữ liệu, đánh đổi và sự cố). Kết quả là gì?",
+    "options": [
+      "Đạt: tổng là 81",
+      "Không đạt: đánh đổi và sự cố dưới một nửa của 20 điểm",
+      "Không đạt: tổng dưới 90",
+      "Đạt: bốn hạng mục trên một nửa"
+    ],
+    "answer": 1,
+    "explanation": "19 + 13 + 23 + 18 + 8 = 81, trên 70, nhưng hạng mục cuối có 8 điểm, dưới tối thiểu 10 (một nửa của 20). Mọi hạng mục cần ít nhất một nửa số điểm."
+  },
+  {
+    "question": "Thiết kế đáp ứng tiêu chí mọi hạng mục, nhưng phản hồi mất 350 ms, đề yêu cầu trong 200 ms. Điểm cao nhất có thể là bao nhiêu?",
+    "options": ["100", "90", "60", "40"],
+    "answer": 2,
+    "explanation": "Thiết kế vi phạm hard requirement đã nêu được tối đa 60 điểm và không đạt, bất kể điểm khác."
+  },
+  {
+    "question": "Mock thuộc mid-level track không đạt. Bước tiếp theo là gì?",
+    "options": [
+      "Làm lại cùng đề ngay",
+      "Đọc feedback và thiết kế tham khảo, rồi thử unseen prompt khác cùng track",
+      "Chuyển sang advanced track",
+      "Đạt lại junior track"
+    ],
+    "answer": 1,
+    "explanation": "Sau mock không đạt, người học đọc feedback và thiết kế tham khảo, rồi thử unseen prompt khác cùng track."
+  }
+]
