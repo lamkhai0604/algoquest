@@ -4,7 +4,7 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Decisions** | D-087, D-088, D-089, D-093, D-094, D-096                                                                                       |
 | **Sources**   | OOP curriculum and MVP plan v0.2.1, OOP syllabus v1.1.1 (workspace repository `lamkhai0604/ai-workspace`, folder `algoquest/`) |
-| **Status**    | Approved by the PO on 2026-11-29 for Sprint 25 (Module 1)                                                                      |
+| **Status**    | Approved by the PO on 2026-11-29 for Sprint 25 (Module 1); the PO widened the sprint and all four modules (OOP 1 to OOP 24) were delivered in English and Vietnamese on 2026-11-29 ([report](../reports/sprint-25-report.md))                                                                      |
 
 ## 1. Review of the plan and the syllabus against the repository
 
@@ -40,4 +40,4 @@
 
 ## 4. Delivery order
 
-Module 1 (Sprint 25) first. Modules 2 to 4 follow as Sprints 26 to 28 after the PO accepts Module 1; each module goes through the same cycle: English content, review, Java claim check, fixes, Vietnamese translation.
+Module 1 was planned for Sprint 25 first, with Modules 2 to 4 to follow as Sprints 26 to 28; the PO widened Sprint 25 and all four modules shipped in it. each module goes through the same cycle: English content, review, Java claim check, fixes, Vietnamese translation.

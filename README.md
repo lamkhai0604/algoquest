@@ -8,13 +8,13 @@ A web app for learning the algorithm patterns used in coding interviews. Topics 
 
 ![Breadth-first search playing step by step: the queue, the travelled edges, and the vertices coloured by distance](docs/media/bfs-animation.gif)
 
-> **Status: Phase 2 under way.** Levels 1–27 are playable, from Big-O to graphs and on through two pointers, sliding windows, prefix sums, binary search, fast and slow pointers, monotonic stacks, graph search patterns, backtracking, greedy algorithms with intervals, dynamic programming in one and two dimensions, mixed problems that do not name their pattern, graph and grid modelling, shortest paths with topological order, tries, and interview practice. System Design (Phase 4) and a design patterns elective are announced as coming soon. Current checkpoint: [docs/STATUS.md](docs/STATUS.md).
+> **Status: three tracks are playable.** Algorithms (Levels 1–27), System Design (Levels 28–53, SD 1 to SD 26, with Vietnamese) and Object-Oriented Programming in Java (Levels 54–77, OOP 1 to OOP 24, with Vietnamese). Discrete Mathematics is in draft and a design patterns elective is planned. The algorithm levels run from Big-O to graphs and on through two pointers, sliding windows, prefix sums, binary search, fast and slow pointers, monotonic stacks, graph search patterns, backtracking, greedy algorithms with intervals, dynamic programming in one and two dimensions, mixed problems that do not name their pattern, graph and grid modelling, shortest paths with topological order, tries, and interview practice. Current checkpoint: [docs/STATUS.md](docs/STATUS.md).
 
 ## What it does
 
 | | |
 | --- | --- |
-| ![Level map with 11 levels in Phase 1](docs/media/level-map.png) | **A learning path of 27 levels in three phases.** Each level unlocks after the previous level's timed test. Phase 1 covers arrays, hashing, sorting, linked lists, stacks and queues, recursion, trees, heaps, graphs, and bit manipulation ([curriculum map](docs/CURRICULUM-MAP.md)). |
+| ![Level map with 11 levels in Phase 1](docs/media/level-map.png) | **A learning path of 77 levels in three tracks:** 27 algorithm levels in three phases, 26 System Design levels and 24 Object-Oriented Programming levels. Each algorithm level unlocks after the previous level's timed test; System Design and OOP levels unlock after the previous level's quick check. Phase 1 covers arrays, hashing, sorting, linked lists, stacks and queues, recursion, trees, heaps, graphs, and bit manipulation ([curriculum map](docs/CURRICULUM-MAP.md)). |
 | ![A graded explanation with a score per criterion and feedback](docs/media/ai-grading.png) | **Explain in words, graded by AI.** Google Gemini scores the explanation on the pattern, the steps, time and space, and edge cases against a teacher-written answer key, and gives one line of feedback. Hints cost XP; a practice round and a level-up test follow. |
 | ![A pattern challenge comparing approaches](docs/media/pattern-challenge.png) | **Pattern challenges.** Pick an approach for a real-world scenario and say why; then compare every approach's time, space, and trade-offs. |
 
@@ -48,7 +48,7 @@ flowchart LR
 - **AI grading with guardrails.** The grader gets the answer key and a fixed rubric, returns structured scores, and fails closed: a timeout or quota error never costs the player XP. A separate workflow measures the real model against sample explanations.
 - **Sandboxed code runs.** JavaScript runs in a Web Worker with a time limit, with `ListNode` and `TreeNode` helpers; Java runs on Judge0 with a daily cap.
 - **Permissions, not role names.** The backend checks named permissions; roles are bundles of them. Admin actions are written to an audit log. Visitors get a capped, temporary demo role.
-- **Tested end to end.** 206 backend tests against a real PostgreSQL, about 120 frontend tests, and a Playwright smoke run of production builds on every change; over 50 recorded decisions and a report per sprint.
+- **Tested end to end.** over 250 backend tests against a real PostgreSQL, about 200 frontend tests, and a Playwright smoke run of production builds on every change; over 90 recorded decisions and a report per sprint.
 
 ## Stack
 

@@ -29,5 +29,5 @@ Also review GitHub's Playwright smoke workflow and preview deployment. The PR in
 
 - Select VI; verify menus, header/footer, patterns, lessons, solving and test flows, code editor, admin and error states.
 - Reload: language preference persists; switch back to EN and verify existing English terminology.
-- Check that lesson markdown, problem content, patterns.json and AI-generated feedback remain English.
+- Check that levels without a Vietnamese translation, hidden test data and AI-generated feedback remain English. Lessons, pattern challenges and design prompts that have a `locales/vi` file are shown in Vietnamese.
 - Verify keyboard navigation, button labels and screen reader semantics.

@@ -23,7 +23,7 @@
 | Level-up test | Whether a track has tests is a track property (algorithms: yes; System Design: no) |
 | Running test | Blocks the start of another test only inside the same track |
 
-Tracks at this stage: **algorithms** (Levels 1–27) and **system design** (Level 28 onward). OOP and Discrete Mathematics are added as tracks when their content exists; the model must not need changes for them.
+Tracks today: **algorithms** (Levels 1–27), **system-design** (Levels 28–53) and **oop** (Levels 54–77, added in Sprint 25 without changes to the model). Discrete Mathematics is added as a track when its content exists; the model must not need changes for it.
 
 ## 3. Design
 
@@ -69,5 +69,5 @@ Add a `track` field to each entry of `content/levels.json` (`algorithms`, `syste
 
 ## 6. Open questions for the PO
 
-1. The map shows System Design after the algorithm phases for now. Reordering the map for OOP and Discrete Mathematics (D-089) stays in a separate task.
+1. The map shows System Design and OOP after the algorithm phases for now (OOP section added in T-757). Reordering the map to the order of D-089 stays in a separate task.
 2. Should the track id appear in URLs (`/tracks/system-design/levels/28`)? Recommendation: no, keep current URLs.
