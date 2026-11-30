@@ -3,9 +3,7 @@
     "id": "P41-photo-upload",
     "title": "Phần A: Ảnh tải lên được lưu ở đâu",
     "statement": "Ứng dụng công thức nhận khoảng 100,000 ảnh per day, mỗi ảnh 2 MB, lúc cao điểm có thể đạt 50 ảnh per second. Tổng công suất truyền dữ liệu của các app server khoảng 1 GB per second. Database hiện chứa 100 GB và phải giữ dưới 500 GB ít nhất trong 2 years tới để các bản sao lưu ban đêm hoàn tất. Có object storage hỗ trợ signed upload URL. Giả định của bài tập: chỉ người dùng đã đăng nhập mới được tải ảnh lên công thức của chính họ; nhóm muốn byte ảnh không đi qua app server. Luồng tải lên nào phù hợp?",
-    "examples": [
-      "Số byte per day = số ảnh per day × kích thước mỗi ảnh."
-    ],
+    "examples": ["Số byte per day = số ảnh per day × kích thước mỗi ảnh."],
     "constraints": [
       "Giữ database dưới 500 GB.",
       "Không vượt quá công suất 1 GB per second của app server.",
