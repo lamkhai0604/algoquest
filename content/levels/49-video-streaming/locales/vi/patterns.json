@@ -36,7 +36,7 @@
   {
     "id": "P49-segment-length",
     "title": "Chọn độ dài segment",
-    "statement": "Ở giờ cao điểm có 200,000 người xem, mỗi người yêu cầu một segment ứng với độ dài segment. Với người xem ở tốc độ 5 Mbps, playback phải bắt đầu trong vòng 2 seconds: thiết lập kết nối, manifest và request mất 0.6 seconds, player bắt đầu với rendition 1 Mbps. Chất lượng chỉ có thể đổi tại ranh giới segment và phải đổi được trong vòng 6 seconds. Nhóm ưu tiên ít request nhất.",
+    "statement": "Ở giờ cao điểm có 200,000 người xem, mỗi người yêu cầu một segment ứng với độ dài segment. Playback phải bắt đầu trong vòng 2 seconds với người xem ở tốc độ 5 Mbps: thiết lập kết nối, manifest và request mất 0.6 seconds, player bắt đầu với rendition 1 Mbps. Chất lượng chỉ có thể đổi tại ranh giới segment và phải đổi được trong vòng 6 seconds. Nhóm ưu tiên ít request nhất.",
     "examples": [
       "Với segment dài 4 seconds, segment đầu tiên của rendition 1 Mbps có kích thước 4 Mb và mất 0.8 seconds để tải ở tốc độ 5 Mbps."
     ],
