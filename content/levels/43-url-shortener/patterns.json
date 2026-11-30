@@ -4,9 +4,7 @@
     "level": 43,
     "title": "Where Codes Come From",
     "statement": "A shortener creates about 20 links per second and will hold about 2 billion links, with 7-character base62 codes (62⁷ ≈ 3.5 trillion). Some links lead to private pages. Exercise assumptions: no two links may share a code; codes must not be guessable from other codes; the database's primary key is the code; the team prefers the fewest extra parts to run.",
-    "examples": [
-      "A plain counter gives codes in order: 0000001, 0000002, …"
-    ],
+    "examples": ["A plain counter gives codes in order: 0000001, 0000002, …"],
     "constraints": [
       "Codes never shared.",
       "Codes not guessable.",
