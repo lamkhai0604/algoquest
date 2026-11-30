@@ -27,6 +27,7 @@ A valid argument can start with false premises. Also, if its premises can never 
 Let `p` = “the badge is active” and `q` = “the door opens.”
 
 **Modus ponens:**
+
 - Premise 1: `p → q`
 - Premise 2: `p`
 - Conclusion: `q`
@@ -34,6 +35,7 @@ Let `p` = “the badge is active” and `q` = “the door opens.”
 The only row where both premises are true has p=T and q=T, so the conclusion is true. There is no counterexample row; the argument is valid.
 
 **Affirming the consequent:**
+
 - Premise 1: `p → q`
 - Premise 2: `q`
 - Conclusion: `p`

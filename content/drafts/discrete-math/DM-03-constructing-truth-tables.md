@@ -32,15 +32,15 @@ A truth table does not decide whether the variables accurately describe a real s
 Evaluate `(p ∧ q) ∨ r` using the fixed order.
 
 | `p` | `q` | `r` | `p ∧ q` | `(p ∧ q) ∨ r` |
-|---|---|---|---|---|
-| T | T | T | T | T |
-| T | T | F | T | T |
-| T | F | T | F | T |
-| T | F | F | F | F |
-| F | T | T | F | T |
-| F | T | F | F | F |
-| F | F | T | F | T |
-| F | F | F | F | F |
+| --- | --- | --- | ------- | ------------- |
+| T   | T   | T   | T       | T             |
+| T   | T   | F   | T       | T             |
+| T   | F   | T   | F       | T             |
+| T   | F   | F   | F       | F             |
+| F   | T   | T   | F       | T             |
+| F   | T   | F   | F       | F             |
+| F   | F   | T   | F       | T             |
+| F   | F   | F   | F       | F             |
 
 Calculate in small steps: first find `p ∧ q`; then OR that result with `r`. For example, on row `T,F,T`, `p ∧ q=F`, and `F ∨ T=T`.
 

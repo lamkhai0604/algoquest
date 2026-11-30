@@ -13,11 +13,11 @@ A course policy might state: “If a student submits the project, then the stude
 `p → q` is read “if p, then q.” It is **false only when p is true and q is false**.
 
 | `p` | `q` | `p → q` |
-|---|---|---|
-| T | T | T |
-| T | F | F |
-| F | T | T |
-| F | F | T |
+| --- | --- | ------- |
+| T   | T   | T       |
+| T   | F   | F       |
+| F   | T   | T       |
+| F   | F   | T       |
 
 The row `p=T,q=F` is the counterexample to the conditional: its stated condition happened, but its stated result did not.
 

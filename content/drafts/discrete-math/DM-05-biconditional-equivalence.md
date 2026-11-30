@@ -15,6 +15,7 @@ The **biconditional** `p ↔ q`, read “p if and only if q,” is true when p a
 Two formulas `A` and `B` are **logically equivalent** exactly when `A ↔ B` is true on every row. The biconditional is a connective; logical equivalence is the relationship between the two formulas when that biconditional is always true.
 
 De Morgan's laws are:
+
 - `¬(p ∧ q)` is equivalent to `¬p ∨ ¬q`.
 - `¬(p ∨ q)` is equivalent to `¬p ∧ ¬q`.
 
@@ -27,11 +28,11 @@ The phrase “if and only if” is a precise logical relationship here. It does 
 ## 4. Worked example
 
 | `p` | `q` | `p ↔ q` | `¬(p ∧ q)` | `¬p ∨ ¬q` | `¬(p ∨ q)` | `¬p ∧ ¬q` |
-|---|---|---|---|---|---|---|
-| T | T | T | F | F | F | F |
-| T | F | F | T | T | F | F |
-| F | T | F | T | T | F | F |
-| F | F | T | T | T | T | T |
+| --- | --- | -------- | ---------- | --------- | ---------- | --------- |
+| T   | T   | T        | F          | F         | F          | F         |
+| T   | F   | F        | T          | T         | F          | F         |
+| F   | T   | F        | T          | T         | F          | F         |
+| F   | F   | T        | T          | T         | T          | T         |
 
 The biconditional column is true for TT and FF, where p and q match. The columns for `¬(p ∧ q)` and `¬p ∨ ¬q` match on all four rows. The same is true for `¬(p ∨ q)` and `¬p ∧ ¬q`. That establishes both De Morgan equivalences for two propositions.
 

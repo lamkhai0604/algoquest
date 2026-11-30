@@ -17,11 +17,11 @@ A campus account may be active when a student is enrolled **and** has completed 
 When a formula combines these operators, apply `¬` first; use parentheses to make the grouping of `∧` and `∨` clear.
 
 | `p` | `q` | `¬p` | `p ∧ q` | `p ∨ q` |
-|---|---|---|---|---|
-| T | T | F | T | T |
-| T | F | F | F | T |
-| F | T | T | F | T |
-| F | F | T | F | F |
+| --- | --- | ---- | ------- | ------- |
+| T   | T   | F    | T       | T       |
+| T   | F   | F    | F       | T       |
+| F   | T   | T    | F       | T       |
+| F   | F   | T    | F       | F       |
 
 ## 3. Intuition and limits
 
