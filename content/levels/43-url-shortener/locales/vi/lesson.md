@@ -73,17 +73,17 @@ Bài này không có code. Áp dụng **quy trình** với các câu hỏi sau c
 
 **Chi phí redirect.** Redirect là lookup theo primary key. Bao nhiêu tải đến server và database phụ thuộc tần suất bấm lại cùng link, nên phải đo, không giả định: CDN trả 90% của 20,000 redirect mỗi giây thì server nhận 2,000, database chỉ nhận phần cache của server không có.
 
-| Cách tạo code                   | Collision                                                                          | Đoán được          | Cùng long link, cùng code |
-| ------------------------------- | ---------------------------------------------------------------------------------- | ------------------ | ------------------------- |
-| Ngẫu nhiên 7 ký tự              | Hiếm; unique key bắt và retry (thử lại)                                            | Không              | Không                     |
-| Counter hoặc ID bằng base62     | Không                                                                              | Có, trừ khi xáo số | Không                     |
-| Hash long link, lấy 7 ký tự đầu | Hiếm; bắt và xử lý, như thêm salt (chuỗi ngẫu nhiên thêm vào khi băm) rồi hash lại | Không              | Có                        |
+| Cách tạo code | Collision | Đoán được | Cùng long link, cùng code |
+| --- | --- | --- | --- |
+| Ngẫu nhiên 7 ký tự | Hiếm; unique key bắt và retry (thử lại) | Không | Không |
+| Counter hoặc ID bằng base62 | Không | Có, trừ khi xáo số | Không |
+| Hash long link, lấy 7 ký tự đầu | Hiếm; bắt và xử lý, như thêm salt (chuỗi ngẫu nhiên thêm vào khi băm) rồi hash lại | Không | Có |
 
-| Redirect                                                              | Browser dùng lại không hỏi | Lượt bấm server thấy                          | Đổi được đích            |
-| --------------------------------------------------------------------- | -------------------------- | --------------------------------------------- | ------------------------ |
-| 301 với max-age dài                                                   | Có, trong max-age          | Chỉ lần đầu mỗi browser                       | Không với browser đã giữ |
-| 302 với `max-age=0` (phải kiểm tra trước) hoặc `no-store` (không lưu) | Không                      | Mọi lượt bấm                                  | Có, ngay                 |
-| 302 với `max-age=0, s-maxage=60`                                      | Không; CDN giữ 60 s        | Lượt ở server cộng log (dòng ghi sự kiện) CDN | Có, trong 60 s tại CDN   |
+| Redirect | Browser dùng lại không hỏi | Lượt bấm server thấy | Đổi được đích |
+| --- | --- | --- | --- |
+| 301 với max-age dài | Có, trong max-age | Chỉ lần đầu mỗi browser | Không với browser đã giữ |
+| 302 với `max-age=0` (phải kiểm tra trước) hoặc `no-store` (không lưu) | Không | Mọi lượt bấm | Có, ngay |
+| 302 với `max-age=0, s-maxage=60` | Không; CDN giữ 60 s | Lượt ở server cộng log (dòng ghi sự kiện) CDN | Có, trong 60 s tại CDN |
 
 ## [common-mistakes] Lỗi thường gặp
 

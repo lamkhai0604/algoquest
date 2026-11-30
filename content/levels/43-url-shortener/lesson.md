@@ -73,17 +73,17 @@ There is no code in this level. Apply the **routine** with these questions for a
 
 **Redirect cost.** A redirect is a lookup by primary key. How much load reaches the servers and the database depends on how often the same links are clicked again, so it is measured, not assumed: if the CDN answers 90% of 20,000 redirects per second, the servers see 2,000, and the database only the ones their cache misses.
 
-| Code choice                               | Collisions                                                            | Guessable                          | Same long link, same code |
-| ----------------------------------------- | --------------------------------------------------------------------- | ---------------------------------- | ------------------------- |
-| Random 7 characters                       | Rare; caught by the unique key and retried                            | No                                 | No                        |
-| Counter or ID in base62                   | None                                                                  | Yes, unless the number is shuffled | No                        |
-| Hash of the long link, first 7 characters | Rare; caught and resolved, such as by adding a salt and hashing again | No                                 | Yes                       |
+| Code choice | Collisions | Guessable | Same long link, same code |
+| --- | --- | --- | --- |
+| Random 7 characters | Rare; caught by the unique key and retried | No | No |
+| Counter or ID in base62 | None | Yes, unless the number is shuffled | No |
+| Hash of the long link, first 7 characters | Rare; caught and resolved, such as by adding a salt and hashing again | No | Yes |
 
-| Redirect                                                           | Browser reuses it without asking | Clicks seen by the server         | Destination can change        |
-| ------------------------------------------------------------------ | -------------------------------- | --------------------------------- | ----------------------------- |
-| 301 with a long max-age                                            | Yes, for the max-age             | Only the first one per browser    | Not for browsers that kept it |
-| 302 with `max-age=0` (must check first) or `no-store` (not stored) | No                               | Every click                       | Yes, at once                  |
-| 302 with `max-age=0, s-maxage=60`                                  | No; the CDN keeps it 60 s        | Server clicks plus the CDN's logs | Yes, within 60 s at the CDN   |
+| Redirect | Browser reuses it without asking | Clicks seen by the server | Destination can change |
+| --- | --- | --- | --- |
+| 301 with a long max-age | Yes, for the max-age | Only the first one per browser | Not for browsers that kept it |
+| 302 with `max-age=0` (must check first) or `no-store` (not stored) | No | Every click | Yes, at once |
+| 302 with `max-age=0, s-maxage=60` | No; the CDN keeps it 60 s | Server clicks plus the CDN's logs | Yes, within 60 s at the CDN |
 
 ## Common mistakes
 
