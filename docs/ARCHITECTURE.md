@@ -114,7 +114,7 @@ flowchart TB
 | `src/auth` | Sign-in page, OAuth callback (exchanges the one-time code), route guard, session |
 | `src/components` | Shared UI: header, footer, buttons, cards, XP bar, badges, chips, modal, celebration, loading, error, and waking states |
 | `src/pages` | Learning path (home), level page, profile, VIP placeholder, UI kit, not found |
-| `src/lesson` | Five-step lesson: Markdown renderer (own parser, no raw HTML), walkthrough with cell, linked-node, and tree views, predictions, quick check, JavaScript/Java tabs |
+| `src/lesson` | Five-step lesson: Markdown renderer (own parser, no raw HTML), walkthrough with cell, linked-node, tree, architecture and object-and-reference views, predictions, quick check, JavaScript/Java tabs, the BankAccount simulation panel for OOP 5 (pure state functions in integer cents, a simulation and not a Java run) |
 | `src/solve` | Solve page: explanation form, feedback, hints, timer, scoring guide |
 | `src/code` | Code editor with highlighting, code panel, JavaScript Web Worker with `ListNode`/`TreeNode` helpers |
 | `src/leveltest` | Level-up test |
