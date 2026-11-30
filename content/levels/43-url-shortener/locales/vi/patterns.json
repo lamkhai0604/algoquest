@@ -92,7 +92,7 @@
         "id": "servers-only",
         "name": "Để mọi lượt nhấp tới app server, rồi server trả lời từ cache",
         "hint": "Chỉ cache ở app",
-        "why": "Server chỉ xử lý được khoảng 30,000 lượt per second, nên 20,000 lượt nhấp mỗi second sẽ phải chờ hoặc thất bại."
+        "why": "Server chỉ xử lý được khoảng 30,000 lượt per second, nên 20,000 lượt nhấp mỗi second vượt quá công suất đó (50,000 trừ 30,000) sẽ phải chờ hoặc thất bại."
       }
     ]
   }
