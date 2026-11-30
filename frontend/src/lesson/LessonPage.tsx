@@ -29,8 +29,12 @@ import type { Answer } from "./Predict";
 import type { Block } from "./parseMarkdown";
 import { QuickCheck } from "./QuickCheck";
 import type { Lesson } from "./types";
+import { BankAccountSimulation } from "./BankAccountSimulation";
 import { Walkthrough } from "./Walkthrough";
 import { hasLevelTest, levelLabel } from "../game/levelLabel";
+
+/** OOP 5 (encapsulation) shows the BankAccount simulation under its walkthrough (T-759). */
+const BANK_SIMULATION_LEVEL = 58;
 
 /** The five learner steps; the lesson text's sections are shared among them. */
 const STEPS = [
@@ -363,7 +367,14 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
             )}
           </div>
         )}
-        {current === 1 && <Walkthrough steps={lesson.walkthrough} />}
+        {current === 1 && (
+          <>
+            <Walkthrough steps={lesson.walkthrough} />
+            {lesson.level === BANK_SIMULATION_LEVEL && (
+              <BankAccountSimulation />
+            )}
+          </>
+        )}
         {current === 2 && (
           <div className={styles.reading}>
             <LearnSections blocks={sections.learn} />

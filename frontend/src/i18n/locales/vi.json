@@ -216,6 +216,7 @@
     "figFrame": "Bước",
     "codeLine": "Đang chạy dòng {line}",
     "codeLines": "Đang chạy dòng {first}–{last}",
+    "pointsTo": "trỏ tới",
     "calls": "Lời gọi",
     "callActive": "đang chạy",
     "callWaiting": "đang chờ",
@@ -283,6 +284,24 @@
     "levelPassed": "cấp độ đã đạt",
     "levelDone": "cấp độ hoàn thành",
     "of": "trên"
+  },
+  "bankSim": {
+    "title": "Thử BankAccount",
+    "note": "Đây là mô phỏng một đối tượng BankAccount. Nó áp dụng đúng các quy tắc của đoạn Java trong bài; nó không chạy Java.",
+    "balance": "Số dư",
+    "cents": "cent",
+    "amount": "Số tiền (cent)",
+    "deposit": "Nạp",
+    "withdraw": "Rút",
+    "reset": "Đặt lại",
+    "history": "Lịch sử",
+    "empty": "Chưa có thao tác nào. Thử rút nhiều hơn số dư.",
+    "accepted": "được chấp nhận",
+    "rejected": "bị từ chối",
+    "notPositive": "số tiền phải dương",
+    "overBalance": "nhiều hơn số dư",
+    "overflow": "số dư sẽ vượt giá trị lớn nhất của long",
+    "invalid": "Nhập một số nguyên cent."
   },
   "lessonMore": {
     "intuition": "Kiểm tra trực giác",

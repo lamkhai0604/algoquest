@@ -62,7 +62,7 @@ class Member
   + borrowedCount(): int
 
 Library "1" o-- "0..*" Book      (aggregation)
-Member  "1" --> "0..*" Book      (association: borrowed)
+Member  "0..1" --> "0..*" Book    (association: borrowed)
 ```
 
 Mã Java tương ứng:
@@ -154,7 +154,7 @@ false
 1
 ```
 
-`-` đánh dấu trường private, `+` đánh dấu phương thức bên khác được gọi. `o--` là aggregation, `-->` là association thông thường; các số là số lượng liên kết. Mã khớp sơ đồ: `Library` giữ danh sách `Book`, còn `Member` giữ danh sách sách đã mượn.
+`-` đánh dấu trường private, `+` đánh dấu phương thức bên khác được gọi. `o--` là aggregation, `-->` là association thông thường; các số là số lượng liên kết. Mã khớp sơ đồ: `Library` giữ danh sách `Book`, còn `Member` giữ danh sách sách đã mượn. Số `0..1` ở phía `Member` nghĩa là một `Book` được cho tối đa một thành viên mượn (cờ `onLoan` bảo đảm điều này) hoặc không ai mượn. Số `1` ở phía `Library` là cách đơn giản hóa của ví dụ này: mỗi cuốn sách thuộc về đúng một thư viện lưu nó.
 
 ## [complexity] Chi phí và giới hạn
 
@@ -182,7 +182,7 @@ Một cách kiểm tra kích thước hữu ích: nếu cần hơn khoảng bả
 **Bài toán.** Kiểm tra sơ đồ khớp mã, rồi lần theo chương trình.
 
 1. `Library` có `books: List<Book>`: sơ đồ ghi `Library "1" o-- "0..*" Book`. Khớp.
-2. `Member` có `borrowed: List<Book>`: sơ đồ ghi `Member "1" --> "0..*" Book`. Khớp.
+2. `Member` có `borrowed: List<Book>`: sơ đồ ghi `Member "0..1" --> "0..*" Book`. Khớp: một cuốn sách được cho tối đa một thành viên mượn, và sách chưa mượn thì không có.
 3. `lend` là `+`, nên các class khác có thể gọi (code mẫu để method ở phạm vi package, cũng được biểu diễn bằng `+` ở đây); `books` là `-`, nên chỉ `Library` dùng được.
 4. Trong `main`: lần đầu `lend("Dune", ann)` tìm thấy sách còn rảnh: `true`. Lần hai thấy sách đang được mượn: `false`. `lend("Emma", ann)` không tìm thấy sách đó: `false`.
 5. `ann` đã mượn một sách, nên `borrowedCount()` là `1`.

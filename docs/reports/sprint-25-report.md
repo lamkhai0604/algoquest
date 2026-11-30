@@ -5,7 +5,7 @@
 | Sprint  | Sprint 25 ([plan](../sprints/sprint-25.md))                                                                                                                                                                                                     |
 | Dates   | 2026-11-29                                                                                                                                                                                                                                      |
 | Goal    | Open the Object-Oriented Programming track with Module 1 (OOP 1 to OOP 7)                                                                                                                                                                       |
-| Outcome | **Goal exceeded; scope widened by the PO.** All four modules (OOP 1 to OOP 24, Levels 54 to 77) were written in English and translated into Vietnamese in the same sprint. The object-state visual and the BankAccount simulation were deferred |
+| Outcome | **Goal exceeded; scope widened by the PO.** All four modules (OOP 1 to OOP 24, Levels 54 to 77) were written in English and translated into Vietnamese in the same sprint. The object-state visual and the BankAccount simulation shipped after the content, in PR #206 and PR #207 |
 
 ## Increment
 
@@ -25,8 +25,10 @@
 | T-775 OOP 21 to 24           | Module 4 English                                                                  | As above                                   | PR #184                   |
 | T-769, T-772, T-774, T-776   | Vietnamese for Modules 1 to 4 by ChatGPT                                          | Parity checks and CI on their branches     | PR #177, #180, #186, #187 |
 | Wording fixes                | Corrections from the translation notes, English and Vietnamese                    | CI                                         | PR #178, #182, #188       |
-| T-758 Object-state visual    | Deferred: the lessons use code highlighting, variable tables and the table visual | n/a                                        | n/a                       |
-| T-759 BankAccount simulation | Deferred: optional enhancement                                                    | n/a                                        | n/a                       |
+| T-758 Object-state visual | `visual.objects` with objects, fields, reference arrows and a highlighted changed field; content check limits; walkthroughs of Levels 55 and 59 converted | Frontend and backend tests, CI | PR #206 |
+| T-777 Java semantics check | ChatGPT checked all 24 lessons with a verdict and an opened source for each Java claim | Review record in the workspace | n/a |
+| T-781, T-782 Review fixes | Six major findings fixed in English, then synced into Vietnamese; minor UML multiplicity and capstone dependency wording fixed | CI | PR #192, #196, this closing change |
+| T-759 BankAccount simulation | Panel under the OOP 5 walkthrough (Level 58): deposit, withdraw and reset in integer cents, history with rejected actions and reasons, labeled as a simulation | Unit tests of the state functions, component test, CI | PR #207 |
 | T-767, T-768                 | Cancelled by PO decision: no separate fact check or review                        | n/a                                        | n/a                       |
 
 ## Verification evidence
@@ -41,8 +43,7 @@
 
 ## Risks accepted
 
-- **No independent cross-check of the English Java claims.** The PO chose to skip the Gemini check (T-767) and the ChatGPT review (T-768). ChatGPT's translation notes found six wording issues, all fixed. A later fact check of Java semantics remains advisable before public release.
-- **No object-state drawing.** References and aliasing are taught with code, variable tables and the table visual.
+- **Java claims were checked by one reviewer only.** The check was done by ChatGPT (T-777); UML conformance against the OMG specification PDF was not certified because the document could not be opened.
 
 ## Problems and fixes
 
@@ -54,4 +55,4 @@
 
 ## Next
 
-Optional: object-state visual (T-758) and BankAccount simulation (T-759); a Java semantics fact check of the OOP track; the design patterns elective.
+The Java semantics check of the OOP track was done by ChatGPT (T-777) and its findings were fixed (T-781, T-782), including the minor UML multiplicity and capstone dependency wording. Open: the design patterns elective.

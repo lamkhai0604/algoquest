@@ -1624,3 +1624,155 @@
     }
   }
 }
+
+.objects {
+  margin: 0 0 var(--space-3);
+}
+
+.objectsSvg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  font: 600 14px var(--font-mono);
+}
+
+.objectCard {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.objectTitle {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+
+.objectRow {
+  fill: var(--color-bg-sunken);
+}
+
+.objectChanged {
+  fill: color-mix(in srgb, var(--color-xp) 22%, var(--color-surface));
+  stroke: var(--color-xp);
+  stroke-width: 1.5;
+}
+
+.objectField {
+  fill: var(--color-text-muted);
+}
+
+.objectValue {
+  fill: var(--color-text);
+}
+
+.objectRef {
+  fill: var(--color-bg-sunken);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.objectRefName {
+  fill: var(--color-text);
+}
+
+.objectArrow {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.objectArrowHead {
+  fill: var(--color-text);
+}
+
+.objectNullLine {
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.objectNull {
+  fill: var(--color-text-muted);
+}
+
+.simNote {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.simBalance {
+  margin: 0 0 var(--space-3);
+  font: 600 18px var(--font-mono);
+}
+
+.simControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.simField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.simField input {
+  width: 160px;
+  padding: 6px var(--space-2);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-text);
+  font: 600 14px var(--font-mono);
+}
+
+.simField input[aria-invalid="true"] {
+  border-color: var(--color-warning);
+}
+
+.simError {
+  margin: var(--space-2) 0 0;
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+.simHistoryTitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.simHistory {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.simHistory li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  font: 600 13px var(--font-mono);
+}
+
+.simOk {
+  border-color: var(--color-success) !important;
+}
+
+.simRejected {
+  border-style: dashed !important;
+  color: var(--color-text-muted);
+}
