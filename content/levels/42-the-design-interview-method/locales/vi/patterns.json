@@ -69,9 +69,7 @@
     "id": "P42-deep-dive",
     "title": "Chọn phần để đào sâu",
     "statement": "Bạn đang thiết kế ứng dụng chia sẻ ảnh và còn 10 minutes cho một phần đào sâu. Yêu cầu gồm: tải lên tối đa 400 ảnh, mỗi ảnh 3 MB mỗi giây, trong khi app server truyền được khoảng 1 GB mỗi giây; đọc trang hồ sơ khoảng 100 lần mỗi giây; và đọc trang cài đặt khoảng 5 lần mỗi giây. Người phỏng vấn chưa chỉ định phần nào. Giả định của bài tập: phải đào sâu một phần trong 10 minutes; nhóm ưu tiên phần có nguy cơ không đáp ứng yêu cầu cao nhất.",
-    "examples": [
-      "400 × 3 MB = 1.2 GB mỗi giây."
-    ],
+    "examples": ["400 × 3 MB = 1.2 GB mỗi giây."],
     "constraints": [
       "Đào sâu một phần.",
       "Hoàn thành trong 10 minutes.",

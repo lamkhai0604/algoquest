@@ -36,9 +36,7 @@
     "id": "P45-crash-order",
     "title": "Sự cố giữa lúc gửi",
     "statement": "Worker gửi email quảng bá. Worker có thể lỗi bất kỳ lúc nào và message của nó được chuyển sang worker khác. Nhà cung cấp email chấp nhận idempotency key và bỏ request lặp cùng key trong 24 hours; message của worker bị lỗi được gửi lại trong 1 hour. Giả định của bài tập: người dùng không bao giờ được nhận cùng quảng cáo hai lần; nhóm cũng muốn không bỏ sót quảng cáo.",
-    "examples": [
-      "Notification key là (campaign, user)."
-    ],
+    "examples": ["Notification key là (campaign, user)."],
     "constraints": [
       "Không gửi cùng quảng cáo hai lần.",
       "Ưu tiên không bỏ lỡ quảng cáo.",
