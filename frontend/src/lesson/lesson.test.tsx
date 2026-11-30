@@ -668,6 +668,41 @@ describe("lesson page", () => {
     expect(screen.getByTestId("ref-car2").querySelector("line")).not.toBeNull();
   });
 
+  it("shows the BankAccount simulation under the OOP 5 walkthrough and logs rejected actions", async () => {
+    const lesson = {
+      ...LESSON,
+      level: 58,
+      walkthrough: [{ title: "Hide the field", body: "Private field." }],
+    };
+    open(lesson, 2);
+
+    expect(await screen.findByText("Try the BankAccount")).toBeVisible();
+    expect(screen.getByText(/does not run Java/)).toBeVisible();
+    const amount = screen.getByLabelText("Amount in cents");
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "2000");
+    await userEvent.click(screen.getByRole("button", { name: "Withdraw" }));
+    const history = screen.getByRole("list", { name: "History" });
+    expect(history).toHaveTextContent("rejected: more than the balance");
+    expect(history).toHaveTextContent("1000");
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "500");
+    await userEvent.click(screen.getByRole("button", { name: "Deposit" }));
+    expect(screen.getByText("1500")).toBeInTheDocument();
+    const card = screen
+      .getByText("Try the BankAccount")
+      .closest("section") as HTMLElement;
+    await userEvent.click(within(card).getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("1000")).toBeInTheDocument();
+    expect(screen.getByText(/No actions yet/)).toBeInTheDocument();
+  });
+
+  it("does not show the simulation on other levels", async () => {
+    open(LESSON, 2);
+    await screen.findAllByRole("button", { name: "Next step" });
+    expect(screen.queryByText("Try the BankAccount")).toBeNull();
+  });
+
   it("draws a stack strip and lets the explorer switch to DFS", async () => {
     const lesson = {
       ...LESSON,
