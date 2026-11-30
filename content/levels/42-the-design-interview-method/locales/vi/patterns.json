@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P42-first-minutes",
+    "title": "Năm phút đầu tiên",
+    "statement": "Người phỏng vấn chỉ nói: “Hãy thiết kế một hệ thống gửi nhắc nhở lịch hẹn khám bệnh.” Giả định của bài tập: người phỏng vấn sẽ trả lời câu hỏi; họ muốn thiết kế nằm gọn trong khoảng 45 minutes; họ ưu tiên ứng viên xác nhận các giả định quan trọng với họ thay vì tự quyết mọi thứ. Năm phút đầu nên diễn ra thế nào?",
+    "examples": [
+      "Một yêu cầu có con số: “Gửi lời nhắc trong vòng 1 minute tính từ thời gian đã hẹn.”"
+    ],
+    "constraints": [
+      "Kết thúc bằng các yêu cầu được đánh số và có con số cụ thể.",
+      "Nêu rõ nội dung nào nằm ngoài phạm vi.",
+      "Ưu tiên xác nhận các giả định quan trọng với người phỏng vấn."
+    ],
+    "approaches": [
+      {
+        "id": "ask-then-confirm",
+        "name": "Hỏi về người dùng, quy mô, kênh và thời gian; viết các yêu cầu có số thứ tự cùng phạm vi; xác nhận lại với người phỏng vấn",
+        "hint": "Hỏi trước, rồi thống nhất một danh sách ngắn",
+        "why": "Cách này biến câu hỏi mơ hồ thành các yêu cầu để đối chiếu phần thiết kế còn lại, đồng thời dùng câu trả lời của người phỏng vấn thay vì đoán."
+      },
+      {
+        "id": "state-assumptions",
+        "name": "Nói rõ các giả định hợp lý, chẳng hạn 1 million lời nhắc mỗi ngày qua SMS và email; ghi chúng thành yêu cầu có số thứ tự, nêu phạm vi rồi tiếp tục",
+        "hint": "Quyết nhanh rồi đi tiếp",
+        "why": "Cách này cũng tạo ra yêu cầu có số thứ tự và phạm vi, đồng thời tiết kiệm thời gian; nhưng không xác nhận với người phỏng vấn, trái với ưu tiên đã nêu. Nếu đoán sai, phần sau có thể phải làm lại."
+      },
+      {
+        "id": "draw-first",
+        "name": "Bắt đầu vẽ server, database và queue; chỉ thêm yêu cầu sau nếu được hỏi",
+        "hint": "Vẽ các khối trước",
+        "why": "Không có yêu cầu và con số thì không biết một khối có cần thiết hay đủ sức xử lý không, và người phỏng vấn không thể đánh giá lựa chọn. Cách này vi phạm hai ràng buộc đầu tiên."
+      }
+    ]
+  },
+  {
+    "id": "P42-latency-budget",
+    "title": "Đáp ứng ngân sách 300 ms",
+    "statement": "Trang sản phẩm phải trả lời trong 300 ms. Số đo thực tế: mạng hai chiều tới điện thoại mất tối đa 120 ms; phần việc riêng của page server mất tối đa 30 ms; tra cứu giá mất tối đa 40 ms; service đánh giá mất tối đa 150 ms. Tra cứu giá và đánh giá không phụ thuộc nhau. Cache phía trước service đánh giá trả lời trong 5 ms nhưng có thể giữ đánh giá cũ tới 1 minute, mức này doanh nghiệp chấp nhận. Nhóm ưu tiên đánh giá mới nhất nếu vẫn đáp ứng ngân sách. Kế hoạch nào phù hợp?",
+    "examples": [
+      "Các bước nối tiếp cộng thời gian; các bước chạy song song tốn bằng bước chậm nhất."
+    ],
+    "constraints": [
+      "Trang trả lời trong 300 ms.",
+      "Đánh giá được phép cũ tối đa 1 minute.",
+      "Ưu tiên đánh giá mới."
+    ],
+    "approaches": [
+      {
+        "id": "parallel",
+        "name": "Gọi tra cứu giá và service đánh giá cùng lúc",
+        "hint": "Chạy chồng hai lời gọi độc lập",
+        "why": "Hai lời gọi chạy cùng lúc chỉ tốn thời gian của lời gọi chậm hơn là 150 ms, nên trang vừa kịp giới hạn 300 ms mà vẫn dùng đánh giá mới."
+      },
+      {
+        "id": "cached-reviews",
+        "name": "Gọi tra cứu giá, rồi đọc đánh giá từ cache",
+        "hint": "Làm phần chậm trở nên nhanh",
+        "why": "Cách này đáp ứng giới hạn dễ dàng và còn dư thời gian, nhưng đánh giá có thể cũ tới 1 minute, trái với ưu tiên dùng đánh giá mới."
+      },
+      {
+        "id": "sequential",
+        "name": "Gọi tra cứu giá, sau đó gọi service đánh giá",
+        "hint": "Làm từng việc một",
+        "why": "Các bước cộng lại thành 340 ms, vượt ngân sách 300 ms."
+      }
+    ]
+  },
+  {
+    "id": "P42-deep-dive",
+    "title": "Chọn phần để đào sâu",
+    "statement": "Bạn đang thiết kế ứng dụng chia sẻ ảnh và còn 10 minutes cho một phần đào sâu. Yêu cầu gồm: tải lên tối đa 400 ảnh, mỗi ảnh 3 MB mỗi giây, trong khi app server truyền được khoảng 1 GB mỗi giây; đọc trang hồ sơ khoảng 100 lần mỗi giây; và đọc trang cài đặt khoảng 5 lần mỗi giây. Người phỏng vấn chưa chỉ định phần nào. Giả định của bài tập: phải đào sâu một phần trong 10 minutes; nhóm ưu tiên phần có nguy cơ không đáp ứng yêu cầu cao nhất.",
+    "examples": [
+      "400 × 3 MB = 1.2 GB mỗi giây."
+    ],
+    "constraints": [
+      "Đào sâu một phần.",
+      "Hoàn thành trong 10 minutes.",
+      "Ưu tiên phần có rủi ro cao nhất."
+    ],
+    "approaches": [
+      {
+        "id": "uploads",
+        "name": "Đào sâu luồng upload: tải thẳng vào object storage bằng signed URL (SD 14), dùng multipart cho file lớn và xử lý upload bị bỏ dở",
+        "hint": "Con số lớn nhất",
+        "why": "Chuyển tiếp 1.2 GB mỗi giây sẽ vượt công suất 1 GB mỗi giây của server, nên upload là chỗ thiết kế có nguy cơ thất bại; đào sâu phần này giải quyết rủi ro lớn nhất."
+      },
+      {
+        "id": "profile-cache",
+        "name": "Đào sâu việc cache trang hồ sơ",
+        "hint": "Một chủ đề phổ biến",
+        "why": "Cách này vẫn đào sâu một phần trong 10 minutes, nhưng 100 lượt đọc mỗi giây không có rủi ro, nên vấn đề upload vẫn chưa được giải quyết, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "everything-briefly",
+        "name": "Dành một hoặc hai phút cho từng phần, kể cả trang cài đặt",
+        "hint": "Bao quát mọi thứ",
+        "why": "Không phần nào đủ sâu để cho thấy vấn đề khó được giải quyết ra sao, vi phạm yêu cầu đào sâu một phần; rủi ro upload chỉ được nhắc qua."
+      }
+    ]
+  }
+]
