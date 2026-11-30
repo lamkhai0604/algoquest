@@ -2,14 +2,14 @@
   {
     "id": "D49-fitness-videos",
     "title": "Thư viện video lớp thể dục",
-    "prompt": "Ứng dụng thể dục cho phép thành viên xem các lớp đã ghi hình trên điện thoại và laptop. Huấn luyện viên tải lớp mới lên mỗi ngày. Hãy thiết kế dịch vụ video bằng đầy đủ quy trình.",
+    "prompt": "Ứng dụng thể dục cho phép thành viên xem các lớp đã ghi hình trên điện thoại và laptop. Huấn luyện viên tải lớp mới lên per day. Hãy thiết kế dịch vụ video bằng đầy đủ quy trình.",
     "facts": [
-      "Khoảng 2 million người dùng mỗi ngày; giờ cao điểm đo được có 80,000 người xem cùng lúc, bitrate phân phối trung bình 1.5 Mbps; video dài 20 minutes",
-      "Các mức bitrate là 0.3, 0.8, 1.8 và 4 Mbps, segment dài 6 seconds và file nguồn là 8 Mbps; thư viện có 5,000 video và tăng thêm 150 mỗi ngày",
+      "Khoảng 2 million người dùng per day; giờ cao điểm đo được có 80,000 người xem cùng lúc, bitrate phân phối trung bình 1.5 Mbps; video dài 20 minutes",
+      "Các mức bitrate là 0.3, 0.8, 1.8 và 4 Mbps, segment dài 6 seconds và file nguồn là 8 Mbps; thư viện có 5,000 video và tăng thêm 150 per day",
       "CDN phục vụ 90% byte và trả lời 90% request (đã đo); origin server gửi tối đa 3 Gbps, server bận nhất tải tối đa gấp 1.25 lần mức trung bình",
       "Upload: cao điểm đo được có 40 video kết thúc upload trong vòng 10 minutes; xét trường hợp xấu nhất cả 40 kết thúc cùng lúc, tất cả worker đang rảnh và queue trống (các đợt cách nhau ít nhất 2 hours, đã đo); mỗi video được chia thành chunk 1 minute và mỗi chunk được mã hóa ở từng rendition; một task mất 16 seconds (15 seconds mã hóa và 1 second overhead); kiểm tra và phát hành toàn bộ video mất tổng cộng 60 seconds (đã đo, kể cả thời gian chờ); phát hiện worker lỗi trong vòng 30 seconds và task của nó được đưa lại queue như một task mới; queue giao task cho worker rảnh theo thứ tự",
       "Khởi động: player bắt đầu ở rendition 0.8 Mbps; thiết lập kết nối mất tối đa 0.3 s, manifest mất 0.1 s và request segment đầu tiên mất 0.1 s; mục tiêu áp dụng cho người xem có throughput ít nhất 3 Mbps",
-      "Chỉ Design B: ghép các chunk của mọi video thành một file cho mỗi rendition mất tổng cộng 45 seconds sau task cuối (đã đo, kể cả thời gian chờ), và file có keyframe index; packaging server cắt và phục vụ 600 segment mỗi giây từ các file đó và thêm 20 ms cho CDN miss",
+      "Chỉ Design B: ghép các chunk của mọi video thành một file cho mỗi rendition mất tổng cộng 45 seconds sau task cuối (đã đo, kể cả thời gian chờ), và file có keyframe index; packaging server cắt và phục vụ 600 segment per second từ các file đó và thêm 20 ms cho CDN miss",
       "Yêu cầu: playback bắt đầu trong vòng 3 seconds sau khi nhấn play đối với người xem thuộc nhóm mục tiêu, khi manifest và segment đầu tiên đã nằm trên CDN",
       "Yêu cầu: video xem được trong vòng 20 minutes kể từ lúc upload kết thúc, với đợt upload như đã nêu",
       "Yêu cầu: chỉ người có signed address hợp lệ mới xem được, cho tới khi address hết hạn sau 4 hours; link được chia sẻ vẫn dùng được trong thời gian đó",

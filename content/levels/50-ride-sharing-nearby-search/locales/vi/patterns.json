@@ -2,13 +2,13 @@
   {
     "id": "P50-cell-size",
     "title": "Chọn kích thước ô lưới",
-    "statement": "Dịch vụ gọi xe có 50,000 tài xế trong một thành phố và 400 yêu cầu chuyến đi mỗi giây. Số đo cho thấy không có khu vực nào từ 1 km² trở lên chứa hơn 110 tài xế trên mỗi km². Tìm kiếm phải bao phủ bán kính 1 km tính từ mọi vị trí trong ô trung tâm, bằng cách đọc ô trung tâm và đủ các vòng ô lưới xung quanh. Index chỉ được xử lý tối đa 20,000 lượt đọc ô mỗi giây, và mỗi tìm kiếm được đọc tối đa 1,000 tài xế. Nhóm ưu tiên phương án đọc ít tài xế nhất cho mỗi tìm kiếm, xét theo mật độ tối đa đã đo.",
+    "statement": "Dịch vụ gọi xe có 50,000 tài xế trong một thành phố và 400 yêu cầu chuyến đi per second. Số đo cho thấy không có khu vực nào từ 1 km² trở lên chứa hơn 110 tài xế trên mỗi km². Tìm kiếm phải bao phủ bán kính 1 km tính từ mọi vị trí trong ô trung tâm, bằng cách đọc ô trung tâm và đủ các vòng ô lưới xung quanh. Index chỉ được xử lý tối đa 20,000 lượt đọc ô per second, và mỗi tìm kiếm được đọc tối đa 1,000 tài xế. Nhóm ưu tiên phương án đọc ít tài xế nhất cho mỗi tìm kiếm, xét theo mật độ tối đa đã đo.",
     "examples": [
       "Với ô 500 m, tìm kiếm đọc 2 vòng, tổng cộng 25 ô bao phủ 6.25 km², chứa tối đa 6.25 × 110 = 687.5 tài xế."
     ],
     "constraints": [
       "Bao phủ bán kính 1 km từ mọi vị trí trong ô trung tâm",
-      "Tối đa 20,000 lượt đọc ô mỗi giây, tức tối đa 50 ô mỗi tìm kiếm",
+      "Tối đa 20,000 lượt đọc ô per second, tức tối đa 50 ô mỗi tìm kiếm",
       "Đọc tối đa 1,000 tài xế mỗi tìm kiếm ở mật độ tối đa đã đo",
       "Ưu tiên đọc ít tài xế nhất"
     ],
@@ -29,7 +29,7 @@
         "id": "c-250",
         "name": "Ô lưới kích thước 250 m",
         "hint": "Ô nhỏ hơn khớp với hình tròn hơn",
-        "why": "Phương án đọc ít tài xế nhất, nhưng 32,400 lượt đọc ô mỗi giây vượt giới hạn 20,000, vi phạm ràng buộc cứng."
+        "why": "Phương án đọc ít tài xế nhất, nhưng 32,400 lượt đọc ô per second vượt giới hạn 20,000, vi phạm ràng buộc cứng."
       },
       {
         "id": "c-2000",
@@ -42,13 +42,13 @@
   {
     "id": "P50-claim-driver",
     "title": "Gán tài xế cho một hành khách",
-    "statement": "Hai hành khách có thể được hiển thị cùng một tài xế gần nhất tại cùng thời điểm. Một tài xế không bao giờ được đề nghị cho hai hành khách cùng lúc. State store chạy song song các thao tác trên những tài xế khác nhau và tuần tự các thao tác trên cùng một tài xế; một thao tác trên một tài xế mất 10 ms. Dịch vụ phải xử lý ít nhất 400 lượt claim mỗi giây, mỗi lượt cho một tài xế bất kỳ. Lock bị giữ bởi request gặp sự cố phải tự hết hạn. Nhóm ưu tiên phương án cần ít round trip tới store nhất cho mỗi lượt claim.",
+    "statement": "Hai hành khách có thể được hiển thị cùng một tài xế gần nhất tại cùng thời điểm. Một tài xế không bao giờ được đề nghị cho hai hành khách cùng lúc. State store chạy song song các thao tác trên những tài xế khác nhau và tuần tự các thao tác trên cùng một tài xế; một thao tác trên một tài xế mất 10 ms. Dịch vụ phải xử lý ít nhất 400 lượt claim per second, mỗi lượt cho một tài xế bất kỳ. Lock bị giữ bởi request gặp sự cố phải tự hết hạn. Nhóm ưu tiên phương án cần ít round trip tới store nhất cho mỗi lượt claim.",
     "examples": [
       "Hành khách 1 và hành khách 2 cùng chọn tài xế 7; chỉ một người được nhận đề nghị chuyến đi với tài xế 7."
     ],
     "constraints": [
       "Một tài xế không bao giờ được đề nghị cho hai hành khách cùng lúc",
-      "Ít nhất 400 lượt claim mỗi giây",
+      "Ít nhất 400 lượt claim per second",
       "Lock do request gặp sự cố giữ phải tự hết hạn",
       "Ưu tiên ít round trip mỗi lượt claim"
     ],
@@ -69,7 +69,7 @@
         "id": "k-global-lock",
         "name": "Một lock cho cả thành phố",
         "hint": "Tuần tự hóa mọi lượt claim",
-        "why": "100 lượt mỗi giây thấp hơn yêu cầu 400, vi phạm ràng buộc cứng."
+        "why": "100 lượt per second thấp hơn yêu cầu 400, vi phạm ràng buộc cứng."
       },
       {
         "id": "k-check-set",

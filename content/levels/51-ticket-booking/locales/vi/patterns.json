@@ -2,7 +2,7 @@
   {
     "id": "P51-claim-seat",
     "title": "Giữ một ghế",
-    "statement": "Một đợt bán có 10,000 ghế và tối đa 10,000 khách đang giữ ghế hoặc thanh toán cùng lúc; thanh toán mất tối đa 30 seconds. Seat store cho phép tối đa 2,000 lock hoặc transaction đang mở cùng lúc. Nhà cung cấp thanh toán xử lý 600 authorization mỗi giây. Một ghế không bao giờ được bán hai lần, và khách không bao giờ bị tính tiền (void không được tính là bị tính tiền) cho ghế họ không nhận được. Nhóm ưu tiên phương án khiến ít khách nhất authorize thanh toán rồi mất ghế.",
+    "statement": "Một đợt bán có 10,000 ghế và tối đa 10,000 khách đang giữ ghế hoặc thanh toán cùng lúc; thanh toán mất tối đa 30 seconds. Seat store cho phép tối đa 2,000 lock hoặc transaction đang mở cùng lúc. Nhà cung cấp thanh toán xử lý 600 authorization per second. Một ghế không bao giờ được bán hai lần, và khách không bao giờ bị tính tiền (void không được tính là bị tính tiền) cho ghế họ không nhận được. Nhóm ưu tiên phương án khiến ít khách nhất authorize thanh toán rồi mất ghế.",
     "examples": [
       "Khách A và B chọn ghế 12C trong cùng một giây; chỉ một người được thanh toán cho ghế đó."
     ],

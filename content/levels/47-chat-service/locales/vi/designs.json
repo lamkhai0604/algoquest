@@ -4,7 +4,7 @@
     "title": "Chat trong môi trường làm việc",
     "prompt": "Ứng dụng chat công việc cho phép đồng nghiệp nhắn tin trực tiếp và trong channel trên điện thoại, tin nhắn đến ngay sau khi gửi. Hãy thiết kế hệ thống nhắn tin theo đầy đủ quy trình.",
     "facts": [
-      "Khoảng 3 million người dùng mỗi ngày, mỗi người một thiết bị; peak đo được: 900,000 thiết bị kết nối cùng lúc. Một gateway giữ tối đa 40,000 kết nối, nhận tối đa 1,500 kết nối mới mỗi second và push tối đa 5,000 tin mỗi second tới thiết bị. Kết nối được phân bố đều giữa các gateway; gateway phát hiện kết nối mất trong 5 seconds",
+      "Khoảng 3 million người dùng per day, mỗi người một thiết bị; peak đo được: 900,000 thiết bị kết nối cùng lúc. Một gateway giữ tối đa 40,000 kết nối, nhận tối đa 1,500 kết nối mới mỗi second và push tối đa 5,000 tin mỗi second tới thiết bị. Kết nối được phân bố đều giữa các gateway; gateway phát hiện kết nối mất trong 5 seconds",
       "Peak đo được: tổng cộng 60,000 push mỗi second trên mọi cuộc trò chuyện. Khi kết nối đặt ngẫu nhiên, gateway bận nhất push tối đa 1.4 lần trung bình; công việc của gateway mất kết nối phân bố đều cho các gateway còn lại. Khi cuộc trò chuyện được phân bố theo hash ID, writer hoặc database shard bận nhất nhận tối đa 1.4 lần trung bình",
       "Người dùng gửi khoảng 40 tin mỗi day: 120 million mỗi day, trung bình khoảng 1,200 mỗi second; peak đo được: 4,800 tin mỗi second. Tin lưu trữ khoảng 500 bytes và được giữ 1 year (365 days)",
       "Cuộc trò chuyện gồm chat trực tiếp và channel tối đa 1,000 thành viên. Channel bận nhất có tối đa 30 tin mỗi second lúc peak; lúc đó 35% thành viên online",

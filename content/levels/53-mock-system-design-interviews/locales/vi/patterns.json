@@ -41,14 +41,14 @@
   {
     "id": "P53-peak",
     "title": "Đợt ghi tăng đột biến",
-    "statement": "Trong một buổi mock cấp mid-level, đề bài cho biết đăng ký lớp mở lúc 9:00 và nhận 9,000 lượt ghi mỗi giây trong tối đa 30 seconds. Mỗi lượt ghi được chấp nhận phải nằm trên disk trước khi trả lời, và phải đọc được trong vòng 5 seconds. Một database node xử lý 3,000 lượt ghi mỗi giây, node bận nhất nhận tối đa 1.2 lần mức trung bình. Queue lưu lượt ghi trên disk và xử lý 20,000 lượt ghi mỗi giây. Nhóm ưu tiên dùng ít database node nhất.",
+    "statement": "Trong một buổi mock cấp mid-level, đề bài cho biết đăng ký lớp mở lúc 9:00 và nhận 9,000 lượt ghi per second trong tối đa 30 seconds. Mỗi lượt ghi được chấp nhận phải nằm trên disk trước khi trả lời, và phải đọc được trong vòng 5 seconds. Một database node xử lý 3,000 lượt ghi per second, node bận nhất nhận tối đa 1.2 lần mức trung bình. Queue lưu lượt ghi trên disk và xử lý 20,000 lượt ghi per second. Nhóm ưu tiên dùng ít database node nhất.",
     "examples": [
       "Partition theo key gửi mỗi lượt ghi đến đúng một node; queue đặt trước một database cho phép database xử lý ở tốc độ của chính nó."
     ],
     "constraints": [
       "Mỗi lượt ghi được chấp nhận phải nằm trên disk trước khi trả lời",
       "Có thể đọc được lượt ghi trong vòng 5 seconds",
-      "Database node xử lý 3,000 lượt ghi mỗi giây, node bận nhất tối đa 1.2 lần mức trung bình",
+      "Database node xử lý 3,000 lượt ghi per second, node bận nhất tối đa 1.2 lần mức trung bình",
       "Ưu tiên ít database node nhất"
     ],
     "approaches": [
@@ -81,14 +81,14 @@
   {
     "id": "P53-change",
     "title": "Khi người phỏng vấn thay đổi một con số",
-    "statement": "Giữa buổi mock cấp mid-level, người phỏng vấn nói lượng đọc sẽ tăng từ 2,000 lên 20,000 mỗi giây. Phản hồi phải trong 50 ms, tính cả network time phía client, và dữ liệu không được cũ quá 2 seconds. Một database node trả lời 5,000 lượt đọc mỗi giây, còn một cache node trả lời 50,000. Số đo: cache có expiry 2-second trả lời 85% lượt đọc; cache có expiry 60-second trả lời 98%; read replica của database chậm tối đa 1 second. Độ trễ đo được: network time phía client tối đa 20 ms; một network hop mất 1 ms một chiều; cache node trả lời trong 2 ms và database node trong 10 ms ở các mức tải này. Nhóm ưu tiên tổng số node ít nhất.",
+    "statement": "Giữa buổi mock cấp mid-level, người phỏng vấn nói lượng đọc sẽ tăng từ 2,000 lên 20,000 per second. Phản hồi phải trong 50 ms, tính cả network time phía client, và dữ liệu không được cũ quá 2 seconds. Một database node trả lời 5,000 lượt đọc per second, còn một cache node trả lời 50,000. Số đo: cache có expiry 2-second trả lời 85% lượt đọc; cache có expiry 60-second trả lời 98%; read replica của database chậm tối đa 1 second. Độ trễ đo được: network time phía client tối đa 20 ms; một network hop mất 1 ms một chiều; cache node trả lời trong 2 ms và database node trong 10 ms ở các mức tải này. Nhóm ưu tiên tổng số node ít nhất.",
     "examples": [
       "Cache có expiry trả về bản đã lưu cho tới khi expiry qua đi."
     ],
     "constraints": [
       "Phản hồi trong 50 ms",
       "Dữ liệu cũ tối đa 2 seconds",
-      "Phục vụ 20,000 lượt đọc mỗi giây",
+      "Phục vụ 20,000 lượt đọc per second",
       "Ưu tiên tổng số node ít nhất"
     ],
     "approaches": [
@@ -114,7 +114,7 @@
         "id": "x-same",
         "name": "Giữ nguyên một database node",
         "hint": "Không đổi thiết kế",
-        "why": "Node chỉ trả lời được 5,000 trong 20,000 lượt đọc mỗi giây, nên phản hồi sẽ quá 50 ms hoặc thất bại, vi phạm ràng buộc cứng."
+        "why": "Node chỉ trả lời được 5,000 trong 20,000 lượt đọc per second, nên phản hồi sẽ quá 50 ms hoặc thất bại, vi phạm ràng buộc cứng."
       }
     ]
   }

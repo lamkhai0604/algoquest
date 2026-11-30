@@ -2,7 +2,7 @@
   {
     "id": "P44-burst-rule",
     "title": "Chọn quy tắc đếm",
-    "statement": "API đồng bộ thường nhận khoảng 2 request mỗi giây từ client, nhưng sau khi offline client có thể tải lên tới 20 thay đổi cùng lúc. Giả định của bài tập: phải chấp nhận một batch 20 thay đổi ngay sau khoảng nghỉ; về lâu dài, mỗi client được gửi tối đa 120 request mỗi minute cộng với một đợt burst đó; nhóm ưu tiên dùng ít memory nhất cho mỗi client vì có 10 million client.",
+    "statement": "API đồng bộ thường nhận khoảng 2 request per second từ client, nhưng sau khi offline client có thể tải lên tới 20 thay đổi cùng lúc. Giả định của bài tập: phải chấp nhận một batch 20 thay đổi ngay sau khoảng nghỉ; về lâu dài, mỗi client được gửi tối đa 120 request mỗi minute cộng với một đợt burst đó; nhóm ưu tiên dùng ít memory nhất cho mỗi client vì có 10 million client.",
     "examples": [
       "Token bucket cần hai con số cho mỗi client; sliding log giữ một timestamp cho mỗi request trong cửa sổ."
     ],

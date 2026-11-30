@@ -2,11 +2,13 @@
   {
     "id": "P41-photo-upload",
     "title": "Phần A: Ảnh tải lên được lưu ở đâu",
-    "statement": "Ứng dụng công thức nhận khoảng 100,000 ảnh mỗi ngày, mỗi ảnh 2 MB, lúc cao điểm có thể đạt 50 ảnh mỗi giây. Tổng công suất truyền dữ liệu của các app server khoảng 1 GB mỗi giây. Database hiện chứa 100 GB và phải giữ dưới 500 GB ít nhất trong 2 năm tới để các bản sao lưu ban đêm hoàn tất. Có object storage hỗ trợ signed upload URL. Giả định của bài tập: chỉ người dùng đã đăng nhập mới được tải ảnh lên công thức của chính họ; nhóm muốn byte ảnh không đi qua app server. Luồng tải lên nào phù hợp?",
-    "examples": ["Số byte mỗi ngày = số ảnh mỗi ngày × kích thước mỗi ảnh."],
+    "statement": "Ứng dụng công thức nhận khoảng 100,000 ảnh per day, mỗi ảnh 2 MB, lúc cao điểm có thể đạt 50 ảnh per second. Tổng công suất truyền dữ liệu của các app server khoảng 1 GB per second. Database hiện chứa 100 GB và phải giữ dưới 500 GB ít nhất trong 2 years tới để các bản sao lưu ban đêm hoàn tất. Có object storage hỗ trợ signed upload URL. Giả định của bài tập: chỉ người dùng đã đăng nhập mới được tải ảnh lên công thức của chính họ; nhóm muốn byte ảnh không đi qua app server. Luồng tải lên nào phù hợp?",
+    "examples": [
+      "Số byte per day = số ảnh per day × kích thước mỗi ảnh."
+    ],
     "constraints": [
       "Giữ database dưới 500 GB.",
-      "Không vượt quá công suất 1 GB mỗi giây của app server.",
+      "Không vượt quá công suất 1 GB per second của app server.",
       "Ưu tiên không truyền byte ảnh qua app server."
     ],
     "approaches": [
@@ -14,26 +16,26 @@
         "id": "signed-direct",
         "name": "App kiểm tra quyền rồi trả signed upload URL; điện thoại gửi ảnh thẳng tới object storage; app lưu thông tin và key",
         "hint": "Kiểm tra ở server, byte đi thẳng tới storage",
-        "why": "Object storage nhận 100,000 × 2 MB = 200 GB mỗi ngày; database chỉ tăng phần thông tin, khoảng 500 byte mỗi ảnh, tức 50 MB mỗi ngày hoặc khoảng 37 GB trong 2 năm, thấp hơn nhiều so với 500 GB. Không có byte ảnh nào đi qua app server."
+        "why": "Object storage nhận 100,000 × 2 MB = 200 GB per day; database chỉ tăng phần thông tin, khoảng 500 byte mỗi ảnh, tức 50 MB per day hoặc khoảng 37 GB trong 2 years, thấp hơn nhiều so với 500 GB. Không có byte ảnh nào đi qua app server."
       },
       {
         "id": "relay-to-storage",
         "name": "Điện thoại gửi ảnh tới app server, rồi server ghi ảnh vào object storage",
         "hint": "Mọi thứ đều đi qua app",
-        "why": "Database vẫn nhỏ và 100 MB mỗi giây nằm trong giới hạn 1 GB mỗi giây, nhưng mọi byte đều đi qua app server, trái với ưu tiên đã nêu."
+        "why": "Database vẫn nhỏ và 100 MB per second nằm trong giới hạn 1 GB per second, nhưng mọi byte đều đi qua app server, trái với ưu tiên đã nêu."
       },
       {
         "id": "bytes-in-db",
         "name": "Lưu byte của từng ảnh trong một cột database",
         "hint": "Mọi thứ ở cùng một nơi",
-        "why": "Với 200 GB mỗi ngày, database vượt 500 GB trong vòng ba ngày và các bản sao lưu sẽ không thể hoàn tất."
+        "why": "Với 200 GB per day, database vượt 500 GB trong vòng ba ngày và các bản sao lưu sẽ không thể hoàn tất."
       }
     ]
   },
   {
     "id": "P41-message-search",
     "title": "Phần B: Tìm kiếm tin nhắn",
-    "statement": "Một ứng dụng chat nhóm lưu 20 million tin nhắn, mỗi tin khoảng 100 bytes, trong database. Người dùng tìm kiếm khoảng 100 lần mỗi giây bằng một hoặc nhiều từ. Số đo thực tế: truy vấn LIKE '%word%' mất khoảng 4 seconds ngay cả khi database không bận; tìm trong inverted index mất tối đa 50 ms ở mức 100 lượt tìm mỗi giây; nếu cập nhật theo change event, tin nhắn mới có thể tìm thấy trong 5 seconds; nếu cập nhật theo lô, một đợt chạy mỗi 30 seconds và mất tối đa 10 seconds. Giả định của bài tập: kết quả phải trả về trong 300 ms; phải tìm thấy tin mới trong vòng 1 minute; nhóm muốn tin mới tìm thấy càng sớm càng tốt.",
+    "statement": "Một ứng dụng chat nhóm lưu 20 million tin nhắn, mỗi tin khoảng 100 bytes, trong database. Người dùng tìm kiếm khoảng 100 lần per second bằng một hoặc nhiều từ. Số đo thực tế: truy vấn LIKE '%word%' mất khoảng 4 seconds ngay cả khi database không bận; tìm trong inverted index mất tối đa 50 ms ở mức 100 lượt tìm per second; nếu cập nhật theo change event, tin nhắn mới có thể tìm thấy trong 5 seconds; nếu cập nhật theo lô, một đợt chạy mỗi 30 seconds và mất tối đa 10 seconds. Giả định của bài tập: kết quả phải trả về trong 300 ms; phải tìm thấy tin mới trong vòng 1 minute; nhóm muốn tin mới tìm thấy càng sớm càng tốt.",
     "examples": [
       "Đọc mọi tin nhắn cần 20 million × 100 bytes = 2 GB cho mỗi lượt tìm."
     ],
@@ -59,7 +61,7 @@
         "id": "like-scan",
         "name": "Dùng WHERE text LIKE '%word%' trên bảng tin nhắn",
         "hint": "Tìm trực tiếp trong văn bản",
-        "why": "Mỗi lượt tìm đọc toàn bộ 2 GB tin nhắn và đã được đo mất khoảng 4 seconds ngay cả khi không có tác vụ nào khác, vượt xa 300 ms; ở mức 100 lượt tìm mỗi giây còn chậm hơn nữa."
+        "why": "Mỗi lượt tìm đọc toàn bộ 2 GB tin nhắn và đã được đo mất khoảng 4 seconds ngay cả khi không có tác vụ nào khác, vượt xa 300 ms; ở mức 100 lượt tìm per second còn chậm hơn nữa."
       }
     ]
   },

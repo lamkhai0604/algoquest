@@ -4,10 +4,10 @@
     "title": "Giáo viên tải video bài giảng lên",
     "prompt": "Một nền tảng học tập cho phép giáo viên tải video bài giảng cho khóa học để học sinh xem. Hãy thiết kế cách video đi từ máy tính của giáo viên vào hệ thống lưu trữ và sau đó hiển thị cho học sinh.",
     "facts": [
-      "Khoảng 2,000 video mỗi ngày, trung bình khoảng 1 GB và tối đa 4 GB; lúc cao điểm có khoảng 20 lượt tải lên cùng lúc, mỗi lượt tối đa 25 MB mỗi giây",
-      "Tổng công suất truyền dữ liệu của app server khoảng 500 MB mỗi giây; chúng cũng phục vụ mọi trang và lời gọi API",
+      "Khoảng 2,000 video per day, trung bình khoảng 1 GB và tối đa 4 GB; lúc cao điểm có khoảng 20 lượt tải lên cùng lúc, mỗi lượt tối đa 25 MB per second",
+      "Tổng công suất truyền dữ liệu của app server khoảng 500 MB per second; chúng cũng phục vụ mọi trang và lời gọi API",
       "Có object storage: dịch vụ nhận signed upload URL, gồm URL cho từng phần trong multipart upload; có thể liệt kê những phần đã lưu và báo cho app khi upload hoàn tất",
-      "Nhóm có thể tự chạy upload service trên các server riêng, mỗi server truyền được khoảng 1 GB mỗi giây",
+      "Nhóm có thể tự chạy upload service trên các server riêng, mỗi server truyền được khoảng 1 GB per second",
       "Học sinh xem video qua CDN đặt phía trước object storage",
       "Yêu cầu: chỉ giáo viên của khóa học mới được tải video vào khóa học đó",
       "Yêu cầu: mỗi lần kết nối của giáo viên bị ngắt, upload vẫn tiếp tục và tổng dữ liệu phải gửi lại không quá 100 MB",
@@ -22,11 +22,11 @@
         "Giáo viên đã đăng nhập (SD 13)",
         "Object storage báo upload hoàn tất một cách đáng tin cậy"
       ],
-      "design": "App kiểm tra người dùng có dạy khóa học hay không, rồi tạo một dòng video với trạng thái pending, khóa học, giáo viên và storage key lấy từ một ID mới.\nApp bắt đầu multipart upload và trả signed URL cho các phần 25 MB: dùng 160 phần cho video 4 GB. Trình duyệt gửi các phần thẳng tới object storage, tối đa 4 phần cùng lúc, nên tối đa 100 MB chưa được xác nhận ở bất kỳ thời điểm nào. Sau khi kết nối bị ngắt, trình duyệt hỏi storage những phần nào đã lưu rồi chỉ gửi lại phần còn thiếu: tối đa 100 MB.\nNếu chuyển tiếp qua app server, lúc cao điểm cần 20 × 25 MB mỗi giây = 500 MB mỗi giây, dùng hết công suất của chúng; vì vậy byte không đi qua app server.\nKhi storage báo upload hoàn tất, app đổi trạng thái video từ pending sang ready để học sinh xem qua CDN. Mỗi giờ có một job xóa video vẫn pending sau 24 hours kể từ lúc bắt đầu, cùng các phần đã lưu, trong vòng 25 hours. Cả hai thao tác chỉ áp dụng khi video vẫn pending, nên hoàn tất và dọn dẹp không thể cùng thắng. Storage tăng khoảng 2 TB mỗi ngày.",
+      "design": "App kiểm tra người dùng có dạy khóa học hay không, rồi tạo một dòng video với trạng thái pending, khóa học, giáo viên và storage key lấy từ một ID mới.\nApp bắt đầu multipart upload và trả signed URL cho các phần 25 MB: dùng 160 phần cho video 4 GB. Trình duyệt gửi các phần thẳng tới object storage, tối đa 4 phần cùng lúc, nên tối đa 100 MB chưa được xác nhận ở bất kỳ thời điểm nào. Sau khi kết nối bị ngắt, trình duyệt hỏi storage những phần nào đã lưu rồi chỉ gửi lại phần còn thiếu: tối đa 100 MB.\nNếu chuyển tiếp qua app server, lúc cao điểm cần 20 × 25 MB per second = 500 MB per second, dùng hết công suất của chúng; vì vậy byte không đi qua app server.\nKhi storage báo upload hoàn tất, app đổi trạng thái video từ pending sang ready để học sinh xem qua CDN. per hour có một job xóa video vẫn pending sau 24 hours kể từ lúc bắt đầu, cùng các phần đã lưu, trong vòng 25 hours. Cả hai thao tác chỉ áp dụng khi video vẫn pending, nên hoàn tất và dọn dẹp không thể cùng thắng. Storage tăng khoảng 2 TB per day.",
       "alternatives": [
         "Upload service riêng nhận các phần rồi ghi vào storage: có thể kiểm tra file khi nhận nhưng cần vận hành thêm",
-        "Không chọn: lưu video trong database vì database tăng khoảng 2 TB mỗi ngày, làm bản sao lưu và bản sao dữ liệu chậm lại",
-        "Không chọn: chuyển tiếp upload qua app server vì lúc cao điểm sẽ dùng hết công suất 500 MB mỗi giây của chúng"
+        "Không chọn: lưu video trong database vì database tăng khoảng 2 TB per day, làm bản sao lưu và bản sao dữ liệu chậm lại",
+        "Không chọn: chuyển tiếp upload qua app server vì lúc cao điểm sẽ dùng hết công suất 500 MB per second của chúng"
       ]
     }
   },
@@ -36,9 +36,9 @@
     "prompt": "Tìm kiếm sản phẩm của một cửa hàng dùng LIKE trên mô tả và ngày càng chậm. Hãy thiết kế cách tìm kiếm sản phẩm, tốc độ cập nhật kết quả và cách hệ thống xử lý tải.",
     "facts": [
       "Khoảng 10 million sản phẩm, mỗi sản phẩm có tiêu đề và mô tả khoảng 1 KB",
-      "Lúc cao điểm tối đa 2,000 lượt tìm mỗi giây; khoảng 100 sản phẩm thay đổi mỗi giây",
-      "Database có full-text index tích hợp, là inverted index được cập nhật trong cùng transaction với dòng sản phẩm. Đo khi có lưu lượng đơn hàng và 100 thay đổi sản phẩm mỗi giây: index còn chỗ cho khoảng 4,000 lượt tìm như vậy mỗi giây, và mỗi lượt trả kết quả trong 100 ms ở tải đó",
-      "Có thể thay bằng search engine riêng: mỗi node giữ toàn bộ inverted index trong memory, khoảng 8 GB. Khi áp dụng đủ 100 thay đổi mỗi giây, mỗi node xử lý tối đa 1,000 lượt tìm mỗi giây, mỗi lượt trong 50 ms. Dữ liệu từ change event của database giúp mọi node tìm thấy thay đổi trong 3 seconds",
+      "Lúc cao điểm tối đa 2,000 lượt tìm per second; khoảng 100 sản phẩm thay đổi per second",
+      "Database có full-text index tích hợp, là inverted index được cập nhật trong cùng transaction với dòng sản phẩm. Đo khi có lưu lượng đơn hàng và 100 thay đổi sản phẩm per second: index còn chỗ cho khoảng 4,000 lượt tìm như vậy per second, và mỗi lượt trả kết quả trong 100 ms ở tải đó",
+      "Có thể thay bằng search engine riêng: mỗi node giữ toàn bộ inverted index trong memory, khoảng 8 GB. Khi áp dụng đủ 100 thay đổi per second, mỗi node xử lý tối đa 1,000 lượt tìm per second, mỗi lượt trong 50 ms. Dữ liệu từ change event của database giúp mọi node tìm thấy thay đổi trong 3 seconds",
       "Yêu cầu: lượt tìm một hoặc nhiều từ phải trả sản phẩm khớp trong 200 ms",
       "Yêu cầu: sản phẩm mới hoặc vừa thay đổi phải tìm thấy trong 10 seconds",
       "Yêu cầu: tìm kiếm sản phẩm phải để lại ít nhất một nửa phần dung lượng dự phòng của database cho tăng trưởng đơn hàng"
@@ -52,7 +52,7 @@
         "Lượt tìm phân bố đủ đều trong giờ cao điểm của ngày để dùng các số liệu tính theo giây",
         "Từ tìm kiếm được so khớp như từ hoàn chỉnh sau khi tách từ"
       ],
-      "design": "Tiêu đề và mô tả sản phẩm được tách từ: chuyển thành chữ thường rồi chia thành từ, để “Shoes” và “shoes,” thành cùng một từ. Search engine riêng giữ inverted index, tức từ → danh sách ID sản phẩm đã sắp xếp, khoảng 8 GB, trong memory của mỗi node.\nMột lượt tìm tra từng từ rồi duyệt đồng thời các danh sách đã sắp xếp, chỉ giữ sản phẩm chứa mọi từ; theo số đo, mỗi node xử lý tối đa 1,000 lượt mỗi giây và trả kết quả trong 50 ms, dưới 200 ms. Với 2,000 lượt tìm mỗi giây cần 2 node; chạy 3 node để chịu được khi một node lỗi.\nMỗi thay đổi sản phẩm trong database tạo một change event; mọi node có thể tìm thấy thay đổi trong 3 seconds, dưới giới hạn 10 seconds. Database không phải xử lý tìm kiếm nên phần dự phòng còn lại dành cho đơn hàng. Nếu mất index, có thể dựng lại từ database, nơi vẫn là nguồn dữ liệu chính.\nKhông dùng LIKE '%word%' vì mỗi lượt tìm phải đọc khoảng 10 GB mô tả.",
+      "design": "Tiêu đề và mô tả sản phẩm được tách từ: chuyển thành chữ thường rồi chia thành từ, để “Shoes” và “shoes,” thành cùng một từ. Search engine riêng giữ inverted index, tức từ → danh sách ID sản phẩm đã sắp xếp, khoảng 8 GB, trong memory của mỗi node.\nMột lượt tìm tra từng từ rồi duyệt đồng thời các danh sách đã sắp xếp, chỉ giữ sản phẩm chứa mọi từ; theo số đo, mỗi node xử lý tối đa 1,000 lượt per second và trả kết quả trong 50 ms, dưới 200 ms. Với 2,000 lượt tìm per second cần 2 node; chạy 3 node để chịu được khi một node lỗi.\nMỗi thay đổi sản phẩm trong database tạo một change event; mọi node có thể tìm thấy thay đổi trong 3 seconds, dưới giới hạn 10 seconds. Database không phải xử lý tìm kiếm nên phần dự phòng còn lại dành cho đơn hàng. Nếu mất index, có thể dựng lại từ database, nơi vẫn là nguồn dữ liệu chính.\nKhông dùng LIKE '%word%' vì mỗi lượt tìm phải đọc khoảng 10 GB mô tả.",
       "alternatives": [
         "Full-text index của database: luôn cập nhật tức thời nhưng dùng đúng một nửa dung lượng dự phòng cho phép, không còn chỗ tăng tải tìm kiếm",
         "Không chọn: tiếp tục dùng LIKE vì mỗi lượt tìm đọc khoảng 10 GB mô tả"
