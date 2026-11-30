@@ -689,7 +689,9 @@ describe("lesson page", () => {
     await userEvent.type(amount, "500");
     await userEvent.click(screen.getByRole("button", { name: "Deposit" }));
     expect(screen.getByText("1500")).toBeInTheDocument();
-    const card = screen.getByText("Try the BankAccount").closest("section") as HTMLElement;
+    const card = screen
+      .getByText("Try the BankAccount")
+      .closest("section") as HTMLElement;
     await userEvent.click(within(card).getByRole("button", { name: "Reset" }));
     expect(screen.getByText("1000")).toBeInTheDocument();
     expect(screen.getByText(/No actions yet/)).toBeInTheDocument();
