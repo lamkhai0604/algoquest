@@ -2,7 +2,7 @@
 
 ## Goal
 
-Provide localized learning content separately from translated application UI. English is the canonical source for correctness, grading, XP, and hidden tests. The first pilot covers Level 1 (Big-O & Algorithm Basics) in Vietnamese.
+Provide localized learning content separately from translated application UI. English is the canonical source for correctness, grading, XP, and hidden tests. The first pilot covered Level 1 (Big-O & Algorithm Basics). Since then Vietnamese has been added for the System Design levels (Levels 28 to 53) and the Object-Oriented Programming levels (Levels 54 to 77).
 
 ## File ownership and structure
 
@@ -76,6 +76,17 @@ Backend loads and validates translations at startup. Invalid or incomplete trans
 - Confirm the translation folder does not change any original content or grading logic.
 
 This pilot is proposed for `dev` review; no automatic merge to `main`.
+
+## Pattern challenges and design prompts (T-778)
+
+- A level may have `locales/vi/patterns.json` and `locales/vi/designs.json`. They hold the same entries in the same order as the English files.
+- Translated: titles, statements, examples, constraints, approach names, hints and reasons, design prompt text, facts, scope, criteria and reference text. Not translated and checked for equality: ids, levels, labels (`best`, `valid`, `unsuitable`), times and spaces, `form`, counts of every list.
+- `GET /api/v1/levels/{number}/patterns?lang=vi` and `GET /api/v1/levels/{number}/designs?lang=vi`, and the single-item and answer endpoints, accept `lang`; a missing or invalid translation falls back to English (a translation that fails validation stops startup, as for lessons). Grading always uses the English answer key and rubric.
+- All System Design levels from Level 28 to Level 53 have both files.
+
+## Translated object diagrams
+
+A translated walkthrough keeps `objects` ids, field names, `refs` and `changed` unchanged; only field values and the object type text may be translated, and the validator checks the rest for equality with the English file.
 
 ## Level 1 exercise translation pilot
 
