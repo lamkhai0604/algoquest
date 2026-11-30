@@ -1,0 +1,32 @@
+[
+  {
+    "id": "D43-campaign-links",
+    "title": "Đường dẫn ngắn cho chiến dịch riêng tư",
+    "prompt": "Một agency tạo đường dẫn ngắn cho chiến dịch của khách hàng. Một số chiến dịch riêng tư nên mã của chúng không được đoán. Hãy thiết kế dịch vụ rút gọn đường dẫn theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 50 million đường dẫn mới mỗi month, mỗi đường dẫn được mở trung bình khoảng 50 lần; đỉnh 10,000 lượt chuyển hướng per second",
+      "Giữ đường dẫn trong 3 years; mỗi bản ghi đường dẫn khoảng 500 bytes",
+      "Mã được tạo có 7 ký tự base62 (62⁷ ≈ 3.5 trillion). Chiến dịch công khai có thể yêu cầu tên tùy chỉnh dài 8 đến 30 ký tự, như summer-sale-2027; chiến dịch riêng tư luôn nhận mã được tạo tự động",
+      "Đo trên hệ thống thử ở đỉnh 10,000 lượt per second: khi shared cache có thể giữ redirect 60 seconds, CDN trả lời khoảng 90% lượt chuyển hướng; app server trả redirect trong 10 ms từ cache và trong 30 ms từ database; database có 4 shard, mỗi shard có một replica, mỗi bản xử lý khoảng 5,000 lượt tra cứu per second; tổng app server xử lý khoảng 15,000 lượt chuyển hướng per second",
+      "Có thư viện ánh xạ một-một mọi số từ 0 đến 62⁷ − 1 thành một mã dài 7 ký tự, theo thứ tự trông ngẫu nhiên với người không có secret key",
+      "Yêu cầu: không có hai đường dẫn dùng chung mã; không thể đoán mã được tạo cho chiến dịch riêng tư từ mã khác",
+      "Yêu cầu: đổi đích đến có hiệu lực trong 10 minutes; số lượt nhấp xuất hiện trong 15 minutes; redirect mất dưới 50 ms bên trong hệ thống"
+    ],
+    "scope": [
+      "Tạo đường dẫn, chuyển hướng, đổi đích đến và đếm lượt nhấp",
+      "Tính phí khách hàng và kiểm tra trang độc hại nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Tỷ lệ CDN đã đo vẫn giữ ở mức cao điểm",
+        "Secret key của thư viện được giữ trong secret store (SD 13)"
+      ],
+      "design": "Yêu cầu: tạo đường dẫn, chỉ cho chiến dịch công khai đặt tên tùy chỉnh, chuyển hướng dưới 50 ms, đổi đích trong 10 minutes, đếm lượt nhấp trong 15 minutes, không trùng mã và mã của chiến dịch riêng tư không thể đoán; giữ đường dẫn trong 3 years.\nƯớc lượng: trung bình khoảng 19 lượt tạo và 960 lượt chuyển hướng per second; lúc cao điểm là 10,000, trong đó CDN trả lời khoảng 90%, nên khoảng 1,000 lượt tới server; 1.8 billion đường dẫn × 500 bytes ≈ 900 GB trên 4 shard.\nAPI: POST /links {longUrl, name?} → {code}; PATCH /links/{code}; GET /{code} → 302. Dữ liệu: links(code primary key, long_url, owner, created_at), chia shard theo code; số lượt nhấp theo đường dẫn và ngày.\nThiết kế và đào sâu: server chèn 7 ký tự base62 ngẫu nhiên làm primary key; nếu bị trùng—tối đa khoảng 1 in 1,900 khi gần cuối 3 years—khóa duy nhất từ chối và server thử lại. Mã ngẫu nhiên không thể đoán từ mã khác, và chiến dịch riêng tư không thể chọn tên tùy chỉnh. Tên tùy chỉnh dùng chung bảng và khóa duy nhất. Redirect trả 302 với Cache-Control: max-age=0, s-maxage=60 để trình duyệt phải hỏi lại trước khi dùng redirect đã lưu còn CDN giữ 60 seconds; mục trong app cache hết hạn trong 8 minutes, nên thay đổi có hiệu lực trong 10 minutes. Nếu dùng 301, trình duyệt có thể giữ đích cũ và lượt nhấp sẽ không được ghi nhận.\nServer trả redirect trong tối đa 30 ms, dưới giới hạn 50 ms.\nSự cố và kết luận: replica của shard phục vụ redirect nếu bản chính lỗi; nếu app cache mất, khoảng 1,000 lượt per second tới shard, khoảng 250 mỗi shard, dưới giới hạn 5,000; nếu CDN lỗi, 10,000 lượt per second tới app server, dưới công suất 15,000. Lượt nhấp được đếm vài minutes một lần từ queue và log của CDN, trong giới hạn 15 minutes.",
+      "alternatives": [
+        "Cấp số theo khoảng rồi ánh xạ qua thư viện một-một: không trùng và không thể đoán, nhưng cần vận hành service cấp khoảng",
+        "Không chọn: bộ đếm base62 thông thường vì mã có thể đoán và người khác có thể tìm trang riêng tư",
+        "Không chọn: redirect 301 vì trình duyệt sẽ giữ đích cũ và lượt nhấp sẽ không được ghi nhận"
+      ]
+    }
+  }
+]

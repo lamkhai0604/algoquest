@@ -1,0 +1,42 @@
+[
+  {
+    "id": "D47-workplace-chat",
+    "title": "Chat trong môi trường làm việc",
+    "prompt": "Ứng dụng chat công việc cho phép đồng nghiệp nhắn tin trực tiếp và trong channel trên điện thoại, tin nhắn đến ngay sau khi gửi. Hãy thiết kế hệ thống nhắn tin theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 3 million người dùng per day, mỗi người một thiết bị; peak đo được: 900,000 thiết bị kết nối cùng lúc. Một gateway giữ tối đa 40,000 kết nối, nhận tối đa 1,500 kết nối mới mỗi second và push tối đa 5,000 tin mỗi second tới thiết bị. Kết nối được phân bố đều giữa các gateway; gateway phát hiện kết nối mất trong 5 seconds",
+      "Peak đo được: tổng cộng 60,000 push mỗi second trên mọi cuộc trò chuyện. Khi kết nối đặt ngẫu nhiên, gateway bận nhất push tối đa 1.4 lần trung bình; công việc của gateway mất kết nối phân bố đều cho các gateway còn lại. Khi cuộc trò chuyện được phân bố theo hash ID, writer hoặc database shard bận nhất nhận tối đa 1.4 lần trung bình",
+      "Người dùng gửi khoảng 40 tin mỗi day: 120 million mỗi day, trung bình khoảng 1,200 mỗi second; peak đo được: 4,800 tin mỗi second. Tin lưu trữ khoảng 500 bytes và được giữ 1 year (365 days)",
+      "Cuộc trò chuyện gồm chat trực tiếp và channel tối đa 1,000 thành viên. Channel bận nhất có tối đa 30 tin mỗi second lúc peak; lúc đó 35% thành viên online",
+      "Có thể đánh số tin trong memory của một writer, một chat service node quản lý cuộc trò chuyện, hoặc bằng counter trong database row. Writer đánh số và lưu tối đa 2,000 tin mỗi second, theo số đo, bất kể chúng thuộc cuộc trò chuyện nào. Database transaction tăng counter của cuộc trò chuyện rồi chèn tin giữ row khoảng 25 ms; một database shard xử lý tối đa 2,000 transaction như vậy mỗi second trên tất cả cuộc trò chuyện. Trong cả hai trường hợp, write được sao chép sang node thứ hai trước khi trả lời người gửi",
+      "Burst đo được: không cuộc trò chuyện nào nhận quá 6 tin trong bất kỳ 100 ms nào",
+      "Các bước giao tin theo số đo: điện thoại người gửi tới gateway tối đa 60 ms; gateway tới chat service 15 ms; đánh số và lưu 25 ms; tra cứu presence 2 ms; chuyển tới gateway người nhận 5 ms; network tới thiết bị tối đa 120 ms",
+      "Message store xử lý 30,000 range read mỗi second, trong đó traffic thường dùng 6,000; mỗi lần đọc trả tối đa 100 tin. Sau khi gateway lỗi, số đo cho thấy các điện thoại kết nối lại cần tổng cộng 120,000 range read. Gateway xếp hàng kết nối vượt tốc độ nhận và phục vụ theo thứ tự; message store xếp hàng range read vượt công suất dư, nên queue không bao giờ dài hơn toàn bộ burst",
+      "Receipt store xử lý 8,000 lượt ghi mỗi second. Peak đo được: 3,000 read-marker write mỗi second và 2,500 delivered-marker write mỗi second; trung bình người dùng có 8 tin chưa đọc khi mở cuộc trò chuyện, tối đa 400. Quy tắc sản phẩm: mở cuộc trò chuyện sẽ hiển thị tin mới nhất và đánh dấu đã đọc mọi tin đến tin mới nhất",
+      "Yêu cầu: mọi thiết bị hiển thị tin trong cuộc trò chuyện theo cùng thứ tự; retry sau khi mất response không tạo bản sao thứ hai; điện thoại quay lại catch up không mất tin hay tạo bản sao",
+      "Yêu cầu: người nhận online có presence entry mới nhận tin trong vòng 400 ms sau khi người gửi gửi nếu không có sự cố; sau khi gateway lỗi, mọi điện thoại catch up trong 30 seconds, gồm 5 seconds để phát hiện sự cố và 2 seconds catch-up sau khi các lượt đọc được phục vụ",
+      "Yêu cầu: không mất tin sau khi người gửi nhận được câu trả lời, kể cả khi chat service node lỗi",
+      "Yêu cầu: mỗi cuộc trò chuyện hiển thị số chưa đọc; chat trực tiếp có sent, delivered và read; channel không có receipt theo từng người"
+    ],
+    "scope": [
+      "Gửi, lưu, giao và catch up tin nhắn văn bản cùng receipt sent, delivered và read",
+      "File đính kèm, cuộc gọi, tìm kiếm, mã hóa và typing indicator nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mỗi điện thoại giữ số cuối của từng cuộc trò chuyện",
+        "Presence store có thể cũ vài seconds",
+        "Catch-up read chỉ dùng công suất đọc còn dư, được phân bố trong cửa sổ reconnect"
+      ],
+      "design": "Yêu cầu: mọi thiết bị có cùng thứ tự; retry không tạo bản sao; catch-up không mất tin; giao trong 400 ms nếu presence entry còn mới và không có sự cố; mọi điện thoại catch up trong 30 seconds sau khi gateway lỗi; không mất tin sau khi đã trả lời người gửi; có số chưa đọc và receipt sent, delivered, read trong chat trực tiếp.\nƯớc lượng: 900,000 ÷ 40,000 = 22.5 gateway, nên dùng 24 gồm một dự phòng; writer cần ít nhất 4,800 ÷ 2,000 = 2.4, tức 3; với hash placement, writer bận nhất trong 6 writer xử lý 1,120 mỗi second; tổng push 60,000 mỗi second, gateway bận nhất 3,500 (khoảng 3,650 khi mất một gateway), dưới 5,000; lưu trữ 60 GB mỗi day, khoảng 22 TB mỗi year; thời gian giao 227 ms trong memory hoặc 352 ms cho burst 6 bị chờ sau khóa database row; kết nối lại chờ tối đa 1.2 seconds để nhận kết nối và 5 seconds cho lượt đọc, cộng random delay từ 5 tới 16.8 seconds (chọn 10) cho trường hợp xấu nhất 23.2 seconds; receipt cần 5,500 lượt ghi mỗi second so với 24,000 nếu dùng flag.\nAPI: send với client message ID; fetch after a number; markDelivered; markRead (server giữ giá trị lớn hơn); pushed message event. Dữ liệu: messages theo (conversation, number) với unique (conversation, client message ID); delivered number và read marker cho mỗi user và conversation; presence store; số cuối mỗi điện thoại cho từng cuộc trò chuyện.\nThiết kế và đào sâu: mỗi cuộc trò chuyện có một điểm đánh số, là writer chọn theo hash ID hoặc counter trong database row; tin được đánh số, lưu cùng một bản sao thứ hai rồi mới trả lời người gửi và push tin, nên số chưa lưu thì chưa ai thấy và không có khoảng trống. Retry với cùng client message ID trả về cùng số. Điện thoại quay lại gửi số cuối cho mỗi cuộc trò chuyện rồi fetch phần tiếp theo theo trang 100; tin live được áp dụng theo số, các khoảng trống được fetch và số đã giữ thì bỏ qua. Delivered là số cao nhất mà thiết bị đã có mọi tin phía dưới; read là số mới nhất được hiển thị khi mở cuộc trò chuyện; cả hai chỉ tăng. Điện thoại kết nối lại sau random delay tối đa 10 seconds, queue giới hạn thời gian chờ.\nSự cố: mất gateway, mất writer hoặc node (tiếp tục từ số lưu cao nhất, khóa writer cũ), presence entry cũ (tin vẫn được lưu nhưng không đạt mục tiêu 400 ms), tải catch-up (xếp queue và phân bố theo cửa sổ). Tóm lại, mọi yêu cầu đều đạt.",
+      "alternatives": [
+        "Không chọn: sắp theo đồng hồ điện thoại vì đồng hồ có thể lệch vài seconds và tin thiếu không để lại dấu hiệu",
+        "Không chọn: một counter chung cho mọi cuộc trò chuyện vì điện thoại không thể biết tin thiếu hay số đó được dùng ở cuộc trò chuyện khác, và mọi tin phụ thuộc vào một thành phần",
+        "Không chọn: một receipt flag mỗi tin vì 3,000 × 8 = 24,000 lượt ghi mỗi second, vượt công suất 8,000 của receipt store",
+        "Không chọn: cho mọi điện thoại kết nối lại cùng lúc vì 40,000 lần thử trong một second vượt mức 34,500 mỗi second mà gateway khác nhận được",
+        "Không chọn: trả lời người gửi trước khi lưu tin vì node lỗi sẽ làm mất tin mà người gửi nghĩ đã được giữ",
+        "Không chọn: đặt delivered number thành số cao nhất đã nhận vì tin thiếu bên dưới số đó sẽ bị báo là đã giao"
+      ]
+    }
+  }
+]

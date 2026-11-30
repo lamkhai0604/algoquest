@@ -1,0 +1,34 @@
+[
+  {
+    "id": "D44-sms-api",
+    "title": "Giới hạn cho API gửi tin nhắn",
+    "prompt": "Một công ty bán API gửi tin nhắn cho khách hàng doanh nghiệp, chẳng hạn mã đăng nhập và cảnh báo giao hàng. Mỗi tin nhắn tốn tiền và nhà mạng sẽ chặn toàn bộ tài khoản trong một hour nếu nhận quá nhiều. Hãy thiết kế rate limiting theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 5,000 khách hàng doanh nghiệp; mỗi khách có thể gửi tối đa 10 tin mỗi second, với burst tối đa 50 sau khoảng nghỉ",
+      "Nhà mạng nhận tối đa 2,000 tin trong bất kỳ khoảng one-second nào, theo đồng hồ riêng, cho toàn công ty; vượt giới hạn sẽ khiến nhà mạng chặn tài khoản công ty trong một hour",
+      "Lúc cao điểm các khách hàng cùng cố gửi khoảng 3,000 tin mỗi second; đọc trạng thái gửi tin là lời gọi riêng, khoảng 5,000 mỗi second lúc cao điểm",
+      "15 API server phía sau load balancer; request của một khách hàng có thể đều tới cùng một server. Tin được chấp nhận đưa vào queue; worker gửi tin lấy chúng khỏi queue rồi gửi tới nhà mạng",
+      "Có sẵn dispatch pacer phía trước nhà mạng, gửi tối đa một số tin được đặt trước trong mỗi lát 10 ms, tính cả lần thử lại và không cần shared store",
+      "Số đo: shared in-memory store trả lời script nhỏ trong 1 ms, chạy khoảng 100,000 script mỗi second và chỉ xác nhận sau khi replica nhận thay đổi; nếu bản chính lỗi, replica tiếp quản trong 2 seconds. API server tạo mọi response, kể cả 429, trong 10 ms",
+      "Yêu cầu: nhà mạng không bao giờ nhận quá 2,000 tin trong bất kỳ khoảng one-second nào; mỗi khách luôn trong giới hạn 10 mỗi second với burst 50, kể cả lúc outage; tin được chấp nhận tới nhà mạng trong 10 seconds; tin bị từ chối nhận 429 cùng Retry-After trong 100 ms",
+      "Yêu cầu: đọc trạng thái vẫn hoạt động khi store outage; có thể từ chối gửi mới khi store outage, nhưng giới hạn của nhà mạng và khách hàng vẫn phải được giữ"
+    ],
+    "scope": [
+      "Rate limiting cho việc gửi tin và đọc trạng thái gửi",
+      "Thanh toán và nội dung tin nhắn nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mỗi lần gửi tương ứng với một tin nhắn",
+        "Pacer là đường duy nhất tới nhà mạng"
+      ],
+      "design": "Yêu cầu: nhà mạng không nhận quá 2,000 tin trong bất kỳ khoảng one-second nào; mỗi khách được 10 mỗi second và burst 50, luôn luôn; tin được chấp nhận tới nhà mạng trong 10 seconds; trả 429 cùng Retry-After trong 100 ms; luôn cho phép đọc trạng thái; khi store outage có thể từ chối gửi mới nhưng cả hai giới hạn vẫn phải được giữ.\nƯớc lượng: khoảng 3,000 lần thử gửi mỗi second lúc cao điểm. Pacer gửi 19 mỗi lát 10 ms, tối đa 101 × 19 = 1,919 trong bất kỳ khoảng one-second nào, nên giới hạn tiếp nhận ở 1,900 mỗi second và từ chối khoảng 1,100. Khoảng 3,000 store script mỗi second, thấp hơn nhiều so với 100,000; cần vài trăm KB.\nAPI: POST /messages → 202 hoặc 429 cùng Retry-After; GET /messages/{id}. Dữ liệu: trong shared store có token bucket cho mỗi khách (sức chứa 50, nạp 10 mỗi second) và bộ đếm tiếp nhận cho mỗi calendar second.\nThiết kế và đào sâu: một atomic script cùng lúc lấy token của khách và một admission slot, hoặc không lấy cái nào; nhờ đó hai server không thể vượt một trong hai giới hạn, và khách chỉ gửi request tới một server vẫn dùng được đủ hạn mức. Tin được chấp nhận đưa vào queue; giới hạn nhà mạng được áp dụng tại nơi gửi tin, bằng pacer và tính cả retry, vì kiểm tra lúc request tới không nói được worker sẽ gửi tin vào lúc nào. Tiếp nhận 1,900 mỗi second giữ queue ngắn nên tin chờ khoảng một second.\nSự cố: store call chưa trả lời sau 20 ms được xem là không truy cập được; gửi mới fail closed với 429 và Retry-After: 5 trong vòng 30 ms vì đoán có thể phá giới hạn khách; pacer vẫn gửi những tin đã được chấp nhận; đọc trạng thái không dùng limiter. Replica giữ mọi thay đổi đã xác nhận và tiếp quản trong 2 seconds. Tóm lại, mọi yêu cầu đều đạt.",
+      "alternatives": [
+        "Tiếp nhận cục bộ 126 mỗi second trên từng server, giới hạn khách trong store và dùng cùng pacer: không cần admission key dùng chung nhưng lãng phí công suất khi traffic phân bố lệch",
+        "Không chọn: fail open cho việc gửi khi store outage vì có thể vượt giới hạn khách",
+        "Không chọn: chỉ kiểm tra token bucket của nhà mạng có sức chứa 2,000 lúc request tới vì bucket đầy cộng tốc độ refill, hoặc worker gửi backlog cùng lúc, có thể tạo hơn 2,000 trong một second",
+        "Không chọn: đọc rồi ghi count qua hai bước vì hai server có thể cùng lấy token cuối của một khách"
+      ]
+    }
+  }
+]

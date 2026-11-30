@@ -1,0 +1,119 @@
+[
+  {
+    "id": "P52-placement",
+    "title": "Phân bố key trên các node",
+    "statement": "Một store có 10 node và sẽ thêm node thứ 11. Việc thêm node phải di chuyển tối đa 15% key, và node bận nhất được mang tải tối đa gấp 1.3 lần mức trung bình. Nhóm ưu tiên cách phân bố có hệ số tải của node bận nhất nhỏ nhất. Số đo trên dữ liệu này: thêm node thứ 11 di chuyển tối đa 10% key với 128 điểm mỗi node, tối đa 12% với 32 điểm và tối đa 14% với 1 điểm mỗi node; node bận nhất mang tải tối đa gấp 1.2 lần trung bình với 128 điểm mỗi node, 1.3 lần với 32 điểm và khoảng 2.0 lần với 1 điểm mỗi node.",
+    "examples": [
+      "Với hash modulo n, khi đổi từ 10 sang 11 node, phần dư của khoảng 10 key trên 11 key sẽ thay đổi."
+    ],
+    "constraints": [
+      "Thêm node chỉ di chuyển tối đa 15% key",
+      "Node bận nhất mang tải không quá 1.3 lần mức trung bình",
+      "Ưu tiên hệ số tải của node bận nhất nhỏ nhất"
+    ],
+    "approaches": [
+      {
+        "id": "p-128",
+        "name": "Ring có 128 virtual node cho mỗi máy",
+        "hint": "Nhiều cung nhỏ trên mỗi node",
+        "why": "Di chuyển tối đa 10% key, trong giới hạn 15%, và hệ số tải tối đa 1.2 là nhỏ nhất trong các lựa chọn đáp ứng giới hạn."
+      },
+      {
+        "id": "p-32",
+        "name": "Ring có 32 virtual node cho mỗi máy",
+        "hint": "Ít điểm hơn, bảng nhỏ hơn",
+        "why": "Đáp ứng cả hai giới hạn (12% không quá 15%, và 1.3 không quá 1.3), nhưng hệ số tải tối đa 1.3 lớn hơn 1.2, trái với ưu tiên."
+      },
+      {
+        "id": "p-1",
+        "name": "Ring có một điểm cho mỗi node",
+        "hint": "Ring đơn giản nhất",
+        "why": "Hệ số tải node bận nhất khoảng 2.0, vượt 1.3 và vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "p-mod",
+        "name": "Hash modulo số node",
+        "hint": "key mod n",
+        "why": "Di chuyển khoảng 91% key, vượt giới hạn 15% và vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P52-quorum",
+    "title": "Chọn số bản sao và quorum",
+    "statement": "Store giữ N bản sao cho mỗi key. Đọc phải thấy mọi lần ghi đã được xác nhận, vì vậy điều kiện R + W > N phải đúng. Khi một replica của key không hoạt động, cả đọc và ghi key đó vẫn phải thành công; nếu hai replica không hoạt động thì có thể thất bại. Mỗi bản sao bổ sung tốn storage và write traffic, nên nhóm ưu tiên số bản sao ít nhất.",
+    "examples": [
+      "Với N = 3, W = 2 và R = 2, mỗi lần đọc và ghi chạm 2 trong 3 replica nên phải có ít nhất một replica chung."
+    ],
+    "constraints": [
+      "R + W > N",
+      "Khi một replica ngừng hoạt động, cả đọc và ghi vẫn thành công",
+      "Ưu tiên số bản sao ít nhất"
+    ],
+    "approaches": [
+      {
+        "id": "q-322",
+        "name": "N = 3, W = 2, R = 2",
+        "hint": "Đa số trong 3",
+        "why": "Đáp ứng mọi ràng buộc cứng với số bản sao ít nhất."
+      },
+      {
+        "id": "q-533",
+        "name": "N = 5, W = 3, R = 3",
+        "hint": "Đa số trong 5",
+        "why": "Đáp ứng mọi ràng buộc cứng, nhưng giữ 5 bản sao thay vì 3, trái với ưu tiên."
+      },
+      {
+        "id": "q-331",
+        "name": "N = 3, W = 3, R = 1",
+        "hint": "Ghi tất cả, đọc một",
+        "why": "Khi một replica ngừng hoạt động, không lần ghi nào tới được 3 replica, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "q-311",
+        "name": "N = 3, W = 1, R = 1",
+        "hint": "Thiết lập nhanh nhất",
+        "why": "Lần đọc có thể chạm replica chưa nhận lần ghi, nên không thấy một lần ghi đã được xác nhận, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P52-repair",
+    "title": "Sửa replica sau khi ngừng hoạt động lâu",
+    "statement": "Một node chứa tối đa 72 GB. Hints được giữ trong 1 hour. Node trở lại sau bất kỳ thời gian ngừng nào, kể cả 5 hours, phải nhất quán cho mọi key, bao gồm cả key không ai đọc, trong vòng 90 minutes kể từ lúc trở lại. Luồng repair chạy ở 100 MB/s và hash tree được xây dựng ở 200 MB/s; đây là số đo khi tải cao điểm và dùng băng thông dành riêng cho repair. Các lần ghi trong lúc repair chạy được gửi tới node trở lại như write thông thường, và giá trị truyền qua chỉ được áp dụng nếu timestamp của nó mới hơn. Nhóm ưu tiên phương án truyền ít byte nhất khi phần lớn key đã giống nhau.",
+    "examples": [
+      "Một node ngừng hoạt động 5 hours; hints hết hạn sau hour đầu tiên."
+    ],
+    "constraints": [
+      "Nhất quán cho mọi key trong vòng 90 minutes sau bất kỳ thời gian ngừng nào",
+      "Hints chỉ được giữ trong 1 hour",
+      "Ưu tiên truyền ít byte nhất khi phần lớn key đã giống nhau"
+    ],
+    "approaches": [
+      {
+        "id": "a-merkle",
+        "name": "Hints kết hợp anti-entropy mỗi hour bằng hash tree",
+        "hint": "So sánh tree và chỉ truyền các key khác nhau",
+        "why": "Sửa được mọi key, kể cả key chưa từng được đọc, trong thời hạn và chỉ truyền phần khác biệt."
+      },
+      {
+        "id": "a-full",
+        "name": "Hints kết hợp sao chép toàn bộ từng range mỗi hour",
+        "hint": "Truyền toàn bộ dữ liệu tới node quay lại",
+        "why": "Sửa được mọi key trong thời hạn, nhưng truyền toàn bộ 72 GB ngay cả khi phần lớn key đã giống nhau, trái với ưu tiên."
+      },
+      {
+        "id": "a-hints",
+        "name": "Chỉ dùng hinted handoff",
+        "hint": "Phát lại các thay đổi bị bỏ lỡ",
+        "why": "Sau 5 hours ngừng hoạt động, các lần ghi trong hours 2 đến 5 không có hint; key vẫn cũ, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "a-read",
+        "name": "Chỉ dùng read repair",
+        "hint": "Sửa replica cũ khi có người đọc key",
+        "why": "Key không ai đọc sẽ cũ vô thời hạn, vi phạm ràng buộc cứng."
+      }
+    ]
+  }
+]

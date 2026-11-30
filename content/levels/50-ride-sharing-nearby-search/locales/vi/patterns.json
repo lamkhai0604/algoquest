@@ -1,0 +1,121 @@
+[
+  {
+    "id": "P50-cell-size",
+    "title": "Chọn kích thước ô lưới",
+    "statement": "Dịch vụ gọi xe có 50,000 tài xế trong một thành phố và 400 yêu cầu chuyến đi per second. Số đo cho thấy không có khu vực nào từ 1 km² trở lên chứa hơn 110 tài xế trên mỗi km². Tìm kiếm phải bao phủ bán kính 1 km tính từ mọi vị trí trong ô trung tâm, bằng cách đọc ô trung tâm và đủ các vòng ô lưới xung quanh. Index chỉ được xử lý tối đa 20,000 lượt đọc ô per second, và mỗi tìm kiếm được đọc tối đa 1,000 tài xế. Nhóm ưu tiên phương án đọc ít tài xế nhất cho mỗi tìm kiếm, xét theo mật độ tối đa đã đo.",
+    "examples": [
+      "Với ô 500 m, tìm kiếm đọc 2 vòng, tổng cộng 25 ô bao phủ 6.25 km², chứa tối đa 6.25 × 110 = 687.5 tài xế."
+    ],
+    "constraints": [
+      "Bao phủ bán kính 1 km từ mọi vị trí trong ô trung tâm",
+      "Tối đa 20,000 lượt đọc ô per second, tức tối đa 50 ô mỗi tìm kiếm",
+      "Đọc tối đa 1,000 tài xế mỗi tìm kiếm ở mật độ tối đa đã đo",
+      "Ưu tiên đọc ít tài xế nhất"
+    ],
+    "approaches": [
+      {
+        "id": "c-500",
+        "name": "Ô lưới kích thước 500 m",
+        "hint": "Hai vòng vươn tới 1 km",
+        "why": "Phương án bao phủ đủ bán kính, nằm trong giới hạn lượt đọc và đọc tối đa 688 tài xế, ít hơn 990 của lựa chọn hợp lệ."
+      },
+      {
+        "id": "c-1000",
+        "name": "Ô lưới kích thước 1 km",
+        "hint": "Một vòng vươn tới 1 km",
+        "why": "Phương án đáp ứng mọi ràng buộc cứng (990 không vượt 1,000) với ít lượt đọc ô nhất, nhưng đọc tới 990 tài xế thay vì 688, trái với ưu tiên."
+      },
+      {
+        "id": "c-250",
+        "name": "Ô lưới kích thước 250 m",
+        "hint": "Ô nhỏ hơn khớp với hình tròn hơn",
+        "why": "Phương án đọc ít tài xế nhất, nhưng 32,400 lượt đọc ô per second vượt giới hạn 20,000, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "c-2000",
+        "name": "Ô lưới kích thước 2 km",
+        "hint": "Một vòng dễ dàng bao phủ bán kính",
+        "why": "Đọc tới 3,960 tài xế mỗi tìm kiếm, vượt giới hạn 1,000 và vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P50-claim-driver",
+    "title": "Gán tài xế cho một hành khách",
+    "statement": "Hai hành khách có thể được hiển thị cùng một tài xế gần nhất tại cùng thời điểm. Một tài xế không bao giờ được đề nghị cho hai hành khách cùng lúc. State store chạy song song các thao tác trên những tài xế khác nhau và tuần tự các thao tác trên cùng một tài xế; một thao tác trên một tài xế mất 10 ms. Dịch vụ phải xử lý ít nhất 400 lượt claim per second, mỗi lượt cho một tài xế bất kỳ. Lock bị giữ bởi request gặp sự cố phải tự hết hạn. Nhóm ưu tiên phương án cần ít round trip tới store nhất cho mỗi lượt claim.",
+    "examples": [
+      "Hành khách 1 và hành khách 2 cùng chọn tài xế 7; chỉ một người được nhận đề nghị chuyến đi với tài xế 7."
+    ],
+    "constraints": [
+      "Một tài xế không bao giờ được đề nghị cho hai hành khách cùng lúc",
+      "Ít nhất 400 lượt claim per second",
+      "Lock do request gặp sự cố giữ phải tự hết hạn",
+      "Ưu tiên ít round trip mỗi lượt claim"
+    ],
+    "approaches": [
+      {
+        "id": "k-cas",
+        "name": "Ghi có điều kiện cho từng tài xế",
+        "hint": "Chỉ đặt trạng thái offered nếu tài xế vẫn đang rảnh",
+        "why": "Thao tác bảo đảm độc quyền cho một tài xế, không cần lock để tự hết hạn và chỉ cần một round trip."
+      },
+      {
+        "id": "k-driver-lock",
+        "name": "Lock cho từng tài xế, sau đó kiểm tra và cập nhật",
+        "hint": "Tạo lease cho tài xế, kiểm tra đang rảnh, đặt offered rồi giải phóng",
+        "why": "Phương án bảo đảm độc quyền và lease tự hết hạn nếu request gặp sự cố, nên đáp ứng mọi ràng buộc cứng; tuy vậy cần ba round trip thay vì một, trái với ưu tiên."
+      },
+      {
+        "id": "k-global-lock",
+        "name": "Một lock cho cả thành phố",
+        "hint": "Tuần tự hóa mọi lượt claim",
+        "why": "100 lượt per second thấp hơn yêu cầu 400, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "k-check-set",
+        "name": "Đọc trạng thái rồi mới ghi",
+        "hint": "Đọc free rồi ghi offered",
+        "why": "Hai hành khách có thể cùng đọc trạng thái free rồi cùng ghi offered, khiến một tài xế được đề nghị cho hai người, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P50-fresh-limit",
+    "title": "Chọn ngưỡng dữ liệu còn mới",
+    "statement": "Tài xế gửi vị trí mỗi 4 seconds; vị trí mất 1 second để đến nơi và 0.5 seconds để được index, nên dữ liệu vị trí cũ tối đa 5.5 seconds (tuổi được tính từ lúc điện thoại lấy mẫu). Phải sử dụng vị trí cũ tối đa 5.5 seconds. Không bao giờ được sử dụng vị trí cũ hơn 12 seconds vì tài xế có thể đã rời đi. Nhóm ưu tiên ngưỡng giữ được nhiều tài xế sẵn sàng nhất khi mất một lần cập nhật, khiến vị trí cũ tối đa 9.5 seconds.",
+    "examples": [
+      "Tài xế đi vào đường hầm và không gửi gì trong 10 seconds; vị trí cuối cùng đã lưu vẫn trông như mới."
+    ],
+    "constraints": [
+      "Sử dụng vị trí cũ tối đa 5.5 seconds",
+      "Không bao giờ dùng vị trí cũ hơn 12 seconds",
+      "Ưu tiên giữ tài xế sẵn sàng sau khi mất một lần cập nhật"
+    ],
+    "approaches": [
+      {
+        "id": "f-10",
+        "name": "Bỏ qua vị trí cũ hơn 10 seconds",
+        "hint": "Nằm giữa 9.5 và 12",
+        "why": "Đáp ứng cả hai giới hạn và vẫn giữ tài xế sẵn sàng sau khi mất một lần cập nhật."
+      },
+      {
+        "id": "f-6",
+        "name": "Bỏ qua vị trí cũ hơn 6 seconds",
+        "hint": "Vừa cao hơn tuổi bình thường",
+        "why": "Đáp ứng cả hai ràng buộc cứng, nhưng tài xế bị loại sau khi mất một lần cập nhật, trái với ưu tiên."
+      },
+      {
+        "id": "f-30",
+        "name": "Bỏ qua vị trí cũ hơn 30 seconds",
+        "hint": "Nới rộng để tránh loại tài xế",
+        "why": "Vị trí cũ từ 12 đến 30 seconds vẫn được sử dụng, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "f-none",
+        "name": "Không bao giờ bỏ qua vị trí đã lưu",
+        "hint": "Giữ vị trí cuối cùng cho đến khi có vị trí mới",
+        "why": "Tài xế mất kết nối vẫn nằm trên bản đồ vô thời hạn, khiến hành khách có thể được ghép với một xe không còn ở đó, vi phạm ràng buộc cứng."
+      }
+    ]
+  }
+]

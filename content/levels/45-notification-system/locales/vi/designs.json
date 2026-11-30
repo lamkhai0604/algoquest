@@ -1,0 +1,34 @@
+[
+  {
+    "id": "D45-delivery-alerts",
+    "title": "Thông báo đơn hàng và ưu đãi hàng tuần",
+    "prompt": "Ứng dụng giao đồ ăn gửi thông báo trạng thái đơn hàng bằng push, dùng tin nhắn làm phương án dự phòng, và gửi email ưu đãi hàng tuần. Hãy thiết kế hệ thống thông báo theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 8 million người dùng; khoảng 15 million thông báo trạng thái đơn hàng mỗi day, tối đa 2,000 mỗi second vào giờ ăn tối; email ưu đãi hàng tuần gửi tới khoảng 6 million người dùng, tất cả ở US time zone từ Hawaii (UTC−10) tới Eastern (UTC−5), và batch bắt đầu lúc 10:00 Pacific time",
+      "Provider: push nhận 5,000 mỗi second và báo trong vòng 2 minutes từng push có tới điện thoại hay không; SMS nhận 50 mỗi second và tính tiền mỗi tin; email nhận 500 mỗi second cùng idempotency key, bỏ request lặp có cùng key trong 24 hours. Push và SMS không có idempotency key",
+      "Số đo: khoảng 1% push không được giao; khoảng một nửa số người dùng đó cho phép SMS cho thông báo đơn hàng; retry tăng tối đa 5% request gửi tới mỗi provider; outage của provider kéo dài tối đa 1 hour",
+      "Order event tới queue với at-least-once delivery và có thể được gửi lại tối đa 2 days; worker bỏ qua mọi event cũ hơn 2 days",
+      "Sender xử lý tối đa 10,000 message mỗi second; message chờ dưới 1 second trong queue khi quota provider chưa đầy",
+      "Database nhận khoảng 5,000 insert mỗi second dưới unique key; in-memory store chạy khoảng 100,000 thao tác “set if absent” mỗi second, có thời hạn cho từng key, và chỉ xác nhận sau khi replica nhận thay đổi",
+      "Yêu cầu: thông báo đơn hàng được chuyển cho push service trong 30 seconds từ lúc nhận event. Nếu push báo chưa giao và lúc đó người dùng cho phép SMS cho thông báo đơn hàng, thử gửi đúng một SMS. Có thể mất message hiếm gặp nếu sự cố xảy ra giữa lúc claim và gửi; chấp nhận việc bỏ sót hiếm gặp nhưng không chấp nhận gửi trùng: người dùng không bao giờ nhận cùng trạng thái đơn hàng hai lần qua cùng một channel và không bao giờ nhận SMS nếu push đã được giao",
+      "Yêu cầu: email ưu đãi chỉ gửi cho người đang bật nhận ưu đãi tại thời điểm gửi; không gửi trong quiet hours (22:00 tới 8:00 theo giờ địa phương); tối đa một lần mỗi người; mọi email được chuyển cho provider trong 24 hours kể từ khi bắt đầu",
+      "Yêu cầu: không bao giờ vượt quota của provider, kể cả retry"
+    ],
+    "scope": [
+      "Thông báo đơn hàng và email ưu đãi hàng tuần",
+      "Soạn nội dung message và tạo ưu đãi nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Push report tới trong 2 minutes đã nêu",
+        "Đã biết time zone của người dùng"
+      ],
+      "design": "Yêu cầu: chuyển push trong 30 seconds; chỉ thử một SMS khi report báo “not delivered” và tại thời điểm đó người dùng cho phép SMS; có thể chấp nhận bỏ sót hiếm gặp sau lỗi giữa claim và gửi nhưng không gửi trùng; chỉ gửi ưu đãi cho người bật nhận tại thời điểm gửi, ngoài 22:00 tới 8:00 theo giờ địa phương, tối đa một lần, hoàn tất trong 24 hours; không vượt quota, tính cả retry.\nƯớc lượng: 2,000 thông báo mỗi second × 1.05 = 2,100 push request so với giới hạn 5,000, queue chờ dưới 1 second; SMS dự kiến 2,000 × 1% × 50% = 10 mỗi second so với giới hạn 50, burst chờ trong SMS queue; 2,100 claim mỗi second so với 5,000 insert; 6.3 million ÷ 500 = 12,600 seconds, khoảng 3.5 hours, hoặc 4.5 hours nếu outage kéo dài 1 hour; bắt đầu 10:00 Pacific time thì hoàn tất khoảng 14:30, trong giờ ban ngày của mọi người dùng ở US.\nAPI: notify(orderId, orderStatus, userId). Dữ liệu: tùy chọn, quiet hours và time zone của mỗi người; attempts(notification ID, channel) làm primary key với state claimed, sent, delivered hoặc not delivered, trong đó notification ID là (order, order status, user).\nThiết kế và đào sâu: worker bỏ event cũ hơn 2 days rồi đưa một push cho mỗi event vào queue; push sender claim (ID, push) trước khi gửi để event gửi lại bị bỏ qua, và attempt đã claim không được gửi lại—đây là trường hợp bỏ sót hiếm gặp được chấp nhận. Sau 2 minutes, fallback check đọc push report; chỉ nếu report nói chưa giao và người dùng lúc đó cho phép SMS thì claim (ID, sms) rồi gửi một SMS; check lặp lại không claim được. Email sender đọc tùy chọn và giờ địa phương ngay trước mỗi lần thử; giữ người dùng trong quiet hours ở delay queue, claim key rồi gửi key cho provider để provider bỏ request lặp trong 24 hours. Giữ attempts trong 7 days, lâu hơn giới hạn gửi lại 2 days. Mỗi provider có pacer tính cả retry.\nSự cố: outage của provider được retry với backoff qua pacer; nếu store hoặc database không truy cập được thì dừng gửi mới thay vì mạo hiểm gửi trùng. Tóm lại, mọi yêu cầu đều đạt.",
+      "alternatives": [
+        "Dùng key trong in-memory store có replica và thời hạn, thay vì database",
+        "Không chọn: kiểm tra tùy chọn khi batch ưu đãi được xếp queue vì người tắt nhận trước lúc gửi vẫn sẽ nhận email",
+        "Không chọn: gửi SMS cùng lúc với push vì người đã nhận push cũng sẽ nhận SMS"
+      ]
+    }
+  }
+]

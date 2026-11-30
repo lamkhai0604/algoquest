@@ -1,0 +1,226 @@
+[
+  {
+    "id": "D53-j1-pet-adoption",
+    "title": "Tin đăng nhận nuôi thú cưng",
+    "prompt": "Trang web nhận nuôi thú cưng cho phép mọi người tìm động vật theo thành phố và loài; trại cứu hộ đăng tin mới, còn người đăng ký nhận email khi có thú cưng phù hợp được đăng. Hãy thiết kế trang web bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trang web nhận nuôi thú cưng: khoảng 20,000 tin đăng (mỗi row khoảng 3 KB; ảnh dùng image service riêng, ngoài phạm vi); buổi tối bận nhất có 1,000 lượt tìm kiếm per second; trại cứu hộ đăng khoảng 300 tin per day và tối đa 5 tin trong mỗi 15 minutes",
+      "Độ trễ đo được ở mức tải này: network time cho request và reply tối đa 30 ms; một database node trả lời tối đa 400 lượt tìm kiếm per second, mỗi lượt mất 40 ms; cache node trả lời tối đa 20,000 lượt đọc per second, mỗi lượt mất 2 ms; read replica của database chậm hơn node chính tối đa 5 seconds; với cache expiry 60 seconds, cache trả lời 85% lượt tìm trong buổi tối cao điểm",
+      "Yêu cầu: 95% lượt tìm được trả lời trong 300 ms khi hoạt động bình thường và khi có một thành phần lỗi; tin mới xuất hiện trong kết quả tìm kiếm trong vòng 2 minutes",
+      "Mỗi tin mới được gửi email cho người đăng ký phù hợp, tối đa 2,000 người cho một tin; tìm người nhận mất 1 second; sender gửi 20 email per second; email của một tin được đưa vào queue thành 20 message, mỗi message chứa 100 email (gửi mất 5 seconds mỗi message)",
+      "Yêu cầu: mọi email được gửi trong vòng 10 minutes kể từ lúc đăng tin, khi hoạt động bình thường và khi có một thành phần lỗi",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (application server, cache node, database read replica hoặc sender) gặp lỗi; server lỗi bị loại khỏi load balancer trong vòng 5 seconds; queue message mà sender nhận nhưng không xác nhận trong 30 seconds được đưa lại queue, sender dừng sẽ khởi động lại trong 60 seconds; queue và database node chính có bản sao và được giả định luôn khả dụng; sweeper có thể quét bảng tin đăng mỗi 10 seconds"
+    ],
+    "scope": [
+      "Một service gồm cache, database và queue",
+      "Ảnh, tài khoản và quy trình nhận nuôi nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Filter được index trong database",
+        "Người đăng ký được tìm bằng indexed query",
+        "Cộng network time 30 ms vào mỗi lượt tìm kiếm"
+      ],
+      "design": "Yêu cầu với ba mục tiêu và mô hình lỗi; 4 database node hoặc 3 node khi có cache; queue và một sender xử lý 10,000 email trong 500 seconds, cộng thời gian dự phòng khi lỗi, vẫn dưới 600; lưu tin, đưa email vào queue và chạy sweeper; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: gửi email ngay trong request đăng tin vì 2,000 email ở tốc độ 20 email/giây mất 100 seconds",
+        "Loại: một database node không cache hoặc replica vì 1,000 lượt tìm kiếm per second vượt khả năng 400 của mỗi node"
+      ]
+    }
+  },
+  {
+    "id": "D53-j2-exam-submissions",
+    "title": "Nộp bài thi sát hạn",
+    "prompt": "Trang thi của trường nhận 6,000 bài nộp dạng file trước hạn và tự động chấm từng bài. Sinh viên cần nhận biên nhận và kết quả phải sẵn sàng sớm sau hạn nộp. Hãy thiết kế trang web bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trang thi: 6,000 sinh viên nộp file tối đa 200 KB trước hạn; số đo: 40% bài đến đều trong 8 minutes (480 seconds) trước 2 minutes cuối, còn 60% đến đều trong 2 minutes cuối (120 seconds)",
+      "Độ trễ đo được ở mức tải này: upload và reply mất tối đa 0.5 seconds trên network; lưu file mất 0.3 s và ghi database mất 0.02 s; một server nhận 40 upload per second; một database node xử lý 500 lần ghi per second; object storage nhận được mọi tốc độ và lưu file trên các disk riêng sau khi xác nhận ghi",
+      "Yêu cầu: gửi biên nhận trong 3 seconds từ lúc bắt đầu upload; bài đã có biên nhận không bao giờ bị mất, kể cả khi server chết ngay sau đó; mọi kết quả sẵn sàng trong vòng 30 minutes (1,800 seconds) sau hạn, khi hoạt động bình thường và khi có một thành phần lỗi",
+      "Chấm một bài mất 2 seconds trên một grader (mỗi grader làm một bài một lúc); có thể chạy tùy ý nhiều grader",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server hoặc grader) lỗi; server lỗi bị loại trong 5 seconds; grader dừng được phát hiện sau 30 seconds, bài của nó được giao chấm lại cho grader khác và grader được thay trong 60 seconds; queue có bản sao, được giả định luôn khả dụng và đưa message đã nhận nhưng không xác nhận trong vòng 30 seconds trở lại queue; sweeper có thể quét bảng bài nộp mỗi 10 seconds"
+    ],
+    "scope": [
+      "Một service gồm object storage, database và có thể thêm queue",
+      "Quy định nộp lại, kiểm tra đạo văn và cách chấm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Upload lặp lại với cùng submission ID chỉ lưu một lần",
+        "Lưu file trước khi lưu row database"
+      ],
+      "design": "Yêu cầu với ba mục tiêu và mô hình lỗi; 30 upload per second trên một server và một server dự phòng; chỉ gửi biên nhận sau khi file và row đã được lưu; dùng queue để chạy 7 grader khi bài đến hoặc 8 grader sau hạn, tính cả thời gian cho toàn bộ job và phần dự phòng khi lỗi; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: trả biên nhận trước khi lưu file vì server lỗi sẽ làm mất bài đã có biên nhận",
+        "Loại: bắt đầu với 6 grader và mất một grader vì backlog khi đó mất đúng 1,800 seconds, không có dự phòng cho bài bị ảnh hưởng"
+      ]
+    }
+  },
+  {
+    "id": "D53-j3-receipt-scanner",
+    "title": "Ứng dụng quét hóa đơn",
+    "prompt": "Ứng dụng điện thoại cho phép chụp hóa đơn; service trích xuất chữ từ từng ảnh rồi hiển thị kết quả. Hãy thiết kế service bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Ứng dụng quét hóa đơn: 50,000 upload per day; giờ nghỉ trưa bận nhất có 10 upload per second trong 900 seconds (đã đo), tối đa một đợt cao điểm như vậy per day và queue trống lúc bắt đầu",
+      "Ảnh có kích thước 3 MB; một worker trích xuất chữ mất 6 seconds (mỗi lần xử lý một ảnh); worker có thể thu nhỏ ảnh trước trong 0.5 seconds, sau đó trích xuất mất 4 seconds và cho cùng nội dung chữ (đã đo)",
+      "Yêu cầu: mọi kết quả sẵn sàng trong 2 minutes (120 seconds) từ lúc upload, gồm cả upload cuối cùng trong giờ nghỉ trưa, khi bình thường và khi có một worker lỗi (tính cả ảnh worker đang xử lý); hóa đơn không bao giờ bị mất; người dùng thấy “processing” cho tới khi có kết quả",
+      "Server nhận 50 upload per second; object storage nhận mọi tốc độ; queue có bản sao, được giả định luôn khả dụng, giữ message trên disk và giao mỗi message cho một worker; message worker đã nhận nhưng chưa xác nhận trong vòng 30 seconds được đưa lại đầu queue; sweeper có thể quét database mỗi 10 seconds",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server hoặc worker) lỗi; server lỗi bị loại trong 5 seconds"
+    ],
+    "scope": [
+      "Một service gồm object storage, database và queue",
+      "Danh mục, xuất dữ liệu và chính phương pháp trích xuất nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Queue đưa message của worker dừng lại về sau 30 seconds",
+        "Thời gian trích xuất và thu nhỏ như nhau với mọi ảnh"
+      ],
+      "design": "Yêu cầu có mục tiêu 120-second và mô hình lỗi; 1 server cộng một dự phòng; công thức backlog gồm ảnh của worker lỗi (thời gian chờ + 30 + thời gian trích xuất) cần 55 worker hoạt động (chạy 56), hoặc 42 (chạy 43) nếu có bước thu nhỏ; lưu trước khi đưa vào queue và chạy sweeper; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: trích xuất chữ ngay trong upload request vì khoảng 60 tác vụ trích xuất sẽ chạy cùng lúc, mỗi tác vụ giữ upload mở 6 seconds",
+        "Loại: 54 worker vì upload cuối phải chờ 100 seconds và nếu worker của nó lỗi thì tổng cộng mất 136 seconds"
+      ]
+    }
+  },
+  {
+    "id": "D53-j4-class-registration",
+    "title": "Mở đăng ký lớp học",
+    "prompt": "Trường đại học mở đăng ký lớp trực tuyến lúc 8:00. Hàng nghìn sinh viên gửi yêu cầu cùng lúc và mỗi lớp có số ghế cố định. Hãy thiết kế service đăng ký bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trường mở đăng ký cho 600 lớp, mỗi lớp có 30 ghế; lúc mở cửa, 20,000 sinh viên gửi 3,000 request per second trong 2 minutes (180,000 request, đo ở kỳ trước); request chỉ định một lớp; lớp được ưa chuộng nhất nhận 300 request per second",
+      "Yêu cầu: lớp không bao giờ có quá 30 sinh viên và một sinh viên không thể đăng ký cùng lớp hai lần; mỗi request được trả lời trong 2 seconds bằng enrolled, full hoặc try-again (lỗi cũng được tính là câu trả lời); câu trả lời enrolled không bao giờ bị thu hồi",
+      "Độ trễ và giới hạn đo được ở mức tải này: network time cả request và reply tối đa 30 ms; database node xử lý 1,500 lần ghi per second, mỗi lần ghi mất 10 ms; conditional update (chỉ cập nhật row khi điều kiện đúng) là atomic trên một row, một row được cập nhật tối đa 200 lần per second và unique key từ chối dữ liệu trùng; hashing class ID phân bố tải để node bận nhất nhận tối đa 1.2 lần trung bình; cache node trả lời 20,000 request per second trong 1 ms",
+      "Chỉ Design B: queue lưu message trên disk trong 10 ms và xử lý 20,000 message per second; consumer áp dụng 5,000 request per second trong bộ nhớ cho các lớp nó sở hữu; batch insert tối đa 100 row mất 20 ms và được tính là một lần ghi",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server, database node hoặc consumer) lỗi; server lỗi bị loại trong 5 seconds; database standby tiếp quản sau 30 seconds, trong lúc đó request tới lớp của nó nhận try-again trong 2 seconds; consumer khởi động lại trong 10 seconds từ vị trí commit cuối rồi đọc số sinh viên của các lớp từ database",
+      "Ngoài phạm vi: waitlist, rút lớp, điều kiện tiên quyết"
+    ],
+    "scope": [
+      "Một service gồm cache, database và có thể thêm queue",
+      "Waitlist, rút lớp và điều kiện tiên quyết nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mỗi request của sinh viên chỉ ghi danh một lớp",
+        "Request lặp của sinh viên có thể đến sau khi câu trả lời bị mất"
+      ],
+      "design": "Yêu cầu với năm mục tiêu và mô hình lỗi; 6,000 lần ghi per second trên 5 node, hoặc batch 100 row trên 1 node sau queue; dùng conditional update hoặc một bộ xử lý duy nhất cho mỗi lớp; cờ full cho lớp quá nóng; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: đọc số lượng rồi mới ghi danh vì hai request có thể cùng lấy ghế cuối",
+        "Loại: cập nhật row đếm cho mỗi request tới lớp nóng nhất vì 300 per second vượt giới hạn 200 của row"
+      ]
+    }
+  },
+  {
+    "id": "D53-m1-loyalty-points",
+    "title": "Điểm thưởng giữa các cửa hàng",
+    "prompt": "Chương trình khách hàng thân thiết của nhà bán lẻ cộng điểm khi mua hàng và cho phép thành viên dùng điểm lúc thanh toán. Service đơn hàng và service điểm thưởng tách biệt, sự kiện giữa chúng có thể đến nhiều lần. Hãy thiết kế service điểm thưởng bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho mid-level.",
+    "facts": [
+      "Chương trình điểm thưởng: 3 million thành viên; cao điểm trong một buổi tối khuyến mãi có 1,500 giao dịch mua per second, mỗi giao dịch cộng điểm, và 150 lượt đổi điểm per second; mỗi thành viên tối đa 20 lần mua và 5 lần đổi điểm per day",
+      "Độ trễ và giới hạn đo được: database node xử lý 1,000 lần ghi row per second; một lần ghi mất 10 ms với row tối đa 4 KB; conditional write (chỉ cập nhật row khi điều kiện đúng) atomic trên một row, và transaction trên các row của một node cũng atomic; hashing member ID phân bố tải để node bận nhất tối đa 1.2 lần trung bình; network hop mất 1 ms một chiều và network time phía client tối đa 100 ms; node có standby tiếp quản trong 30 seconds, request tới member trên node đang thay được trả “try again” trong 300 ms",
+      "Sự kiện mua hàng từ order service đi qua queue giao mỗi event ít nhất một lần; trong điều kiện bình thường, consumer nhận event trong 100 ms sau khi phát hành; queue giữ event 24 hours, event lặp có thể đến bất kỳ lúc nào trong 24 hours, xử lý 20,000 event per second và chứa tối đa 10 million event; mỗi event có event ID duy nhất; redemption request retry cùng request ID tối đa 24 hours từ lần thử đầu; ID đã áp dụng có thể xóa sau 24 hours kể từ khi áp dụng",
+      "Yêu cầu: đổi điểm không bao giờ làm balance xuống dưới không; redemption lặp cùng request ID chỉ được áp dụng một lần; reply trong 300 ms, tính cả network time client; câu trả lời “try again” không phải lỗi và client không nhận được reply sẽ gửi lại cùng ID",
+      "Yêu cầu: điểm từ một lần mua được cộng đúng một lần dù event đến nhiều lần; thành viên thấy điểm trong 10 seconds sau khi mua ở điều kiện bình thường; database change feed gửi mỗi row change đã áp dụng ít nhất một lần trong 5 seconds, mọi thay đổi đã áp dụng phải tới audit store trong 1 hour",
+      "Yêu cầu: order service hoàn tất giao dịch mua khi points service ngừng tối đa 10 minutes; sau khi phục hồi, nếu không có lỗi khác, credit đang chờ được áp dụng trong 20 minutes trong lúc event và lượt đổi điểm vẫn đến ở tốc độ cao điểm"
+    ],
+    "scope": [
+      "Points service, database, queue nhận dữ liệu từ order service và audit store",
+      "Điểm hết hạn, quy tắc gian lận và chính order service nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Event mang event ID duy nhất",
+        "Redemption mang request ID và retry bằng cùng ID"
+      ],
+      "design": "Yêu cầu với bảy mục tiêu và cửa sổ retry 24-hour; 1,650 thao tác per second; 4 node cho cao điểm và 6 node để catch-up khi có ledger (2 và 3 node nếu lưu ID trong row); cộng credit đúng một lần bằng unique ID hoặc conditional write; trả try-again khi failover; audit từ change feed; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: cộng điểm trong order service cùng lúc mua vì points service ngừng sẽ chặn mua hàng",
+        "Loại: đọc balance rồi mới ghi vì hai redemption có thể cùng vượt qua kiểm tra",
+        "Loại: chỉ giữ applied ID trong 1 hour vì queue có thể gửi event lặp tới 24 hours sau"
+      ]
+    }
+  },
+  {
+    "id": "D53-m2-live-auction",
+    "title": "Đấu giá trực tiếp",
+    "prompt": "Trang đấu giá trực tuyến cho phép người dùng đặt giá theo thời gian thực; người đặt giá cao nhất khi kết thúc sẽ thắng và người theo dõi cần thấy giá thay đổi. Những giây cuối của một món hàng phổ biến có rất nhiều lượt đặt giá. Hãy thiết kế việc đặt giá và cập nhật giá bằng đầy đủ quy trình, bám theo thời gian buổi mock. Đây là bài mock dành cho mid-level.",
+    "facts": [
+      "Trang đấu giá: có 5,000 phiên đang diễn ra; cao điểm tất cả phiên nhận tổng cộng 6,000 lượt đặt giá per second, phiên nóng nhất nhận 150 lượt per second trong 10 seconds cuối; mọi phiên có tổng cộng tối đa 1,000,000 lượt đặt giá",
+      "Chỉ nhận giá cao hơn mức hiện tại lúc xử lý; người thắng là người có giá cao nhất được chấp nhận tại thời điểm đóng; giá được chấp nhận phải lưu trên 2 bản sao trước khi trả lời; giá bị từ chối vì phiên đang phục hồi phải trả “try again” trong 300 ms và không được tính; network hop mất 1 ms một chiều, replicated write mất 10 ms và network time phía client tối đa 100 ms; yêu cầu: trả lời lượt đặt giá trong 300 ms",
+      "Database node xử lý 2,000 conditional update một row per second, mỗi row tối đa 300 lần per second; khi phân phiên theo auction ID, node bận nhất tối đa 1.2 lần trung bình; standby giữ bản sao thứ hai và tiếp quản trong 8 seconds; database phát change feed của row đã cập nhật trong 200 ms",
+      "Phát hiện lỗi sau 5 seconds; yêu cầu: khi mất một node hoặc bid server, lượt đặt giá trên phiên của nó có thể bị từ chối tối đa 15 seconds; giá cao nhất đã xác nhận không bao giờ mất; lease của owner lỗi hết hạn trong 5 seconds để hai owner không cùng điều khiển một phiên",
+      "Phiên nóng nhất có tới 20,000 người theo dõi, tổng số người theo dõi có thể đạt 400,000 ở cao điểm và phân bố đều trên gateway; push gateway gửi 25,000 message per second; coalescer gửi giá mới nhất của phiên tối đa một lần mỗi window; network time của người theo dõi tối đa 100 ms; yêu cầu: ở điều kiện bình thường, người theo dõi thấy giá mới trong 2 seconds; nếu gateway lỗi thì thấy giá hiện tại trong 6 seconds (5 để phát hiện, sau đó reconnect và nhận giá hiện tại trong 1 second)",
+      "Chỉ Design B: bid server giữ phiên của nó trong bộ nhớ và xử lý 3,000 lượt đặt giá per second; replicated log nhận 20,000 entry per second; bid server dự phòng đã chạy sẵn và đọc log ở tốc độ 50,000 entry per second sau khi phát hiện lỗi; owner gửi từng thay đổi giá tới coalescer trong 50 ms"
+    ],
+    "scope": [
+      "Đặt giá, giá cao nhất, người thắng và push giá tới người theo dõi",
+      "Thanh toán, giao hàng và tìm kiếm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Thời điểm kết thúc được đánh giá bằng node hoặc server điều khiển phiên đấu giá",
+        "Không so sánh clock giữa các node"
+      ],
+      "design": "Yêu cầu với năm mục tiêu; 6,000 lượt đặt giá per second và 150 trên row nóng nhất; conditional update trên 4 database node hoặc owner trong bộ nhớ trên 4 bid server với replicated log và lease; coalescing window 0.5-second, 33 gateway và 1.3 seconds tới người theo dõi; mô tả thời gian sự cố so với giới hạn 15 seconds.",
+      "alternatives": [
+        "Loại: push mọi lần đổi giá tới mọi người xem vì 150 thay đổi per second cho 20,000 người là 3,000,000 message per second",
+        "Loại: xử lý một phiên đấu giá trên nhiều server không có owner vì hai lượt giá có thể cùng được chấp nhận là cao nhất"
+      ]
+    }
+  },
+  {
+    "id": "D53-m3-usage-billing",
+    "title": "Đo mức sử dụng và lập hóa đơn",
+    "prompt": "Nền tảng API tính phí khách hàng theo số lượt gọi mỗi tháng. Mỗi lượt gọi tạo usage event; mạng và queue có thể gửi event trùng hoặc trễ, còn hóa đơn phải chính xác. Hãy thiết kế việc ghi nhận mức sử dụng và lập hóa đơn bằng đầy đủ quy trình, bám theo thời gian buổi mock. Đây là bài mock dành cho mid-level.",
+    "facts": [
+      "Nền tảng API đo usage để lập hóa đơn: 20,000 khách hàng; cao điểm 50,000 lượt gọi per second và trung bình 20,000 per second; tháng có tối đa 60 billion event, ngày có tối đa 2.5 billion; mỗi lượt gọi tạo usage event tổng cộng 100 bytes gồm event ID duy nhất 16-byte, customer ID và event time do gateway đặt",
+      "Gateway gửi event vào queue giao mỗi event ít nhất một lần, đưa tới consumer trong 1 second, giữ 7 days và xử lý 100,000 event per second; số đo cho từng khách: tối đa 0.2% event được gửi trùng, lần gửi thứ hai trong 10 minutes sau lần đầu, tối đa 0.5% đến trễ hơn 5 minutes; gateway mất mạng sẽ lưu event tạm, event có thể đến muộn tới 1 hour so với event time và sai thứ tự, nhưng không trễ hơn",
+      "Archiver ghi từng event vào raw file của ngày event-time trong object storage, trong vòng 10 minutes từ lúc event đến; stream processor node xử lý 25,000 event per second; database node xử lý 5,000 write per second; batch insert tối đa 1,000 row (bỏ qua row có key đã tồn tại) mất 20 ms và tính là một write; transaction chèn ID và cập nhật count trên một node tính là 2 write; processor bận nhất tối đa 1.2 lần trung bình khi phân event theo customer ID; processor lỗi khởi động lại trong 1 minute và tiếp tục từ checkpoint cuối, checkpoint mỗi 5 minutes; batch run đọc và deduplicate tổng cộng 2 million event per second; batch lỗi được chạy lại từ đầu, tối đa một lần",
+      "Yêu cầu: hóa đơn tháng của mỗi khách tính đúng một lần mọi lượt gọi có event time trong tháng, được tạo trong vòng 2 hours sau khi tháng kết thúc, kể cả batch lỗi được chạy lại; hóa đơn bị khiếu nại phải tính lại được từ raw event trong 35 days sau khi tạo",
+      "Yêu cầu: trang usage hiển thị số lượt gọi trong 5 minutes từ khi đến; khách chạm giới hạn plan được cảnh báo trong 5 minutes kể cả khi một processor ngừng rồi đang phục hồi; trang usage và cảnh báo có thể lệch count chính xác tối đa 1% cho từng khách",
+      "Object storage giá $23 mỗi TB mỗi month, đã bao gồm replication và nhận mọi tốc độ"
+    ],
+    "scope": [
+      "Ghi usage event, trang usage, cảnh báo giới hạn plan và hóa đơn (chỉ count, không tính giá)",
+      "Giá, thuế và thanh toán nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Event time do gateway đặt và không thay đổi",
+        "Event gửi lặp lại giữ nguyên event ID và event time"
+      ],
+      "design": "Yêu cầu với năm mục tiêu, tháng theo event time và hạn 2-hour kể cả khi chạy lại; 4 stream processor; fast path sai số tối đa 1% cộng batch chính xác per day bắt đầu 70 minutes sau khi hết tháng, hoặc stream chính xác với bảng ID lưu 70 minutes; giữ raw file 66 days; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: đếm event theo thời điểm đến vì event trễ sẽ bị tính vào nhầm tháng",
+        "Loại: chỉ giữ event ID trong 1 hour vì event có thể đến trễ 1 hour và bản gửi lặp đến sau lần đầu 10 minutes"
+      ]
+    }
+  },
+  {
+    "id": "D53-m4-metrics-alerts",
+    "title": "Metrics và cảnh báo",
+    "prompt": "Dịch vụ monitoring thu thập số đo từ 20,000 server, hiển thị trên dashboard và phát cảnh báo khi giá trị vượt ngưỡng. Dữ liệu phải sẵn sàng sớm sau lúc đo và dịch vụ phải chịu được một máy bị mất. Hãy thiết kế dịch vụ bằng đầy đủ quy trình và bám theo thời gian buổi mock. Đây là bài mock dành cho mid-level.",
+    "facts": [
+      "Dịch vụ monitoring: 20,000 server, mỗi server gửi 50 measurement mỗi 10 seconds trong một batch mỗi server mỗi 10 seconds, vào thời điểm ngẫu nhiên (100,000 measurement per second, 1,000,000 series); measurement dài 16 bytes, thuộc một series (server, metric); measurement tới service chậm tối đa 10 seconds sau lúc đo, có thể không đúng thứ tự tối đa 10 seconds và không trễ hơn",
+      "Time-series database node ingest 25,000 measurement per second, làm measurement có thể query được sau 1 second kể từ khi ghi, lưu tối đa 10 TB, dựng lại dữ liệu của node mất từ bản sao còn lại ở tốc độ 100 MB per second mà không vượt giới hạn khác; mỗi measurement lưu trên 2 node và ghi song song tới cả hai trong 100 ms; ghi tới node lỗi timeout sau 1 second rồi được chấp nhận trên bản sao khác; node bận nhất tối đa 1.2 lần trung bình khi phân series bằng hashing; query 60 seconds gần nhất của một series mất 5 ms, mỗi node chạy tối đa 200 query như vậy per second đồng thời với ingest; network hop mất 1 ms",
+      "Yêu cầu: measurement query được trong 5 seconds sau khi tới; 10,000 alert rule (ngưỡng trên 60 seconds gần nhất của một series, đánh giá mỗi 10 seconds, window kết thúc 10 seconds trước lúc đánh giá để bao gồm measurement trễ) phải kích hoạt trong 60 seconds tính từ lúc đo; giữ raw measurement 7 days (604,800 seconds)",
+      "Dashboard: tối đa 2,000 người xem, mỗi người refresh 5 panel mỗi 10 seconds, mỗi panel là một query 60-second (1,000 query per second)",
+      "Yêu cầu: sau khi mất một node, dashboard và alert tiếp tục chạy từ bản sao thứ hai trong cùng giới hạn; dữ liệu của node mất được dựng lại trong 1 hour; phát hiện sự cố sau 5 seconds; mỗi lần tối đa một node, evaluator hoặc processor lỗi",
+      "Chỉ Design A: một rule evaluator chạy đủ 10,000 rule mỗi 10 seconds, mỗi rule chạy một query 60-second; standby tiếp quản 10 seconds sau khi phát hiện lỗi. Chỉ Design B: queue giữ measurement 10 minutes và xử lý 200,000 per second; consumer commit vị trí mỗi second; stream processor node xử lý 50,000 measurement per second, giữ series của nó 70 seconds gần nhất trong bộ nhớ, đánh giá rule trên stream và thêm tối đa 1 second delay; processor thay thế đọc phần queue của nó với tốc độ 200,000 measurement per second"
+    ],
+    "scope": [
+      "Ingest và lưu measurement, truy vấn dashboard và đánh giá alert rule",
+      "Gửi thông báo, tạo rule và agent nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Measurement được định danh bằng series và time nên bản gửi lặp không gây hại",
+        "Server gửi ở thời điểm ngẫu nhiên nên tải được phân bố đều"
+      ],
+      "design": "Yêu cầu với năm mục tiêu; 11 node cho ingest, 13 node khi chạy rule query, hoặc 11 node với stream processor; failover kèm thời gian; dữ liệu hiển thị trong 2.1 s; alert trong 22.2 hoặc 37.2 s (A), 21 hoặc 36.5 s (B); dựng lại trong 30 đến 35 minutes; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: một database node cho mỗi 10 server, không có bản sao thứ hai vì mất node sẽ mất series trong 7 days",
+        "Loại: đánh giá rule trực tiếp trên raw stream không có lateness window vì measurement trễ tối đa 10 seconds sẽ bị bỏ lỡ"
+      ]
+    }
+  }
+]

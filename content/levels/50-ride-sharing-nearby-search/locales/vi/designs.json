@@ -1,0 +1,36 @@
+[
+  {
+    "id": "D50-courier-dispatch",
+    "title": "Dịch vụ điều phối giao hàng",
+    "prompt": "Công ty giao hàng muốn gửi shipper rảnh gần nhất tới mỗi đơn mới trong thành phố. Shipper di chuyển cả ngày và mỗi đơn chỉ được đề nghị cho một shipper tại một thời điểm. Hãy thiết kế dịch vụ điều phối bằng đầy đủ quy trình.",
+    "facts": [
+      "Dịch vụ giao hàng trong một thành phố: cao điểm đo được có 20,000 shipper trực tuyến, mỗi người gửi vị trí mỗi 10 seconds và có 150 đơn per second; 10% cập nhật khiến shipper chuyển sang ô khác",
+      "Bản đồ là lưới các ô 1 km; tìm kiếm phủ bán kính 3 km từ mọi điểm trong ô trung tâm, đọc ô trung tâm và số vòng cần thiết để phủ bán kính; một node index trong bộ nhớ xử lý 3,000 lần ghi per second và 10,000 lần đọc ô per second (hai giới hạn riêng biệt, đã đo), node bận nhất tải tối đa gấp 1.25 lần trung bình; một record chiếm 100 bytes",
+      "Độ trễ đo được: đơn đến service trong tối đa 100 ms; đọc ô và lọc mất 10 ms; ETA service xếp hạng 10 ứng viên gần nhất trong 60 ms; bước claim (kiểm tra lại thời điểm vị trí của shipper và ghi có điều kiện) mất 10 ms; tin nhắn đề nghị hoặc “không có ai rảnh” tới điện thoại shipper hoặc khách mất tối đa 250 ms; claim store xử lý 5,000 conditional write per second trên mỗi node và có 3 node replica; mỗi đơn có tối đa 10 lần thử claim, xét ứng viên theo thứ hạng, không tìm kiếm lần hai",
+      "Cập nhật: vị trí mất tối đa 1 second để tới service và 0.5 seconds để được index; node index bị mất được phát hiện trong 5 seconds, các ô của nó được nạp lại từ cập nhật tiếp theo của shipper",
+      "Đề nghị: mỗi lần chỉ đề nghị cho một shipper; mỗi đề nghị có ID và thao tác accept, decline, expiry chỉ áp dụng cho offer hiện tại của shipper với ID đó; offer có hiệu lực 20 seconds; mỗi đơn có tối đa 3 offer; mỗi offer sau đó cần 10 ms để claim và 250 ms để gửi",
+      "Chỉ Design B: index là bảng database có spatial index nên chuyển sang ô khác chỉ cần một lần ghi; một node xử lý 1,500 lần ghi vị trí per second và 1,000 radius query per second (hai giới hạn riêng, đã đo), node bận nhất tối đa 1.25 lần trung bình, radius query mất 40 ms thay cho việc tìm ô trong 10 ms",
+      "Yêu cầu: offer đầu tiên được gửi trong vòng 2 seconds từ lúc có đơn khi không có sự cố và có ứng viên đủ điều kiện",
+      "Yêu cầu: đơn được đề nghị cho shipper hoặc khách được báo không có ai rảnh trong vòng 90 seconds, đã tính cả thời gian gửi thông báo",
+      "Yêu cầu: không dùng vị trí cũ hơn 25 seconds (tuổi tính từ lúc điện thoại lấy mẫu; bỏ qua chênh lệch đồng hồ); shipper bỏ lỡ một lần cập nhật vẫn phải dùng được",
+      "Yêu cầu: một shipper không bao giờ được đề nghị hai đơn cùng lúc; sau khi mất một node index, khu vực có thể thiếu shipper tối đa 20 seconds (giả sử trong lúc phục hồi không mất thêm cập nhật), và các offer đã gửi không bị mất"
+    ],
+    "scope": [
+      "Nhận vị trí shipper, tìm shipper rảnh gần đó, xếp hạng, claim một người và đề nghị đơn",
+      "Giá, thanh toán, chỉ đường và gom nhiều đơn cho một shipper nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Các ô được phân vào node bằng hash của cell ID để một khu vực đông không dồn vào một node",
+        "Index chỉ đề xuất ứng viên; claim mới là quyết định cuối cùng",
+        "Mỗi lần chỉ gửi offer cho một shipper"
+      ],
+      "design": "Yêu cầu: shipper gửi vị trí; đơn tìm shipper rảnh trong 3 km; mỗi shipper chỉ nhận offer của một đơn tại một thời điểm; offer đầu trong 2 s; offer hoặc thông báo không còn ai rảnh trong 90 s; không dùng vị trí cũ hơn 25 s; chịu được mất một node index trong 20 s mà vẫn giữ các offer đã gửi.\nƯớc lượng: 2,200 lần ghi index per second nên cần 2 node (một dự phòng); 49 ô mỗi lượt tìm và 7,350 lượt đọc ô per second; offer đầu mất 430 ms (520 ms sau 9 lần claim thất bại); kết thúc trong 61.27 s gồm các lần claim lỗi và thông báo; vị trí cũ 11.5 s, hoặc 21.5 s sau khi bỏ lỡ một cập nhật; mất node 16.5 s.\nAPI: updateLocation; createOrder; offer và accept message. Data: ô liên kết với shipper, vị trí và thời điểm; trạng thái shipper được cập nhật có điều kiện; đơn hàng.\nThiết kế và đi sâu: điện thoại shipper → gateway → node index; đơn → request service → 49 ô → ETA service → claim → offer. Claim chỉ chuyển shipper từ free sang offered nếu vẫn free, kèm offer ID và expiry 20-second; accept, decline và expiry kiểm tra ID; mỗi lần chỉ một offer, tối đa 3, mỗi đơn tối đa 10 lần claim.\nSự cố: mất node index, shipper không trả lời, hai đơn cùng chọn một shipper, lượng đơn tăng đột biến. Tóm tắt: từng yêu cầu đều được đáp ứng.",
+      "alternatives": [
+        "Loại: so sánh đơn với mọi shipper vì chi phí tăng theo quy mô đội xe và tốc độ đơn",
+        "Loại: đọc trạng thái shipper rồi mới ghi vì hai đơn có thể cùng đọc free",
+        "Loại: một lock cho cả thành phố vì claim các shipper khác nhau sẽ phải chờ nhau"
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "D46-recipe-feed",
+    "title": "Feed chia sẻ công thức",
+    "prompt": "Ứng dụng chia sẻ công thức hiển thị cho mỗi người một home feed gồm công thức từ account họ theo dõi, mới nhất trước. Hãy thiết kế feed theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 20 million người dùng mỗi day, mỗi người mở feed khoảng 15 lần mỗi day; peak đo được: 12,000 lượt mở feed mỗi second",
+      "Khoảng 2 million công thức được đăng mỗi day, mỗi account tối đa 5 bài mỗi day; peak đo được: 200 bài mỗi second. Trung bình mỗi account có 300 follower",
+      "Số follower: 2,000 account có hơn 100,000 follower, 400 trong số đó có hơn 800,000, 300 trong số đó có hơn 1,000,000, account lớn nhất có 30 million. Số liệu làm mới mỗi 5 minutes và tăng tối đa 5% trong khoảng đó. Mỗi người theo dõi tối đa 2,000 account; tối đa 40 account có hơn 100,000 follower, tối đa 12 có hơn 800,000, và tối đa 10 có hơn 1,000,000. Tối đa 5 account mà người dùng theo dõi đang đổi giữa push và pull cùng lúc; tổng cộng tối đa 100 account như vậy",
+      "Fan-out worker giao tổng cộng 300,000 feed entry mỗi second: 250,000 cho bài mới và dành riêng 50,000 cho backfill và rebuild. Fan-out của một bài chạy 100,000 entry mỗi second. Đo dưới peak load: bài đã xếp queue bắt đầu fan-out trong 5 seconds bất kể kích thước; đọc follower list và đưa vào queue tổng cộng tối đa 5 seconds. Bài mới tạo khoảng 60,000 entry mỗi second trung bình lúc peak. Dựng lại feed của một người từ posts store mất khoảng 1 second",
+      "Feed cache node giữ 64 GB mỗi node, trả khoảng 100,000 lookup mỗi second, mỗi lookup khoảng 2 ms; replica cũng trả lời lượt đọc; mỗi post ID dài 8 bytes. Một cache entry cho mỗi người giữ 500 ID của feed và danh sách account trên 100,000 follower mà người đó theo dõi (tối đa 40, mỗi ID 8 bytes), nên một lookup trả cả hai. Danh sách 400 account trên 800,000 follower và tối đa 100 account đổi mode (4,000 bytes mỗi danh sách, tổng 2 MB) được sao chép tới mọi cache node; có thể đọc danh sách từ node còn hoạt động bất kỳ. Lấy nội dung 20 bài trong một batch mất khoảng 15 ms. Đo trên service này: gộp và lọc tối đa 18 danh sách, mỗi danh sách 500 ID, mất khoảng 10 ms; network và công việc khác khoảng 30 ms",
+      "Yêu cầu: công thức mới xuất hiện trong feed của mọi follower trong 30 seconds sau khi đăng",
+      "Yêu cầu: trang feed gồm 20 công thức tải trong 150 ms, dùng tối đa 20 lookup song song; feed giữ 500 công thức mới nhất được đăng trong 7 days qua, mới nhất trước và có thể phân trang; sau khi unfollow, xóa bài hoặc đổi mode, rebuild từ posts store sẽ điền lại feed; các trang có thể có dưới 20 công thức cho đến khi hoàn tất",
+      "Yêu cầu: mất bất kỳ một cache node nào cũng không làm mất feed"
+    ],
+    "scope": [
+      "Home feed: đăng bài, dựng và đọc feed",
+      "Xếp hạng, bình luận và tìm kiếm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Follow được lưu trong database, có index theo cả hai chiều",
+        "Backfill và rebuild chỉ dùng 50,000 entry mỗi second đã dành riêng",
+        "Lượt đọc danh sách được phân bổ qua cache node còn hoạt động"
+      ],
+      "design": "Yêu cầu: công thức mới có trong feed mọi follower trong 30 seconds; trang 20 bài trong 150 ms với tối đa 20 lookup song song; phân trang tối đa 500 công thức trong 7 days gần nhất; rebuild sau unfollow, xóa bài và đổi mode; không mất feed khi mất một cache node.\nƯớc lượng: một bài có thể dùng 30 − 5 (chờ tới khi fan-out bắt đầu) − 5 (công việc khác) = 20 seconds cho fan-out; với mức tăng follower 5%, push hoạt động tới khoảng 1,900,000 follower (100,000 mỗi second cho một bài và thời gian bắt đầu 5 seconds là số đo thực tế); nhóm pull tối đa 12 account trên 800,000 cộng tối đa 5 đang chuyển mode, tổng 17, nên mỗi lượt đọc tối đa 18 lookup; bài mới tạo khoảng 60,000 entry mỗi second so với công suất 250,000; cache cần (500 + 40) × 8 bytes × 20 million ≈ 86 GB, dùng 4 node có replica; sau khi một node lỗi, node bận nhất nhận tối đa 12,000 + 12,000 × 17 ÷ 3 = 80,000 lượt đọc mỗi second, dưới 100,000, vì 500 danh sách account lớn và đang chuyển mode (2 MB) nằm trên mọi node và lượt đọc được chia đều cho node còn sống; thời gian đọc khoảng 60 ms.\nAPI: post(content); getFeed(cursor). Dữ liệu: bài theo ID; follow theo cả hai chiều; cache entry mỗi người có tối đa 500 post ID trong 7 days gần nhất và account lớn đang theo dõi; với mỗi account lớn hoặc đang đổi mode, lưu 500 post ID mới nhất và sao chép tới mọi node.\nThiết kế và đào sâu: dùng hybrid fan-out với ngưỡng 1,000,000 follower (mọi ngưỡng từ 1,000,000 tới 1,900,000 đều đạt cả hai giới hạn nếu ngưỡng đổi về push bằng 80% ngưỡng đó, vì mỗi người pull tối đa 12 account trên 800,000 cộng 5 account đang đổi mode): bài từ account nhỏ hơn ngưỡng được đưa qua queue và worker tới feed cache của follower, tối đa 10.5 seconds mỗi bài sau khi bắt đầu trong 5 seconds; bài từ account lớn hơn ngưỡng được pull lúc đọc. Một lượt đọc gộp một cache entry với tối đa 17 danh sách và một batch fetch; bước gộp sắp theo (created_at, post ID), bỏ trùng, account đã unfollow và bài đã xóa, rồi trả cursor chứa cặp cũ nhất đã hiển thị; unfollow, xóa bài hoặc đổi mode đánh dấu entry cần rebuild từ posts store (khoảng 1 second). Account chuyển sang pull khi vượt ngưỡng và trở lại push dưới 80% ngưỡng, sau khi backfill bài trong 7 days gần nhất (tối đa 35) dùng công suất đã dành riêng, trong khi reader vẫn pull account đó.\nSự cố: fan-out backlog làm feed cũ hơn nhưng lượt đọc vẫn hoạt động; cảnh báo nếu bài chờ 5 seconds trước khi fan-out bắt đầu; replica của cache node tiếp quản; nếu mất cả hai bản sao, dựng lại feed bằng pull. Tóm lại, mọi yêu cầu đều đạt.",
+      "alternatives": [
+        "Không chọn: ngưỡng 100,000 vì một người có thể theo dõi 40 account trên ngưỡng này, cần 41 lookup, vượt giới hạn 20",
+        "Không chọn: push mọi bài vì account 30-million follower cần 300 seconds",
+        "Không chọn: pull mọi account vì một người có thể theo dõi 2,000 account",
+        "Không chọn: ngưỡng 2,500,000 vì push tới tối đa 2,625,000 follower mất 26.25 seconds; cộng 10 seconds queue wait và việc khác sẽ vượt 30"
+      ]
+    }
+  }
+]

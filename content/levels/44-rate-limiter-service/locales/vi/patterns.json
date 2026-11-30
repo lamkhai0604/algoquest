@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P44-burst-rule",
+    "title": "Chọn quy tắc đếm",
+    "statement": "API đồng bộ thường nhận khoảng 2 request per second từ client, nhưng sau khi offline client có thể tải lên tới 20 thay đổi cùng lúc. Giả định của bài tập: phải chấp nhận một batch 20 thay đổi ngay sau khoảng nghỉ; về lâu dài, mỗi client được gửi tối đa 120 request mỗi minute cộng với một đợt burst đó; nhóm ưu tiên dùng ít memory nhất cho mỗi client vì có 10 million client.",
+    "examples": [
+      "Token bucket cần hai con số cho mỗi client; sliding log giữ một timestamp cho mỗi request trong cửa sổ."
+    ],
+    "constraints": [
+      "Chấp nhận batch 20 sau khoảng nghỉ.",
+      "Về lâu dài, tối đa 120 mỗi minute cộng thêm một burst.",
+      "Ưu tiên dùng ít memory nhất cho mỗi client."
+    ],
+    "approaches": [
+      {
+        "id": "token-bucket",
+        "name": "Token bucket có sức chứa 20, được nạp lại với tốc độ 2 mỗi second",
+        "hint": "Chứa được burst, nạp theo tốc độ giới hạn",
+        "why": "Bucket đầy sẽ cho batch 20 đi qua; tốc độ nạp lại 2 mỗi second giữ tổng dài hạn ở mức 120 mỗi minute. Hai con số mỗi client cần khoảng 1 GB cho 10 million client."
+      },
+      {
+        "id": "sliding-log",
+        "name": "Sliding log cho phép 120 request trong bất kỳ 60 seconds nào",
+        "hint": "Ghi nhớ thời điểm từng request",
+        "why": "Cách này chấp nhận batch và không bao giờ cho quá 120 request trong một minute, nên đáp ứng cả hai quy tắc; nhưng phải giữ tới 120 timestamp mỗi client, khoảng 20 GB cho 10 million client, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "fixed-per-second",
+        "name": "Fixed window cho phép 2 request trong mỗi calendar second",
+        "hint": "Khớp chính xác tốc độ thường gặp",
+        "why": "Batch 20 chỉ được 2 request đi qua và 18 request bị từ chối, vi phạm quy tắc chấp nhận batch sau khoảng nghỉ."
+      }
+    ]
+  },
+  {
+    "id": "P44-many-servers",
+    "title": "Đếm trên nhiều server",
+    "statement": "Mười API server áp dụng giới hạn 600 request cho mỗi API key trong mỗi calendar minute. Một số khách hàng giữ kết nối lâu dài nên mọi request của họ đều tới cùng một server. Có shared in-memory store phản hồi trong 1 ms. Giả định của bài tập: một key không bao giờ được vượt quá 600 request trong một calendar minute; nhóm muốn mỗi khách hàng dùng đủ 600 dù request tới server nào; thêm 1 ms là chấp nhận được.",
+    "examples": [
+      "Chia đều theo node sẽ là 600 ÷ 10 = 60 mỗi minute trên mỗi server."
+    ],
+    "constraints": [
+      "Không bao giờ vượt quá 600 request mỗi key trong một calendar minute.",
+      "Thêm 1 ms là chấp nhận được.",
+      "Ưu tiên để mỗi khách hàng dùng được toàn bộ giới hạn."
+    ],
+    "approaches": [
+      {
+        "id": "global-atomic",
+        "name": "Dùng một bộ đếm cho mỗi key trong shared store, cập nhật bằng một atomic increment hoặc script",
+        "hint": "Một bộ đếm, một bước",
+        "why": "Mọi server cùng tăng một bộ đếm cho calendar minute hiện tại trong một bước, nên giới hạn được giữ chính xác; khách hàng chỉ tới một server vẫn dùng được đủ 600."
+      },
+      {
+        "id": "per-node",
+        "name": "Mỗi server tự cho phép 60 request mỗi minute cho mỗi key",
+        "hint": "Chia nhỏ giới hạn",
+        "why": "Mười phần, mỗi phần 60 trong một calendar minute, không thể cộng quá 600 nên quy tắc cứng luôn được giữ dù request phân bố ra sao; nhưng khách hàng chỉ tới một server chỉ dùng được 60, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "read-then-write",
+        "name": "Mỗi server đọc shared count, kiểm tra rồi ghi count + 1",
+        "hint": "Dùng chung nhưng chia hai bước",
+        "why": "Nếu nhiều server đọc cùng một count cùng lúc, tất cả đều cho request đi qua; một key có thể vượt 600, vi phạm quy tắc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P44-store-down",
+    "title": "Khi limit store ngừng hoạt động",
+    "statement": "API tìm kiếm sản phẩm của cửa hàng giới hạn mỗi client ở 50 request mỗi second để ngăn scraper. Limit store có thể không truy cập được tối đa 2 minutes trong lúc bảo trì. Giả định của bài tập: người dùng thật vẫn phải tìm kiếm được khi đó; một người dùng thật gửi tối đa 3 lượt tìm mỗi second, kể cả khi tất cả tới cùng một server; search server xử lý được gấp đôi tải thông thường; số đo các lần outage trước cho thấy tổng traffic không giới hạn luôn dưới 1.5 lần bình thường trong 2 minutes; nhóm muốn vẫn có một phần bảo vệ scraper trong lúc outage.",
+    "examples": [
+      "Phương án fallback theo node với 8 server: 50 ÷ 8 ≈ 6 mỗi second cho mỗi client trên mỗi server."
+    ],
+    "constraints": [
+      "Người dùng thật vẫn tìm kiếm được.",
+      "Server không bị quá tải vượt công suất.",
+      "Ưu tiên vẫn có một phần bảo vệ trong outage."
+    ],
+    "approaches": [
+      {
+        "id": "open-per-node",
+        "name": "Fail open sang giới hạn cục bộ khoảng 6 mỗi second cho mỗi client trên mỗi server",
+        "hint": "Giữ một giới hạn tương đối ở từng server",
+        "why": "Người dùng thật, tối đa 3 mỗi second, vẫn dưới 6 mỗi second ngay cả trên một server nên tìm kiếm tiếp tục hoạt động. Scraper bị giữ ở khoảng 50 mỗi second trên 8 server; tổng tải vẫn trong mức 1.5 lần bình thường đã đo và hệ thống vẫn có bảo vệ."
+      },
+      {
+        "id": "open-unlimited",
+        "name": "Fail open và bỏ giới hạn cho tới khi store hoạt động lại",
+        "hint": "Cho mọi request đi qua",
+        "why": "Tìm kiếm vẫn hoạt động; tải 1.5 lần bình thường theo số đo vẫn dưới gấp đôi công suất server, nhưng scraper không bị kiểm soát trong 2 minutes, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "closed",
+        "name": "Fail closed: từ chối mọi lượt tìm cho tới khi store hoạt động lại",
+        "hint": "Bảo vệ server tuyệt đối",
+        "why": "Người dùng thật không thể tìm kiếm trong lúc bảo trì, vi phạm quy tắc đầu tiên."
+      }
+    ]
+  }
+]

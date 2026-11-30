@@ -1,0 +1,121 @@
+[
+  {
+    "id": "P51-claim-seat",
+    "title": "Giữ một ghế",
+    "statement": "Một đợt bán có 10,000 ghế và tối đa 10,000 khách đang giữ ghế hoặc thanh toán cùng lúc; thanh toán mất tối đa 30 seconds. Seat store cho phép tối đa 2,000 lock hoặc transaction đang mở cùng lúc. Nhà cung cấp thanh toán xử lý 600 authorization per second. Một ghế không bao giờ được bán hai lần, và khách không bao giờ bị tính tiền (void không được tính là bị tính tiền) cho ghế họ không nhận được. Nhóm ưu tiên phương án khiến ít khách nhất authorize thanh toán rồi mất ghế.",
+    "examples": [
+      "Khách A và B chọn ghế 12C trong cùng một giây; chỉ một người được thanh toán cho ghế đó."
+    ],
+    "constraints": [
+      "Một ghế không bao giờ được bán hai lần",
+      "Khách không bao giờ bị tính tiền cho ghế họ không nhận được",
+      "Tối đa 2,000 lock hoặc transaction đang mở",
+      "Ưu tiên giảm số khách authorize rồi mất ghế"
+    ],
+    "approaches": [
+      {
+        "id": "s-hold",
+        "name": "Hold có điều kiện và tự hết hạn",
+        "hint": "Đặt held nếu ghế đang free, rồi thanh toán, sau đó confirm",
+        "why": "Phương án bảo đảm độc quyền, không dùng lock và chỉ một khách có thể thanh toán cho một ghế."
+      },
+      {
+        "id": "s-pay-first",
+        "name": "Authorize trước rồi claim ghế",
+        "hint": "Authorize khoản thanh toán, sau đó ghi sold có điều kiện và void nếu claim thất bại",
+        "why": "Ghi có điều kiện vẫn ngăn bán trùng và void không bị tính là thu tiền, nên đáp ứng các ràng buộc cứng; nhưng nhiều khách authorize rồi mất ghế, trái với ưu tiên."
+      },
+      {
+        "id": "s-lock",
+        "name": "Giữ row lock trong lúc khách thanh toán",
+        "hint": "Lock ghế từ lúc chọn đến khi thanh toán xong",
+        "why": "10,000 lock đang mở vượt giới hạn 2,000, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "s-read-write",
+        "name": "Đọc ghế rồi mới ghi",
+        "hint": "Đọc free, thanh toán rồi ghi sold",
+        "why": "Hai khách có thể cùng đọc free và thanh toán, nên một ghế có thể bị bán hai lần, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P51-hold-extension",
+    "title": "Gia hạn hold khi thanh toán",
+    "statement": "Một hold kéo dài 240 seconds. Khi khách nhấn pay, hold có thể chỉ còn vài seconds. Authorization thanh toán mất tối đa 30 seconds, failover của store mất tối đa 10 seconds và bước confirm mất tối đa 1 second sau authorization; vì vậy ghế phải vẫn thuộc khách trong 41 seconds sau khi thao tác gia hạn commit. Nhóm ưu tiên khoảng gia hạn an toàn ngắn nhất để nếu thanh toán thất bại, ghế bị chặn trong thời gian ngắn nhất.",
+    "examples": [
+      "Khách nhấn pay khi hold còn 3 seconds; authorization mất 25 seconds."
+    ],
+    "constraints": [
+      "Ghế vẫn thuộc khách sau 41 seconds kể từ lúc nhấn",
+      "Chỉ gia hạn nếu hold vẫn thuộc khách và chưa hết hạn",
+      "Ưu tiên khoảng gia hạn an toàn ngắn nhất"
+    ],
+    "approaches": [
+      {
+        "id": "e-45",
+        "name": "Gia hạn để hết hạn sau 45 seconds kể từ lúc ghi",
+        "hint": "41 seconds cộng thêm một khoảng dự phòng",
+        "why": "Đủ cho đường đi chậm nhất và có thêm dự phòng, đồng thời chặn ghế trong khoảng ngắn nhất mà vẫn an toàn."
+      },
+      {
+        "id": "e-5min",
+        "name": "Gia hạn để hết hạn sau 5 minutes kể từ lúc ghi",
+        "hint": "Dư thời gian cho mọi sự cố",
+        "why": "An toàn, nhưng thanh toán lỗi sẽ chặn ghế 5 minutes thay vì 45 seconds, trái với ưu tiên."
+      },
+      {
+        "id": "e-35",
+        "name": "Gia hạn để hết hạn sau 35 seconds kể từ lúc ghi",
+        "hint": "Dài hơn thời gian authorization một chút",
+        "why": "Authorization 30 seconds cộng với failover 10 seconds dài hơn thời gian gia hạn, nên khách có thể mất ghế trong lúc thanh toán, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "e-none",
+        "name": "Không gia hạn",
+        "hint": "Thời gian hold còn lại là đủ",
+        "why": "Hold có thể hết hạn trong lúc authorization đang chạy, khiến ghế được chuyển cho khách khác, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P51-pay-retry",
+    "title": "Thử lại thanh toán an toàn",
+    "statement": "Khách nhấn pay hai lần hoặc điện thoại thử lại sau timeout, nên cùng một yêu cầu pay có thể đến hai lần, kể cả đồng thời và tới các server khác nhau. Khi xử lý xong, khách có tối đa một authorization còn hiệu lực và không bao giờ có hai lần capture cho cùng một ghế; cho phép có authorization thừa nếu được void trong vòng 2 seconds. Retry đến khi request đầu vẫn đang chạy không được bắt đầu khoản thanh toán thứ hai, và retry phải trả cùng câu trả lời như request đầu. Nhóm ưu tiên phương án gọi nhà cung cấp thanh toán ít nhất.",
+    "examples": [
+      "Điện thoại gửi pay, timeout sau 5 seconds rồi gửi lại trong lúc authorization đầu tiên vẫn đang chạy."
+    ],
+    "constraints": [
+      "Kết thúc với tối đa một authorization còn hiệu lực và không bao giờ có hai capture",
+      "Retry đồng thời không được bắt đầu khoản thanh toán thứ hai",
+      "Retry trả cùng câu trả lời như request đầu",
+      "Ưu tiên ít lần gọi nhà cung cấp nhất"
+    ],
+    "approaches": [
+      {
+        "id": "r-attempt-key",
+        "name": "Một attempt đã đăng ký cho mỗi hold, dùng key riêng theo thao tác",
+        "hint": "Conditional insert đăng ký attempt; retry tìm thấy, chờ kết quả và dùng lại key",
+        "why": "Attempt được đăng ký nguyên tử, nên nhấn đúp hoặc retry tới server khác vẫn dùng lại attempt đó; nhà cung cấp cũng loại trùng theo key, vì vậy chỉ cần một lần gọi."
+      },
+      {
+        "id": "r-void-dup",
+        "name": "Authorize mọi request rồi void các khoản thừa",
+        "hint": "Cho từng request chạy với key riêng rồi dọn khoản trùng",
+        "why": "Kết thúc với một authorization còn hiệu lực và một capture, đáp ứng ràng buộc nới lỏng; nhưng nhấn đúp tốn ba lần gọi nhà cung cấp thay vì một, trái với ưu tiên."
+      },
+      {
+        "id": "r-check",
+        "name": "Kiểm tra có payment chưa rồi mới authorize",
+        "hint": "Tra cứu payment và authorize nếu chưa có",
+        "why": "Hai request đồng thời có thể cùng thấy chưa có payment rồi cùng authorize; không có thao tác nào void lần thứ hai nên còn hai authorization hiệu lực, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "r-disable",
+        "name": "Tắt nút pay sau lần nhấn đầu",
+        "hint": "Ngăn nhấn lần hai trên điện thoại",
+        "why": "Retry sau timeout từ điện thoại hoặc yêu cầu từ thiết bị thứ hai vẫn gửi request thứ hai, và không có cơ chế loại trùng, vi phạm ràng buộc cứng."
+      }
+    ]
+  }
+]
