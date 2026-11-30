@@ -1,0 +1,37 @@
+[
+  {
+    "id": "D48-travel-search",
+    "title": "Ô tìm kiếm trong ứng dụng du lịch",
+    "prompt": "Ứng dụng du lịch có ô tìm điểm đến. Khi người dùng gõ, ô gợi ý các địa điểm hoàn thành phần chữ đã nhập. Hãy thiết kế hệ thống gợi ý theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 8 million người dùng mỗi day; số đo: 30 million lượt tìm mỗi day và 4 request gợi ý cho mỗi lượt tìm sau khi app đợi người dùng ngừng gõ 120 ms; một dòng log khoảng 80 bytes; peak đo được: 12,000 request gợi ý mỗi second",
+      "Edge cache theo prefix đã gõ trả lời 70% request (đã đo) và giữ entry trong 2 minutes; các request còn lại tới suggestion server",
+      "Suggestion server giữ toàn bộ index trong memory và xử lý tối đa 3,000 lookup mỗi second (đã đo); load balancer gửi mỗi request tới server ngẫu nhiên; server bận nhất nhận tối đa 1.25 lần trung bình",
+      "Index chứa 2 million tên địa điểm trong catalog, builder đọc chúng ở mỗi lần build; score địa điểm là số lượt tìm trong 7 days gần nhất (một count mỗi cửa sổ, giữ 336 cửa sổ); số đo: 14 million trie node, mỗi node 48 bytes, lưu 6 ứng viên tốt nhất tại mỗi node; server có 4 GB dành cho index",
+      "Một key-value store node trả lời 20,000 read mỗi second và bulk-load 100,000 entry mỗi second (đều đã đo); read từ server mất 3 ms và mỗi entry là 96 bytes",
+      "Các bước giao theo số đo: round trip network điện thoại-edge tối đa 90 ms, edge lookup 3 ms; khi miss, round trip edge-server 25 ms, balancer 2 ms, chờ ở server tối đa 10 ms và lookup 1 ms",
+      "Log line tới counting job trong vòng 2 minutes sau khi cửa sổ kết thúc; log được đếm trong cửa sổ 30 minutes; lúc peak một cửa sổ có 5.4 million log line; một counting worker đọc 150,000 line mỗi second và có 2 worker chạy cùng lúc; dựng lại index từ count mất 5 minutes; kiểm tra snapshot hoặc version mới mất 1 minute; snapshot được chép tới từng server ở tốc độ 48 MB mỗi second, đồng thời, rồi chuyển trong một bước; thao tác chuyển tới mọi server trong vòng 30 seconds (trong Design B, server đọc version number hiện tại từ store mỗi 30 seconds và giữ trong memory)",
+      "Yêu cầu: gợi ý tới điện thoại trong 150 ms kể từ khi request rời điện thoại, khi tải trong giới hạn và không có sự cố",
+      "Yêu cầu: tên địa điểm đạt top 5 của prefix phải xuất hiện trong gợi ý prefix đó trong 60 minutes khi pipeline khỏe mạnh; nếu không thì phát cảnh báo",
+      "Yêu cầu: tên địa điểm bị chặn không còn được gợi ý trong 15 minutes: blocklist tới mọi server trong 2 minutes và được áp dụng khi tạo câu trả lời; câu trả lời cũ cuối cùng hết hạn ở edge trong tối đa 2 minutes nữa",
+      "Nếu gợi ý lỗi, người dùng vẫn gõ và tìm kiếm được"
+    ],
+    "scope": [
+      "Gợi ý cho một ngôn ngữ trong lúc gõ, xếp hạng theo độ phổ biến",
+      "Gợi ý cá nhân, sửa lỗi chính tả và kết quả tìm kiếm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Prefix nhập được chuẩn hóa (chữ thường, bỏ khoảng trắng hai đầu) và cắt ở 30 ký tự",
+        "Score địa điểm là số lượt tìm trong 7 days gần nhất, cộng các cửa sổ còn giữ",
+        "Edge cache chỉ dùng prefix đã chuẩn hóa làm key"
+      ],
+      "design": "Yêu cầu: tối đa 5 kết quả hoàn thành prefix đã nhập, xếp hạng theo lượt tìm trong 7 days gần nhất; phản hồi trong 150 ms khi hệ thống khỏe; địa điểm đạt top 5 của prefix xuất hiện trong 60 minutes nếu pipeline khỏe; tên bị chặn biến mất trong 15 minutes; gõ và tìm kiếm vẫn hoạt động khi gợi ý lỗi.\nƯớc lượng: 3,600 request mỗi second tới server; cần 3 server (2 gánh tải, 1 dự phòng); một snapshot 672 MB, hai snapshot 1,344 MB; hit mất 93 ms, miss 131 ms (134 ms nếu đọc key-value); dữ liệu mới trong trường hợp xấu khoảng 41.0 minutes khi khỏe (43.1 nếu bulk-load key-value); blocklist 4 minutes; log 2.4 GB mỗi day.\nAPI: suggest(prefix) trả tối đa 5 completion và prefix được trả lời; search service ghi log mọi lượt tìm. Dữ liệu: trie có tối đa 6 candidate mỗi node, count theo cửa sổ, snapshot có version và blocklist.\nThiết kế và đào sâu: điện thoại → edge cache → suggestion server giữ toàn index trong memory, hoặc server stateless đọc prefix table từ key-value store. Candidate list được xếp hạng khi build index; lookup đi qua một node cho mỗi ký tự, bỏ candidate bị chặn rồi trả 5 kết quả. Log được đếm theo cửa sổ 30-minute; snapshot hoặc version mới được dựng, kiểm tra (số node ít nhất 90% so với hiện tại, các list đã sắp xếp) rồi chuyển trong một bước, giữ lại bản trước. App debounce, hủy request trước đó, chỉ hiển thị câu trả lời nếu prefix khớp ô nhập và dừng chờ sau 250 ms.\nSự cố: mất một server (2,250 request mỗi server trên 2 server); mất edge cache (server từ chối tải vượt mức, tìm kiếm vẫn hoạt động); build lỗi (giữ snapshot cũ); build sai (bước kiểm tra chặn); pipeline log trễ (gợi ý cũ hơn nhưng vẫn đúng). Tóm lại, mọi yêu cầu đều đạt.",
+      "alternatives": [
+        "Không chọn: database query LIKE sau mỗi phím vì prefix ngắn chạm tới hàng triệu row ở mức 12,000 request mỗi second",
+        "Không chọn: xếp hạng mọi query bắt đầu bằng prefix lúc nhận request vì prefix như “a” khớp quá nhiều query để xếp hạng trong vài milliseconds",
+        "Không chọn: cập nhật live index sau mọi lượt tìm vì mỗi lượt tìm đổi tối đa 30 node trên mọi server và có nguy cơ index cập nhật dở"
+      ]
+    }
+  }
+]

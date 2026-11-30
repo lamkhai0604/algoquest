@@ -1,0 +1,115 @@
+[
+  {
+    "id": "P48-find-completions",
+    "title": "Tìm gợi ý tốt nhất cho một prefix",
+    "statement": "Search box lưu 10 million query. Với mỗi prefix đã gõ, nó phải trả về 5 query phổ biến nhất bắt đầu bằng prefix đó, trong vòng 1 ms thời gian lookup, ở mức 5,000 lookup mỗi second trên mỗi server. Prefix bị cắt ở 30 ký tự; prefix một ký tự có thể khớp tới 1 million query. Đo thực tế: các query tạo thành 60 million prefix khác nhau; một trie node chiếm 40 bytes, một table entry 64 bytes. Độ phổ biến thay đổi tối đa mỗi 10 minutes. Nhóm ưu tiên dùng ít memory nhất.",
+    "examples": [
+      "Prefix “ha” khớp 40,000 query; kết quả là 5 query có count cao nhất."
+    ],
+    "constraints": [
+      "Trả về 5 query phổ biến nhất bắt đầu bằng prefix.",
+      "Lookup tối đa 1 ms, kể cả prefix một ký tự.",
+      "Độ phổ biến thay đổi tối đa mỗi 10 minutes.",
+      "Ưu tiên ít memory nhất."
+    ],
+    "approaches": [
+      {
+        "id": "f-trie-top-k",
+        "name": "Trie lưu 8 ứng viên tốt nhất tại mỗi node",
+        "hint": "Xếp hạng khi dựng index",
+        "why": "Xếp hạng xảy ra lúc dựng snapshot nên lookup không cần xếp hạng gì; prefix “a” tốn ngang prefix dài. Các node chia sẻ prefix nên dùng ít memory hơn một entry cho mỗi prefix."
+      },
+      {
+        "id": "f-prefix-table",
+        "name": "Table ánh xạ mỗi prefix tới 5 query tốt nhất",
+        "hint": "Một entry mỗi prefix, không cần tree",
+        "why": "Cách này cũng nhanh và xếp hạng lúc build; nhưng mỗi key lặp lại ký tự mà trie chia sẻ. Với cùng 60 million prefix, nó cần 3.84 GB so với 2.4 GB, bất lợi khi ưu tiên là tiết kiệm memory."
+      },
+      {
+        "id": "f-sorted-scan",
+        "name": "Danh sách query đã sắp xếp, binary search tìm range rồi xếp hạng range đó",
+        "hint": "Tìm range rồi chọn top",
+        "why": "Với prefix một ký tự, xếp hạng tới 1,000,000 query mất lâu hơn nhiều so với 1 ms, vi phạm ràng buộc cứng dù dùng ít memory nhất."
+      },
+      {
+        "id": "f-like-query",
+        "name": "Database query dùng LIKE sau mỗi lần gõ phím",
+        "hint": "Mỗi lần gõ đều hỏi database",
+        "why": "Cách này xếp hạng lúc nhận request và chạm tới hàng triệu row với prefix ngắn, nên không đạt 1 ms và tốc độ request."
+      }
+    ]
+  },
+  {
+    "id": "P48-keep-fresh",
+    "title": "Giữ gợi ý luôn mới",
+    "statement": "Search service ghi log 4,000 lượt tìm mỗi second lúc peak. Query trở nên phổ biến phải xuất hiện trong gợi ý trong 30 minutes. Có 4 suggestion server, mỗi server giữ index 2.4 GB trong memory; index chỉ thay đổi bằng cách thay toàn bộ. Đếm log của 10 minutes mất 6 seconds; dựng index mới mất 3 minutes; chép index tới một server mất 24 seconds. Không được tạo câu trả lời từ candidate list đang cập nhật dở. Nhóm ưu tiên ít lần thay đổi live index nhất.",
+    "examples": [
+      "Một query chưa từng được tìm kiếm được tìm 5,000 lần trong 10 minutes; nó phải được gợi ý trong 30 minutes."
+    ],
+    "constraints": [
+      "Query phổ biến xuất hiện trong 30 minutes.",
+      "Không trả lời từ candidate list cập nhật chưa xong.",
+      "Ưu tiên ít lần thay đổi live index."
+    ],
+    "approaches": [
+      {
+        "id": "k-window-snapshot",
+        "name": "Đếm log theo cửa sổ 10-minute, dựng snapshot mới, kiểm tra rồi chuyển sang snapshot đó",
+        "hint": "Thay index nguyên khối, không sửa trực tiếp",
+        "why": "Nhiều lượt tìm được gộp thành một lần build và một lần chuyển; không sửa index trong lúc server trả lời; bước kiểm tra có thể chặn bản build lỗi. 13.5 minutes còn chỗ cho một vài phút ở rìa và vẫn dưới 30."
+      },
+      {
+        "id": "k-update-live",
+        "name": "Cập nhật live index sau mỗi lượt tìm, tạo bản sao mới của candidate list của node rồi đổi một pointer",
+        "hint": "Cộng 1 cho từng node trên đường đi, thay cả list một lần",
+        "why": "Lookup đọc một node list được thay toàn bộ bằng pointer swap nên không có câu trả lời nào lấy từ list cập nhật dở và gợi ý luôn mới. Nhưng mỗi server áp dụng tới 120,000 cập nhật mỗi second vào live index, nhiều hơn rất nhiều so với một lần chuyển mỗi cửa sổ của phương án tốt nhất, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "k-daily-rebuild",
+        "name": "Dựng lại index mỗi day một lần",
+        "hint": "Một batch lớn vào ban đêm",
+        "why": "Đơn giản và an toàn nhưng trễ mục tiêu 30 minutes nhiều hours, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P48-cache-prefixes",
+    "title": "Chọn nơi cache gợi ý",
+    "statement": "Suggestion service nhận 20,000 request mỗi second lúc peak. Một server xử lý 2,500 lookup mỗi second; server bận nhất nhận 1.2 lần trung bình. Đo lúc peak: cache theo prefix giữ entry 5 minutes trả lời 75% request; cache theo user và prefix trả lời 5%. Câu trả lời có thể cũ 5 minutes. Độ trễ đo được: round trip điện thoại-edge tối đa 60 ms, edge lookup 2 ms; khi cache miss, edge-server 15 ms, balancer 2 ms, chờ tối đa 8 ms và lookup 1 ms. Câu trả lời phải tới trong 100 ms khi tải trong giới hạn. Nhóm ưu tiên ít server nhất.",
+    "examples": [
+      "Hàng nghìn người gõ “ha” trong một minute và đều cần cùng một câu trả lời."
+    ],
+    "constraints": [
+      "20,000 request mỗi second lúc peak.",
+      "Câu trả lời tới trong 100 ms.",
+      "Câu trả lời có thể cũ tối đa 5 minutes.",
+      "Ưu tiên ít server nhất."
+    ],
+    "approaches": [
+      {
+        "id": "c-edge-prefix",
+        "name": "Edge cache theo prefix, giữ entry 5 minutes",
+        "hint": "Chia sẻ câu trả lời giữa người dùng",
+        "why": "Hàng nghìn người dùng chia sẻ một entry nên chỉ 25% request tới server: 1.2 × 5,000 ÷ (n − 1) ≤ 2,500 suy ra n − 1 ≥ 2.4, tức cần 4 server thay vì 11 nếu không cache; cả hai đường đều dưới 100 ms."
+      },
+      {
+        "id": "c-more-servers",
+        "name": "Không dùng cache; thêm server",
+        "hint": "Trả lời mọi request từ memory",
+        "why": "Đáp ứng mọi ràng buộc cứng và không có dữ liệu cũ, nhưng cần 11 server so với 4, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "c-per-user",
+        "name": "Cache theo user và prefix",
+        "hint": "Ghi nhớ câu trả lời của từng người",
+        "why": "Đáp ứng mọi ràng buộc cứng nhưng gần như không tiết kiệm gì: vẫn cần 11 server như khi không cache và còn phải vận hành cache, nên không tốt hơn hai lựa chọn còn lại."
+      },
+      {
+        "id": "c-long-ttl",
+        "name": "Cache theo prefix, giữ entry 1 hour",
+        "hint": "Chia sẻ câu trả lời và giữ lâu hơn",
+        "why": "Câu trả lời khi đó có thể cũ tới 1 hour, vi phạm giới hạn 5-minute dù cần ít server đến đâu."
+      }
+    ]
+  }
+]
