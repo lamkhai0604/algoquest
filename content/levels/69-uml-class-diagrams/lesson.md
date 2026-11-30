@@ -62,7 +62,7 @@ class Member
   + borrowedCount(): int
 
 Library "1" o-- "0..*" Book      (aggregation)
-Member  "1" --> "0..*" Book      (association: borrowed)
+Member  "0..1" --> "0..*" Book    (association: borrowed)
 ```
 
 The matching Java:
@@ -154,7 +154,7 @@ false
 1
 ```
 
-`-` marks a private field, `+` a method others may call. `o--` is aggregation and `-->` is a plain association; the numbers are multiplicities. The code agrees with the diagram: `Library` holds a list of `Book`, and `Member` holds a list of the books borrowed.
+`-` marks a private field, `+` a method others may call. `o--` is aggregation and `-->` is a plain association; the numbers are multiplicities. The code agrees with the diagram: `Library` holds a list of `Book`, and `Member` holds a list of the books borrowed. The `0..1` on the `Member` side says a `Book` is on loan to at most one member (the `onLoan` flag enforces it) or to none. The `1` on the `Library` side is a simplification of this sample: every book belongs to the one library that stores it.
 
 ## Complexity
 
@@ -182,7 +182,7 @@ A useful size check: if a diagram needs more than about seven boxes to make its 
 **Problem.** Check that the diagram and the code agree, then trace the program.
 
 1. `Library` has `books: List<Book>`: the diagram shows `Library "1" o-- "0..*" Book`. Match.
-2. `Member` has `borrowed: List<Book>`: the diagram shows `Member "1" --> "0..*" Book`. Match.
+2. `Member` has `borrowed: List<Book>`: the diagram shows `Member "0..1" --> "0..*" Book`. Match: a book is on loan to at most one member, and an unborrowed book has none.
 3. `lend` is `+`, so other classes may call it (the sample code leaves it package-visible, which `+` also covers here); `books` is `-`, so only `Library` uses it.
 4. In `main`: the first `lend("Dune", ann)` finds the book and it is free: `true`. The second finds it on loan: `false`. `lend("Emma", ann)` finds no such book: `false`.
 5. `ann` borrowed one book, so `borrowedCount()` is `1`.
