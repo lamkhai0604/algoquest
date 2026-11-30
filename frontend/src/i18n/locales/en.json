@@ -285,6 +285,24 @@
     "levelDone": "levels done",
     "of": "of"
   },
+  "bankSim": {
+    "title": "Try the BankAccount",
+    "note": "This is a simulation of one BankAccount object. It applies the same rules as the Java code in this lesson; it does not run Java.",
+    "balance": "Balance",
+    "cents": "cents",
+    "amount": "Amount in cents",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "reset": "Reset",
+    "history": "History",
+    "empty": "No actions yet. Try a withdrawal larger than the balance.",
+    "accepted": "accepted",
+    "rejected": "rejected",
+    "notPositive": "the amount must be positive",
+    "overBalance": "more than the balance",
+    "overflow": "the balance would pass the largest long value",
+    "invalid": "Enter a whole number of cents."
+  },
   "lessonMore": {
     "intuition": "Check your intuition",
     "objectives": "After this lesson you can",
