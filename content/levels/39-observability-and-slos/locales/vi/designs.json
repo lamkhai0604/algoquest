@@ -1,0 +1,59 @@
+[
+  {
+    "id": "D39-checkout-slo",
+    "title": "Checkout cần đáng tin cậy tới mức nào?",
+    "prompt": "Checkout cửa hàng chưa có mục tiêu thống nhất. Có tuần deploy mỗi ngày; tuần khác khách phàn nàn, không ai biết tệ hơn thường lệ chưa. Định nghĩa đo lường checkout, mục tiêu cam kết và lúc đánh thức người trực.",
+    "facts": [
+      "Trung bình khoảng 40 checkout mỗi giây trong tháng 30 ngày, tối đa 100 lúc cao điểm",
+      "Người dùng bỏ checkout mất quá 2 giây",
+      "Đo ba tháng qua theo tỉ lệ mọi checkout từng tháng: tháng tệ nhất 99.92% thành công, 99.8% vừa thành công vừa xong trong 2 giây; tháng khác tốt hơn cả hai",
+      "Checkout phụ thuộc nhà thẻ có hợp đồng riêng hứa 99.9% request thành công",
+      "Load balancer ghi kết quả và thời gian mọi request; server chỉ ghi request tới được nó",
+      "Yêu cầu: mục tiêu hệ thống đạt được hiện nay, còn dư và phản ánh trải nghiệm người dùng",
+      "Yêu cầu: chỉ đánh thức kỹ sư khi vấn đề sẽ dùng hết error budget tháng trong một ngày; vấn đề chậm hơn đợi giờ làm"
+    ],
+    "scope": ["Đo checkout và cảnh báo", "Sửa request chậm ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Lưu lượng checkout đủ đều để tỉ lệ theo giờ có ý nghĩa",
+        "Bản ghi load balancer đầy đủ"
+      ],
+      "design": "SLI: tỉ lệ request checkout thành công trong 2 giây, đo tại load balancer, tính cả request chưa tới server.\nSLO: 99.5% trong 30 ngày. Tháng tệ gần đây đạt 99.8%, nên hiện đạt mục tiêu có dư, thấp hơn 99.9% nhà thẻ.\nError budget: 40 × 2,592,000 ≈ 104 triệu checkout mỗi tháng; 0.5% ≈ 518,000 checkout xấu. Tháng tệ dùng 40% ngân sách.\nCảnh báo: page khi hơn 15% checkout giờ qua xấu, burn rate 30 sẽ dùng hết ngân sách tháng trong một ngày; mở ticket khi tỉ lệ xấu ngày qua vượt 0.5%, tức dùng hết trước cuối tháng. CPU và đĩa trên dashboard, không dùng để page.",
+      "alternatives": [
+        "Hai SLI: một cho thất bại, một cho checkout chậm, mỗi cái là tỉ lệ toàn checkout với budget riêng",
+        "Rejected: SLO 99.99% vì tháng tệ chỉ đạt 99.8%, nhà thẻ hứa 99.9%",
+        "Rejected: page khi CPU vượt 80%, vì đó là nguyên nhân có thể chưa hại người dùng nào"
+      ]
+    }
+  },
+  {
+    "id": "D39-slow-pages",
+    "title": "Tìm nguyên nhân trang chậm",
+    "prompt": "Trang sản phẩm gọi 9 service nội bộ mỗi lượt xem. Vài lần mỗi ngày một số người thấy chậm, nhóm không biết service nào gây ra. Thiết kế dữ liệu cần ghi để tìm nguyên nhân trong ngân sách lưu trữ.",
+    "facts": [
+      "Khoảng 3,000 lượt xem mỗi giây; mỗi lượt có 9 lời gọi nội bộ",
+      "Khoảng 1% lượt xem quá 1 giây, khoảng 0.2% thất bại",
+      "Đã đo: service ghi khoảng 2 dòng warning/error mỗi 100 lời gọi nội bộ, mỗi dòng khoảng 1 KB kèm thông báo lỗi",
+      "Log line khoảng 1 KB; trace một lượt xem (9 span) khoảng 5 KB; metric vài số mỗi service mỗi 10 giây",
+      "Ngân sách lưu trữ: khoảng 300 GB log và trace mới mỗi ngày, giữ 14 ngày",
+      "Tracing có thể quyết định giữ trace lúc bắt đầu request (tỉ lệ cố định), hoặc giữ mọi trace tới cuối rồi chỉ lưu nếu chậm/lỗi, cộng một phần còn lại",
+      "Yêu cầu: khi một service làm ít nhất 0.1% lượt xem quá 1 giây trong một giờ, nhóm tìm được service và thấy warning/error của nó",
+      "Yêu cầu: xem request rate, error share, latency p50, p95, p99 từng service trong 14 ngày qua"
+    ],
+    "scope": [
+      "Ghi log, metric và trace cho trang sản phẩm",
+      "Sửa service chậm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Nối span mọi service bằng request ID",
+        "Trace được chọn ngẫu nhiên trong Design B"
+      ],
+      "design": "Mọi lời gọi mang request ID, mọi log line có ID đó.\nMetric: mỗi service báo request rate, error share, latency p50, p95, p99 mỗi 10 giây; giữ 14 ngày, chỉ chiếm phần nhỏ ngân sách.\nTrace: giữ tạm tới khi lượt xem xong; lưu nếu chậm hoặc lỗi, (1% + 0.2%) × 3,000 = 36 mỗi giây × 5 KB × 86,400 ≈ 15.6 GB mỗi ngày, cộng 1% lượt còn lại, khoảng 13 GB mỗi ngày.\nLog: chỉ ghi warning/error, 2 mỗi 100 lời gọi cùng request ID: 27,000 × 0.02 × 1 KB = 540 KB mỗi giây, khoảng 47 GB mỗi ngày. Log mọi lời gọi khoảng 2.3 TB mỗi ngày, vượt xa ngân sách. Tổng khoảng 76 GB mỗi ngày.\nKhi chậm, mọi lượt quá 1 giây đều giữ trace, cho thấy service chiếm thời gian; log cùng request ID cho warning/error. Chậm ở 0.1% lượt có thể không làm p99 service đổi, nên trace, không phải metric, chỉ ra service.",
+      "alternatives": [
+        "Trace ngẫu nhiên 5% lượt: đơn giản hơn, trung bình khoảng 540 trace cho chậm 0.1% trong một giờ, khoảng 112 GB mỗi ngày kèm log, nhưng bỏ phần lớn lượt chậm đơn lẻ",
+        "Rejected: log mọi lời gọi vì cần khoảng 2.3 TB mỗi ngày so với ngân sách 300 GB"
+      ]
+    }
+  }
+]

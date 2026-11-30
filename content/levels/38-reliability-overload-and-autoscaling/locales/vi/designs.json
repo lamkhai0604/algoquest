@@ -1,0 +1,59 @@
+[
+  {
+    "id": "D38-flash-sale",
+    "title": "Flash sale lúc sáu giờ",
+    "prompt": "Cửa hàng công bố flash sale lúc 18:00. Thiết kế cách server gánh lưu lượng và xử lý khi đến nhiều hơn dự kiến.",
+    "facts": [
+      "Giới hạn đo được một server khoảng 300 request mỗi giây; tắt recommendations thì khoảng 450, vì recommendations chiếm một phần ba công việc mỗi request",
+      "Cao điểm thường 900 request mỗi giây trên 6 server; bình thường giữ mỗi máy tối đa 65% giới hạn, khi sale chấp nhận tới 90%",
+      "Sale năm trước đạt 2,400 request mỗi giây trong 30 phút; nhóm chuẩn bị cùng mức",
+      "Server mới mất 4 phút khởi động và qua health check; autoscaler thêm server khi CPU trung bình trên 65% suốt 1 phút",
+      "Ngân sách tối đa 10 server bất cứ lúc nào",
+      "Nghiệp vụ cho tắt recommendations tối đa 1 giờ nhưng ưu tiên giữ bật",
+      "Yêu cầu: tới 2,400 request mỗi giây không từ chối; ở mọi mức tải không server vượt 90% giới hạn hiện tại. Trên 2,400 nhận tối đa phần vừa trần 90%, từ chối phần dư ngay với “try again in a minute” thay vì làm chậm mọi người. Retry tính request mới"
+    ],
+    "scope": [
+      "Công suất server trong sale",
+      "Checkout và database ngoài phạm vi; giả định database theo kịp"
+    ],
+    "reference": {
+      "assumptions": [
+        "Biết trước giờ sale",
+        "Đỉnh năm trước là hướng dẫn tốt cho năm nay"
+      ],
+      "design": "Biết giờ sale nên không chờ autoscaler, vốn để khoảng trống 1 + 4 = 5 phút trên 6 server: 1,800 mỗi giây so với 2,400.\nLúc 17:50, tác vụ định giờ tăng số máy tới ngân sách 10. Ở 2,400 mỗi giây, mỗi server nhận 240, là 80% giới hạn 300, dưới trần 90%, giữ recommendations bật.\nLoad balancer nhận tối đa 10 × 300 × 0.9 = 2,700 request mỗi giây, gồm retry, từ chối phần dư ngay với “try again in a minute”, loại request browsing trước checkout. Điện thoại retry request bị từ chối tối đa hai lần với backoff và jitter.\nNếu tải cao hơn nhiều dự tính, tắt recommendations ở bước hai. Giới hạn mỗi máy thành 450, ngưỡng nhận tăng tới 10 × 450 × 0.9 = 4,050 mỗi giây; không nhận mức thô 4,500 vì vượt trần 90%.",
+      "alternatives": [
+        "Tắt recommendations trong sale trên 6 server: 400 mỗi máy, 89% của 450; không tăng chi phí nhưng không recommendations",
+        "Rejected: chờ autoscaler, vì server mới đến khoảng 5 phút sau bước nhảy, lúc 600 request mỗi giây không có chỗ xử lý"
+      ]
+    }
+  },
+  {
+    "id": "D38-fraud-check",
+    "title": "Checkout và kiểm tra gian lận chậm",
+    "prompt": "Mỗi checkout hỏi fraud-check service có chấp nhận đơn không. Vài lần mỗi tháng service rất chậm. Thiết kế checkout tiếp tục hoạt động khi đó.",
+    "facts": [
+      "Khoảng 200 checkout mỗi giây cao điểm đến đều; server cửa hàng tổng 400 worker chung cho checkout và mọi trang khác. Trang khác cần tối đa 200, nên checkout giữ tối đa 200",
+      "Công việc cục bộ đo mỗi checkout: lưu đơn (kèm dòng outbox nếu dùng) tối đa 20 ms, dựng phản hồi tối đa 30 ms",
+      "Server giới hạn tổng lời gọi gửi fraud service mỗi giây, tính mọi lần đầu, retry, background check; vượt cap thất bại ngay không giữ worker chờ",
+      "Fraud-check service thường trả trong 150 ms; vài lần mỗi tháng chậm tới 20 giây mỗi phản hồi, tối đa 10 phút. Khi khỏe kiểm tra tới 240 đơn mỗi giây",
+      "Yêu cầu: khách nhận phản hồi trong 1 giây, “confirmed” hoặc “received, we will email you” (pending)",
+      "Yêu cầu: fraud check chậm không dừng trang khác (checkout giữ tối đa 200 worker); fraud service không bao giờ nhận hơn 1.2 lần mức thường 200 request mỗi giây, tức tổng 240 lời gọi",
+      "Đơn dưới $50 là 80% đơn; khi fraud service lỗi, nghiệp vụ cho xác nhận không kiểm tra. Đơn $50 trở lên có thể pending tới 1 giờ, phải kiểm tra trước giao",
+      "Có queue at-least-once delivery (SD 7); kiểm tra cùng đơn hai lần cho cùng kết quả"
+    ],
+    "scope": [
+      "Checkout và fraud check",
+      "Thanh toán và giao hàng ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": ["Kiểm tra lặp lại an toàn", "Đơn nhỏ hiếm khi gian lận"],
+      "design": "Server giới hạn mọi lời gọi fraud service ở 240 mỗi giây, 1.2 lần mức thường 200: tối đa 200 lần đầu, 20 retry, 20 background check. Vượt cap thất bại ngay.\nCheckout gọi với timeout 300 ms, gấp hai phản hồi thường 150 ms, retry một lần sau chờ ngẫu nhiên 0–200 ms. Xấu nhất: 20 (lưu) + 300 + 200 + 300 + 30 (trả lời) = 850 ms, trong 1 giây. Checkout giữ tối đa 200 × 0.85 = 170 worker, trong phần 200, nên trang khác giữ 200; không timeout thì lúc chậm cần 200 × 20 = 4,000.\nKhi cả hai lần lỗi, đơn dưới $50 được xác nhận không kiểm tra như cho phép. Đơn $50 trở lên lưu pending trên queue: trong chậm 10 phút, 40 × 600 = 24,000 đơn. Sau đó kiểm tra bằng 20 lời gọi nền mỗi giây; kiểm tra lỗi quay lại queue. Mất khoảng 24,000 ÷ 20 = 1,200 s, 20 phút, trong 1 giờ.",
+      "alternatives": [
+        "Luôn kiểm tra qua queue: không worker chờ nhưng mọi khách nhận “pending” thay vì “confirmed”",
+        "Circuit breaker dừng gọi fraud service 30 giây sau nhiều thất bại để không thử lời gọi chậm",
+        "Rejected: gọi không timeout vì chậm 20 giây cần 4,000 worker và dừng mọi trang"
+      ]
+    }
+  }
+]

@@ -2,7 +2,7 @@
 
 ## [objectives] Mục tiêu học tập
 
-- Mô tả ba cách các đối tượng liên hệ: association (liên kết giữa các đối tượng), aggregation (tập hợp các đối tượng tồn tại độc lập) và composition (kết hợp đối tượng theo quan hệ có-một).
+- Mô tả ba cách các đối tượng liên hệ: association (liên kết giữa các đối tượng), aggregation (tập hợp các đối tượng tồn tại độc lập) và composition (sở hữu độc quyền các thành phần theo UML).
 - Dựa vào vòng đời của thành phần để phân biệt aggregation với composition.
 - Viết một lớp giữ danh sách các đối tượng khác mà nó không sở hữu (aggregation).
 - Viết một lớp tự tạo và sở hữu các thành phần (composition).
@@ -12,7 +12,7 @@
 
 - **Association.** Một đối tượng biết hoặc dùng đối tượng khác, chẳng hạn thành viên mượn sách. Đây là quan hệ tổng quát.
 - **Aggregation.** Đối tượng tổng thể có những thành phần có thể tồn tại độc lập và được dùng chung, chẳng hạn cầu thủ trong các đội.
-- **Composition.** Đối tượng tổng thể sở hữu các thành phần: tự tạo chúng, không chia sẻ chúng, và chúng không có ý nghĩa nếu thiếu tổng thể, chẳng hạn các dòng hàng của đơn hàng.
+- **Composition (sở hữu độc quyền theo nghĩa UML).** Một tổng thể sở hữu độc quyền các thành phần: tự tạo chúng, không chia sẻ chúng, và chúng không có ý nghĩa khi thiếu tổng thể, chẳng hạn các dòng hàng của đơn hàng. Đây là nghĩa UML chặt hơn (composite aggregation); ở OOP 13, cùng từ này có nghĩa rộng hơn: một object giữ object khác làm field và ủy quyền công việc cho nó. Việc tạo thành phần bên trong tổng thể thường là dấu hiệu sở hữu, nhưng ownership là quy tắc thiết kế do bạn ghi ra và thực thi, Java không kiểm tra điều đó.
 - **Lifetime (vòng đời).** Khoảng thời gian một đối tượng tồn tại. So sánh vòng đời của thành phần và tổng thể giúp phân biệt aggregation với composition.
 - **Multiplicity (số lượng liên kết).** Mỗi phía của quan hệ có thể có bao nhiêu đối tượng: một, nhiều (`0..*`), v.v.
 - **Ownership (quyền sở hữu).** Tổng thể chịu trách nhiệm tạo và quản lý thành phần; mã bên ngoài không giữ tham chiếu tới chúng.
@@ -29,7 +29,7 @@ Trong mã, cả hai đều là quan hệ “có-một”: một trường giữ 
 
 Một thẻ thư viện giữ danh sách sách đã mượn: sách tồn tại độc lập và sẽ được trả về kệ, nên thẻ chỉ tập hợp chúng theo aggregation. Một cuốn sách có các trang: xé bỏ cuốn sách thì các trang cũng mất đi, không ai khác dùng các trang đó, nên sách được tạo thành từ các trang theo composition.
 
-Câu hỏi nhanh là: “Nếu tổng thể biến mất, thành phần có nên biến mất theo không?” Có: composition. Không: aggregation hoặc association thông thường.
+Câu hỏi nhanh là: “Nếu tổng thể biến mất, thành phần có nên biến mất theo không?” Java không tự động hủy thành phần; một thành phần “biến mất” khi không còn reference còn sống nào tới nó, nên thiết kế phải ngăn reference rò rỉ ra ngoài. Có: composition. Không: aggregation hoặc association thông thường.
 
 ## [when-to-use] Khi nào nên dùng
 

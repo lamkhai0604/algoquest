@@ -2,6 +2,7 @@ package com.algoquest.design;
 
 import com.algoquest.content.ContentCatalog;
 import com.algoquest.content.model.DesignPrompt;
+import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.game.GameService;
 import com.algoquest.grading.DesignAnswer;
@@ -87,6 +88,10 @@ public class DesignService {
       int answersLeftToday) {}
 
   public List<PromptSummary> list(UUID userId, int level) {
+    return list(userId, level, "en");
+  }
+
+  public List<PromptSummary> list(UUID userId, int level, String locale) {
     LevelContent content =
         catalog
             .level(level)
@@ -98,28 +103,43 @@ public class DesignService {
     Map<String, Boolean> firstTry = store.firstTryPasses(userId);
     return content.designs().stream()
         .map(
-            d ->
-                new PromptSummary(
-                    d.id(), d.title(), d.formOrDefault(), best.get(d.id()), firstTry.get(d.id())))
+            d -> {
+              DesignTranslation t = catalog.designTranslation(d.id(), locale);
+              return new PromptSummary(
+                  d.id(),
+                  t == null ? d.title() : t.title(),
+                  d.formOrDefault(),
+                  best.get(d.id()),
+                  firstTry.get(d.id()));
+            })
         .toList();
   }
 
   public PromptView view(UUID userId, String id) {
+    return view(userId, id, "en");
+  }
+
+  public PromptView view(UUID userId, String id, String locale) {
     DesignPrompt prompt = playable(userId, id);
+    DesignTranslation t = catalog.designTranslation(id, locale);
     return new PromptView(
         prompt.id(),
         prompt.level(),
         catalog.level(prompt.level()).orElseThrow().info().title(),
-        prompt.title(),
-        prompt.prompt(),
-        prompt.facts(),
-        prompt.scope(),
+        t == null ? prompt.title() : t.title(),
+        t == null ? prompt.prompt() : t.prompt(),
+        t == null ? prompt.facts() : t.facts(),
+        t == null ? prompt.scope() : t.scope(),
         prompt.formOrDefault(),
         prompt.sections(),
         answersLeft(userId, id));
   }
 
   public AnswerResult answer(UUID userId, String id, DesignAnswer request) {
+    return answer(userId, id, request, "en");
+  }
+
+  public AnswerResult answer(UUID userId, String id, DesignAnswer request, String locale) {
     DesignPrompt prompt = playable(userId, id);
     DesignAnswer answer = cleaned(prompt, request);
     int left = answersLeft(userId, id);
@@ -149,8 +169,13 @@ public class DesignService {
             new CategoryScore("tradeoffs", graded.tradeoffs(), DesignResult.MAX_TRADEOFFS)),
         graded.strengths(),
         graded.improve(),
-        prompt.reference(),
+        localizedReference(prompt, locale),
         left - 1);
+  }
+
+  private DesignPrompt.Reference localizedReference(DesignPrompt prompt, String locale) {
+    DesignTranslation t = catalog.designTranslation(prompt.id(), locale);
+    return t == null ? prompt.reference() : t.reference();
   }
 
   /** Exactly the prompt's headings, each stripped and of an allowed length, in prompt order. */

@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useApiGet } from "../api/useApiGet";
 import { Badge } from "../components";
 import game from "../pages/Game.module.css";
-import { useTranslation } from "../i18n";
+import { useLocale, useTranslation } from "../i18n";
 import type { PromptSummary } from "./types";
 
 const NEEDED_PASSES = 3;
@@ -55,7 +55,10 @@ function Readiness({ prompts }: { prompts: PromptSummary[] }) {
  */
 export function DesignPrompts({ level }: { level: number }) {
   const { t } = useTranslation();
-  const list = useApiGet<PromptSummary[]>(`/api/v1/levels/${level}/designs`);
+  const locale = useLocale();
+  const list = useApiGet<PromptSummary[]>(
+    `/api/v1/levels/${level}/designs?lang=${locale}`,
+  );
   if (list.state.status !== "ready" || list.state.data.length === 0)
     return null;
   return (

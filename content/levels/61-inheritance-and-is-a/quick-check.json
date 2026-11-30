@@ -1,6 +1,6 @@
 [
   {
-    "question": "What must be the first statement of a subclass constructor when the superclass has only a constructor with parameters?",
+    "question": "A subclass constructor calls its superclass constructor directly, and the superclass has only a constructor with parameters. What must be its first statement?",
     "options": [
       "`this.name = name;`",
       "A `super(...)` call with matching arguments",
@@ -8,7 +8,7 @@
       "Nothing; Java adds it"
     ],
     "answer": 1,
-    "explanation": "Java can add `super()` only when the superclass has a constructor without parameters. Otherwise the subclass must call a constructor that exists, and the call must come first."
+    "explanation": "Java can add `super()` only when the superclass has a constructor without parameters. Otherwise a constructor that calls its superclass directly must call one that exists, and that call must come first."
   },
   {
     "question": "After `GameCharacter c = new Warrior(\"Bron\", 120, 8);`, which statement compiles?",

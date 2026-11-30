@@ -1,5 +1,5 @@
 {
-  "question": "For-each trên `party` gọi `party.remove(c)` khi `c` chết. Có thể xảy ra gì?",
+  "question": "Một vòng for-each qua `party` gọi `party.remove(c)` khi `c` đã chết. Kết quả nào có khả năng xảy ra nhất?",
   "options": [
     "Chạy, cách khuyến nghị",
     "`ConcurrentModificationException` vì danh sách đổi khi vòng đang đọc",
@@ -7,5 +7,5 @@
     "Xóa âm thầm, vòng tiếp tục đúng"
   ],
   "answer": 1,
-  "explanation": "For-each không cho đổi danh sách khi duyệt. Duyệt lùi bằng chỉ số hoặc xóa sau vòng an toàn."
+  "explanation": "Một vòng for-each qua danh sách không cho phép thay đổi cấu trúc danh sách trong lúc duyệt; danh sách thường phát hiện thay đổi và ném ngoại lệ, nhưng trong một số trường hợp nó có thể âm thầm bỏ qua một phần tử. Duyệt lùi bằng chỉ số hoặc xóa sau vòng lặp an toàn hơn."
 }

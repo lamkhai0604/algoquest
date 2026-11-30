@@ -1,0 +1,62 @@
+[
+  {
+    "id": "D33-photo-feed",
+    "title": "Photo feed vượt công suất database",
+    "prompt": "Ứng dụng chia sẻ ảnh chạy trên một database server, feed ngày càng chậm. Người dùng đăng ảnh, thích và bình luận; phần lớn lưu lượng là cuộn feed. Thiết kế cách mở rộng database và giữ sẵn sàng.",
+    "facts": [
+      "Cao điểm: khoảng 30,000 lượt đọc và 1,500 lần ghi mỗi giây",
+      "Mỗi database server xử lý an toàn khoảng 5,000 query mỗi giây; áp dụng lần ghi replicate tốn khoảng một query",
+      "Khoảng 2% lượt đọc là bài đăng và bình luận của chính người dùng ngay sau khi sửa, phải thấy thay đổi",
+      "Replication lag thường dưới 1 giây; replica trễ hơn 10 giây có thể bị rút khỏi phục vụ",
+      "Khi database server hỏng, ứng dụng phải hoạt động lại trong vài phút",
+      "Mỗi lần ghi phải xác nhận trong 20 ms. Đã đo: riêng leader xác nhận khoảng 8 ms; đợi follower cùng data center lưu thêm khoảng 1 ms",
+      "Các lượt đọc khác được phép cũ tối đa 10 giây"
+    ],
+    "scope": [
+      "Chỉ database chính",
+      "Tệp ảnh ở kho riêng, ngoài phạm vi",
+      "Backup ngoài phạm vi đề này"
+    ],
+    "reference": {
+      "assumptions": [
+        "Đọc và ghi giữ tỉ lệ này lúc cao điểm",
+        "Mọi server cùng một data center"
+      ],
+      "design": "Ghi và 2% lượt đọc cần mới đi tới leader: 1,500 + 600 = 2,100 query mỗi giây, dưới 5,000.\n29,400 lượt đọc còn lại tới read replica. Mỗi replica áp dụng đủ 1,500 lần ghi mỗi giây, còn 3,500 cho đọc: 29,400 ÷ 3,500 = 8.4, nên cần 9 replica cộng một dự phòng.\nSau khi người dùng đăng hoặc bình luận, feed và hồ sơ của họ đọc từ leader trong 30 giây. Replica trễ hơn 10 giây bị rút khỏi phục vụ.\nMột follower đồng bộ, nên ghi xác nhận khoảng 8 + 1 = 9 ms, trong 20 ms; failover sang follower đó không mất ghi đã xác nhận; promote trong một phút và fence leader cũ.",
+      "alternatives": [
+        "Cache trước feed (SD 3): ít lượt đọc đến database hơn, có thể kết hợp replica",
+        "Rejected: một server đơn lớn hơn, vì không có failover và ứng dụng phải hoạt động lại trong vài phút"
+      ]
+    }
+  },
+  {
+    "id": "D33-clinic-records",
+    "title": "Backup lịch hẹn phòng khám",
+    "prompt": "Chuỗi phòng khám nhỏ giữ lịch hẹn bệnh nhân trong một database với một replica để failover. Kiểm toán bảo hiểm hỏi cách phục hồi sau xóa nhầm hoặc mất data center. Thiết kế kế hoạch backup và phục hồi.",
+    "facts": [
+      "Database khoảng 50 GB, tăng khoảng 1 GB mỗi tháng",
+      "Restore chép dữ liệu khoảng 100 MB mỗi giây; replay log archive của một ngày khoảng 10 phút; kiểm tra trước mở lại khoảng 15 phút",
+      "Nếu mất database hoặc data center, phòng khám chấp nhận mất tối đa 5 phút thay đổi (RPO)",
+      "Sau thay đổi sai, chấp nhận khôi phục ngay trước nó; nhân viên nhập lại lịch hẹn hợp lệ sau đó từ hồ sơ đặt trong ngày (ngoài phạm vi thiết kế)",
+      "Phòng khám phải hoạt động lại trong 2 giờ từ thảm họa (RTO)",
+      "Đôi khi lỗi chỉ phát hiện sau nhiều ngày, tối đa khoảng 2 tuần",
+      "Có kho ở region khác, dưới tài khoản riêng, để lưu backup"
+    ],
+    "scope": [
+      "Database lịch hẹn",
+      "Application server và hồ sơ bệnh nhân ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Kho backup ở region khác",
+        "Có thể khởi động database server mới trong vài phút"
+      ],
+      "design": "Mỗi đêm lấy full backup, archive database log mỗi phút. Cả hai được chép tới kho region khác dưới tài khoản riêng, để không ai cùng quyền có thể xóa dữ liệu sống lẫn backup. Giữ backup 35 ngày, dài hơn 2 tuần có thể cần để phát hiện lỗi.\nSau xóa nhầm, server mới khôi phục full backup cuối trước lần xóa, replay log tới một phút trước nó: 50,000 MB ÷ 100 MB/s = 500 s, khoảng 8 phút, cộng tối đa 10 phút replay và 15 phút kiểm tra, khoảng 33 phút, nằm trong RTO 2 giờ. Nhân viên nhập lại lịch hẹn sau lỗi. Nếu mất cả data center, cùng cách restore tới phút archive cuối, mất tối đa khoảng 1 phút thay đổi.\nReplica vẫn xử lý server hỏng trong vài phút. Thử restore mỗi tháng.",
+      "alternatives": [
+        "Full backup hằng tuần kèm archive log: ít lưu trữ hơn, restore chậm vào cuối tuần",
+        "Rejected: chỉ replica, vì xóa nhầm được chép theo",
+        "Rejected: snapshot mỗi ngày không archive log, vì có thể mất tới 24 giờ thay đổi, vượt xa RPO 5 phút"
+      ]
+    }
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "id": "P40-password-storage",
+    "title": "Cách lưu mật khẩu",
+    "statement": "Service lưu mật khẩu cho 2 triệu tài khoản. Kiểm tra mật khẩu cao điểm 50 mỗi giây gồm thất bại, cap trước hashing từ chối phần thêm; login server có 8 CPU core để kiểm tra. Bản bảng mật khẩu bị đánh cắp phải khó đoán nhanh; hai người dùng cùng mật khẩu không được trông giống nhau trong bảng; nhóm muốn chừa một số core lúc cao điểm. Cách lưu nào phù hợp?",
+    "examples": [
+      "Core bận lúc cao điểm = đăng nhập mỗi giây × số giây CPU mỗi lần kiểm tra."
+    ],
+    "constraints": [
+      "Bảng bị đánh cắp phải khó đoán nhanh.",
+      "Mật khẩu bằng nhau không được trông giống nhau.",
+      "Giữ trong 8 core lúc cao điểm, ưu tiên còn core dự phòng."
+    ],
+    "approaches": [
+      {
+        "id": "slow-hash-100ms",
+        "name": "Password hash chậm với salt ngẫu nhiên mỗi tài khoản, chỉnh khoảng 100 ms",
+        "hint": "Chủ ý chậm, khác nhau theo tài khoản",
+        "why": "Kẻ trộm chỉ thử khoảng 10 lần mỗi giây mỗi core; salt làm mật khẩu bằng nhau trông khác nên phải đoán riêng từng tài khoản. Dùng 5 trên 8 core vẫn còn dự phòng."
+      },
+      {
+        "id": "slow-hash-150ms",
+        "name": "Cùng hash chậm có salt, chỉnh khoảng 150 ms",
+        "hint": "Chậm hơn nữa",
+        "why": "Đoán chậm thêm chút, vẫn trong 8 core nhưng cao điểm chỉ còn nửa core, ngược ưu tiên dự phòng."
+      },
+      {
+        "id": "fast-hash",
+        "name": "Hash đa dụng nhanh có salt",
+        "hint": "Kiểm tra nhanh",
+        "why": "Salt làm mật khẩu bằng nhau trông khác, nhưng hash nhanh cho kẻ trộm thử hàng triệu lần mỗi giây, nên bảng bị lấy sẽ đoán nhanh."
+      }
+    ]
+  },
+  {
+    "id": "P40-guessing-limit",
+    "title": "Ngăn đoán mật khẩu",
+    "statement": "Có người đoán mật khẩu vài tài khoản từ khoảng 1,000 địa chỉ mạng. Tối đa 500 lần đoán mỗi tài khoản mỗi ngày được qua; sau thất bại, một lần chờ tối đa 1 giờ, request bị từ chối trong lúc chờ không kéo dài nó. Người thật liên tục gặp chờ khi cuộc đoán tiếp diễn có thể đăng nhập bằng link dùng một lần qua email. Nhóm muốn người gõ sai chờ ít nhất có thể. Giới hạn nào phù hợp?",
+    "examples": ["Một ngày có 96 khoảng 15 phút."],
+    "constraints": [
+      "Tối đa 500 lần đoán mỗi tài khoản mỗi ngày.",
+      "Một lần chờ tối đa 1 giờ, không kéo dài bởi request bị từ chối.",
+      "Ưu tiên người thật chờ ngắn."
+    ],
+    "approaches": [
+      {
+        "id": "per-account-15min",
+        "name": "Cho 5 đăng nhập thất bại mỗi tài khoản mỗi 15 phút rồi chờ hết khoảng",
+        "hint": "Đếm thất bại theo tài khoản",
+        "why": "Dùng bao nhiêu địa chỉ đi nữa, mỗi tài khoản chỉ cho 480 thất bại mỗi ngày, dưới 500. Mỗi lần chờ tối đa 15 phút, không kéo dài bởi lượt bị từ chối; nếu đoán tiếp gây chờ mới, người thật dùng link email."
+      },
+      {
+        "id": "per-account-hour",
+        "name": "Cho 5 đăng nhập thất bại mỗi tài khoản mỗi giờ",
+        "hint": "Giới hạn tài khoản chặt hơn",
+        "why": "Đáp ứng giới hạn đoán có dư, 120 mỗi ngày; mỗi chờ tối đa một giờ, nhưng người gõ sai năm lần có thể chờ một giờ thay vì 15 phút, ngược ưu tiên."
+      },
+      {
+        "id": "per-address-only",
+        "name": "Cho 100 đăng nhập thất bại mỗi địa chỉ mạng mỗi phút",
+        "hint": "Đếm thất bại theo địa chỉ",
+        "why": "Với 1,000 địa chỉ, người đoán có tới 100,000 lượt mỗi phút nhắm một tài khoản, hơn nhiều 500 mỗi ngày. Giới hạn địa chỉ chỉ hỗ trợ khi đi cùng giới hạn tài khoản."
+      }
+    ]
+  },
+  {
+    "id": "P40-download-link",
+    "title": "Cho người dùng tải tệp của mình",
+    "statement": "Người dùng tải tệp riêng khoảng 4 MB mỗi tệp từ storage service, tối đa 200 lượt tải mỗi giây. App server gánh tổng khoảng 1 GB mỗi giây, còn phục vụ request khác. Storage service kiểm tra được signed link có hạn. Chỉ người có quyền mới được cấp cách tải; nghiệp vụ chấp nhận ai giữ link đều dùng được tới hết hạn, tối đa 10 phút. Sau mất quyền, lượt tải mới phải dừng trong 10 phút; lượt đang chạy được kết thúc. Nhóm muốn byte tệp không qua app server. Cách nào phù hợp?",
+    "examples": ["200 lượt tải mỗi giây × 4 MB = 800 MB mỗi giây."],
+    "constraints": [
+      "Chỉ người có quyền mới nhận cách tải.",
+      "Dừng lượt tải mới trong 10 phút sau mất quyền.",
+      "Ưu tiên byte tệp không qua app server."
+    ],
+    "approaches": [
+      {
+        "id": "signed-url",
+        "name": "App kiểm tra quyền rồi trả signed link hiệu lực 10 phút",
+        "hint": "Kiểm tra một lần, để storage phục vụ",
+        "why": "Quyền được kiểm tra trên server trước tạo link, nên chỉ người có quyền nhận. Ai giữ link đều dùng được, đúng nghiệp vụ chấp nhận; link hết hạn sau 10 phút nên sau đó người mất quyền không bắt đầu tải mới được. 800 MB mỗi giây đi thẳng từ storage tới người dùng."
+      },
+      {
+        "id": "app-streams",
+        "name": "App kiểm tra quyền mỗi lượt tải, stream tệp qua chính nó",
+        "hint": "Mọi thứ qua app",
+        "why": "Kiểm tra quyền mỗi lần nên mất quyền dừng tải mới ngay, nhưng 800 MB mỗi giây dùng 80% trong 1 GB mỗi giây của app server, ngược ưu tiên và còn ít cho request khác."
+      },
+      {
+        "id": "public-link",
+        "name": "Cho mỗi tệp public link tên dài ngẫu nhiên không bao giờ hết hạn",
+        "hint": "Khó đoán, luôn dùng được",
+        "why": "Link không hết hạn nên người mất quyền hoặc người nhận link chuyển tiếp tải mới mãi. Vi phạm quy tắc 10 phút."
+      }
+    ]
+  }
+]

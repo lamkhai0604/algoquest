@@ -106,7 +106,7 @@ Giới hạn: class chỉ extends một class, dùng chỗ kế thừa duy nhấ
 
 - Thử `new GameCharacter("X")`: bị từ chối vì abstract.
 - Không triển khai abstract method trong concrete subclass. Không biên dịch trừ khi cũng đánh dấu `abstract`.
-- Cho abstract method có thân, hoặc method thường không thân. Chỉ abstract method bỏ thân.
+- Cho abstract method có thân hoặc method thông thường không có thân. Trong phạm vi code của khóa này, chỉ abstract method bỏ thân (native method là ngoại lệ hiếm).
 - Đặt class abstract dù hành vi mặc định hoàn chỉnh có ý nghĩa độc lập.
 - Quên constructor (hàm khởi tạo) abstract class vẫn chạy qua `super(name)` khi tạo subclass.
 

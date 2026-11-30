@@ -16,7 +16,7 @@ import game from "../pages/Game.module.css";
 import pages from "../pages/Pages.module.css";
 import styles from "./Pattern.module.css";
 import { LABEL_TONE } from "./types";
-import { useTranslation } from "../i18n";
+import { useLocale, useTranslation } from "../i18n";
 import type { AnswerResult, ChallengeView, Choice } from "./types";
 import { levelLabel } from "../game/levelLabel";
 import { useShuffledOrder } from "../lesson/shuffle";
@@ -127,6 +127,7 @@ function Result({
 
 function Challenge({ challenge }: { challenge: ChallengeView }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [choice, setChoice] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
@@ -145,7 +146,7 @@ function Challenge({ challenge }: { challenge: ChallengeView }) {
     setError(null);
     try {
       const answer = await api.post<AnswerResult>(
-        `/api/v1/patterns/${challenge.id}/answers`,
+        `/api/v1/patterns/${challenge.id}/answers?lang=${locale}`,
         { approach: choice, explanation: reason.trim() },
       );
       setResult(answer);
@@ -259,7 +260,10 @@ function Challenge({ challenge }: { challenge: ChallengeView }) {
 export function PatternPage() {
   const { t } = useTranslation();
   const id = useParams().id ?? "";
-  const view = useApiGet<ChallengeView>(`/api/v1/patterns/${id}`);
+  const locale = useLocale();
+  const view = useApiGet<ChallengeView>(
+    `/api/v1/patterns/${id}?lang=${locale}`,
+  );
   const challenge = view.state.status === "ready" ? view.state.data : null;
   return (
     <div className={pages.page}>

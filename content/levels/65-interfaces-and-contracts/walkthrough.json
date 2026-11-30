@@ -86,8 +86,14 @@
         "options": ["15", "35", "40", "30"],
         "answer": 2,
         "explanation": "The cleric raised the health from 10 to 35. The griffin adds 5 to that value, so the result is 40. It does not start again from 10, and 35 is the previous line.",
-        "hides": ["after griffin"]
-      }
+        "hides": ["after griffin", "cell"]
+      },
+      "markers": [
+        {
+          "index": 2,
+          "label": "?"
+        }
+      ]
     }
   },
   {

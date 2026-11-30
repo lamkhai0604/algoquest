@@ -1,0 +1,59 @@
+[
+  {
+    "id": "D31-table-bookings",
+    "title": "Đặt bàn nhà hàng",
+    "prompt": "Ứng dụng cho thực khách đặt bàn nhà hàng theo khung giờ. Khi khuyến mãi, nhiều người cùng đặt các bàn phổ biến. Thiết kế bảng, index và bước đặt bàn.",
+    "facts": [
+      "2,000 nhà hàng, mỗi nơi khoảng 20 bàn, 10 khung giờ mỗi ngày; mỗi bàn có id riêng trên toàn bộ nhà hàng; slot gồm ngày và giờ bắt đầu",
+      "Giữ thông tin đặt bàn một năm",
+      "Cao điểm: khoảng 500 lần đặt mỗi giây, nhiều lần cùng bàn",
+      "Load test cho thấy database xử lý khoảng 2,000 insert mỗi giây khi bảng có hai index",
+      "Thực khách thường mở “my bookings”, liệt kê các đặt bàn sắp tới",
+      "Không bao giờ được đặt cùng bàn hai lần trong một slot"
+    ],
+    "scope": [
+      "Đặt bàn và liệt kê đặt bàn của thực khách",
+      "Thanh toán và hủy đặt ngoài phạm vi",
+      "Một database quan hệ"
+    ],
+    "reference": {
+      "assumptions": [
+        "Slot là giờ cố định, nên mỗi lượt đặt ứng với một bàn và một slot",
+        "Load test phản ánh nhiều người cùng đặt một bàn trong khuyến mãi"
+      ],
+      "design": "Bảng bookings(table_id, slot, diner_id, created_at). Unique constraint trên (table_id, slot) khiến database tự từ chối lượt thứ hai cùng bàn và slot, không có khoảng trống giữa kiểm tra và ghi: insert thành công hoặc thất bại.\nIndex (diner_id, slot) giúp “my bookings” chỉ đọc dòng sắp tới của người đó thay vì quét bảng có thể đạt 146 triệu dòng mỗi năm (2,000 × 20 × 10 × 365 nếu mọi slot đều được đặt).\nTải: 500 lần đặt mỗi giây, dưới 2,000 insert mỗi giây đã đo với cả hai index.",
+      "alternatives": [
+        "Tạo sẵn dòng slot và dùng conditional update: cũng an toàn, đổi lại tạo 400,000 dòng mỗi ngày",
+        "Khóa dòng bàn trước: hoạt động, nhưng thực khách chờ nhau trong khuyến mãi",
+        "Rejected: kiểm tra trong ứng dụng rồi insert, vì hai người có thể cùng qua kiểm tra"
+      ]
+    }
+  },
+  {
+    "id": "D31-signup-login",
+    "title": "Đăng ký và đăng nhập cho 5 triệu người dùng",
+    "prompt": "Ứng dụng học tập có 5 triệu tài khoản. Người dùng đăng nhập bằng email và việc đăng nhập đang chậm. Đăng ký đôi khi tạo hai tài khoản cùng email. Thiết kế dữ liệu người dùng.",
+    "facts": [
+      "5 triệu người dùng; mỗi tài khoản có id, email, password hash, display name và các trường hồ sơ tùy chọn khác nhau giữa người dùng",
+      "Cao điểm: khoảng 2,000 lần đăng nhập mỗi giây và 50 đăng ký mỗi giây",
+      "Mục tiêu: lookup email để đăng nhập tối đa 20 ms",
+      "Đăng nhập tra một người theo email; email phải duy nhất ngay cả khi hai đăng ký cùng email đến cùng lúc",
+      "Load test trên database này: không có email index thì lookup khoảng 300 ms và database xử lý khoảng 3 lookup mỗi giây; có index thì khoảng 1 ms và khoảng 10,000 lookup mỗi giây"
+    ],
+    "scope": [
+      "Tài khoản, đăng ký và lookup đăng nhập",
+      "Kiểm tra mật khẩu và session ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Email lưu theo một dạng nhất quán, như chữ thường",
+        "Mỗi đăng nhập đọc một dòng tài khoản"
+      ],
+      "design": "Bảng users(id primary key, email, password_hash, display_name, profile). Unique constraint trên email cung cấp index cho đăng nhập và khiến database từ chối tài khoản thứ hai cùng email, kể cả hai đăng ký tới đồng thời.\nTải: không index, database xử lý khoảng 3 lookup mỗi giây với 300 ms mỗi lần, rất xa 2,000 mỗi giây và mục tiêu 20 ms; có index, khoảng 10,000 mỗi giây với khoảng 1 ms.\nCác trường hồ sơ tùy chọn khác nhau giữa người dùng nằm trong cột JSON, nên thêm trường không cần đổi schema.",
+      "alternatives": [
+        "Document store riêng cho hồ sơ: linh hoạt, nhưng phải vận hành hai kho",
+        "Rejected: kiểm tra email đã tồn tại trong mã trước insert, vì hai đăng ký có thể cùng qua"
+      ]
+    }
+  }
+]

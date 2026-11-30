@@ -97,8 +97,14 @@
         ],
         "answer": 1,
         "explanation": "The call runs on `b` only. `b.count` goes from 0 to 1, and `a.count` stays at 2 because `a` is a different object. The counts are not shared and do not reset.",
-        "hides": ["b.count"]
-      }
+        "hides": ["b.count", "cell"]
+      },
+      "markers": [
+        {
+          "index": 1,
+          "label": "?"
+        }
+      ]
     }
   },
   {

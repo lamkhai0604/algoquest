@@ -132,7 +132,7 @@ email to owner: low balance: 900
 
 ## [complexity] Chi phí và giới hạn
 
-Kiểm thử tốn thời gian viết và một khoảnh khắc để chạy. Kiểm thử một đối tượng với fake chạy trong vài micro giây, nên có thể chạy hàng nghìn phép kiểm tra mỗi lần thay đổi.
+Viết test tốn thời gian và mỗi lần chạy cũng tốn một chút thời gian. Test trên một đối tượng với fake thường chạy rất nhanh (thường dưới một millisecond trên máy tính thông thường), nên có thể chạy hàng nghìn test sau mỗi thay đổi.
 
 Chi phí không kiểm thử tăng theo mã: mỗi thay đổi cần kiểm tra thủ công, lỗi phát hiện muộn tốn công tìm hơn. Dependency injection thêm một tham số hàm khởi tạo cho mỗi đối tượng phụ thuộc, chi phí nhỏ so với khả năng linh hoạt mang lại.
 
@@ -157,7 +157,7 @@ Chi phí không kiểm thử tăng theo mã: mỗi thay đổi cần kiểm tra 
 
 1. `Wallet(fake, 1500)`. `pay(200)` được chấp nhận: số dư 1300, trên 1000, nên không cảnh báo: `fake.sent` là `0`.
 2. `pay(5000)` bị từ chối: số dư không đổi.
-3. `pay(400)`: số dư 900, dưới 1000, nên notifier được gọi một lần với `low balance: 900`.
+3. `pay(400)`: số dư 900, dưới 1000, nên notifier được gọi một lần với `low balance: 900`. Trong phiên bản này, mọi khoản thanh toán được chấp nhận khiến số dư còn dưới 1000 đều gửi cảnh báo, không chỉ khoản thanh toán vừa vượt qua ngưỡng.
 4. Cả bảy phép kiểm tra in `PASS`, lần chạy báo `0 failures`.
 
 **Bài tổng hợp: Quản lý thư viện.** Kết hợp association (OOP 15), thiết kế có thể biểu diễn bằng sơ đồ (OOP 16), lớp chuyên trách (OOP 17), interface và dependency injection (OOP 18, 20), cùng kiểm thử:
@@ -300,7 +300,7 @@ public class Main {
         check("unknown title", false, library.lend("Hamlet", ann));
         check("no alert yet", 0, fake.messages.size());
         check("lend Emma", true, library.lend("Emma", ann));
-        check("alert at limit", "Ann: loan limit reached", fake.messages.get(0));
+        check("alert at limit", "[Ann: loan limit reached]", fake.messages.toString());
         check("limit blocks third", false, library.lend("Ulysses", ann));
         check("Bo cannot return Ann's book", false, library.giveBack("Dune", bo));
         check("Ann returns Dune", true, library.giveBack("Dune", ann));
@@ -328,7 +328,7 @@ PASS Bo can now borrow Dune
 
 `Library` nhận `Notifier`, nên kiểm thử truyền `FakeNotifier` và đọc các thông điệp của nó. Giới hạn mượn là 2: sách thứ hai gửi cảnh báo, lần mượn thứ ba bị từ chối.
 
-**Đáp án.** Cả hai chương trình đều báo `0 failures`. Thay đổi làm hỏng quy tắc nào sẽ in dòng `FAIL` nêu tên phép kiểm tra đó.
+**Đáp án.** Cả hai chương trình đều báo `0 failures`. Thay đổi làm hỏng quy tắc nào sẽ in dòng `FAIL` nêu tên phép kiểm tra đó (helper `check` cần giá trị expected không phải `null`; nếu exception xảy ra trước khi helper chạy, chương trình sẽ dừng).
 
 ## [check-your-understanding] Nắm vững kiến thức
 
@@ -350,4 +350,4 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 3. Nó đếm lời gọi và giữ thông điệp cuối, sau đó kiểm thử so sánh chúng (Mã mẫu).
 4. Trường hợp bị từ chối bảo vệ quy tắc; lỗi ở đó có thể cho hành động không hợp lệ đi qua (Lỗi thường gặp).
 5. Phép kiểm tra `alert sent once` sẽ in `FAIL ... expected 1 but was 0` (Trường hợp biên; Mã mẫu).
-6. Đọc `fake.messages.get(0)` và so sánh với `Ann: loan limit reached` (Ví dụ giải từng bước).
+6. So sánh toàn bộ danh sách thông báo của fake với `[Ann: loan limit reached]`, nhờ đó thiếu hoặc thừa cảnh báo đều hiện thành một dòng `FAIL` có tên (Ví dụ giải từng bước).

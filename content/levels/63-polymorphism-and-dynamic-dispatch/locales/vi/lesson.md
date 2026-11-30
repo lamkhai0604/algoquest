@@ -115,7 +115,7 @@ Mảng giữ ba object ba class qua kiểu `GameCharacter`. `c.attack()` chạy 
 
 ## [complexity] Chi phí và giới hạn
 
-Dynamic dispatch tốn gần như lời gọi thường: tra method theo class object trong thời gian hằng số. Mỗi phần tử một lời gọi, xử lý `n` nhân vật mất thời gian tỷ lệ `n`.
+Một lời gọi dynamic dispatch tốn gần như lời gọi method thông thường: chương trình tra method theo class của object trong thời gian hằng số. Vòng lặp dưới đây gọi `attack()` hai lần cho mỗi phần tử: một lần để in và một lần để cộng vào tổng (chương trình thực tế sẽ lưu kết quả một lần). Vì vậy, xử lý `n` nhân vật vẫn mất thời gian tỷ lệ thuận với `n`.
 
 Lợi ích là ít code cần đổi: loại nhân vật thứ tư chỉ cần class mới, giữ nguyên vòng. Không polymorphism, mọi vòng trong game cần nhánh mới.
 
@@ -130,7 +130,7 @@ Lợi ích là ít code cần đổi: loại nhân vật thứ tư chỉ cần c
 ## [edge-cases] Trường hợp biên
 
 - Phần tử `null` làm `c.attack()` ném `NullPointerException`.
-- `first instanceof Archer` là `false` với `party[0]`, bỏ qua khối ép kiểu.
+- Nếu `first` giữ `party[0]`, tức một chiến binh, thì `first instanceof Archer` là `false` và khối ép kiểu được bỏ qua.
 - `GameCharacter` thường dùng `attack()` gốc: 5.
 - Mảng rỗng: vòng không chạy, tổng giữ `0`.
 

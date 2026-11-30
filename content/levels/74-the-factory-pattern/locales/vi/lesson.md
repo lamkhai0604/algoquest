@@ -136,7 +136,7 @@ Mẫu không xóa chuỗi `if`; nó chuyển chuỗi về một nơi. Thêm đ�
 ## [common-mistakes] Lỗi thường gặp
 
 - Gọi `new` lớp cụ thể khắp mã client, bỏ qua factory.
-- Trả `null` cho loại không nhận biết. Lời gọi tiếp theo trên nó thất bại với `NullPointerException`; đối tượng an toàn hoặc kết quả rõ ràng tốt hơn.
+- Trả `null` cho loại không nhận biết. Trong phiên bản này, truyền `null` làm đối số `format` cho `create` cũng gây lỗi vì gọi `equals` trên `null`. Lời gọi tiếp theo trên một kết quả `null` sẽ thất bại với `NullPointerException`; đối tượng an toàn hoặc kết quả rõ ràng tốt hơn.
 - Biến factory thành nơi chứa mọi logic khởi tạo không liên quan. Nó chỉ nên chọn và tạo.
 - Dùng factory cho lớp chỉ có một cách triển khai và không bao giờ đổi. `new` trực tiếp rõ hơn.
 - Trả kiểu cụ thể thay vì interface, làm phụ thuộc quay lại.

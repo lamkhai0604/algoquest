@@ -15,8 +15,8 @@
 - **Index.** The position of an element, starting from 0. `party.get(0)` is the first element.
 - **For-each loop.** `for (GameCharacter c : party)` visits every element in order without an index.
 - **Lifecycle.** The stages of an object: created with `new`, used, no longer reachable.
-- **Reachable.** An object is reachable while some variable or list still refers to it.
-- **Garbage collection.** Java frees the memory of objects that are no longer reachable. You do not delete objects yourself.
+- **Reachable.** An object is reachable while it can be reached from a running method's variables, a static field or another reachable object. A reference held only by an unreachable object does not count.
+- **Garbage collection.** Java may reclaim the memory of objects that are no longer reachable, at a time it chooses. You do not delete objects yourself.
 - **Simulation.** A program that imitates a situation step by step. The game simulator here runs in plain Java and nothing is simulated beyond the rules you wrote.
 
 ## Problem hook
@@ -98,13 +98,13 @@ Three characters are added; each takes 20 damage. Sera had 15 health, so she die
 
 ## Complexity
 
-`get(i)` takes constant time, and `add` at the end takes constant time on average (an occasional add must grow the internal storage and takes longer). `remove(i)` takes time proportional to the number of elements after it, because later elements shift left. A loop over `n` elements with removals therefore takes at most about `n²` steps in the worst case, which is fine for a party and a poor choice for a million elements.
+`get(i)` takes constant time, and `add` at the end takes constant time amortized (an occasional add must grow the internal storage and takes longer, but the cost spread over many adds stays constant). `remove(i)` takes time proportional to the number of elements after it, because later elements shift left. A loop over `n` elements with removals therefore takes at most about `n²` steps in the worst case, which is fine for a party and a poor choice for a million elements.
 
 Memory is released by Java: when the last reference to a removed object disappears, the object becomes unreachable and its memory can be reused. There is no `delete`.
 
 ## Common mistakes
 
-- Removing from a list inside a for-each loop. Java throws a `ConcurrentModificationException`.
+- Removing from a list inside a for-each loop. Java usually throws a `ConcurrentModificationException`, and in some cases (such as removing the second-to-last element) silently skips elements, so use an index loop going backward or `removeIf`.
 - Removing in a forward index loop without adjusting `i`. The element after a removed one is skipped.
 - Using an index that does not exist. `get(3)` on a list of three throws `IndexOutOfBoundsException`.
 - Believing `remove` destroys the object. Other variables may still refer to it.

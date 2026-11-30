@@ -149,7 +149,7 @@ The cost is the work of the change and the risk of breaking something. Reduce th
 3. Step 1: introduce `interface Shipping { long cost(); }` and a class per kind.
 4. Step 2: make `OrderAfter` hold a `Shipping` and compute `priceCents + shipping.cost()`.
 5. Run again: 3500. Same result for this input, so this step looks safe. A fuller check would also run `standard` and `pickup`.
-6. The `-1` case no longer exists: there is no way to ask for an unknown kind.
+6. In the new version the `-1` case is gone for the kinds that can be created: an unknown kind can no longer reach `price`. Text from outside the program still has to be converted to a kind and checked at that boundary (a separate change from the restructuring).
 
 **Answer.** `3500` before and after. The structure improved and the answer stayed the same.
 

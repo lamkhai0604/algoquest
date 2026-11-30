@@ -4,6 +4,7 @@ import com.algoquest.content.ContentCatalog;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.content.model.PatternChallenge;
 import com.algoquest.content.model.PatternChallenge.Approach;
+import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.game.GameService;
 import com.algoquest.grading.GraderUnavailableException;
 import com.algoquest.grading.PatternGrader;
@@ -90,33 +91,72 @@ public class PatternService {
       int answersLeftToday) {}
 
   public List<ChallengeSummary> list(UUID userId, int level) {
+    return list(userId, level, "en");
+  }
+
+  public List<ChallengeSummary> list(UUID userId, int level, String locale) {
     LevelContent content = availableLevel(level);
     game.requireUnlocked(userId, level);
     Map<String, String> best = store.bestLabels(userId);
     return content.patterns().stream()
-        .map(c -> new ChallengeSummary(c.id(), c.title(), best.get(c.id())))
+        .map(
+            c -> {
+              PatternTranslation t = catalog.patternTranslation(c.id(), locale);
+              return new ChallengeSummary(
+                  c.id(), t == null ? c.title() : t.title(), best.get(c.id()));
+            })
         .toList();
   }
 
   public ChallengeView view(UUID userId, String id) {
+    return view(userId, id, "en");
+  }
+
+  public ChallengeView view(UUID userId, String id, String locale) {
     PatternChallenge challenge = playable(userId, id);
+    PatternTranslation t = catalog.patternTranslation(id, locale);
+    List<Approach> approaches = localizedApproaches(challenge, t);
     return new ChallengeView(
         challenge.id(),
         challenge.level(),
         catalog.level(challenge.level()).orElseThrow().info().title(),
-        challenge.title(),
-        challenge.statement(),
-        challenge.examples(),
-        challenge.constraints(),
+        t == null ? challenge.title() : t.title(),
+        t == null ? challenge.statement() : t.statement(),
+        t == null ? challenge.examples() : t.examples(),
+        t == null ? challenge.constraints() : t.constraints(),
         // By name, so the order never hints at the best approach.
-        challenge.approaches().stream()
+        approaches.stream()
             .sorted(Comparator.comparing(Approach::name))
             .map(a -> new Choice(a.id(), a.name(), a.hint()))
             .toList(),
         answersLeft(userId, id));
   }
 
+  /** The challenge's approaches with translated words; labels and complexities stay canonical. */
+  private static List<Approach> localizedApproaches(PatternChallenge c, PatternTranslation t) {
+    if (t == null) {
+      return c.approaches();
+    }
+    return c.approaches().stream()
+        .map(
+            a ->
+                t.approaches().stream()
+                    .filter(x -> x.id().equals(a.id()))
+                    .findFirst()
+                    .map(x -> localized(a, x))
+                    .orElse(a))
+        .toList();
+  }
+
+  private static Approach localized(Approach a, PatternTranslation.ApproachText x) {
+    return new Approach(a.id(), x.name(), x.hint(), a.label(), a.time(), a.space(), x.why());
+  }
+
   public AnswerResult answer(UUID userId, String id, AnswerRequest request) {
+    return answer(userId, id, request, "en");
+  }
+
+  public AnswerResult answer(UUID userId, String id, AnswerRequest request, String locale) {
     PatternChallenge challenge = playable(userId, id);
     Approach chosen = request == null ? null : challenge.approach(request.approach());
     if (chosen == null) {
@@ -159,7 +199,7 @@ public class PatternService {
         gradingMs,
         clock.instant());
     List<Approach> comparison =
-        challenge.approaches().stream()
+        localizedApproaches(challenge, catalog.patternTranslation(id, locale)).stream()
             .sorted((a, b) -> PatternStore.rank(b.label()) - PatternStore.rank(a.label()))
             .toList();
     return new AnswerResult(

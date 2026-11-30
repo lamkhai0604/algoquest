@@ -10,7 +10,7 @@
 
 ### Key terms
 
-- **Composition.** One object holds another object as a field and uses it to do part of its job. A character has a weapon.
+- **Composition.** One object holds another object as a field and uses it to do part of its job. A character has a weapon. In this lesson the word has this broad meaning, often called object composition or delegation; the stricter UML meaning, where a whole exclusively owns its parts, comes in OOP 15.
 - **HAS-A.** The test for composition: a character has a weapon.
 - **Delegation.** Passing a request to the held object: `attack()` calls `weapon.damage()`.
 - **Strategy by field.** Choosing behavior by which object a field holds. It can change while the program runs.

@@ -17,7 +17,7 @@
 - **Interface type.** Tên interface làm kiểu biến, như `Healer h`, giữ được object (đối tượng (gồm dữ liệu và hành vi)) của mọi class implements nó.
 - **Capability.** Khả năng như hồi máu, bay. Interface thích hợp đặt tên khả năng.
 - **Multiple interfaces.** Class implements nhiều interface: `implements Flyer, Healer`.
-- **`public`.** Method interface public, nên class phải khai báo method triển khai là `public`.
+- **`public`.** Các abstract method của interface được dùng ở đây là public, nên class phải khai báo method triển khai là `public`.
 
 ## [problem-hook] Vấn đề mở đầu
 
@@ -122,9 +122,9 @@ Chi phí thiết kế: hợp đồng khó đổi khi nhiều class triển khai,
 
 ## [common-mistakes] Lỗi thường gặp
 
-- Quên `public` ở method triển khai. Interface public, class không được giảm khả năng truy cập, nên không biên dịch.
+- Quên `public` ở method triển khai. Các method interface dùng trong bài này là public, class không được giảm quyền truy cập nên code không biên dịch.
 - Thêm instance field vào interface. Khai báo hành vi, không phải state.
-- Concrete class chỉ triển khai vài method interface. Phải đủ tất cả.
+- Concrete class chỉ triển khai một phần method của interface. Concrete class phải cung cấp tất cả, tự triển khai hoặc kế thừa từ superclass; abstract class có thể để subclass triển khai phần còn lại.
 - Một interface lớn làm mọi thứ. Bên gọi phụ thuộc method không dùng.
 - Dùng interface khi abstract class có state chung sẽ loại code trùng.
 

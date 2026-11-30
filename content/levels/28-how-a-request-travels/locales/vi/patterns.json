@@ -1,0 +1,112 @@
+[
+  {
+    "id": "P28-far-reader-page",
+    "title": "Trang tin tải chậm ở nước ngoài",
+    "statement": "Một trang tin đặt server (máy chủ) tại Frankfurt. Độc giả ở Việt Nam thấy trang tải mất khoảng 1.2 giây. Phần lớn mỗi trang là cùng nội dung bài viết và hình ảnh cho mọi độc giả. Thay đổi nào giúp nhiều nhất? Giả sử nhóm có thể dùng content delivery network (CDN) với edge server ở châu Á.",
+    "examples": [
+      "Độc giả ở Hanoi, server tại Frankfurt: mỗi request đi qua nửa vòng thế giới rồi quay về"
+    ],
+    "constraints": [
+      "Lưu lượng chủ yếu là đọc cùng các bài viết",
+      "Ngân sách cho phép nhóm thực hiện một thay đổi chính trong quý này"
+    ],
+    "approaches": [
+      {
+        "id": "cdn",
+        "name": "Phục vụ hình ảnh và tệp tĩnh qua CDN có edge server gần độc giả",
+        "hint": "Đặt bản sao gần người đọc",
+        "why": "Hình ảnh và tệp tĩnh giống nhau với mọi độc giả, nên bản sao ở edge loại bỏ hành trình xa cho các tệp đó. Nội dung bài viết vẫn đến từ Frankfurt nếu chưa được cache, nên nhóm phải chọn cache nội dung nào và trong bao lâu."
+      },
+      {
+        "id": "move",
+        "name": "Chuyển toàn bộ server về Việt Nam",
+        "hint": "Rút ngắn mọi hành trình",
+        "why": "Cách này rút ngắn mọi request, kể cả request không phải tệp tĩnh, nên có hiệu quả. Chi phí vận hành cao hơn và độc giả ở châu Âu chậm hơn, nên đây chưa phải bước đầu tiên khi phần lớn nội dung là tĩnh."
+      },
+      {
+        "id": "faster-db",
+        "name": "Mua database nhanh hơn",
+        "hint": "Tăng sức mạnh ở phía sau",
+        "why": "Theo dữ kiện đã cho, chi phí có khả năng nằm ở khoảng cách giữa độc giả và server cùng nội dung giống nhau cho mọi người, thay vì database. Chưa có số đo thời gian từng bước, nên nhóm vẫn cần đo để xác nhận."
+      }
+    ]
+  },
+  {
+    "id": "P28-slow-at-peak",
+    "title": "Chỉ chậm vào cao điểm buổi tối",
+    "statement": "API đặt đồ ăn trả lời trong khoảng 80 ms vào ban đêm nhưng mất khoảng 2 giây ở cao điểm 7 p.m. Khi đó CPU của server ở mức 98%. Round trip (lượt đi và về) đo được của mạng vẫn là 30 ms suốt ngày, và câu trả lời DNS đã được cache. Nhóm nên kiểm tra đâu trước?",
+    "examples": [
+      "Ban đêm: 80 ms mỗi request, CPU 15%",
+      "7 p.m.: 2,000 ms mỗi request, CPU 98%, round trip vẫn 30 ms"
+    ],
+    "constraints": [
+      "Chỉ chậm lúc cao điểm",
+      "Nhóm có thể điều tra một khu vực trước"
+    ],
+    "approaches": [
+      {
+        "id": "network",
+        "name": "Mạng giữa người dùng và server",
+        "hint": "Khoảng cách tới người dùng",
+        "why": "Round trip đo được giống nhau vào ban đêm và cao điểm, nên mạng không giải thích được 1.9 giây tăng thêm."
+      },
+      {
+        "id": "server-queue",
+        "name": "Server: request chờ trong queue vì CPU đã đầy tải",
+        "hint": "Thứ gì chỉ bận lúc cao điểm?",
+        "why": "CPU chỉ ở mức 98% khi hệ thống chậm. CPU đầy tải khiến request phải chờ đến lượt, nên latency (độ trễ) tăng dù lượng công việc mỗi request không đổi."
+      },
+      {
+        "id": "database",
+        "name": "Database, vì mọi request đều đọc từ đó",
+        "hint": "Kho dữ liệu dùng chung phía sau server",
+        "why": "Database quá tải là nguyên nhân thường gặp và nên kiểm tra tiếp, nhưng mức CPU 98% đã chỉ về server, nên bắt đầu ở database sẽ chậm hơn."
+      },
+      {
+        "id": "dns",
+        "name": "Tra cứu DNS",
+        "hint": "Tìm địa chỉ server",
+        "why": "Câu trả lời DNS đã được cache, nên DNS gần như không thêm thời gian cả vào ban đêm lẫn cao điểm."
+      }
+    ]
+  },
+  {
+    "id": "P28-launch-capacity",
+    "title": "Công suất cho ngày mở bán",
+    "statement": "Một trang bán vé hòa nhạc dự kiến có 1.2 triệu khách vào ngày mở bán. Mỗi khách tải khoảng 10 trang, và 80% lượt truy cập diễn ra trong giờ đầu sau khi mở bán. Giả sử mỗi lượt xem trang là một request tới server (hình ảnh đến từ CDN). Lưu lượng trong giờ không đều, nên quy tắc lập kế hoạch của nhóm là server phải xử lý gấp đôi tốc độ trung bình giờ đầu. Nhóm nên chuẩn bị cho tốc độ request nào?",
+    "examples": [
+      "1.2 triệu khách × 10 trang = 12 triệu request trong ngày",
+      "Một giờ = 3,600 giây; một ngày ≈ 10⁵ giây"
+    ],
+    "constraints": [
+      "Trang phải vẫn nhanh trong giờ đầu",
+      "Quy tắc lập kế hoạch: gấp đôi tốc độ trung bình giờ đầu"
+    ],
+    "approaches": [
+      {
+        "id": "daily-average",
+        "name": "Trung bình ngày: 12 triệu ÷ 10⁵ giây, khoảng 120 mỗi giây",
+        "hint": "Trải đều cả ngày",
+        "why": "Trải request trên cả ngày che mất giờ đầu, khi 80% request đến. 120 mỗi giây thấp hơn nhiều so với tốc độ giờ đó."
+      },
+      {
+        "id": "hour-average",
+        "name": "Trung bình giờ đầu: 80% của 12 triệu là 9.6 triệu request trong 3,600 giây, khoảng 2,700 mỗi giây",
+        "hint": "Giờ bận nhất, nhưng mới lấy trung bình",
+        "why": "Đây là bước đầu đúng, nhưng chỉ là trung bình của giờ. Quy tắc yêu cầu gấp đôi trung bình vì có những phút bận hơn."
+      },
+      {
+        "id": "hour-double",
+        "name": "Gấp đôi trung bình giờ đầu: 2 × 2,667, khoảng 5,300 mỗi giây",
+        "hint": "Áp dụng quy tắc lập kế hoạch",
+        "why": "Cách này tìm giờ bận nhất, tính trung bình rồi áp dụng quy tắc cho lưu lượng không đều trong giờ."
+      },
+      {
+        "id": "hour-triple",
+        "name": "Gấp ba trung bình giờ đầu, khoảng 8,000 mỗi giây",
+        "hint": "Thêm nhiều công suất dự phòng hơn",
+        "why": "Cách này cũng đáp ứng quy tắc và có dư nếu ước lượng khách quá thấp, nhưng tốn hơn khoảng 50% so với mức cần thiết."
+      }
+    ]
+  }
+]

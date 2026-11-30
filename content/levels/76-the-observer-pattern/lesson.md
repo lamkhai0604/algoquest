@@ -129,8 +129,9 @@ A slow listener slows the publisher, because the calls happen one after another 
 
 - Calling listeners by their concrete class inside the publisher, which removes the benefit of the pattern.
 - Changing the listener list inside `onEvent` while `publish` is looping. This can throw an exception or skip a listener.
+- Registering the same listener twice and removing it once: `remove` deletes only the first match, so it still receives events. Register each listener once, or remove it as often as you added it.
 - Forgetting to remove a listener that is no longer needed. The board still holds a reference to it, so the object stays alive and keeps receiving events.
-- Relying on the order in which listeners are called. Treat the order as unspecified.
+- Relying on the order in which listeners are called. This `Board` calls them in registration order, but a design should not depend on it.
 - Sending events for changes that did not happen, such as `completed Missing`.
 
 ## Edge cases

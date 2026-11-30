@@ -30,6 +30,6 @@
       "`this = balanceCents;`"
     ],
     "answer": 1,
-    "explanation": "`this.balanceCents` is the field and `balanceCents` is the parameter. The first line assigns the parameter to itself, the third only compares, and the fourth is not valid."
+    "explanation": "`this.balanceCents` is the field and `balanceCents` is the parameter. The first line assigns the parameter to itself, the third is not a valid statement, and the fourth is not valid either."
   }
 ]

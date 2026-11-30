@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D30-news-homepage",
+    "title": "Trang chủ tin nóng",
+    "prompt": "Trang chủ website tin tức được đọc nhiều hơn khả năng database phục vụ. Biên tập viên muốn tin nóng xuất hiện nhanh trên trang chủ. Thiết kế luồng đọc trang chủ.",
+    "facts": [
+      "Cao điểm: khoảng 20,000 lượt đọc trang chủ mỗi giây",
+      "Database phục vụ khoảng 2,000 lượt đọc mỗi giây; lúc cao điểm không nên vượt hai phần ba mức đó",
+      "Tin mới phải xuất hiện trên trang chủ trong 30 giây từ lúc đăng",
+      "Dựng trang chủ từ database mất tối đa 2 giây, gồm lưu vào cache",
+      "Trang chủ giống nhau cho mọi độc giả"
+    ],
+    "scope": [
+      "Chỉ trang chủ",
+      "Trang bài viết và cá nhân hóa ngoài phạm vi",
+      "Độ mới 30 giây áp dụng khi database hoạt động; sự cố database ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mọi độc giả nhận cùng trang chủ",
+        "Cache cùng data center với server"
+      ],
+      "design": "Server đọc trang chủ từ cache. Khi cache miss, một server dựng lại từ database (tối đa 2 s), lưu với TTL 20 s; server khác tiếp tục phục vụ bản trước tới khi bản mới sẵn sàng.\nNgân sách database: 2,000 × 2 ÷ 3 ≈ 1,333 lượt đọc mỗi giây, nên tối đa khoảng 6.7% của 20,000 lượt đọc được phép miss (hit rate ít nhất khoảng 93.4%). Với một key, miss chỉ xảy ra khi hết hạn, nên hit rate gần 100%.\nĐộ mới: bản sao có thể đã cũ 2 s lúc lưu, được phục vụ 20 s và thêm 2 s khi dựng bản tiếp: 24 s, nằm trong 30 s.",
+      "alternatives": [
+        "Job làm mới mỗi 10 giây: độ mới khoảng 12 s và không miss, nhưng thêm thành phần cần theo dõi",
+        "Vô hiệu hóa key khi biên tập viên đăng: mới hơn, nhưng mọi lần đăng phải truyền tới cache đáng tin cậy"
+      ]
+    }
+  },
+  {
+    "id": "D30-travel-photos",
+    "title": "Ảnh blog du lịch trên toàn cầu",
+    "prompt": "Blog du lịch lưu ảnh trên một origin server ở Singapore. Độc giả châu Âu và United States phàn nàn ảnh chậm. Thiết kế cách gửi ảnh tới người đọc.",
+    "facts": [
+      "Khoảng 2 triệu request ảnh mỗi ngày từ châu Á, châu Âu và United States; cao điểm khoảng 5 lần trung bình",
+      "Ảnh trung bình khoảng 200 KB; origin server gửi được khoảng 300 ảnh mỗi giây",
+      "Round trip từ châu Âu hoặc United States tới Singapore khoảng 160–220 ms; tải ảnh từ Singapore trên kết nối mới mất khoảng 3 round trip cộng thời gian truyền",
+      "CDN có edge server ở châu Âu và United States; từ edge gần đó, ảnh 200 KB đã cache tải trong khoảng 100 ms",
+      "Ảnh không đổi sau khi tải lên; ảnh chỉnh sửa được tải lên với tên tệp mới",
+      "Yêu cầu: ảnh từ bản cache ở edge tải trong 300 ms. Request đầu trong region hoặc request sau khi bản sao ở edge hết hạn tới Singapore và có thể chậm hơn",
+      "Giả định bài tập: edge giữ ảnh tới hết TTL, tính từ lúc edge lấy ảnh từ origin; phần lớn lượt xem ảnh nằm trong tháng sau khi đăng"
+    ],
+    "scope": ["Chỉ gửi ảnh", "Trang văn bản của blog ngoài phạm vi"],
+    "reference": {
+      "assumptions": [
+        "Phần lớn ảnh được đọc nhiều lần tại mỗi region",
+        "Edge giữ ảnh tới hết TTL"
+      ],
+      "design": "Độc giả lấy ảnh từ CDN. Edge server gần nhất trả bản cache trong khoảng 100 ms; khi miss, nó lấy ảnh từ origin tại Singapore rồi giữ lại.\nVì ảnh không đổi và ảnh chỉnh sửa có tên tệp mới, TTL có thể rất dài, nên edge gần như không cần quay lại origin.\nKhoảng cách mới là vấn đề: 3 round trip × 160–220 ms là 480 ms trở lên từ Singapore. Tải không phải vấn đề: trung bình khoảng 20 ảnh mỗi giây, 100 lúc cao điểm, dưới mức 300 của origin.\nRequest đầu cho một ảnh trong region vẫn đi tới Singapore, được yêu cầu cho phép.",
+      "alternatives": [
+        "TTL 7 ngày kèm revalidation: ảnh bị xóa biến mất trong một tuần, đổi lại thêm một số request tới Singapore",
+        "Origin server thứ hai tại châu Âu: chỉ giải quyết châu Âu và phải giữ đồng bộ"
+      ]
+    }
+  }
+]

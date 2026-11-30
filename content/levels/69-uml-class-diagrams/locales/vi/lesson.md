@@ -183,7 +183,7 @@ Một cách kiểm tra kích thước hữu ích: nếu cần hơn khoảng bả
 
 1. `Library` có `books: List<Book>`: sơ đồ ghi `Library "1" o-- "0..*" Book`. Khớp.
 2. `Member` có `borrowed: List<Book>`: sơ đồ ghi `Member "1" --> "0..*" Book`. Khớp.
-3. `lend` là `+`, nên là API public; `books` là `-`, nên chỉ `Library` dùng được.
+3. `lend` là `+`, nên các class khác có thể gọi (code mẫu để method ở phạm vi package, cũng được biểu diễn bằng `+` ở đây); `books` là `-`, nên chỉ `Library` dùng được.
 4. Trong `main`: lần đầu `lend("Dune", ann)` tìm thấy sách còn rảnh: `true`. Lần hai thấy sách đang được mượn: `false`. `lend("Emma", ann)` không tìm thấy sách đó: `false`.
 5. `ann` đã mượn một sách, nên `borrowedCount()` là `1`.
 

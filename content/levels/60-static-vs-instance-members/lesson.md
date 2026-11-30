@@ -14,7 +14,7 @@
 - **`static` member.** A field or method that belongs to the class itself. There is one copy, shared by all objects.
 - **Class name call.** `Ticket.totalIssued()` calls a static method through the class, with no object needed.
 - **Shared state.** A value that every object of the class sees. Changing it in one place changes it for all.
-- **`final`.** A field that can be assigned once, in the constructor, and never again. It is used for values such as an account id.
+- **`final`.** A field that can be assigned only once: in its declaration or in the constructor. It cannot be reassigned afterwards, though an object it refers to can still change. It is used for values such as an account id.
 - **Counter.** A `static` field that increases each time an object is built, used here to produce unique numbers.
 - **Milestone.** A project that combines the ideas of a module. This one is a full `BankAccount` class.
 - **Utility method.** A `static` method that uses only its parameters, with no object state.
@@ -99,7 +99,7 @@ This prints `Long` twice, because `owner` is `static`: there is one `owner`, and
 
 ## Complexity
 
-Reading or writing a static field takes constant time, like an instance field. The difference is lifetime and sharing: a static field exists once for the whole program run, and an instance field exists once per object.
+Reading or writing a static field takes constant time, like an instance field. The difference is lifetime and sharing: a static field exists once per loaded class (once for the whole run of a small program like this), and an instance field exists once per object.
 
 The cost to watch is hidden coupling. Every code path that changes a static field affects every object, so the number of places that change it should be small and obvious. Here only the constructor changes `issued`.
 
@@ -150,7 +150,7 @@ class BankAccount {
     }
 
     boolean deposit(long amountCents) {
-        if (amountCents <= 0) {
+        if (amountCents <= 0 || amountCents > Long.MAX_VALUE - balanceCents) {
             return false;
         }
         balanceCents = balanceCents + amountCents;
@@ -166,7 +166,8 @@ class BankAccount {
     }
 
     boolean transferTo(BankAccount target, long amountCents) {
-        if (target == null || target == this) {
+        if (target == null || target == this
+                || amountCents > Long.MAX_VALUE - target.balanceCents) {
             return false;
         }
         if (!withdraw(amountCents)) {
@@ -220,7 +221,7 @@ false
 2
 ```
 
-The transfer of 4000 succeeds, the transfer of 9000 is rejected because Anna has only 6000 left, and the transfer to `null` is rejected. The class counter says two accounts were opened.
+The transfer of 4000 succeeds, the transfer of 9000 is rejected because Anna has only 6000 left, and the transfer to `null` is rejected. `transferTo` also rejects an amount the target could not hold without overflowing a `long`, so no value is lost between the two accounts. The class counter says two accounts were opened.
 
 ## Check Your Understanding
 

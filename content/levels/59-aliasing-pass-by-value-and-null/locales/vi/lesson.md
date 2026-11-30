@@ -13,10 +13,10 @@
 - **Aliasing.** Hai biến reference cùng tham chiếu một object. Thay đổi qua một biến thấy được qua biến kia.
 - **Pass-by-value.** Java truyền đối số theo giá trị: method (phương thức) nhận bản sao giá trị đối số. Với đối số object, giá trị được sao chép là reference, nên method tìm tới cùng object.
 - **Reassignment.** Cho biến tham chiếu object khác. Gán lại tham số trong method không đổi biến bên gọi.
-- **`null`.** Giá trị reference không tham chiếu object nào. Dùng field (trường dữ liệu của đối tượng) hoặc method qua `null` gây lỗi.
-- **`NullPointerException`.** Lỗi Java báo khi dùng thành viên qua reference `null`.
+- **`null`.** Giá trị reference không tham chiếu object nào. Dùng instance field (trường dữ liệu của đối tượng) hoặc instance method qua `null` sẽ thất bại.
+- **`NullPointerException`.** Lỗi Java báo khi dùng instance member qua reference `null`.
 - **`==` trên reference.** Hỏi hai biến có cùng tham chiếu một object không, không phải nội dung bằng nhau không.
-- **`.equals()`.** Hỏi hai object có nội dung bằng nhau không. Với `String`, so các ký tự.
+- **`.equals()`.** Hỏi hai object có bằng nhau theo quy tắc của class hay không. Với `String`, nó so sánh ký tự; bản mặc định của `Object` kiểm tra danh tính, nên class phải tự định nghĩa quy tắc nếu muốn so nội dung.
 - **Immutable.** Nội dung object không đổi sau khi tạo. `String` là immutable.
 
 ## [problem-hook] Vấn đề mở đầu
@@ -105,7 +105,7 @@ Chi phí là suy nghĩ: muốn biết kết quả phải theo biến nào tham c
 - Tin `Account b = a;` sao object. Chỉ thêm tên cho cùng object.
 - Tin Java truyền object theo tham chiếu. Java truyền reference theo giá trị: gán lại tham số không đổi biến bên gọi.
 - So chuỗi bằng `==`. So danh tính, nên hai chuỗi bằng nội dung có thể trả `false`; dùng `.equals()`.
-- Dùng biến có thể `null` mà không kiểm tra. Chương trình dừng với `NullPointerException`.
+- Dùng biến có thể là `null` mà không kiểm tra. Nếu không được bắt, `NullPointerException` sẽ làm chương trình kết thúc.
 - Nghĩ method nhận object không đổi được nó. Đổi được qua reference đã sao.
 
 ## [edge-cases] Trường hợp biên

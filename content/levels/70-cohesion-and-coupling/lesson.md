@@ -51,7 +51,7 @@ class ReportBad {
         for (long s : salesCents) {
             total = total + s;
         }
-        String text = "Total: " + total / 100 + "." + String.format("%02d", total % 100);
+        String text = "Total: " + total / 100 + "." + String.format(java.util.Locale.ROOT, "%02d", total % 100);
         System.out.println("saved: " + text);
         return text;
     }
@@ -69,7 +69,7 @@ class SalesTotal {
 
 class MoneyFormat {
     String format(long cents) {
-        return "Total: " + cents / 100 + "." + String.format("%02d", cents % 100);
+        return "Total: " + cents / 100 + "." + String.format(java.util.Locale.ROOT, "%02d", cents % 100);
     }
 }
 

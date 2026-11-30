@@ -10,7 +10,7 @@
 
 ### Thuật ngữ chính
 
-- **Composition.** Object giữ object khác làm field, dùng nó làm một phần việc. Nhân vật có vũ khí.
+- **Composition.** Object giữ object khác làm field và dùng nó làm một phần việc; ví dụ nhân vật có vũ khí. Trong bài này, từ này mang nghĩa rộng là object composition hoặc delegation. Nghĩa UML chặt hơn, trong đó một tổng thể sở hữu độc quyền các thành phần, sẽ học ở OOP 15.
 - **HAS-A.** Phép thử composition: nhân vật có vũ khí.
 - **Delegation.** Chuyển yêu cầu cho object được giữ: `attack()` gọi `weapon.damage()`.
 - **Strategy by field.** Chọn hành vi theo object field giữ, thay được lúc chạy.

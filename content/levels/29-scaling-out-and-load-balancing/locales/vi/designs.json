@@ -1,0 +1,53 @@
+[
+  {
+    "id": "D29-festival-gates",
+    "title": "Máy quét vé ở cổng lễ hội",
+    "prompt": "Tại lễ hội âm nhạc, nhân viên dùng điện thoại quét vé ở cổng. Mỗi lần quét yêu cầu server chấp nhận vé và đánh dấu đã dùng. Khi mở cổng, số lần quét đến nhanh hơn một server xử lý được. Thiết kế phía server.",
+    "facts": [
+      "Cao điểm: khoảng 1,200 lần quét mỗi giây trong 20 phút đầu",
+      "Load test cho thấy một server đạt giới hạn ở khoảng 250 lần quét mỗi giây",
+      "Lúc cao điểm, mỗi server phải ở mức tối đa 70% giới hạn, kể cả khi một server ngừng",
+      "Vé nằm trong một database xử lý ít nhất 3,000 lần ghi mỗi giây. Nó có thao tác “mark used if unused”, kiểm tra và đánh dấu cùng lúc, trả lời accepted hoặc already used, nên vé không bao giờ được chấp nhận hai lần",
+      "Nếu lần quét không nhận phản hồi, máy quét gửi lại; database trả “accepted” lần nữa khi cùng máy quét lặp lại lần quét trong một phút"
+    ],
+    "scope": ["Chỉ request quét vé", "Bán vé ngoài phạm vi", "Một data center"],
+    "reference": {
+      "assumptions": [
+        "Load balancer chia đều các lần quét",
+        "Database vẫn nhanh ở 1,200 lần ghi mỗi giây"
+      ],
+      "design": "Điện thoại quét vé gửi mỗi lần quét tới cặp load balancer dự phòng, chúng chia tải tới các server stateless giống nhau. Mỗi server gọi thao tác “mark used if unused” của database để chỉ chấp nhận vé một lần.\nSố server: ở 70% của 250, mỗi server nhận 175 lần quét mỗi giây; 1,200 ÷ 175 ≈ 6.9, nên cần 7 server. Chạy 8 server giữ giới hạn 70% khi một server ngừng: 1,200 ÷ 7 ≈ 171 mỗi server.\nHealth check loại server hỏng trong vài giây; lần quét gửi tới nó trong thời gian đó không có phản hồi, và máy quét gửi lại an toàn.",
+      "alternatives": [
+        "Sticky routing mỗi máy quét về một server: không cần vì server không giữ trạng thái",
+        "Rejected: một server rất lớn, vì cổng phải tiếp tục hoạt động khi một server ngừng"
+      ]
+    }
+  },
+  {
+    "id": "D29-homework-sessions",
+    "title": "Tự nhiên bị đăng xuất",
+    "prompt": "Cổng bài tập giữ session đăng nhập của từng học sinh trong bộ nhớ server xử lý lần đăng nhập. Nhóm thêm server thứ hai sau load balancer round-robin, rồi học sinh bị đăng xuất ngẫu nhiên. Thiết kế cách quản lý session.",
+    "facts": [
+      "30,000 học sinh; mỗi session khoảng 1 KB, tồn tại tối đa 7 ngày",
+      "Lưu lượng cao điểm: khoảng 400 request mỗi giây trên 2 server, mỗi request cần session của học sinh",
+      "Học sinh phải giữ đăng nhập khi bất kỳ server nào khởi động lại để cập nhật và khi thêm server",
+      "Có sẵn: kho dùng chung trong bộ nhớ xử lý khoảng 50,000 lần tra cứu mỗi giây, có thể giữ bản sao (replica) trên máy thứ hai",
+      "Cũng có thể: server ký token nhỏ (khoảng 300 bytes) chứa student id và thời điểm hết hạn, server nào cũng kiểm tra được mà không tra cứu; kiểm tra chữ ký mất ít hơn nhiều so với 1 ms"
+    ],
+    "scope": [
+      "Giữ học sinh đăng nhập xuyên các server",
+      "Cách học sinh đăng nhập ban đầu ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Load balancer vẫn dùng round robin",
+        "Kho dùng chung nằm cùng data center với server"
+      ],
+      "design": "Các server trở thành stateless. Khi đăng nhập, server lưu session (khoảng 1 KB) vào kho dùng chung trong bộ nhớ và đặt cookie chỉ chứa session id. Mọi request trên bất kỳ server nào đều đọc session từ kho.\nKích thước và tải: 30,000 × 1 KB = 30 MB, và 400 lần tra cứu mỗi giây so với công suất 50,000 của kho.\nKhởi động lại một server hoặc thêm server không làm ai đăng xuất vì server không giữ session trong bộ nhớ riêng. Kho giữ replica để một sự cố không đăng xuất tất cả.",
+      "alternatives": [
+        "Token có chữ ký: không cần kho, nhưng hủy session sớm cần dữ liệu thu hồi dùng chung",
+        "Rejected: sticky sessions, vì server khởi động lại vẫn đăng xuất học sinh của nó"
+      ]
+    }
+  }
+]

@@ -101,8 +101,14 @@
         ],
         "answer": 1,
         "explanation": "`car2` refers to object B, whose `speed` was never assigned, so it keeps the default `0`. The assignment to `car1.speed` changed object A only, and `int` fields default to `0`, not `null`.",
-        "hides": ["B.speed"]
-      }
+        "hides": ["B.speed", "cell"]
+      },
+      "markers": [
+        {
+          "index": 3,
+          "label": "?"
+        }
+      ]
     }
   },
   {

@@ -21,7 +21,7 @@
 
 ## Problem hook
 
-A task list must show tasks sorted by priority on one screen and by title on another, and a new screen wants sorting by due date. If the sort method contains `if (mode == "priority") ... else if (mode == "title") ...`, every new ordering edits it, and the sorting code and the rules for each ordering are tangled together.
+A task list must show tasks sorted by priority on one screen and by title on another, and a new screen wants sorting by due date. If the sort method contains `if (mode.equals("priority")) ... else if (mode.equals("title")) ...`, every new ordering edits it, and the sorting code and the rules for each ordering are tangled together.
 
 Strategy gives each ordering its own small class with one method, `before(a, b)`. The list holds one of them, uses it, and can switch to another with one call.
 
@@ -131,7 +131,7 @@ Call Plan Write
 
 ## Complexity
 
-Each call to `before` takes constant time. The insertion loop compares each new task with the ones already placed, so sorting `n` tasks takes up to about `n²` comparisons in the worst case, fine for a screenful of tasks. For large lists the standard library sort with a `Comparator` is the right choice, and it uses the same idea.
+Each call to `before` takes constant time. The insertion loop compares each new task with the ones already placed, so sorting `n` tasks takes up to about `n²` comparisons in the worst case (each title comparison can itself look at a long shared prefix, so the work is about `n²` times the title length), fine for a screenful of tasks. For large lists the standard library sort with a `Comparator` is the right choice, and it uses the same idea.
 
 The pattern adds one interface and one class per variant. Its value is that a new ordering is one new class and no edit to `TaskList`.
 
@@ -148,7 +148,7 @@ The pattern adds one interface and one class per variant. Its value is that a ne
 - An empty list returns an empty result and never calls the strategy.
 - Two tasks equal under the order keep their original relative order here, because the loop inserts after equal items.
 - A strategy may be shared by many lists when it keeps no state.
-- Setting the order to `null` makes `sorted()` fail; real code would reject it.
+- Setting the order to `null` makes `sorted()` fail as soon as two tasks must be compared (a list of 0 or 1 tasks sorts without a comparison); real code would reject it.
 
 ## Worked example
 
