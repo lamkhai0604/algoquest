@@ -1776,3 +1776,8 @@
   border-style: dashed !important;
   color: var(--color-text-muted);
 }
+
+/* Key terms under the walkthrough, above the Back and Next buttons. */
+.walkTerms {
+  margin-top: var(--space-4);
+}

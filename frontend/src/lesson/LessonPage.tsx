@@ -373,6 +373,14 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
             {lesson.level === BANK_SIMULATION_LEVEL && (
               <BankAccountSimulation />
             )}
+            {sections.keyTerms && (
+              <div className={styles.walkTerms}>
+                <KeyTerms
+                  title={sections.keyTerms.title}
+                  blocks={sections.keyTerms.blocks}
+                />
+              </div>
+            )}
           </>
         )}
         {current === 2 && (
