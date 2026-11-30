@@ -10,7 +10,7 @@ A classroom access rule may say: “The lab is open today.” A student may ask,
 
 ## 2. Key terms and notation
 
-A **proposition** is a declarative statement that has one definite truth value, true or false, under the interpretation being used.
+A **proposition** is a declarative statement that has one definite truth value, true or false, under the interpretation being used. The value does not have to be known: “There are infinitely many twin primes” is a proposition even if nobody knows whether it is true, while “This sentence is false” has no definite truth value.
 
 We use a lowercase letter such as `p` as a short name for a proposition. For example:
 

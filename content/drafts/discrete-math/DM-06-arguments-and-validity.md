@@ -24,7 +24,7 @@ A valid argument can start with false premises. Also, if its premises can never 
 
 ## 4. Worked example
 
-Let `p) = “the badge is active” and `q) = “the door opens.”
+Let `p` = “the badge is active” and `q` = “the door opens.”
 
 **Modus ponens:**
 - Premise 1: `p → q`
@@ -38,7 +38,7 @@ The only row where both premises are true has p=T and q=T, so the conclusion is 
 - Premise 2: `q`
 - Conclusion: `p`
 
-On row p=F, q=T, both premises are true but the conclusion is false. This is a counterexample, so the argument is invalid. Observing that the door opened does not prove the badge was active; another cause may have opened it.
+On row p=F, q=T, both premises are true but the conclusion is false. This is a counterexample, so the argument is invalid. Observing that the door opened does not prove the badge was active; the door could have opened for another reason, and the table models exactly that case (`p = F, q = T`).
 
 ## 5. Predict before reveal
 

@@ -12,7 +12,7 @@ A sign says, “The door is unlocked exactly when the safety check passes.” Th
 
 The **biconditional** `p ↔ q`, read “p if and only if q,” is true when p and q have the same truth value.
 
-Two formulas are **logically equivalent** when they have the same output for every truth assignment. A biconditional between formulas can express that comparison, but keep the ideas distinct: `p ↔ q` is a connective; equivalence is a relationship between complete formulas.
+Two formulas `A` and `B` are **logically equivalent** exactly when `A ↔ B` is true on every row. The biconditional is a connective; logical equivalence is the relationship between the two formulas when that biconditional is always true.
 
 De Morgan's laws are:
 - `¬(p ∧ q)` is equivalent to `¬p ∨ ¬q`.

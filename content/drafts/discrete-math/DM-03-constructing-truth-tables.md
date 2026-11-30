@@ -14,7 +14,7 @@ A **truth assignment** gives each proposition variable a truth value. A **truth 
 
 For `n` distinct variables there are `2^n` assignments: each variable has two choices, T or F. Therefore one variable gives 2 rows, two variables give 4, and three variables give 8.
 
-This syllabus fixes variable order as `p, q, r` and row order as descending binary order with T treated as 1:
+This course uses variable order `p, q, r` and row order descending binary order with T treated as 1:
 
 - For `p,q`: TT, TF, FT, FF.
 - For `p,q,r`: TTT, TTF, TFT, TFF, FTT, FTF, FFT, FFF.
@@ -78,4 +78,4 @@ The row order is written explicitly as text, and each column has a proposition l
 
 ## 10. Source and originality note
 
-The table and examples are original. The assignment-counting idea and truth-table method align with [MIT 6.042J](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/) and [UW CSE 311](https://courses.cs.washington.edu/courses/cse311/). Gemini's review specifically asked to keep the fixed row order explicit.
+The table and examples are original. The assignment-counting idea and truth-table method align with [MIT 6.042J](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/) and [UW CSE 311](https://courses.cs.washington.edu/courses/cse311/).

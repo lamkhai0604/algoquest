@@ -55,7 +55,7 @@ It is T. The only false row is `p=T,q=F`; here the condition p did not happen.
 
 **Answer:** B. A true condition followed by a false result violates the conditional.
 
-**B.** If `p → q` is true and `q) is true, must `p) be true?
+**B.** If `p → q` is true and `q` is true, must `p` be true?
 
 **Answer:** No. For example, p may be false and q true. Assuming p from q is the converse error, which DM-06 will revisit.
 

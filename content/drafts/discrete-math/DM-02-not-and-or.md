@@ -14,6 +14,8 @@ A campus account may be active when a student is enrolled **and** has completed 
 - **`p` AND `q`**, written `p ∧ q`, is true only when both propositions are true.
 - **`p` OR `q`**, written `p ∨ q`, is **inclusive OR**: it is true when at least one proposition is true, including when both are true.
 
+When a formula combines these operators, apply `¬` first; use parentheses to make the grouping of `∧` and `∨` clear.
+
 | `p` | `q` | `¬p` | `p ∧ q` | `p ∨ q` |
 |---|---|---|---|---|
 | T | T | F | T | T |
