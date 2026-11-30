@@ -216,6 +216,7 @@
     "figFrame": "Step",
     "codeLine": "Running line {line}",
     "codeLines": "Running lines {first}–{last}",
+    "pointsTo": "points to",
     "calls": "Calls",
     "callActive": "running",
     "callWaiting": "waiting",

@@ -23,7 +23,7 @@
     "body": "`new Car()` builds an object. Its fields start with default values: `null` for the `String` and `0` for the `int`. The variable `car1` refers to it.",
     "lines": [8, 8],
     "visual": {
-      "cells": ["null", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "car1 refers to",
@@ -38,9 +38,28 @@
           "value": "0"
         }
       ],
-      "rows": 1,
-      "rowLabels": ["object A"],
-      "columnLabels": ["color", "speed"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        }
+      ]
     }
   },
   {
@@ -48,7 +67,7 @@
     "body": "A second `new Car()` builds a second, independent object B. Now two objects exist, and each reference variable refers to its own.",
     "lines": [9, 9],
     "visual": {
-      "cells": ["null", "0", "null", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "car1 refers to",
@@ -59,9 +78,46 @@
           "value": "object B"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
+        }
+      ]
     }
   },
   {
@@ -69,7 +125,7 @@
     "body": "`car1.color = \"red\"` and `car1.speed = 50` change object A. `car2.color = \"blue\"` changes object B. Before you reveal the table, predict the value of `car2.speed`.",
     "lines": [10, 12],
     "visual": {
-      "cells": ["red", "50", "blue", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "A.color",
@@ -88,9 +144,6 @@
           "value": "?"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"],
       "predict": {
         "question": "After the three assignments, what is `car2.speed`?",
         "options": [
@@ -101,12 +154,46 @@
         ],
         "answer": 1,
         "explanation": "`car2` refers to object B, whose `speed` was never assigned, so it keeps the default `0`. The assignment to `car1.speed` changed object A only, and `int` fields default to `0`, not `null`.",
-        "hides": ["B.speed", "cell"]
+        "hides": ["B.speed"]
       },
-      "markers": [
+      "objects": [
         {
-          "index": 3,
-          "label": "?"
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "red"
+            },
+            {
+              "name": "speed",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "blue"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
         }
       ]
     }
@@ -116,7 +203,7 @@
     "body": "The two `println` calls read object A and then object B through their references and print `red 50` and `blue 0`. One class gave two objects with different state.",
     "lines": [13, 14],
     "visual": {
-      "cells": ["red", "50", "blue", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "output line 1",
@@ -131,10 +218,46 @@
           "value": "2"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"],
-      "reads": [0, 1, 2, 3]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "red"
+            },
+            {
+              "name": "speed",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "blue"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
+        }
+      ]
     }
   }
 ]

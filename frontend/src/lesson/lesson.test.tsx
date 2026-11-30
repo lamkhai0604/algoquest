@@ -612,6 +612,62 @@ describe("lesson page", () => {
     expect(filled).toHaveTextContent("fill");
   });
 
+  it("draws objects and references, and hides a field and an arrow until the prediction is answered", async () => {
+    const lesson = {
+      ...LESSON,
+      walkthrough: [
+        {
+          title: "Two cars",
+          body: "Two references, two objects.",
+          visual: {
+            cells: [],
+            objects: [
+              {
+                id: "A",
+                type: "Car",
+                fields: [
+                  { name: "color", value: "red" },
+                  { name: "speed", value: "50" },
+                ],
+              },
+              {
+                id: "B",
+                type: "Car",
+                fields: [{ name: "speed", value: "0" }],
+              },
+            ],
+            refs: [
+              { name: "car1", to: "A" },
+              { name: "car2", to: "B" },
+              { name: "spare", to: null },
+            ],
+            changed: "A.speed",
+            predict: {
+              question: "What is car2.speed?",
+              options: ["0", "50"],
+              answer: 0,
+              explanation: "car2 refers to B, which was not changed.",
+              hides: ["B.speed", "car2"],
+            },
+          },
+        },
+      ],
+    };
+    open(lesson, 2);
+
+    const a = await screen.findByTestId("object-A");
+    expect(a).toHaveTextContent("Car · A");
+    expect(a).toHaveTextContent("speed50");
+    expect(screen.getByTestId("ref-spare")).toHaveTextContent("null");
+    const b = screen.getByTestId("object-B");
+    expect(b).toHaveTextContent("speed?");
+    expect(screen.getByTestId("ref-car2").querySelector("line")).toBeNull();
+    expect(screen.getByTestId("ref-car1").querySelector("line")).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "0" }));
+    expect(b).toHaveTextContent("speed0");
+    expect(screen.getByTestId("ref-car2").querySelector("line")).not.toBeNull();
+  });
+
   it("draws a stack strip and lets the explorer switch to DFS", async () => {
     const lesson = {
       ...LESSON,

@@ -481,9 +481,68 @@ class ContentLoaderTest {
             v.reads(),
             v.weights(),
             v.calls(),
-            v.arch());
+            v.arch(),
+            v.objects(),
+            v.refs(),
+            v.changed());
     steps.set(1, new WalkthroughStep(step.title(), step.body(), step.code(), step.lines(), copy));
     return new Lesson(markdown, steps, english.quickCheck(), english.intuition());
+  }
+
+  /** Appends one step with the given visual to the fixture walkthrough. */
+  private void addStep(String visual) throws IOException {
+    Path walkthrough = level.resolve("walkthrough.json");
+    String text = Files.readString(walkthrough).stripTrailing();
+    int end = text.lastIndexOf(']');
+    Files.writeString(
+        walkthrough,
+        text.substring(0, end)
+            + ", {\"title\": \"Objects\", \"body\": \"Two objects.\", \"visual\": "
+            + visual
+            + "}]");
+  }
+
+  private static final String OBJECT_STEP =
+      "{\"cells\": [], \"objects\": [{\"id\": \"A\", \"type\": \"Car\","
+          + " \"fields\": [{\"name\": \"speed\", \"value\": \"0\"}]}],"
+          + " \"refs\": [{\"name\": \"car1\", \"to\": \"A\"}], \"changed\": \"A.speed\"}";
+
+  @Test
+  void objectDiagramIsAccepted() throws IOException {
+    addStep(OBJECT_STEP);
+
+    assertThat(load()).isNotEmpty();
+  }
+
+  @Test
+  void objectDiagramNeedsEmptyCells() throws IOException {
+    addStep(OBJECT_STEP.replace("\"cells\": []", "\"cells\": [\"x\"]"));
+
+    assertThat(problemsAfterLoad()).anyMatch(p -> p.contains("object diagram uses cells []"));
+  }
+
+  @Test
+  void objectDiagramRefMustPointAtADrawnObject() throws IOException {
+    addStep(OBJECT_STEP.replace("\"to\": \"A\"", "\"to\": \"Z\""));
+
+    assertThat(problemsAfterLoad()).anyMatch(p -> p.contains("points at an object"));
+  }
+
+  @Test
+  void objectDiagramChangedNamesAFieldOfADrawnObject() throws IOException {
+    addStep(OBJECT_STEP.replace("\"changed\": \"A.speed\"", "\"changed\": \"A.color\""));
+
+    assertThat(problemsAfterLoad()).anyMatch(p -> p.contains("changed must name a field"));
+  }
+
+  @Test
+  void objectDiagramFieldsNeedUniqueNames() throws IOException {
+    addStep(
+        OBJECT_STEP.replace(
+            "{\"name\": \"speed\", \"value\": \"0\"}",
+            "{\"name\": \"speed\", \"value\": \"0\"}, {\"name\": \"speed\", \"value\": \"1\"}"));
+
+    assertThat(problemsAfterLoad()).anyMatch(p -> p.contains("unique name and a value"));
   }
 
   @Test

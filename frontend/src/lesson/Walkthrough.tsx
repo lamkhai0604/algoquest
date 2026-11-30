@@ -3,6 +3,7 @@ import { useTranslation } from "../i18n";
 import { Button, Card, cx } from "../components";
 import styles from "./Lesson.module.css";
 import { Architecture } from "./Architecture";
+import { ObjectDiagram } from "./ObjectDiagram";
 import { CodeBlock, InlineText } from "./Markdown";
 import { Predict } from "./Predict";
 import type { Answer } from "./Predict";
@@ -1399,6 +1400,8 @@ export function StillVisual({ visual }: { visual: Visual }) {
     <>
       {visual.arch ? (
         <Architecture arch={visual.arch} />
+      ) : visual.objects ? (
+        <ObjectDiagram visual={visual} hidden={[]} />
       ) : visual.intervals ? (
         <Timeline visual={visual} previous={null} masked={false} />
       ) : visual.edges ? (
@@ -1576,6 +1579,8 @@ export function Walkthrough({ steps }: { steps: WalkthroughStep[] }) {
           {visual &&
             (visual.arch ? (
               <Architecture arch={visual.arch} masked={waiting} />
+            ) : visual.objects ? (
+              <ObjectDiagram visual={visual} hidden={hidden} />
             ) : visual.edges && visual.explore ? (
               <Explorer key={index} visual={visual} />
             ) : visual.intervals ? (

@@ -67,6 +67,26 @@ export interface Visual {
   calls?: VisualCall[] | null;
   /** A system design diagram drawn in 3D (D-079); `cells` is then empty. */
   arch?: VisualArch | null;
+  /** Objects drawn as cards with their fields, `cells` is then empty (T-758). */
+  objects?: VisualObject[] | null;
+  /** Reference variables and the object each points to (T-758). */
+  refs?: VisualRef[] | null;
+  /** The field this step changed, as `id.field`, drawn highlighted (T-758). */
+  changed?: string | null;
+}
+
+/** One object in an object diagram (T-758). */
+export interface VisualObject {
+  id: string;
+  /** The class name shown in the card header. */
+  type: string;
+  fields: { name: string; value: string }[];
+}
+
+/** A reference variable; `to` is an object id, or null for no object (T-758). */
+export interface VisualRef {
+  name: string;
+  to: string | null;
 }
 
 /** A system design diagram (D-079). */

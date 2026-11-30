@@ -5,7 +5,7 @@
     "code": "class Account {\n    long balanceCents;\n\n    Account(long balanceCents) {\n        this.balanceCents = balanceCents;\n    }\n}\n\npublic class Main {\n    static void clear(Account acct) {\n        acct.balanceCents = 0;\n    }\n\n    static void swapIn(Account acct) {\n        acct = new Account(999);\n    }\n\n    public static void main(String[] args) {\n        Account a = new Account(500);\n        Account b = a;\n        b.balanceCents = 700;\n        System.out.println(a.balanceCents);\n        swapIn(a);\n        System.out.println(a.balanceCents);\n        clear(a);\n        System.out.println(b.balanceCents);\n        String s1 = new String(\"hi\");\n        String s2 = new String(\"hi\");\n        System.out.println(s1 == s2);\n        System.out.println(s1.equals(s2));\n        Account none = null;\n        try {\n            none.balanceCents = 1;\n        } catch (NullPointerException e) {\n            System.out.println(\"NullPointerException\");\n        }\n    }\n}",
     "lines": [19, 20],
     "visual": {
-      "cells": ["500"],
+      "cells": [],
       "vars": [
         {
           "name": "a refers to",
@@ -20,9 +20,28 @@
           "value": "1"
         }
       ],
-      "rows": 1,
-      "rowLabels": ["object A"],
-      "columnLabels": ["balanceCents"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Account",
+          "fields": [
+            {
+              "name": "balanceCents",
+              "value": "500"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "a",
+          "to": "A"
+        },
+        {
+          "name": "b",
+          "to": "A"
+        }
+      ]
     }
   },
   {
@@ -30,7 +49,7 @@
     "body": "`b.balanceCents = 700` đổi object A. Đọc qua `a` là cùng object. Dự đoán `println(a.balanceCents)` in gì.",
     "lines": [21, 22],
     "visual": {
-      "cells": ["700"],
+      "cells": [],
       "vars": [
         {
           "name": "A.balanceCents",
@@ -41,9 +60,6 @@
           "value": "?"
         }
       ],
-      "rows": 1,
-      "rowLabels": ["object A"],
-      "columnLabels": ["balanceCents"],
       "predict": {
         "question": "Sau `b.balanceCents = 700;`, `a.balanceCents` in gì?",
         "options": [
@@ -54,14 +70,31 @@
         ],
         "answer": 1,
         "explanation": "Hai biến tới A, phép gán đổi field A. Sao reference không sao object, nên `a` thấy 700.",
-        "hides": ["a.balanceCents", "cell", "A.balanceCents"]
+        "hides": ["a.balanceCents", "A.balanceCents"]
       },
-      "markers": [
+      "objects": [
         {
-          "index": 0,
-          "label": "?"
+          "id": "A",
+          "type": "Account",
+          "fields": [
+            {
+              "name": "balanceCents",
+              "value": "700"
+            }
+          ]
         }
-      ]
+      ],
+      "refs": [
+        {
+          "name": "a",
+          "to": "A"
+        },
+        {
+          "name": "b",
+          "to": "A"
+        }
+      ],
+      "changed": "A.balanceCents"
     }
   },
   {
@@ -69,7 +102,7 @@
     "body": "`swapIn(a)` sao reference vào tham số `acct`. `acct = new Account(999)` chỉ cho bản sao tới object mới. `a` bên gọi vẫn tới A, dòng sau in 700.",
     "lines": [14, 16],
     "visual": {
-      "cells": ["700", "999"],
+      "cells": [],
       "vars": [
         {
           "name": "a refers to",
@@ -84,9 +117,42 @@
           "value": "700"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["balanceCents"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Account",
+          "fields": [
+            {
+              "name": "balanceCents",
+              "value": "700"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Account",
+          "fields": [
+            {
+              "name": "balanceCents",
+              "value": "999"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "a",
+          "to": "A"
+        },
+        {
+          "name": "b",
+          "to": "A"
+        },
+        {
+          "name": "acct",
+          "to": "B"
+        }
+      ]
     }
   },
   {
@@ -94,7 +160,7 @@
     "body": "`clear(a)` sao reference, `acct.balanceCents = 0` đổi chính A. Đọc qua `b` thấy `0`.",
     "lines": [10, 12],
     "visual": {
-      "cells": ["0"],
+      "cells": [],
       "vars": [
         {
           "name": "A.balanceCents",
@@ -109,10 +175,33 @@
           "value": "0"
         }
       ],
-      "rows": 1,
-      "rowLabels": ["object A"],
-      "columnLabels": ["balanceCents"],
-      "reads": [0]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Account",
+          "fields": [
+            {
+              "name": "balanceCents",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "a",
+          "to": "A"
+        },
+        {
+          "name": "b",
+          "to": "A"
+        },
+        {
+          "name": "acct",
+          "to": "A"
+        }
+      ],
+      "changed": "A.balanceCents"
     }
   },
   {

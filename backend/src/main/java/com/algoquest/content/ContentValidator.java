@@ -372,6 +372,9 @@ final class ContentValidator {
               || !java.util.Objects.equals(a.stack(), b.stack())
               || !java.util.Objects.equals(a.calls(), b.calls())
               || !sameArchitecture(a.arch(), b.arch())
+              || !java.util.Objects.equals(a.objects(), b.objects())
+              || !java.util.Objects.equals(a.refs(), b.refs())
+              || !java.util.Objects.equals(a.changed(), b.changed())
               || a.explores() != b.explores()
               || !java.util.Objects.equals(a.intervals(), b.intervals())
               || !java.util.Objects.equals(a.chosen(), b.chosen())
@@ -749,6 +752,73 @@ final class ContentValidator {
         && java.util.Objects.equals(a.flows(), b.flows());
   }
 
+  /**
+   * An object diagram (T-758): a few objects with fields, reference variables that point at them,
+   * and the field this step changed. It uses cells [] and no other drawing.
+   */
+  private static void checkObjects(List<String> problems, String where, Visual visual) {
+    if (visual.objects() == null) {
+      if (visual.refs() != null || visual.changed() != null) {
+        problems.add(where + ": refs and changed need objects");
+      }
+      return;
+    }
+    if (!visual.cells().isEmpty()
+        || visual.arch() != null
+        || visual.drawsGraph()
+        || visual.drawsTree()
+        || visual.next() != null
+        || visual.drawsIntervals()
+        || visual.drawsTable()) {
+      problems.add(where + ": an object diagram uses cells [] and no other drawing");
+    }
+    List<Visual.Obj> objects = visual.objects();
+    if (objects.isEmpty() || objects.size() > Visual.MAX_OBJECTS || objects.contains(null)) {
+      problems.add(where + ": objects needs 1 to " + Visual.MAX_OBJECTS + " objects");
+      return;
+    }
+    Set<String> ids = new java.util.HashSet<>();
+    Set<String> fieldKeys = new java.util.HashSet<>();
+    for (Visual.Obj obj : objects) {
+      List<Visual.Field> fields = obj.fields() == null ? List.of() : obj.fields();
+      if (blank(obj.id()) || blank(obj.type()) || !ids.add(obj.id())) {
+        problems.add(where + ": each object needs a unique id and a class name");
+        return;
+      }
+      if (fields.isEmpty() || fields.size() > Visual.MAX_OBJECT_FIELDS || fields.contains(null)) {
+        problems.add(where + ": each object needs 1 to " + Visual.MAX_OBJECT_FIELDS + " fields");
+        return;
+      }
+      Set<String> names = new java.util.HashSet<>();
+      for (Visual.Field field : fields) {
+        if (blank(field.name()) || blank(field.value()) || !names.add(field.name())) {
+          problems.add(where + ": each field needs a unique name and a value");
+          return;
+        }
+        fieldKeys.add(obj.id() + "." + field.name());
+      }
+    }
+    List<Visual.Ref> refs = visual.refs() == null ? List.of() : visual.refs();
+    if (refs.size() > Visual.MAX_REFS || refs.contains(null)) {
+      problems.add(where + ": refs has at most " + Visual.MAX_REFS + " variables");
+      return;
+    }
+    Set<String> refNames = new java.util.HashSet<>();
+    for (Visual.Ref ref : refs) {
+      if (blank(ref.name()) || !refNames.add(ref.name())) {
+        problems.add(where + ": each reference variable needs a unique name");
+        return;
+      }
+      if (ref.to() != null && !ids.contains(ref.to())) {
+        problems.add(
+            where + ": reference " + ref.name() + " points at an object that is not drawn");
+      }
+    }
+    if (visual.changed() != null && !fieldKeys.contains(visual.changed())) {
+      problems.add(where + ": changed must name a field as id.field, such as A.speed");
+    }
+  }
+
   private static final Set<String> COMPONENT_STATES = Set.of("hot", "down");
 
   private static void checkArchitecture(List<String> problems, String where, Visual visual) {
@@ -914,6 +984,7 @@ final class ContentValidator {
     }
     checkCalls(problems, where, visual.calls());
     checkArchitecture(problems, where, visual);
+    checkObjects(problems, where, visual);
     checkIntervals(problems, where, visual);
     checkTable(problems, where, visual);
     if (visual.weights() != null
@@ -970,6 +1041,24 @@ final class ContentValidator {
     }
     if (visual.markers() != null && !visual.markers().isEmpty()) {
       names.add("cell");
+    }
+    if (visual.objects() != null) {
+      for (Visual.Obj obj : visual.objects()) {
+        if (obj != null && obj.fields() != null) {
+          for (Visual.Field field : obj.fields()) {
+            if (field != null) {
+              names.add(obj.id() + "." + field.name());
+            }
+          }
+        }
+      }
+    }
+    if (visual.refs() != null) {
+      for (Visual.Ref ref : visual.refs()) {
+        if (ref != null) {
+          names.add(ref.name());
+        }
+      }
     }
     Visual.Prediction predict = visual.predict();
     if (predict != null) {
