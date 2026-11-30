@@ -124,7 +124,7 @@
         "label": "unsuitable",
         "time": "50,000 requests per second to the servers",
         "space": "Nothing extra",
-        "why": "The servers can answer about 30,000 per second, so 20,000 clicks per second would wait or fail."
+        "why": "The servers can answer about 30,000 per second, so the 20,000 clicks per second above that capacity (50,000 minus 30,000) would wait or fail."
       }
     ]
   }
