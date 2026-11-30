@@ -1,0 +1,37 @@
+[
+  {
+    "id": "D51-festival-booking",
+    "title": "Bán vé lễ hội",
+    "prompt": "Lễ hội bán ghế có chỗ ngồi cố định cho đêm khai mạc qua mạng và mọi người cùng truy cập trong một phút. Hãy thiết kế dịch vụ đặt vé bằng đầy đủ quy trình.",
+    "facts": [
+      "Đợt bán vé đêm khai mạc gồm 12,000 ghế: đo được 100,000 khách trong 60 seconds đầu, tối đa 6,000 lần thử hold mỗi giây và tối đa 400 khách mỗi giây nhấn pay",
+      "Độ trễ đo được: request tới service trong tối đa 100 ms; admission check mất 5 ms; câu trả lời tới điện thoại mất tối đa 100 ms",
+      "Seat store phân ghế vào node bằng hash seat ID; mỗi node làm leader cho một số seat partition và follower cho các partition khác, vì vậy sau khi mất node, leader chuyển sang node còn lại; node xử lý 3,000 conditional write mỗi giây, node bận nhất tối đa 1.3 lần trung bình; mỗi lần ghi được xác nhận bởi đa số trong 3 bản sao và mất 25 ms, nên seat store cần ít nhất 3 node vật lý (node ở đây là node vật lý giữ bản sao); một record ghế chiếm 200 bytes",
+      "Mất node được phát hiện trong 5 seconds và leader mới được bầu trong 5 seconds; thao tác ghi cho ghế thuộc node đó trả “retry” trong khoảng thời gian ở giữa",
+      "Nhà cung cấp thanh toán: authorization mất tối đa 30 seconds (đã tính timeout phía client và thời gian chờ queue), capture tối đa 2 seconds và void tối đa 2 seconds; nhà cung cấp xử lý 600 authorization mỗi giây; tra cứu trạng thái theo key mất tối đa 1 second; dịch vụ phát hành vé mất tối đa 500 ms và idempotent theo order; mỗi lần thử thanh toán được đăng ký cho mỗi hold bằng conditional insert, mọi lời gọi mang idempotency key riêng theo thao tác được suy ra từ attempt; authorization không chuyển tiền và void giải phóng khoản giữ; lời gọi timeout vẫn có thể đã được nhà cung cấp xử lý",
+      "Hold và thanh toán: hold kéo dài 240 seconds; khi khách nhấn pay, hold được gia hạn để hết hạn 45 seconds sau khi thao tác ghi gia hạn commit (không bao giờ ngắn hơn hạn hiện có) nếu ghế vẫn thuộc họ; sale được confirm trước capture",
+      "Chỉ Design B: hold nằm trong bộ nhớ, không được replicate; thao tác set-if-absent, gia hạn hoặc giải phóng mất 3 ms; một node hold store xử lý 8,000 thao tác mỗi giây và node bận nhất tối đa 1.3 lần trung bình; một hold record chiếm 100 bytes; seat store chỉ được ghi để confirm sale (conditional write từ free sang sold, 25 ms); hold được phân vào node theo hash seat ID, node bận nhất lưu tối đa 1.3 lần số hold trung bình; node hold store thay thế bắt đầu trống 5 seconds sau khi phát hiện node lỗi, sau đó nạp lại các ghế sold từ seat store trong 2 seconds, đọc các sale đã commit tại thời điểm nạp xong rồi mới phục vụ request",
+      "Yêu cầu: khi store và nhà cung cấp hoạt động bình thường, một lần thử hold được trả lời trong 500 ms; khi store failover, trả “retry” trong 500 ms",
+      "Yêu cầu: một ghế không bao giờ bán hai lần, không bao giờ giải phóng khi authorization hoặc capture có thể còn hiệu lực; khách không bao giờ bị tính tiền cho ghế họ không nhận được",
+      "Yêu cầu: khi store và nhà cung cấp hoạt động bình thường (nhà cung cấp phản hồi trong giới hạn), vé được phát hành trong 60 seconds sau khi nhấn pay kể cả khi một lần store failover kéo dài 10 seconds xảy ra trong bước confirm; các trường hợp khác, trong vòng 60 seconds khách được báo ghế không thuộc họ và chưa bị thu tiền hoặc thanh toán đang pending; payment pending được giải quyết trong 10 minutes bằng đối soát hoặc chuyển cho người xử lý",
+      "Yêu cầu: sau khi mất một node, ghế của node đó không khả dụng tối đa 15 seconds; sale đã commit không bao giờ mất và hold bị mất do sự cố chỉ khiến khách cần hold lại"
+    ],
+    "scope": [
+      "Hiển thị sơ đồ ghế, hold ghế, thanh toán, confirm sale và phát hành vé",
+      "Giá vé, bán lại, chính sách hoàn tiền và chọn nhiều ghế theo cụm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Ghế được phân vào node bằng hash seat ID",
+        "Hold tự hết hạn",
+        "Chỉ capture tiền sau khi ghế được confirm"
+      ],
+      "design": "Yêu cầu: xem sơ đồ, hold, thanh toán, nhận vé; hold trong 500 ms; không bán trùng và không thu tiền ghế khách không nhận; vé trong 60 s ở trường hợp chậm nhất; chịu mất node trong 15 s và giữ sale đã commit.\nƯớc lượng: 6,800 lần ghi mỗi giây nên cần 4 seat-store node (3 cộng 1 dự phòng); hold mất 230 ms; từ pay tới vé 32.75 s (42.75 s nếu failover); khoảng dự phòng 14.975 s; failover 10 s.\nAPI: getSeatMap, holdSeat, pay kèm key, getTicket. Data: ghế với state, hold ID và expiry; order; payment theo key.\nThiết kế và đi sâu: app khách → booking service → seat store; change event → cache sơ đồ ghế; payment provider. Hold là một conditional write với lazy expiry; pay gia hạn hold tới 45 s, authorize, confirm bằng conditional write trên hold ID, rồi capture và phát vé; confirm thất bại thì void, còn lời gọi timeout được giải quyết bằng status lookup trước khi giải phóng ghế.\nSự cố: mất node, hold hết hạn khi đang thanh toán, confirm lỗi sau authorization, lời gọi thanh toán timeout, nhấn đúp, quá tải. Tóm tắt: đáp ứng từng yêu cầu.",
+      "alternatives": [
+        "Loại: đọc ghế rồi ghi vì hai khách có thể cùng đọc free và cùng thanh toán",
+        "Loại: giữ lock trong lúc khách trả tiền vì hàng nghìn khách sẽ giữ lock trong nhiều phút",
+        "Loại: thu tiền trước rồi tìm ghế sau vì mọi lần thua tranh chấp sẽ cần hoàn tiền"
+      ]
+    }
+  }
+]
