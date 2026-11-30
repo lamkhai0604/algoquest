@@ -104,7 +104,7 @@ Các số dưới đây là bộ giả định để tính: 100 triệu người
 - **Writer hỏng.** Replica tiếp quản, đọc số đã lưu cao nhất mỗi cuộc trò chuyện mới sở hữu rồi tiếp tục; writer cũ bị fence (SD 6) để không ghi thêm, lượt ghi chưa có bản sao thứ hai bị bỏ. Số chưa lưu chưa từng được push hoặc trả lời vì lưu luôn đi trước, nên writer mới an toàn cấp lại cho tin tiếp. Vì thế dãy số không có lỗ hổng, số chưa đọc bằng số mới nhất trừ read marker.
 - **Nhiều thiết bị.** Mỗi thiết bị giữ số cuối riêng. Read marker thuộc người dùng, đọc trên một máy xóa số chưa đọc ở máy khác.
 - **Báo cáo muộn hoặc lặp.** Server giữ giá trị lớn hơn giữa marker đã lưu và báo cáo mới; báo cáo cũ nhỏ hơn không đổi gì. Thiết bị chỉ báo delivered đến số cao nhất mà mọi tin đến đó đã có; gap giữ marker lại đến khi lấp đầy.
-- **Người offline hoặc presence entry cũ.** Tin đã lưu nên không mất. Không có kết nối thì notification service (SD 18) gửi push notice, ứng dụng catch-up khi mở.
+- **Người offline hoặc presence entry cũ.** Tin đã lưu nên không mất. Nếu điện thoại người nhận offline, notification service (SD 18) gửi push notice qua kênh push riêng của điện thoại (APNs hoặc FCM). Push chỉ là nỗ lực gửi thông báo, không phải bảo đảm giao tin: nhà cung cấp có thể giữ thông báo một thời gian rồi gửi sau, nhưng thông báo cũng có thể hết hạn. Vì vậy, khi ứng dụng mở lại và catch-up, ứng dụng dựa vào tin đã lưu chứ không dựa vào thông báo.
 - **Nhóm rất lớn.** Receipt từng người không mở rộng được đến hàng nghìn thành viên; chỉ hiện đến quy mô nhóm đã nêu. Read marker vẫn giữ để đếm chưa đọc.
 - **Sửa và xóa.** Sửa thay đổi tin đã lưu, giữ số; xóa thay bằng dấu “deleted”, không thêm số hay để lỗ hổng.
 
