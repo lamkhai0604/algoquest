@@ -55,7 +55,7 @@
         "id": "cached-reviews",
         "name": "Gọi tra cứu giá, rồi đọc đánh giá từ cache",
         "hint": "Làm phần chậm trở nên nhanh",
-        "why": "Cách này đáp ứng giới hạn dễ dàng và còn dư thời gian, nhưng đánh giá có thể cũ tới 1 minute, trái với ưu tiên dùng đánh giá mới."
+        "why": "Cách này đáp ứng giới hạn dễ dàng và còn dư thời gian, nhưng đánh giá có thể cũ tới một minute, trái với ưu tiên dùng đánh giá mới."
       },
       {
         "id": "sequential",

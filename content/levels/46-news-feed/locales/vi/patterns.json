@@ -68,12 +68,12 @@
   {
     "id": "P46-cache-loss",
     "title": "Mất một node feed cache",
-    "statement": "Feed được cache trên 10 node, phân vùng theo user ID; mỗi node giữ feed của khoảng 2 million người dùng. Yêu cầu: khi một node lỗi, mọi người vẫn giữ feed họ có ít nhất 1 minute trước sự cố và feed vẫn tải trong 200 ms. Giả định của bài tập: pull để dựng lại feed của một người mất khoảng 1 second; có thể giữ bản sao của node đồng bộ liên tục hoặc làm mới mỗi 1 minute; nhóm ưu tiên feed không bị cũ sau sự cố.",
+    "statement": "Feed được cache trên 10 node, phân vùng theo user ID; mỗi node giữ feed của khoảng 2 million người dùng. Yêu cầu: khi một node lỗi, mọi người vẫn giữ feed họ có ít nhất một minute trước sự cố và feed vẫn tải trong 200 ms. Giả định của bài tập: pull để dựng lại feed của một người mất khoảng 1 second; có thể giữ bản sao của node đồng bộ liên tục hoặc làm mới mỗi một minute; nhóm ưu tiên feed không bị cũ sau sự cố.",
     "examples": [
-      "Bản sao làm mới mỗi 1 minute có thể thiếu tối đa 1 minute bài mới."
+      "Bản sao làm mới mỗi một minute có thể thiếu tối đa một minute bài mới."
     ],
     "constraints": [
-      "Người dùng vẫn có feed từ 1 minute trước khi node lỗi.",
+      "Người dùng vẫn có feed từ một minute trước khi node lỗi.",
       "Feed tải trong 200 ms.",
       "Ưu tiên feed không bị cũ sau sự cố."
     ],
@@ -86,9 +86,9 @@
       },
       {
         "id": "minute-copy",
-        "name": "Giữ bản sao từng node, làm mới mỗi 1 minute; khi node lỗi, bản sao phục vụ người dùng",
+        "name": "Giữ bản sao từng node, làm mới mỗi một minute; khi node lỗi, bản sao phục vụ người dùng",
         "hint": "Bản sao chậm hơn một chút",
-        "why": "Mọi người vẫn có feed của 1 minute trước khi lỗi và feed tải trong 200 ms, nên yêu cầu được đáp ứng; nhưng bài của minute gần nhất bị thiếu, trái với ưu tiên đã nêu."
+        "why": "Mọi người vẫn có feed của một minute trước khi lỗi và feed tải trong 200 ms, nên yêu cầu được đáp ứng; nhưng bài của minute gần nhất bị thiếu, trái với ưu tiên đã nêu."
       },
       {
         "id": "wait-for-posts",

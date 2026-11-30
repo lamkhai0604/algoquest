@@ -2,7 +2,7 @@
   {
     "id": "P43-code-source",
     "title": "Mã rút gọn lấy từ đâu",
-    "statement": "Dịch vụ rút gọn tạo khoảng 20 đường dẫn mỗi giây và sẽ lưu khoảng 2 billion đường dẫn, dùng mã base62 dài 7 ký tự (62⁷ ≈ 3.5 trillion). Một số đường dẫn dẫn tới trang riêng tư. Giả định của bài tập: không có hai đường dẫn nào dùng chung mã; không thể đoán mã từ các mã khác; database dùng mã làm khóa chính; nhóm muốn vận hành càng ít thành phần phụ càng tốt.",
+    "statement": "Dịch vụ rút gọn tạo khoảng 20 đường dẫn mỗi giây và sẽ lưu khoảng 2 billion đường dẫn, dùng mã dài 7 ký tự base62 (62⁷ ≈ 3.5 trillion). Một số đường dẫn dẫn tới trang riêng tư. Giả định của bài tập: không có hai đường dẫn nào dùng chung mã; không thể đoán mã từ các mã khác; database dùng mã làm khóa chính; nhóm muốn vận hành càng ít thành phần phụ càng tốt.",
     "examples": [
       "Bộ đếm thông thường tạo mã theo thứ tự: 0000001, 0000002, …"
     ],
@@ -47,7 +47,7 @@
     "approaches": [
       {
         "id": "301-long",
-        "name": "Dùng 301 với thời gian cache dài, chẳng hạn 1 year, cho trình duyệt và CDN",
+        "name": "Dùng 301 với thời gian cache dài, chẳng hạn một year, cho trình duyệt và CDN",
         "hint": "Chuyển hướng vĩnh viễn, hãy thể hiện điều đó",
         "why": "Đường dẫn không đổi và không cần đếm lượt nhấp nên redirect vĩnh viễn là đúng. Trình duyệt tự trả lời các lượt lặp và CDN xử lý phần lớn còn lại; theo số đo, chưa tới 1 in 100 lượt nhấp, tức dưới 200 mỗi giây, tới server, đồng thời giảm tổng số request phải truyền đi."
       },
@@ -94,7 +94,7 @@
         "id": "servers-only",
         "name": "Để mọi lượt nhấp tới app server, rồi server trả lời từ cache",
         "hint": "Chỉ cache ở app",
-        "why": "Server chỉ xử lý được khoảng 30,000 lượt mỗi giây, nên 50,000 lượt nhấp sẽ phải chờ hoặc thất bại."
+        "why": "Server chỉ xử lý được khoảng 30,000 lượt mỗi giây, nên 20,000 lượt nhấp mỗi second sẽ phải chờ hoặc thất bại."
       }
     ]
   }
