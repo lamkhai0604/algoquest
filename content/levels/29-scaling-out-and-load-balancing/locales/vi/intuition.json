@@ -1,11 +1,11 @@
 {
-  "question": "Vì sao mở thêm quầy thanh toán hiệu quả nhất khi thu ngân nào cũng phục vụ được mọi khách?",
+  "question": "Giỏ hàng của bạn được giữ ở bàn của một thu ngân, nên bạn phải quay lại đúng thu ngân đó. Vì sao mở thêm quầy thanh toán không làm bạn chờ ít hơn?",
   "options": [
     "Vì mở thêm quầy luôn rẻ hơn đào tạo thu ngân làm nhanh hơn",
-    "Vì khách phải quay lại đúng một thu ngân sẽ không thể được chuyển đến quầy bất kỳ đang trống",
+    "Vì chỉ thu ngân đó có giỏ hàng của bạn, nên bạn không thể chuyển sang quầy đang trống",
     "Vì khách luôn thích gặp cùng một thu ngân",
     "Vì thu ngân dùng chung một ngăn đựng tiền"
   ],
   "answer": 1,
-  "explanation": "Đây là stateless scaling (mở rộng dịch vụ không lưu trạng thái riêng). Nếu server phải giữ dữ liệu người dùng trong memory của nó, load balancer phải gửi người dùng về server đó, nên server rảnh không giúp được. Sticky sessions (gắn người dùng với một server) vẫn hoạt động nhưng kém linh hoạt hơn. Chi phí là vấn đề riêng."
+  "explanation": "Giỏ hàng là dữ liệu của người dùng, nằm trong memory của một server (server có trạng thái, stateful). Chỉ server đó trả lời được người dùng, nên server đang rảnh cũng không giúp được. Nếu mọi thu ngân đều đọc được giỏ hàng từ một nơi chung, quầy nào cũng phục vụ được bạn và mỗi quầy mới làm hàng chờ ngắn đi: đó là server không lưu trạng thái (stateless) đọc dữ liệu từ kho dùng chung. Sticky sessions (luôn gửi bạn về cùng một server) vẫn chạy được, nhưng server rảnh vẫn không thể thay chỗ cho server đó. Chi phí là vấn đề riêng."
 }
