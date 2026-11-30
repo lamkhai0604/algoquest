@@ -333,5 +333,5 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 2. `ExporterFactory`; tách việc tạo khỏi lớp quản lý giúp nó độc lập với bộ xuất cụ thể (Mã mẫu; OOP 21).
 3. Việc đã xong không thể hoàn thành lại: lời gọi trả `false` và không phát sự kiện; bài kiểm thử xác nhận điều đó bằng cách so sánh toàn bộ danh sách sự kiện (Ví dụ giải từng bước).
 4. Không lớp nào; thêm lớp và gọi `setOrder` (Ví dụ giải từng bước).
-5. SRP: mỗi lớp một việc; OCP: hành vi mới là lớp mới; DIP: lớp quản lý phụ thuộc interface (Ví dụ giải từng bước; OOP 18).
+5. SRP: mỗi lớp một việc; OCP: hành vi mới là lớp mới; DIP: lớp quản lý phụ thuộc các interface listener, exporter và `TaskOrder`; lớp cụ thể duy nhất nó nhắc đến là `ByPriority` mặc định, và một composition root có thể tiêm lớp khác thay vào (Ví dụ giải từng bước; OOP 18).
 6. Danh sách cá nhân chỉ có một định dạng và thứ tự thì ba interface cùng factory làm tăng công đọc (Chi phí và giới hạn).

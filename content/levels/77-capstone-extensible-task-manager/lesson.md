@@ -333,5 +333,5 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 2. `ExporterFactory`; keeping creation out of the manager keeps it independent of concrete exporters (Template code; OOP 21).
 3. A done task cannot be completed again: the call returns `false` and no event is published; the test checks the whole event list to show it (Worked example).
 4. None; you add a class and call `setOrder` (Worked example).
-5. SRP: each class has one job; OCP: new behavior is a new class; DIP: the manager depends on interfaces (Worked example; OOP 18).
+5. SRP: each class has one job; OCP: new behavior is a new class; DIP: the manager depends on the listener and exporter interfaces and on `TaskOrder`; the only concrete class it names is the default `ByPriority`, which a composition root could inject instead (Worked example; OOP 18).
 6. For a personal list with one format and one order, three interfaces and a factory add reading cost (Complexity).
