@@ -23,7 +23,7 @@
     "body": "`new Car()` tạo object. Field bắt đầu mặc định: `null` cho `String`, `0` cho `int`. Biến `car1` tham chiếu nó.",
     "lines": [8, 8],
     "visual": {
-      "cells": ["null", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "car1 refers to",
@@ -38,9 +38,28 @@
           "value": "0"
         }
       ],
-      "rows": 1,
-      "rowLabels": ["object A"],
-      "columnLabels": ["color", "speed"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        }
+      ]
     }
   },
   {
@@ -48,7 +67,7 @@
     "body": "`new Car()` thứ hai tạo object B riêng. Giờ có hai object, mỗi biến reference tham chiếu object riêng.",
     "lines": [9, 9],
     "visual": {
-      "cells": ["null", "0", "null", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "car1 refers to",
@@ -59,9 +78,46 @@
           "value": "object B"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "null"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
+        }
+      ]
     }
   },
   {
@@ -69,7 +125,7 @@
     "body": "`car1.color = \"red\"` và `car1.speed = 50` đổi A. `car2.color = \"blue\"` đổi B. Trước khi xem bảng, dự đoán `car2.speed`.",
     "lines": [10, 12],
     "visual": {
-      "cells": ["red", "50", "blue", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "A.color",
@@ -88,9 +144,6 @@
           "value": "?"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"],
       "predict": {
         "question": "Sau ba phép gán, `car2.speed` là gì?",
         "options": [
@@ -101,12 +154,46 @@
         ],
         "answer": 1,
         "explanation": "`car2` tham chiếu B, `speed` chưa gán nên giữ mặc định `0`. Gán `car1.speed` chỉ đổi A; field `int` mặc định `0`, không `null`.",
-        "hides": ["B.speed", "cell"]
+        "hides": ["B.speed"]
       },
-      "markers": [
+      "objects": [
         {
-          "index": 3,
-          "label": "?"
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "red"
+            },
+            {
+              "name": "speed",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "blue"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
         }
       ]
     }
@@ -116,7 +203,7 @@
     "body": "Hai `println` đọc A rồi B qua reference, in `red 50` và `blue 0`. Một class tạo hai object khác state.",
     "lines": [13, 14],
     "visual": {
-      "cells": ["red", "50", "blue", "0"],
+      "cells": [],
       "vars": [
         {
           "name": "output line 1",
@@ -131,10 +218,46 @@
           "value": "2"
         }
       ],
-      "rows": 2,
-      "rowLabels": ["object A", "object B"],
-      "columnLabels": ["color", "speed"],
-      "reads": [0, 1, 2, 3]
+      "objects": [
+        {
+          "id": "A",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "red"
+            },
+            {
+              "name": "speed",
+              "value": "50"
+            }
+          ]
+        },
+        {
+          "id": "B",
+          "type": "Car",
+          "fields": [
+            {
+              "name": "color",
+              "value": "blue"
+            },
+            {
+              "name": "speed",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "refs": [
+        {
+          "name": "car1",
+          "to": "A"
+        },
+        {
+          "name": "car2",
+          "to": "B"
+        }
+      ]
     }
   }
 ]

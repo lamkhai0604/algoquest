@@ -481,7 +481,10 @@ class ContentLoaderTest {
             v.reads(),
             v.weights(),
             v.calls(),
-            v.arch());
+            v.arch(),
+            v.objects(),
+            v.refs(),
+            v.changed());
     steps.set(1, new WalkthroughStep(step.title(), step.body(), step.code(), step.lines(), copy));
     return new Lesson(markdown, steps, english.quickCheck(), english.intuition());
   }

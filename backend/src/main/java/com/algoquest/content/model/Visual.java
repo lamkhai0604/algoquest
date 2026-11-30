@@ -20,8 +20,9 @@ import java.util.List;
  * indexes of the cells a step reads (D-068), and optional edge weights, one label per edge (D-069),
  * and optional recursive calls drawn as a staircase, one box per call indented by its depth
  * (D-078), and an optional architecture diagram drawn in 3D: components on a floor grid, links
- * between them, and the path one request travels in this step (D-079). Everything except {@code
- * cells} is optional.
+ * between them, and the path one request travels in this step (D-079), and optional objects drawn
+ * as cards with their fields, reference variables that point at them, and the field this step
+ * changed (T-758). Everything except {@code cells} is optional.
  */
 public record Visual(
     List<String> cells,
@@ -50,7 +51,10 @@ public record Visual(
     List<Integer> reads,
     List<String> weights,
     List<Call> calls,
-    Architecture arch) {
+    Architecture arch,
+    List<Obj> objects,
+    List<Ref> refs,
+    String changed) {
 
   /** The most cells a tree may have: five levels. */
   public static final int MAX_TREE_CELLS = 31;
@@ -96,6 +100,26 @@ public record Visual(
    * returned, if anything yet.
    */
   public record Call(String text, int depth, String state, String result) {}
+
+  /** One object in an object diagram (T-758): an id, its class name and its fields. */
+  public record Obj(String id, String type, List<Field> fields) {}
+
+  /** One field of an object: its name and its current value as text. */
+  public record Field(String name, String value) {}
+
+  /** A reference variable and the id of the object it points to, or null for no object. */
+  public record Ref(String name, String to) {}
+
+  /** The most objects, fields per object and reference variables an object diagram may show. */
+  public static final int MAX_OBJECTS = 4;
+
+  public static final int MAX_OBJECT_FIELDS = 5;
+
+  public static final int MAX_REFS = 6;
+
+  public boolean drawsObjects() {
+    return objects != null;
+  }
 
   /** The most calls a staircase may show. */
   public static final int MAX_CALLS = 16;

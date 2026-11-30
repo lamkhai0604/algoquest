@@ -1624,3 +1624,73 @@
     }
   }
 }
+
+.objects {
+  margin: 0 0 var(--space-3);
+}
+
+.objectsSvg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  font: 600 14px var(--font-mono);
+}
+
+.objectCard {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.objectTitle {
+  fill: var(--color-text);
+  font-weight: 700;
+}
+
+.objectRow {
+  fill: var(--color-bg-sunken);
+}
+
+.objectChanged {
+  fill: color-mix(in srgb, var(--color-xp) 22%, var(--color-surface));
+  stroke: var(--color-xp);
+  stroke-width: 1.5;
+}
+
+.objectField {
+  fill: var(--color-text-muted);
+}
+
+.objectValue {
+  fill: var(--color-text);
+}
+
+.objectRef {
+  fill: var(--color-bg-sunken);
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.objectRefName {
+  fill: var(--color-text);
+}
+
+.objectArrow {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.objectArrowHead {
+  fill: var(--color-text);
+}
+
+.objectNullLine {
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.objectNull {
+  fill: var(--color-text-muted);
+}

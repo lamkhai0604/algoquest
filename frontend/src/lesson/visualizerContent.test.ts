@@ -182,7 +182,7 @@ describe("lesson visualizers match their reference algorithms", () => {
     // The search path for the target, by the BST rule.
     const target = Number(value(steps[0]!, "target"));
     const path: number[] = [];
-    for (let i = 0; at(i) !== null;) {
+    for (let i = 0; at(i) !== null; ) {
       path.push(i);
       if (at(i) === target) break;
       i = target < at(i)! ? 2 * i + 1 : 2 * i + 2;
@@ -205,7 +205,7 @@ describe("lesson visualizers match their reference algorithms", () => {
     // Reference sift-up, recording the array after each change.
     const heap = [...start, pushed];
     const states = [start, [...heap]];
-    for (let i = heap.length - 1; i > 0;) {
+    for (let i = heap.length - 1; i > 0; ) {
       const parent = (i - 1) >> 1;
       if (heap[i]! >= heap[parent]!) break;
       [heap[i], heap[parent]] = [heap[parent]!, heap[i]!];
@@ -719,6 +719,34 @@ describe("lesson visualizers match their reference algorithms", () => {
     }
     expect(shown).toEqual(states);
     expect(value(steps.at(-1)!, "result")).toBe(String(states.length - 1));
+  });
+
+  it("OOP 2 and OOP 6: the object diagrams follow the program", () => {
+    const cars = walkthrough("55-classes-objects-and-references");
+    const last = cars[3]!.visual!;
+    const field = (id: string, name: string) =>
+      last
+        .objects!.find((o) => o.id === id)!
+        .fields.find((f) => f.name === name)!.value;
+    expect(field("A", "color")).toBe("red");
+    expect(field("A", "speed")).toBe("50");
+    expect(field("B", "color")).toBe("blue");
+    expect(field("B", "speed")).toBe("0");
+    expect(last.refs).toEqual([
+      { name: "car1", to: "A" },
+      { name: "car2", to: "B" },
+    ]);
+
+    const accounts = walkthrough("59-aliasing-pass-by-value-and-null");
+    // a and b share one object; the parameter copy points at a new one.
+    expect(accounts[0]!.visual!.refs!.map((r) => r.to)).toEqual(["A", "A"]);
+    const swapped = accounts[2]!.visual!;
+    expect(swapped.refs).toContainEqual({ name: "acct", to: "B" });
+    expect(swapped.refs).toContainEqual({ name: "a", to: "A" });
+    // clear(a) changes the shared object through the parameter.
+    const cleared = accounts[3]!.visual!;
+    expect(cleared.objects![0]!.fields[0]!.value).toBe("0");
+    expect(cleared.refs!.every((r) => r.to === "A")).toBe(true);
   });
 
   it("every prediction's answer is one of its options", () => {
