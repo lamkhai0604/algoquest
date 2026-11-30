@@ -1,0 +1,36 @@
+[
+  {
+    "id": "D52-config-store",
+    "title": "Store cấu hình và feature flag",
+    "prompt": "Công ty cần một store cho cấu hình và feature flag mà mọi service đọc liên tục. Giá trị nhỏ, thao tác đọc phải trả về lần ghi gần đây và sự cố máy không được làm các service dừng. Hãy thiết kế key-value store bằng đầy đủ quy trình.",
+    "facts": [
+      "Store cấu hình và feature flag: đo được 50 million key với value 2 KB, 3 bản sao mỗi key, cao điểm 30,000 lượt đọc và 2,000 lượt ghi mỗi giây",
+      "Một node lưu tối đa 100 GB và xử lý 12,000 replica operation mỗi giây (đọc và ghi cộng lại); node bận nhất tối đa 1.25 lần trung bình (Design A dùng 128 virtual node mỗi máy; Design B tính cả vị trí leader)",
+      "Độ trễ đo được: một network hop mất 0.5 ms một chiều; replica write mất 3 ms và replica read 2 ms; replica chưa trả lời sau 40 ms được xem là lỗi; client attempt timeout sau 20 ms và client retry một lần ở node khác, gửi lại cùng request ID và cùng timestamp cho put (client đóng dấu put bằng clock lúc tạo request đầu tiên); replica bỏ qua version đã có và giữ version mới hơn",
+      "Phát hiện lỗi: node được tuyên bố đã chết 5 seconds sau heartbeat cuối; clock của client và node lệch tối đa 5 ms. Node bị mất vẫn ở trong ring cho tới khi operator thay thế",
+      "Repair (đo dưới tải cao điểm, dùng băng thông dành cho repair ngoài giới hạn 12,000 replica operation mỗi giây): hash tree xây dựng ở 200 MB/s mỗi node; repair hoặc snapshot stream chạy ở 100 MB/s; replay hint và log entry chạy ở 20 MB/s; hệ số tải tối đa 1.25 cũng giới hạn phần write stream của một node; hint hoặc log được giữ 1 hour kể từ lần ghi đầu tiên mà node bỏ lỡ. Node mới hoặc node thay thế stream các range đồng thời nhận mọi lần ghi mới cho range đó như bản sao bổ sung không tính vào quorum; node chỉ được thêm vào replica set (bảng membership có version) khi stream đã được áp dụng",
+      "Chỉ Design A: write gửi đến cả 3 replica và thành công khi 2 replica đã lưu; read gửi đến cả 3 replica và trả version mới nhất trong 2 phản hồi đầu; version mới hơn được xác định bằng timestamp lớn hơn; coordinator lưu hint trên disk, hint không được tính vào 2 replica và được gửi khi node quay lại trong thời hạn hint; anti-entropy chạy mỗi hour; ring đặt replica đầu tiên và hai bản sao tiếp theo trên các node vật lý khác nhau",
+      "Chỉ Design B: key ánh xạ vào 256 partition cố định bằng hashing; partition map gán 3 replica trên các node vật lý khác nhau và một leader; leader phục vụ mọi read của partition từ bản sao của nó khi lease 5-second còn hiệu lực (follower gia hạn lease; leader mới chỉ được bầu sau khi lease cũ hết hạn, điều này đã xảy ra trước khi phát hiện lỗi); write được commit khi leader và một follower đã lưu; follower chỉ được tính vào commit sau khi áp dụng log tới entry đó; leader nhớ request ID của entry đã commit trong log và trả kết quả đầu tiên khi gặp request ID lặp; client retry put tối đa 1 minute; bầu leader mới mất 3 seconds sau khi phát hiện lỗi; follower ngừng hơn 1 hour nhận snapshot tại một vị trí log rồi nhận các log entry sau vị trí đó",
+      "Yêu cầu: khi tối đa một thành phần lỗi cho mỗi request (replica chậm, replica chết, leader chết hoặc coordinator chết), thao tác thành công hoặc trả lỗi trong 50 ms",
+      "Yêu cầu: read bắt đầu sau khi write được xác nhận phải trả write đó hoặc bản mới hơn khi tối đa một replica của key không khả dụng; trong Design A không có write khác của key trong khoảng clock error 5 ms; bảo đảm này áp dụng cho tập cố định gồm 3 replica",
+      "Yêu cầu: sau khi mất một node, thao tác trên key của node đó có thể lỗi tối đa 15 seconds; node quay lại trong 1 hour từ lần đầu bỏ lỡ write được cập nhật từ hint hoặc log; node trở lại sau bất kỳ thời gian ngừng nào phải nhất quán trong 90 minutes; khi 2 replica của key không khả dụng, write của key thất bại và không read nào trả giá trị cũ hơn write đã xác nhận (read có thể thất bại)"
+    ],
+    "scope": [
+      "Phân bố key trên node, nhân bản bản sao, đường đi đọc và ghi, retry và repair bản sao sau sự cố",
+      "Range scan, transaction qua nhiều key, secondary index và các writer đồng thời cần cùng tồn tại nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Phân bố key bằng consistent hashing với virtual node (hoặc hash vào partition cố định với partition map)",
+        "Bản sao nằm trên 3 node vật lý khác nhau",
+        "Ưu tiên trả lỗi thay vì câu trả lời không an toàn; lỗi từ put nghĩa là kết quả chưa rõ"
+      ],
+      "design": "Yêu cầu: put và get; thành công hoặc trả lỗi trong 50 ms; read sau write đã xác nhận trả giá trị đó hoặc mới hơn trên tập replica cố định (không có write cạnh tranh trong 5 ms); thao tác trên key của node mất có thể lỗi tối đa 15 s; node quay lại nhất quán trong 90 minutes; với 2 replica ngừng, write lỗi và không read nào trả dữ liệu cũ hơn.\nƯớc lượng: dữ liệu 300 GB; 96,000 replica operation mỗi giây nên cần 11 node (10 cộng 1 dự phòng); put 5 ms, get 4 ms; client trả lỗi sau 40 ms; hint tối đa khoảng 4.91 GB và cần 245.5 s để replay; anti-entropy khoảng 69 minutes.\nAPI: put kèm request ID và timestamp được giữ nguyên khi retry; get. Data: key tới value, timestamp, tombstone; ring có version; hint.\nThiết kế và đi sâu: client → coordinator → 3 replica trên ring có 128 virtual node mỗi máy; strict quorum W = 2, R = 2 với timestamp lớn hơn thắng; hint không tính vào W; read repair; anti-entropy mỗi hour; thay đổi membership có kế hoạch bằng stream, bản sao bổ sung và thao tác join có version.\nSự cố: một replica chết, hai replica của key chết, coordinator chết, put chưa rõ kết quả, node quay lại sau downtime, downtime kéo dài. Tóm tắt: từng yêu cầu đều được đáp ứng.",
+      "alternatives": [
+        "Loại: phân bố key bằng hash modulo số node vì thêm node sẽ di chuyển gần như mọi key",
+        "Loại: replication bất đồng bộ xác nhận trước khi có bản sao vì node lỗi sẽ làm mất write đã xác nhận",
+        "Loại: tính hint vào write quorum vì read từ hai replica có thể không thấy hint đó"
+      ]
+    }
+  }
+]
