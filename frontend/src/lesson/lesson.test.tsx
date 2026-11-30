@@ -293,6 +293,30 @@ describe("lesson page", () => {
     expect(section).toHaveAttribute("open");
   });
 
+  it("shows the key terms again under the walkthrough, closed at first", async () => {
+    open({
+      ...LESSON,
+      markdown: LESSON.markdown.replace(
+        "- Spot when one pass is enough",
+        [
+          "- Spot when one pass is enough",
+          "",
+          "### Key terms",
+          "",
+          "- **Pass.** One walk over the list.",
+        ].join("\n"),
+      ),
+    });
+
+    await userEvent.click(await screen.findByRole("tab", { name: /Step 2/ }));
+    const summary = screen.getByText("Key terms (1)");
+    const section = summary.closest("details")!;
+    expect(section).not.toHaveAttribute("open");
+    await userEvent.click(summary);
+    expect(section).toHaveAttribute("open");
+    expect(screen.getByText("One walk over the list.")).toBeVisible();
+  });
+
   it("asks an ungraded intuition question on the Understand step", async () => {
     const fetchFn = open();
 
