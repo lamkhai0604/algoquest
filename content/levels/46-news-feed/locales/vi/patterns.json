@@ -1,0 +1,101 @@
+[
+  {
+    "id": "P46-threshold",
+    "title": "Chọn ngưỡng follower",
+    "statement": "Feed phải hiển thị bài mới cho mọi follower trong 20 seconds; dành 5 seconds cho thời gian chờ queue và công việc khác, nên fan-out cho một bài được phép mất tối đa 15 seconds. Fan-out worker thêm 50,000 feed entry mỗi second cho một bài. Khi đọc feed có thể gộp cache với tối đa 20 account được pull. Giả định của bài tập: mỗi người theo dõi tối đa 18 account có trên 200,000 follower và tối đa 6 account có trên 750,000 follower; nhóm muốn giảm số lượt lookup mỗi lần đọc.",
+    "examples": [
+      "Bài của account có 500,000 follower cần 500,000 ÷ 50,000 = 10 seconds để push."
+    ],
+    "constraints": [
+      "Mọi bài tới mọi follower trong 20 seconds, dành 5 seconds cho queue wait và công việc khác.",
+      "Mỗi lượt đọc pull tối đa 20 account.",
+      "Ưu tiên ít lookup nhất mỗi lượt đọc."
+    ],
+    "approaches": [
+      {
+        "id": "t-750k",
+        "name": "Pull account có hơn 750,000 follower; push phần còn lại",
+        "hint": "Ngưỡng cao nhất vẫn nằm trong ngân sách fan-out",
+        "why": "750,000 ÷ 50,000 = 15 seconds, đúng bằng ngân sách fan-out còn lại sau khi dành 5 seconds cho queue wait và công việc khác; người dùng theo dõi tối đa 6 account trên ngưỡng này, ít pull nhất trong các ngưỡng đáp ứng giới hạn thời gian."
+      },
+      {
+        "id": "t-200k",
+        "name": "Pull account có hơn 200,000 follower; push phần còn lại",
+        "hint": "Đặt ngưỡng thấp hơn",
+        "why": "Push hoàn tất trong 200,000 ÷ 50,000 = 4 seconds và lượt đọc pull tối đa 18 account, dưới giới hạn 20 nên cả hai giới hạn đều đạt; nhưng số account cần pull có thể gấp ba phương án ngưỡng 750,000, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "t-5m",
+        "name": "Pull account có hơn 5,000,000 follower; push phần còn lại",
+        "hint": "Push gần như tất cả",
+        "why": "Account có 5,000,000 follower cần 5,000,000 ÷ 50,000 = 100 seconds, vượt xa 15 seconds khả dụng."
+      }
+    ]
+  },
+  {
+    "id": "P46-inactive",
+    "title": "Follower ngừng dùng ứng dụng",
+    "statement": "40% quan hệ follow trỏ tới người dùng không mở ứng dụng trong 30 days. Trang feed đầu tiên của người quay lại vẫn phải hiển thị bài trong 7 days gần nhất và có thể mất tối đa 2 seconds; các trang sau và feed của người dùng đang hoạt động phải tải trong 200 ms. Giả định của bài tập: pull feed người quay lại từ posts store mất khoảng 1 second; nhóm ưu tiên giảm số lần fan-out write.",
+    "examples": [
+      "Trong 1,000 follower của một account, khoảng 400 người không mở ứng dụng trong 30 days."
+    ],
+    "constraints": [
+      "Người quay lại thấy bài trong 7 days gần nhất; trang đầu tải trong 2 seconds.",
+      "Feed người dùng đang hoạt động tải trong 200 ms.",
+      "Ưu tiên ít fan-out write."
+    ],
+    "approaches": [
+      {
+        "id": "skip-and-pull",
+        "name": "Bỏ follower không hoạt động khi push; khi họ quay lại, dựng feed bằng cách pull bài trong 7 days gần nhất rồi push cho họ trở lại",
+        "hint": "Chỉ làm việc nếu họ quay lại",
+        "why": "Bỏ write cho người không hoạt động; feed người quay lại được dựng bằng pull trong khoảng 1 second, dưới giới hạn 2 seconds; feed người hoạt động không bị ảnh hưởng."
+      },
+      {
+        "id": "push-all",
+        "name": "Push cho mọi follower, dù họ có hoạt động hay không",
+        "hint": "Đối xử với mọi người như nhau",
+        "why": "Mọi yêu cầu đều đạt và người quay lại có feed ngay, nhưng khoảng 40% fan-out write được dùng cho người có thể không quay lại, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "skip-only",
+        "name": "Bỏ follower không hoạt động khi push và chỉ hiển thị bài được push sau khi họ quay lại",
+        "hint": "Bỏ qua rồi quên luôn",
+        "why": "Feed người quay lại bắt đầu trống và thiếu bài trong 7 days gần nhất, vi phạm yêu cầu."
+      }
+    ]
+  },
+  {
+    "id": "P46-cache-loss",
+    "title": "Mất một node feed cache",
+    "statement": "Feed được cache trên 10 node, phân vùng theo user ID; mỗi node giữ feed của khoảng 2 million người dùng. Yêu cầu: khi một node lỗi, mọi người vẫn giữ feed họ có ít nhất một minute trước sự cố và feed vẫn tải trong 200 ms. Giả định của bài tập: pull để dựng lại feed của một người mất khoảng 1 second; có thể giữ bản sao của node đồng bộ liên tục hoặc làm mới mỗi một minute; nhóm ưu tiên feed không bị cũ sau sự cố.",
+    "examples": [
+      "Bản sao làm mới mỗi một minute có thể thiếu tối đa một minute bài mới."
+    ],
+    "constraints": [
+      "Người dùng vẫn có feed từ một minute trước khi node lỗi.",
+      "Feed tải trong 200 ms.",
+      "Ưu tiên feed không bị cũ sau sự cố."
+    ],
+    "approaches": [
+      {
+        "id": "replica",
+        "name": "Giữ replica cho từng cache node, cập nhật theo mỗi fan-out write; khi node lỗi, replica phục vụ người dùng của nó",
+        "hint": "Bản sao thứ hai luôn đồng bộ",
+        "why": "Người dùng của node lỗi vẫn có feed đầy đủ, tải từ replica trong 200 ms và không thiếu bài."
+      },
+      {
+        "id": "minute-copy",
+        "name": "Giữ bản sao từng node, làm mới mỗi một minute; khi node lỗi, bản sao phục vụ người dùng",
+        "hint": "Bản sao chậm hơn một chút",
+        "why": "Mọi người vẫn có feed của một minute trước khi lỗi và feed tải trong 200 ms, nên yêu cầu được đáp ứng; nhưng bài của minute gần nhất bị thiếu, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "wait-for-posts",
+        "name": "Không giữ bản sao; node mới bắt đầu trống và được điền khi bài mới được push",
+        "hint": "Để cache tự lấp lại",
+        "why": "Người dùng trên node lỗi mất feed và thấy feed trống cho tới khi có bài mới, vi phạm yêu cầu."
+      }
+    ]
+  }
+]

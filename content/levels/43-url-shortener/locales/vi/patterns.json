@@ -1,0 +1,99 @@
+[
+  {
+    "id": "P43-code-source",
+    "title": "Mã rút gọn lấy từ đâu",
+    "statement": "Dịch vụ rút gọn tạo khoảng 20 đường dẫn per second và sẽ lưu khoảng 2 billion đường dẫn, dùng mã dài 7 ký tự base62 (62⁷ ≈ 3.5 trillion). Một số đường dẫn dẫn tới trang riêng tư. Giả định của bài tập: không có hai đường dẫn nào dùng chung mã; không thể đoán mã từ các mã khác; database dùng mã làm khóa chính; nhóm muốn vận hành càng ít thành phần phụ càng tốt.",
+    "examples": ["Bộ đếm thông thường tạo mã theo thứ tự: 0000001, 0000002, …"],
+    "constraints": [
+      "Mã không bao giờ bị trùng.",
+      "Không thể đoán mã.",
+      "Ưu tiên ít thành phần phụ nhất."
+    ],
+    "approaches": [
+      {
+        "id": "random-unique-key",
+        "name": "Tạo mã ngẫu nhiên dài 7 ký tự, chèn bằng khóa chính duy nhất và thử lại nếu bị từ chối",
+        "hint": "Để khóa phát hiện mã trùng",
+        "why": "Mã ngẫu nhiên không thể bị đoán; khóa duy nhất từ chối trường hợp hiếm bị trùng (tối đa khoảng 1 in 1,750 khi có 2 billion đường dẫn), nên thử lại sẽ giữ mọi mã duy nhất mà không cần service phụ."
+      },
+      {
+        "id": "ranges-shuffled",
+        "name": "Một service nhỏ cấp các khoảng số, rồi đổi số thành mã bằng phép hoán vị một-một có dùng khóa bí mật",
+        "hint": "Số duy nhất, sau đó xáo trộn",
+        "why": "Cách này không bị trùng và mã trông ngẫu nhiên nên đáp ứng cả hai quy tắc, nhưng phải vận hành thêm service cấp khoảng và giữ bí mật, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "plain-counter",
+        "name": "Bộ đếm database đổi số sang base62",
+        "hint": "Đếm tăng dần",
+        "why": "Mã không bị trùng, nhưng ai thấy một mã có thể thử các mã kế tiếp để tìm trang riêng tư, vi phạm quy tắc không thể đoán."
+      }
+    ]
+  },
+  {
+    "id": "P43-redirect-code",
+    "title": "Chọn kiểu chuyển hướng",
+    "statement": "Các tài liệu in của công ty dùng đường dẫn ngắn sẽ không bao giờ thay đổi và không cần đếm lượt nhấp. Lúc cao điểm có tối đa 20,000 lượt nhấp per second, nhưng app server chỉ xử lý khoảng 5,000 lượt chuyển hướng per second. CDN phía trước có thể lưu các response cho phép cache. Số đo thực tế: khi CDN hoặc trình duyệt có thể giữ redirect ít nhất 5 minutes, chưa tới 1 in 100 lượt nhấp lúc cao điểm tới được server. Giả định của bài tập: mọi lượt nhấp phải tới đúng trang; server phải ở trong giới hạn công suất; nhóm muốn giảm tối đa số request tới CDN và server.",
+    "examples": [
+      "Trình duyệt có thể giữ 301 lâu tùy thời gian cache cho phép."
+    ],
+    "constraints": [
+      "Mọi lượt nhấp đều tới đúng trang.",
+      "Server không vượt quá 5,000 lượt chuyển hướng per second.",
+      "Ưu tiên ít request tới CDN và server nhất."
+    ],
+    "approaches": [
+      {
+        "id": "301-long",
+        "name": "Dùng 301 với thời gian cache dài, chẳng hạn một year, cho trình duyệt và CDN",
+        "hint": "Chuyển hướng vĩnh viễn, hãy thể hiện điều đó",
+        "why": "Đường dẫn không đổi và không cần đếm lượt nhấp nên redirect vĩnh viễn là đúng. Trình duyệt tự trả lời các lượt lặp và CDN xử lý phần lớn còn lại; theo số đo, chưa tới 1 in 100 lượt nhấp, tức dưới 200 per second, tới server, đồng thời giảm tổng số request phải truyền đi."
+      },
+      {
+        "id": "302-cdn",
+        "name": "Dùng 302 với `max-age=0, s-maxage=300` để chỉ CDN lưu redirect",
+        "hint": "Tạm thời, cache ở edge",
+        "why": "Cách này đúng; theo số đo, chưa tới 1 in 100 lượt nhấp, tức dưới 200 per second, tới server. Tuy nhiên mọi lượt nhấp vẫn đi tới CDN, tạo nhiều request hơn mức cần thiết cho đường dẫn không bao giờ đổi, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "302-no-store",
+        "name": "Dùng 302 với `no-store` để không nơi nào lưu response",
+        "hint": "Luôn hỏi server",
+        "why": "Mọi lượt nhấp đều tới server: 20,000 per second so với công suất 5,000, nên redirect sẽ chậm hoặc thất bại lúc cao điểm."
+      }
+    ]
+  },
+  {
+    "id": "P43-hot-link",
+    "title": "Một đường dẫn trở nên viral",
+    "statement": "Một đường dẫn ngắn trong bài đăng viral được nhấp 50,000 lần per second. Tổng app server xử lý được khoảng 30,000 lượt chuyển hướng per second từ cache; CDN phía trước có thể hấp thụ mọi số lượt nhấp lặp lại với response được phép lưu. Giả định của bài tập: đích đến có thể thay đổi và thay đổi phải có hiệu lực trong 5 minutes; app server giữ đích đến trong cache tối đa 30 seconds sau khi đổi; response dùng 302 để trình duyệt hỏi lại trước khi dùng lại; nhóm muốn thay đổi hiển thị càng nhanh càng tốt.",
+    "examples": [
+      "Với s-maxage=60, CDN hỏi server khoảng mỗi minute cho mỗi vị trí CDN."
+    ],
+    "constraints": [
+      "Phục vụ 50,000 lượt nhấp per second.",
+      "Thay đổi có hiệu lực trong 5 minutes.",
+      "Ưu tiên hiển thị thay đổi nhanh."
+    ],
+    "approaches": [
+      {
+        "id": "cdn-60",
+        "name": "Cho CDN lưu redirect trong 60 seconds (`s-maxage=60`)",
+        "hint": "Cache ngắn ở edge",
+        "why": "CDN trả lời gần như toàn bộ 50,000 lượt nhấp per second và chỉ hỏi server khoảng mỗi minute tại mỗi vị trí CDN, nên server thấp hơn nhiều so với 30,000; thay đổi có hiệu lực trong 60 + 30 = 90 seconds."
+      },
+      {
+        "id": "cdn-240",
+        "name": "Cho CDN lưu redirect trong 4 minutes (`s-maxage=240`)",
+        "hint": "Cache lâu hơn ở edge",
+        "why": "Cách này xử lý tải tốt như phương án trên; thay đổi có hiệu lực trong 240 + 30 = 270 seconds, vẫn trong 5 minutes, nhưng có thể chậm hơn tới ba lần so với 60 seconds, trái với ưu tiên thay đổi nhanh."
+      },
+      {
+        "id": "servers-only",
+        "name": "Để mọi lượt nhấp tới app server, rồi server trả lời từ cache",
+        "hint": "Chỉ cache ở app",
+        "why": "Server chỉ xử lý được khoảng 30,000 lượt per second, nên 20,000 lượt nhấp mỗi second vượt quá công suất đó (50,000 trừ 30,000) sẽ phải chờ hoặc thất bại."
+      }
+    ]
+  }
+]

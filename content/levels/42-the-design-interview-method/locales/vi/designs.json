@@ -1,0 +1,61 @@
+[
+  {
+    "id": "D42-live-poll",
+    "title": "Bình chọn trực tiếp trong chương trình truyền hình",
+    "prompt": "Một chương trình truyền hình đặt câu hỏi cho khán giả; người xem bình chọn trong ứng dụng của chương trình trong một khoảng 60-second rồi kết quả được chiếu ngay sau đó. Hãy thiết kế hệ thống bình chọn theo đầy đủ quy trình.",
+    "facts": [
+      "Khoảng 2 million người xem bình chọn cho mỗi câu hỏi; số đo từ các lần trước cho thấy giây bận nhất có khoảng 100,000 lượt bình chọn; app server nhận tối đa 120,000 lượt per second",
+      "Một lượt bình chọn được tính nếu app server nhận trước khi hết thời gian, theo đồng hồ của các server; điện thoại gửi đồng thời và thử lại với cùng vote ID trong tối đa 2 seconds",
+      "Mỗi lượt là một request nhỏ từ người xem đã đăng nhập; mỗi người chỉ bình chọn một lần cho mỗi câu hỏi, và chạm lại không được tính hai lần",
+      "Một app server xử lý khoảng 5,000 request bình chọn per second",
+      "Một in-memory store có thể chạy nguyên tử một script nhỏ trên một node: “nếu (poll, viewer) chưa được đánh dấu thì đánh dấu và cộng 1 vào bộ đếm của lựa chọn trên node này”. Một node chạy khoảng 50,000 script như vậy per second và chỉ xác nhận sau khi replica đã nhận thay đổi; nếu node lỗi, replica tiếp quản trong 2 seconds",
+      "Message queue nhận khoảng 200,000 message per second và chuyển tiếp trong 1 second; các queue consumer áp dụng được tổng cộng khoảng 150,000 lượt bình chọn per second bằng cùng script; database xử lý khoảng 5,000 lượt ghi per second",
+      "Yêu cầu: mọi lượt bình chọn gửi trong thời gian quy định từ người dùng đã đăng nhập đều có hiệu lực đúng một lần",
+      "Yêu cầu: hiển thị kết quả cuối trong vòng 5 seconds sau khi hết thời gian; hệ thống tiếp tục hoạt động nếu một app server hoặc một store node bị lỗi"
+    ],
+    "scope": [
+      "Thu thập và đếm lượt bình chọn cho từng câu hỏi",
+      "Hiển thị kết quả trên màn hình TV nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Người xem đã đăng nhập (SD 13)",
+        "Điện thoại cấp ID cho mỗi lượt và dùng lại ID đó khi thử lại"
+      ],
+      "design": "Yêu cầu: mỗi người dùng đã đăng nhập có một lượt bình chọn cho mỗi poll; chỉ tính lượt nhận trước khi hết thời gian; kết quả hiện trong 5 seconds sau khi đóng poll; chịu được lỗi của một app server hoặc store node. Ngoài phạm vi: phần đồ họa trên TV.\nƯớc lượng: giây bận nhất có khoảng 100,000 lượt bình chọn (trung bình 33,000), giới hạn tối đa 120,000. Cần 24 app server với công suất 5,000 mỗi server, cộng thêm server dự phòng; cần 3 store node, mỗi node chạy 50,000 script. Database không thể nhận đỉnh tải vì chỉ ghi được 5,000 lần per second.\nAPI: POST /polls/{id}/votes {option, voteId} → 202; GET /polls/{id}/result. Dữ liệu: trong in-memory store, phân tán người xem trên 3 node; mỗi node lưu dấu đã bình chọn theo (poll, viewer) và bộ đếm riêng cho từng lựa chọn; về sau lưu bảng phiếu trong database.\nThiết kế và đào sâu: trên node của người xem, một atomic script đánh dấu người đó và cộng 1 vào bộ đếm của lựa chọn, nên sự cố không thể đánh dấu mà không đếm hoặc đếm mà không đánh dấu. Lượt gửi lại gặp dấu đã có nên không đổi gì. Mỗi lựa chọn được đếm trên cả 3 node để không có một bộ đếm nóng; 150,000 script per second đáp ứng giới hạn 120,000. Khi đóng poll, app đợi 2 seconds để nhận các lượt thử lại rồi cộng bộ đếm của 3 node, vẫn trong 5 seconds.\nSự cố: load balancer bỏ qua app server chết; node chỉ xác nhận sau khi replica nhận thay đổi nên replica tiếp quản trong 2 seconds vẫn có mọi lượt đã xác nhận, còn điện thoại gửi lại các lượt khác với cùng vote ID. Tóm lại, mọi yêu cầu đều đạt; các dấu được chép vào database sau đó.",
+      "alternatives": [
+        "Đếm từ queue: dễ phát lại an toàn hơn nhưng trễ vài seconds",
+        "Không chọn: ghi trực tiếp mọi lượt bình chọn vào database vì đỉnh 100,000 per second gấp hai mươi lần công suất 5,000"
+      ]
+    }
+  },
+  {
+    "id": "D42-parking",
+    "title": "Chỗ đậu xe trống trong thành phố",
+    "prompt": "Một thành phố đặt cảm biến ở từng chỗ đậu trong các garage công cộng và muốn có ứng dụng hiển thị số chỗ trống của mỗi garage. Hãy thiết kế hệ thống theo đầy đủ quy trình.",
+    "facts": [
+      "100 garage với tổng cộng 40,000 chỗ; mỗi cảm biến gửi event khi xe vào hoặc rời đi, khoảng 200 event per second vào giờ cao điểm",
+      "Cảm biến gửi lại event cho tới khi hệ thống xác nhận, nên cùng một event có thể đến nhiều lần; mỗi event có sensor ID và số event tăng dần riêng cho cảm biến đó",
+      "Tối đa 3,000 request ứng dụng per second vào giờ cao điểm; mỗi request hỏi số chỗ trống ở các garage gần người dùng; cache xử lý khoảng 50,000 lượt đọc per second, mỗi lượt khoảng 1 ms",
+      "Database xử lý khoảng 2,000 lượt ghi per second; nếu dùng queue thì queue giữ event trong 1 day và chuyển tiếp trong 1 second",
+      "Yêu cầu: khi database và cache hoạt động, thay đổi tại garage hiển thị trong app trong vòng 30 seconds; khi có sự cố, garage bị ảnh hưởng hiển thị “có thể đã cũ”",
+      "Yêu cầu: event gửi lại không bao giờ làm thay đổi số đếm hai lần",
+      "Yêu cầu: nếu garage không gửi gì trong 5 minutes, app hiển thị số đếm là “có thể đã cũ”; giữ event trong 30 days"
+    ],
+    "scope": [
+      "Đếm chỗ trống và hiển thị trong ứng dụng",
+      "Thanh toán và đặt chỗ nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Không cần đồng hồ cảm biến: số event xác định thứ tự event của từng cảm biến",
+        "Có đủ ít garage để trả tất cả số liệu gần người dùng trong một response nhỏ"
+      ],
+      "design": "Yêu cầu: số đếm cập nhật trong vòng 30 seconds sau thay đổi; event lặp chỉ được tính một lần; hiển thị “có thể đã cũ” sau 5 minutes im lặng; giữ event trong 30 days. Ngoài phạm vi: thanh toán và đặt chỗ.\nƯớc lượng: 200 event per second giờ cao điểm, thấp hơn giới hạn 2,000 lượt ghi của database. Dữ liệu event: 200 × 100 bytes × 86,400 ≈ 1.7 GB per day, khoảng 52 GB trong 30 days. Có 3,000 lượt đọc app per second, phục vụ từ cache.\nAPI: POST /events {sensor, number, occupied} cho cảm biến; GET /garages?near=… cho ứng dụng. Dữ liệu: spaces(sensor_id, garage_id, occupied, last_number); garages(id, free, last_event_at); và event log.\nThiết kế và đào sâu: server chỉ cập nhật chỗ đậu nếu số event lớn hơn last_number, đồng thời trong cùng transaction đổi số chỗ trống của garage theo chênh lệch giữa giá trị occupied cũ và mới. Event lặp hoặc cũ không đổi gì nhưng vẫn được xác nhận để cảm biến ngừng gửi lại. Bảng spaces là trạng thái hiện tại và không hết hạn; event log được giữ 30 days. Cache làm mới mỗi 10 seconds và phục vụ 3,000 lượt đọc per second, thấp hơn 50,000, nên thay đổi hiển thị trong khoảng 11 seconds. Cache giữ thời điểm event cuối của mỗi garage; khi trả lời, server quyết định có hiển thị “có thể đã cũ” không để áp dụng chính xác quy tắc 5 minutes.\nSự cố: nếu cache mất, đọc tạm thời chuyển tới database; nếu database ngừng hoạt động, cảm biến tiếp tục gửi lại và không mất gì, còn garage ngừng cập nhật sẽ hiện “có thể đã cũ” sau 5 minutes. Tóm lại, mọi yêu cầu đều đạt với nhiều dư địa.",
+      "alternatives": [
+        "Queue với bộ đếm trong memory: số liệu mới hơn nhưng có thêm thành phần",
+        "Không chọn: cộng hoặc trừ số đếm garage cho mọi event mà không kiểm tra số event, vì event gửi lại sẽ làm đổi số đếm hai lần"
+      ]
+    }
+  }
+]

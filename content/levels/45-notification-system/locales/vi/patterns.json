@@ -1,0 +1,99 @@
+[
+  {
+    "id": "P45-campaign-quota",
+    "title": "Chia sẻ quota email",
+    "statement": "Một nhà cung cấp email chấp nhận 1,000 email mỗi second, tính cả retry. Email giao dịch như biên nhận đạt đỉnh 150 mỗi second, gồm cả retry, và từng email phải được chuyển cho nhà cung cấp trong 1 minute. Một campaign 5 million email phải được chuyển trong 3 hours. Giả định của bài tập: retry làm tăng tối đa 5% số request của campaign; pacer có thể giữ queue riêng và luôn lấy một email giao dịch trước; message chỉ chờ trong queue khi phần quota của nó đã đầy; nhóm muốn campaign hoàn tất sớm nhất có thể.",
+    "examples": [
+      "5,000,000 × 1.05 = 5,250,000 request; với 800 mỗi second cần khoảng 6,560 seconds, tức khoảng 1.8 hours."
+    ],
+    "constraints": [
+      "Chuyển email giao dịch cho nhà cung cấp trong 1 minute.",
+      "Hoàn tất campaign trong 3 hours, tính cả retry.",
+      "Không bao giờ quá 1,000 mỗi second; ưu tiên hoàn tất campaign sớm."
+    ],
+    "approaches": [
+      {
+        "id": "priority-spare",
+        "name": "Hai queue; luôn ưu tiên email giao dịch; campaign dùng phần quota còn lại, tối thiểu 850 mỗi second",
+        "hint": "Ưu tiên việc gấp, campaign lấp phần còn lại",
+        "why": "Email giao dịch tối đa 150 mỗi second luôn được lấy trước nên queue không đầy và mỗi biên nhận được chuyển trong vài seconds; campaign luôn có tối thiểu 1,000 − 150 = 850 mỗi second, nên 5,250,000 request cần tối đa khoảng 6,200 seconds, tức khoảng 1.7 hours, và pacer không bao giờ vượt 1,000."
+      },
+      {
+        "id": "fixed-split",
+        "name": "Hai queue với phần chia cố định: 400 mỗi second cho email giao dịch và 600 cho campaign",
+        "hint": "Dành sẵn một phần dư dả",
+        "why": "Email giao dịch có nhiều quota hơn đỉnh 150 nên được chuyển trong vài seconds; 5,250,000 request của campaign cần 5,250,000 ÷ 600 = 8,750 seconds, khoảng 2.4 hours, dưới 3 hours. Nhưng quota email giao dịch không dùng bị lãng phí, làm campaign kết thúc muộn hơn có thể, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "one-queue",
+        "name": "Một queue, gửi theo thứ tự đến",
+        "hint": "Đến trước, phục vụ trước",
+        "why": "Khi campaign đã vào queue, biên nhận phải chờ phía sau tối đa 5,250,000 request ở tốc độ 1,000 mỗi second, khoảng 1.5 hours, vượt xa 1 minute."
+      }
+    ]
+  },
+  {
+    "id": "P45-crash-order",
+    "title": "Sự cố giữa lúc gửi",
+    "statement": "Worker gửi email quảng bá. Worker có thể lỗi bất kỳ lúc nào và message của nó được chuyển sang worker khác. Nhà cung cấp email chấp nhận idempotency key và bỏ request lặp cùng key trong 24 hours; message của worker bị lỗi được gửi lại trong 1 hour. Giả định của bài tập: người dùng không bao giờ được nhận cùng quảng cáo hai lần; nhóm cũng muốn không bỏ sót quảng cáo.",
+    "examples": ["Notification key là (campaign, user)."],
+    "constraints": [
+      "Không gửi cùng quảng cáo hai lần.",
+      "Ưu tiên không bỏ lỡ quảng cáo.",
+      "Sự cố có thể xảy ra giữa hai bước bất kỳ."
+    ],
+    "approaches": [
+      {
+        "id": "record-key-send",
+        "name": "Ghi key với trạng thái “sending”, gửi bằng key đó làm idempotency key của nhà cung cấp, rồi ghi “sent”; nếu message được gửi lại khi đang “sending” thì gửi lại với cùng key",
+        "hint": "Để nhà cung cấp bỏ lần gửi lặp",
+        "why": "Nếu lỗi trước khi gửi, lần gửi lại sẽ gửi message; nếu lỗi sau khi gửi, lần retry dùng cùng key và nhà cung cấp bỏ request lặp. Không bị trùng và cũng không bị bỏ sót."
+      },
+      {
+        "id": "record-then-send",
+        "name": "Ghi key là “sent”, rồi gửi mà không dùng key phía nhà cung cấp; message gửi lại thấy key thì bị bỏ qua",
+        "hint": "Ghi nhận trước",
+        "why": "Không bao giờ gửi quảng cáo hai lần, nhưng nếu lỗi sau khi ghi nhận và trước khi gửi thì người dùng không nhận được, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "send-then-record",
+        "name": "Gửi mà không dùng key phía nhà cung cấp, rồi ghi “sent”",
+        "hint": "Gửi trước",
+        "why": "Nếu lỗi sau khi gửi nhưng trước khi ghi nhận, worker tiếp theo sẽ gửi lại và người dùng nhận quảng cáo hai lần."
+      }
+    ]
+  },
+  {
+    "id": "P45-retry-preferences",
+    "title": "Tùy chọn trong lúc retry",
+    "statement": "Một push quảng bá tới người dùng thất bại và được retry với backoff trong tối đa 2 hours. Giả định của bài tập: nếu người dùng tắt quảng bá thì không được bắt đầu lần thử nào quá 5 minutes sau thời điểm tắt; đọc tùy chọn tốn một database lookup mỗi lần thử, database đáp ứng được; nhóm muốn việc tắt có hiệu lực sớm nhất có thể.",
+    "examples": [
+      "Các lần thử ở thời điểm 0, 1, 5, 20 và 60 minutes sau lần thất bại đầu tiên."
+    ],
+    "constraints": [
+      "Không bắt đầu lần thử nào quá 5 minutes sau khi người dùng tắt.",
+      "Một lookup mỗi lần thử là chấp nhận được.",
+      "Ưu tiên áp dụng tùy chọn tắt ngay."
+    ],
+    "approaches": [
+      {
+        "id": "check-each-attempt",
+        "name": "Đọc tùy chọn từ database ngay trước mỗi lần thử",
+        "hint": "Kiểm tra mỗi lần",
+        "why": "Mỗi lần thử đều thấy lựa chọn mới nhất nên việc tắt có hiệu lực ngay ở lần thử kế tiếp."
+      },
+      {
+        "id": "check-cached",
+        "name": "Trước mỗi lần thử, đọc tùy chọn từ cache có thể cũ tới 1 minute",
+        "hint": "Kiểm tra mỗi lần với chi phí thấp",
+        "why": "Tùy chọn tắt được phản ánh trong vòng 1 minute, nằm trong giới hạn 5 minutes, nhưng các lần thử trong phút đó vẫn được gửi, trái với ưu tiên hiệu lực ngay."
+      },
+      {
+        "id": "check-once",
+        "name": "Đọc tùy chọn một lần trước lần thử đầu tiên",
+        "hint": "Kiểm tra lúc bắt đầu",
+        "why": "Người dùng tắt sau lần thử đầu vẫn nhận retry trong tối đa 2 hours, vi phạm giới hạn 5 minutes."
+      }
+    ]
+  }
+]

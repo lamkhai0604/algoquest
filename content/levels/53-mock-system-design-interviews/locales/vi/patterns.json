@@ -1,0 +1,121 @@
+[
+  {
+    "id": "P53-clock",
+    "title": "Lập kế hoạch cho 45 minutes",
+    "statement": "Một buổi mock cấp mid-level kéo dài 45 minutes và có tám bước: requirements, estimates, API, data model, high-level design, deep dive, failures và summary. Số liệu từ các bài mock đã được chấm cho thấy câu trả lời dành ít phút hơn mức dưới đây cho một bước thường đạt dưới một nửa số điểm của mục đó: requirements 5, estimates 5, API 2, data model 3, high-level design 6, deep dive 10, failures 5, summary 3. Giữ lại 2 minutes cuối để đối chiếu các hard requirement với thiết kế. Nhóm ưu tiên kế hoạch có deep dive dài nhất.",
+    "examples": [
+      "Kế hoạch 5, 5, 3, 4, 8, 10, 5 và 3 minutes cộng với phần kiểm tra 2-minute cuối cùng tổng cộng 45."
+    ],
+    "constraints": [
+      "Mỗi bước được phân bổ ít nhất số phút tối thiểu",
+      "Tổng thời gian các bước và phần kiểm tra 2-minute không quá 45 minutes",
+      "Ưu tiên deep dive dài nhất"
+    ],
+    "approaches": [
+      {
+        "id": "c-long",
+        "name": "Dùng mức tối thiểu cho mọi bước, dành phút dư cho deep dive",
+        "hint": "5, 5, 2, 3, 6, 14, 5, 3 và phần kiểm tra 2-minute",
+        "why": "Đáp ứng mọi mức tối thiểu trong 45 minutes, và phần deep dive 14-minute dài nhất trong các kế hoạch đáp ứng yêu cầu."
+      },
+      {
+        "id": "c-std",
+        "name": "Kế hoạch tiêu chuẩn của quy trình",
+        "hint": "5, 5, 3, 4, 8, 10, 5, 3 và phần kiểm tra 2-minute",
+        "why": "Đáp ứng mọi mức tối thiểu trong 45 minutes, nhưng deep dive chỉ dài 10 minutes, ngắn hơn 14, trái với ưu tiên."
+      },
+      {
+        "id": "c-draw",
+        "name": "Vẽ sơ đồ trước",
+        "hint": "2, 3, 3, 4, 20, 8, 3, 2 và không kiểm tra cuối",
+        "why": "Requirements (2/5), estimates (3/5), failures (3/5), summary (2/3) và deep dive (8/10) đều thấp hơn mức tối thiểu, đồng thời không có phần kiểm tra cuối; phương án vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "c-long52",
+        "name": "Phân bổ nhiều thời gian cho mọi bước",
+        "hint": "6, 6, 3, 4, 9, 12, 6, 4 và phần kiểm tra 2-minute",
+        "why": "Kế hoạch tổng cộng 52 minutes, vượt giới hạn 45 và vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P53-peak",
+    "title": "Đợt ghi tăng đột biến",
+    "statement": "Trong một buổi mock cấp mid-level, đề bài cho biết đăng ký lớp mở lúc 9:00 và nhận 9,000 lượt ghi per second trong tối đa 30 seconds. Mỗi lượt ghi được chấp nhận phải nằm trên disk trước khi trả lời, và phải đọc được trong vòng 5 seconds. Một database node xử lý 3,000 lượt ghi per second, node bận nhất nhận tối đa 1.2 lần mức trung bình. Queue lưu lượt ghi trên disk và xử lý 20,000 lượt ghi per second. Nhóm ưu tiên dùng ít database node nhất.",
+    "examples": [
+      "Partition theo key gửi mỗi lượt ghi đến đúng một node; queue đặt trước một database cho phép database xử lý ở tốc độ của chính nó."
+    ],
+    "constraints": [
+      "Mỗi lượt ghi được chấp nhận phải nằm trên disk trước khi trả lời",
+      "Có thể đọc được lượt ghi trong vòng 5 seconds",
+      "Database node xử lý 3,000 lượt ghi per second, node bận nhất tối đa 1.2 lần mức trung bình",
+      "Ưu tiên ít database node nhất"
+    ],
+    "approaches": [
+      {
+        "id": "b-4",
+        "name": "Partition theo key trên 4 database node",
+        "hint": "Mỗi lượt ghi đi thẳng đến node tương ứng",
+        "why": "Node bận nhất nhận 2,700, trong giới hạn 3,000; lượt ghi đọc được ngay. 4 là số node ít nhất phù hợp (3 node cần xử lý 3,600)."
+      },
+      {
+        "id": "b-5",
+        "name": "Partition theo key trên 5 database node",
+        "hint": "Thêm dư địa cho mỗi node",
+        "why": "Đáp ứng mọi ràng buộc cứng, nhưng dùng 5 node trong khi 4 là đủ, trái với ưu tiên."
+      },
+      {
+        "id": "b-3",
+        "name": "Partition theo key trên 3 database node",
+        "hint": "Mức trung bình vừa chạm giới hạn",
+        "why": "Node bận nhất sẽ nhận 3,600, vượt 3,000 và vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "b-queue",
+        "name": "Durable queue đặt trước một database node",
+        "hint": "Hấp thụ đợt tăng, áp dụng ở tốc độ của node",
+        "why": "Lượt ghi cuối đến ở giây 30 và được áp dụng ở giây 90, tức đọc được khoảng 60 seconds sau khi đến; vượt giới hạn 5 seconds và vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P53-change",
+    "title": "Khi người phỏng vấn thay đổi một con số",
+    "statement": "Giữa buổi mock cấp mid-level, người phỏng vấn nói lượng đọc sẽ tăng từ 2,000 lên 20,000 per second. Phản hồi phải trong 50 ms, tính cả network time phía client, và dữ liệu không được cũ quá 2 seconds. Một database node trả lời 5,000 lượt đọc per second, còn một cache node trả lời 50,000. Số đo: cache có expiry 2-second trả lời 85% lượt đọc; cache có expiry 60-second trả lời 98%; read replica của database chậm tối đa 1 second. Độ trễ đo được: network time phía client tối đa 20 ms; một network hop mất 1 ms một chiều; cache node trả lời trong 2 ms và database node trong 10 ms ở các mức tải này. Nhóm ưu tiên tổng số node ít nhất.",
+    "examples": [
+      "Cache có expiry trả về bản đã lưu cho tới khi expiry qua đi."
+    ],
+    "constraints": [
+      "Phản hồi trong 50 ms",
+      "Dữ liệu cũ tối đa 2 seconds",
+      "Phục vụ 20,000 lượt đọc per second",
+      "Ưu tiên tổng số node ít nhất"
+    ],
+    "approaches": [
+      {
+        "id": "x-cache2",
+        "name": "Một cache node có expiry 2-second đặt trước database",
+        "hint": "85% lượt đọc không cần tới database",
+        "why": "Database xử lý 3,000, trong giới hạn 5,000; cache xử lý 20,000, trong giới hạn 50,000; dữ liệu cũ tối đa 2 seconds; cache hit mất 20 + 1 + 2 + 1 = 24 ms và miss mất 20 + 1 + 2 + 1 + 10 + 1 + 1 = 36 ms, đều trong 50; phương án cần ít node nhất."
+      },
+      {
+        "id": "x-replicas",
+        "name": "Read replica của database",
+        "hint": "Chia lượt đọc trên 4 node",
+        "why": "Đáp ứng mọi ràng buộc cứng (1 second không quá 2, một lượt đọc mất 20 + 1 + 10 + 1 = 32 ms), nhưng cần 5 node trong khi cache chỉ cần 2, trái với ưu tiên."
+      },
+      {
+        "id": "x-cache60",
+        "name": "Một cache node có expiry 60-second",
+        "hint": "Hit rate 98%, database gần như rảnh",
+        "why": "Dữ liệu có thể cũ tới 60 seconds, vượt giới hạn 2 seconds và vi phạm ràng buộc cứng dù phản hồi nhanh."
+      },
+      {
+        "id": "x-same",
+        "name": "Giữ nguyên một database node",
+        "hint": "Không đổi thiết kế",
+        "why": "Node chỉ trả lời được 5,000 trong 20,000 lượt đọc per second, nên phản hồi sẽ quá 50 ms hoặc thất bại, vi phạm ràng buộc cứng."
+      }
+    ]
+  }
+]

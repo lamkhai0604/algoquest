@@ -1,0 +1,114 @@
+[
+  {
+    "id": "P49-store-video",
+    "title": "Lưu trữ video cho nhiều kết nối",
+    "statement": "Người xem có tốc độ từ 2 đến 20 Mbps (dưới 2 Mbps, video có thể bị giật), và tốc độ của một người xem có thể thay đổi trong lúc xem video. Video dài 30 minutes và các mức chất lượng là 0.4, 1, 2.5 và 5 Mbps. Người xem phải có thể tua đến bất kỳ minute nào và xem được video trong vòng 2 seconds; thời gian thiết lập kết nối, tải manifest và gửi request là 0.6 seconds, đồng thời phần đầu tiên của rendition thấp nhất phải được tải đầy đủ. Chất lượng phải thích ứng khi video đang phát, và CDN nên trả lời phần lớn request từ cache. Nhóm muốn chọn phương án đơn giản nhất đáp ứng các yêu cầu này.",
+    "examples": [
+      "Một người xem trên tàu giảm tốc độ từ 6 Mbps xuống 2.5 Mbps giữa video và vẫn phải xem tiếp mà không bị dừng lâu."
+    ],
+    "constraints": [
+      "Chất lượng thích ứng khi video đang phát",
+      "Tua đến bất kỳ minute nào và xem được video trong vòng 2 seconds",
+      "CDN trả lời phần lớn request",
+      "Ưu tiên phương án đơn giản nhất"
+    ],
+    "approaches": [
+      {
+        "id": "v-segments-ladder",
+        "name": "Các segment ngắn cho từng rendition, được liệt kê trong manifest",
+        "hint": "Cắt mọi rendition tại cùng ranh giới",
+        "why": "Player chọn một rendition cho mỗi segment, tua chỉ cần một request và CDN cache được các file nhỏ hoàn chỉnh. Đổi lại là số lượng object lớn, nhưng đây là phương án đơn giản nhất đáp ứng cả ba nhu cầu."
+      },
+      {
+        "id": "v-rendition-files",
+        "name": "Một file cho mỗi rendition, kèm chỉ mục keyframe và request theo byte range",
+        "hint": "Chuyển chất lượng bằng cách yêu cầu byte range của file khác",
+        "why": "Phương án đáp ứng mọi ràng buộc cứng (1.5 s) với ít object hơn, nhưng player phải ánh xạ thời gian sang byte range cho từng file và CDN phải cache range; vì vậy cách này phức tạp hơn dùng segment."
+      },
+      {
+        "id": "v-one-file",
+        "name": "Một file 1080p ở 5 Mbps cho tất cả mọi người",
+        "hint": "Lưu một file duy nhất",
+        "why": "Người xem ở tốc độ 2 đến 4 Mbps không thể theo kịp 5 Mbps và chất lượng không thể thích ứng, vi phạm một ràng buộc cứng dù phương án này đơn giản."
+      }
+    ]
+  },
+  {
+    "id": "P49-segment-length",
+    "title": "Chọn độ dài segment",
+    "statement": "Ở giờ cao điểm có 200,000 người xem, mỗi người yêu cầu một segment ứng với độ dài segment. Playback phải bắt đầu trong vòng 2 seconds với người xem ở tốc độ 5 Mbps: thiết lập kết nối, manifest và request mất 0.6 seconds, player bắt đầu với rendition 1 Mbps. Chất lượng chỉ có thể đổi tại ranh giới segment và phải đổi được trong vòng 6 seconds. Nhóm ưu tiên ít request nhất.",
+    "examples": [
+      "Với segment dài 4 seconds, segment đầu tiên của rendition 1 Mbps có kích thước 4 Mb và mất 0.8 seconds để tải ở tốc độ 5 Mbps."
+    ],
+    "constraints": [
+      "Bắt đầu trong vòng 2 seconds ở tốc độ 5 Mbps",
+      "Chất lượng có thể thay đổi trong vòng 6 seconds",
+      "Ưu tiên ít request nhất"
+    ],
+    "approaches": [
+      {
+        "id": "s-6",
+        "name": "Segment dài 6 seconds",
+        "hint": "Segment dài nhất đáp ứng cả hai giới hạn",
+        "why": "Video bắt đầu trong 1.8 s, chất lượng thay đổi được trong 6 s và phương án này tạo ít request nhất trong các lựa chọn đáp ứng cả hai giới hạn."
+      },
+      {
+        "id": "s-4",
+        "name": "Segment dài 4 seconds",
+        "hint": "Độ dài trung bình phổ biến",
+        "why": "Phương án đáp ứng cả hai giới hạn, nhưng tạo nhiều request hơn 50% so với segment 6 seconds, trái với ưu tiên."
+      },
+      {
+        "id": "s-2",
+        "name": "Segment dài 2 seconds",
+        "hint": "Chuyển chất lượng và bắt đầu nhanh nhất có thể",
+        "why": "Đáp ứng cả hai giới hạn, nhưng số request và số object gấp ba lần so với segment 6 seconds."
+      },
+      {
+        "id": "s-10",
+        "name": "Segment dài 10 seconds",
+        "hint": "Ít request nhất trong mọi lựa chọn",
+        "why": "Video bắt đầu trong 2.6 s và chất lượng chỉ đổi được mỗi 10 seconds, nên vi phạm cả hai ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P49-chunk-size",
+    "title": "Chia nhỏ công việc chuyển mã",
+    "statement": "Một video dài 30 minutes phải được mã hóa thành 4 rendition. Worker mã hóa nhanh gấp 3 lần thời lượng thực, nên một chunk dài c seconds mất c ÷ 3 seconds, cộng thêm 1 second overhead cho mỗi task. Tối đa 100 video có thể đến cùng một đợt, tất cả upload kết thúc cùng lúc, với 160 worker đang rảnh nhận task lần lượt từ một queue trống; mỗi task không thể chia nhỏ nên các task chạy theo từng đợt. Việc phát hành mất 60 seconds và video phải xem được trong vòng 30 minutes kể từ khi upload kết thúc. Nếu task thất bại, lượng công việc phải làm lại tối đa là 30 seconds. Nhóm muốn giảm số task xuống thấp nhất.",
+    "examples": [
+      "Một chunk dài 60 seconds mất 20 + 1 = 21 seconds cho một rendition; 160 worker xử lý 12,000 task trong 75 đợt."
+    ],
+    "constraints": [
+      "Đợt 100 video phải được phát hành trong 1,800 seconds, bao gồm 60 seconds phát hành",
+      "Task thất bại làm lặp lại tối đa 30 seconds công việc",
+      "Ưu tiên ít task nhất"
+    ],
+    "approaches": [
+      {
+        "id": "t-60",
+        "name": "Chunk dài 60 seconds",
+        "hint": "Một task mỗi minute cho mỗi rendition",
+        "why": "Hoàn tất trong 1,635 s, một task lỗi làm lặp lại 21 s, và cần ít hơn một nửa số task so với chunk 30 seconds."
+      },
+      {
+        "id": "t-30",
+        "name": "Chunk dài 30 seconds",
+        "hint": "Task ngắn hơn, ít công việc phải làm lại hơn",
+        "why": "Đáp ứng cả hai giới hạn với lượng công việc phải làm lại thấp nhất, nhưng tăng gấp đôi số task và tốn nhiều thời gian overhead hơn, trái với ưu tiên."
+      },
+      {
+        "id": "t-120",
+        "name": "Chunk dài 120 seconds",
+        "hint": "Ít task hơn, mỗi task dài hơn",
+        "why": "Phương án đủ nhanh và có ít task nhất, nhưng khi task thất bại phải làm lại 41 seconds, vi phạm ràng buộc cứng."
+      },
+      {
+        "id": "t-whole",
+        "name": "Một task cho mỗi video và rendition",
+        "hint": "400 task dài",
+        "why": "Ba đợt mất 1,803 s trước khi phát hành, tổng cộng 1,863 s, vượt 1,800; task thất bại còn phải làm lại tối đa 601 seconds, nên vi phạm hai ràng buộc cứng."
+      }
+    ]
+  }
+]

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "P47-order-messages",
+    "title": "Sắp thứ tự tin nhắn trong một cuộc trò chuyện",
+    "statement": "Chat service xử lý tối đa 60,000 tin nhắn mỗi second lúc cao điểm. Mọi thiết bị phải hiển thị cùng một thứ tự trong cuộc trò chuyện, và câu trả lời không bao giờ được nằm phía trên tin nhắn mà nó trả lời. Đồng hồ điện thoại có thể lệch nhau vài seconds; đồng hồ server lệch tối đa 5 ms; câu trả lời luôn được gửi ít nhất 1 second sau khi tin nhắn được trả lời xuất hiện trên màn hình người gửi trả lời. Counter service cấp được 200,000 số mỗi second; một chat partition đánh số và lưu được 5,000 tin nhắn mỗi second cho các cuộc trò chuyện nó quản lý; cuộc trò chuyện bận nhất có 50 tin nhắn mỗi second. Nhóm ưu tiên không để một thành phần duy nhất phải thấy mọi tin nhắn.",
+    "examples": [
+      "Đồng hồ điện thoại một người bạn nhanh hơn 3 seconds. Bạn ấy viết câu hỏi lúc 10:00:03 theo đồng hồ của mình; người bạn có đồng hồ đúng trả lời lúc 10:00:01, nên sắp theo giờ điện thoại sẽ đặt câu trả lời phía trên câu hỏi."
+    ],
+    "constraints": [
+      "Mọi thiết bị hiển thị cùng thứ tự",
+      "Câu trả lời không nằm phía trên tin nhắn nó trả lời",
+      "Peak 60,000 tin nhắn mỗi second",
+      "Ưu tiên không phụ thuộc vào một thành phần mà mọi tin nhắn đều phải đi qua"
+    ],
+    "approaches": [
+      {
+        "id": "o-per-conversation",
+        "name": "Đánh số theo từng cuộc trò chuyện bằng một writer, chọn theo hash của conversation ID",
+        "hint": "Một writer cho mỗi cuộc trò chuyện",
+        "why": "Mọi tin nhắn trong một cuộc trò chuyện tới cùng writer nên tất cả có một thứ tự; câu trả lời được đánh số sau tin nhắn nó trả lời; khoảng trống trong số thứ tự cho thấy tin bị thiếu. Có thể dùng 12 partition trở lên để xử lý peak; 50 mỗi second của cuộc trò chuyện bận nhất thấp hơn nhiều so với 5,000."
+      },
+      {
+        "id": "o-global-counter",
+        "name": "Dùng một counter chung cho mọi cuộc trò chuyện",
+        "hint": "Một nguồn cấp số duy nhất",
+        "why": "Cách này tạo một thứ tự và câu trả lời được đánh số sau tin nhắn được trả lời; tốc độ cũng đủ cao. Nhưng mọi tin nhắn ở mọi cuộc trò chuyện phụ thuộc vào một thành phần, và số trong một cuộc trò chuyện bị nhảy nên không thể nhận ra tin thiếu từ khoảng trống, trái với ưu tiên đã nêu."
+      },
+      {
+        "id": "o-server-time",
+        "name": "Dùng timestamp từ server, ID tin nhắn làm tie-break",
+        "hint": "Dựa vào server nhận tin",
+        "why": "Mọi người sắp theo cùng một cặp nên thiết bị thống nhất; với đồng hồ lệch tối đa 5 ms và câu trả lời luôn cách ít nhất 1 second, câu trả lời luôn nằm sau tin được trả lời. Cách này hoạt động nhưng thứ tự phụ thuộc vào giới hạn sai lệch đồng hồ và tin thiếu không để lại dấu hiệu."
+      },
+      {
+        "id": "o-phone-clock",
+        "name": "Dùng timestamp từ điện thoại của người gửi",
+        "hint": "Người gửi biết lúc mình viết",
+        "why": "Đồng hồ điện thoại có thể lệch vài seconds, nhiều hơn khoảng cách 1 second giữa tin nhắn và câu trả lời, nên câu trả lời có thể nằm phía trên tin nhắn nó trả lời, vi phạm ràng buộc cứng."
+      }
+    ]
+  },
+  {
+    "id": "P47-catch-up",
+    "title": "Cập nhật tin sau khi kết nối lại",
+    "statement": "Điện thoại quay lại sau 6 hours offline. Điện thoại có 40 cuộc trò chuyện; 8 cuộc có tin mới, khoảng 25 tin mỗi cuộc, và không cuộc nào có hơn 100 tin mới. Server biết số thứ tự mới nhất của mỗi cuộc trò chuyện; mỗi lần đọc trả tối đa 100 tin; đồng hồ điện thoại có thể sai. Nhóm ưu tiên ít lượt đọc nhất.",
+    "examples": [
+      "Điện thoại đang giữ tin số 120 trong cuộc trò chuyện có số mới nhất là 145: có 25 tin mới."
+    ],
+    "constraints": [
+      "Không bỏ sót hoặc hiển thị trùng tin",
+      "Mỗi lượt đọc tối đa 100 tin; không cuộc nào có hơn 100 tin mới",
+      "Ưu tiên ít lượt đọc nhất"
+    ],
+    "approaches": [
+      {
+        "id": "c-after-number",
+        "name": "Gửi số cuối cùng điện thoại giữ cho từng cuộc trò chuyện rồi chỉ tải sau số đó nếu số mới nhất cao hơn",
+        "hint": "So sánh số, không so thời gian",
+        "why": "Chỉ 8 cuộc trò chuyện có thay đổi cần đọc, tổng 8 lượt đọc cho khoảng 200 tin; vì mỗi cuộc có tối đa 100 tin mới nên một lượt là đủ. Số thứ tự xác định chính xác điểm bắt đầu mà không cần đồng hồ."
+      },
+      {
+        "id": "c-latest-100",
+        "name": "Lấy 100 tin mới nhất của mọi cuộc trò chuyện",
+        "hint": "Lấy một trang cố định cho mỗi cuộc",
+        "why": "Không cuộc trò chuyện nào có hơn 100 tin mới nên 100 tin mới nhất bao gồm tất cả tin mới; điện thoại bỏ tin đã có bằng cách so số thứ tự để không hiển thị trùng. Nhưng phương án tạo gấp 5 lần lượt đọc và tải tối đa 4,000 tin, phần lớn đã có sẵn."
+      },
+      {
+        "id": "c-by-time",
+        "name": "Yêu cầu tin mới hơn thời điểm điện thoại offline, theo đồng hồ của điện thoại",
+        "hint": "Dùng thời điểm ngắt kết nối",
+        "why": "Đồng hồ điện thoại có thể sai; tin nhắn có thể được lưu ngay trước hoặc sau timestamp đó, nên có thể bị bỏ sót hoặc tải trùng."
+      }
+    ]
+  },
+  {
+    "id": "P47-read-receipts",
+    "title": "Ghi nhận đã đọc",
+    "statement": "Người dùng mở cuộc trò chuyện khoảng 3,000 lần mỗi second lúc cao điểm, trung bình có 8 tin chưa đọc. Khi mở, ứng dụng hiển thị tin mới nhất và tính mọi tin đến tin mới nhất là đã đọc. Receipt store xử lý 30,000 lượt ghi mỗi second. Người gửi phải thấy “read” cho mọi tin người nhận đã được hiển thị; nhóm ưu tiên ít lượt ghi nhất.",
+    "examples": [
+      "Người dùng mở cuộc trò chuyện có tin mới nhất số 150, đã đọc đến số 142: có 8 tin chưa đọc và tất cả được tính là đã đọc khi mở."
+    ],
+    "constraints": [
+      "Chỉ ghi “Read” khi người dùng đã mở cuộc trò chuyện",
+      "Tối đa 30,000 lượt ghi mỗi second",
+      "Ưu tiên ít lượt ghi nhất"
+    ],
+    "approaches": [
+      {
+        "id": "r-marker",
+        "name": "Một read marker cho mỗi người dùng và cuộc trò chuyện, đặt bằng số cao nhất đã xem",
+        "hint": "Một con số cho mỗi người trong mỗi cuộc trò chuyện",
+        "why": "Mọi tin đến marker được tính là đã đọc, nên mỗi lần mở cần một lượt ghi, tổng 3,000 mỗi second; số chưa đọc bằng số mới nhất trừ marker."
+      },
+      {
+        "id": "r-flag",
+        "name": "Một read flag cho mỗi tin nhắn và người dùng",
+        "hint": "Một bản ghi cho từng tin",
+        "why": "Cách này đúng và 24,000 mỗi second nằm trong giới hạn 30,000, nhưng tạo gấp 8 lần số lượt ghi so với marker và còn ít dư địa cho peak."
+      },
+      {
+        "id": "r-on-push",
+        "name": "Đánh dấu tin đã đọc ngay khi push tới kết nối điện thoại",
+        "hint": "Đánh dấu lúc tin tới",
+        "why": "Tin tới điện thoại là được giao, không đồng nghĩa đã đọc: người dùng có thể chưa mở cuộc trò chuyện, khiến người gửi nhận thông tin sai."
+      }
+    ]
+  }
+]
