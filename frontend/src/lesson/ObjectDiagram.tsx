@@ -1,6 +1,6 @@
 import { useTranslation } from "../i18n";
 import styles from "./Lesson.module.css";
-import type { Visual } from "./types";
+import type { Visual, VisualObject } from "./types";
 
 /**
  * Objects and the reference variables that point at them (T-758). Each object
@@ -33,17 +33,19 @@ export function ObjectDiagram({
   const { t } = useTranslation();
   const objects = visual.objects ?? [];
   const refs = visual.refs ?? [];
-  let y = PAD;
-  const cards = objects.map((object) => {
+  const cards = objects.reduce<
+    { object: VisualObject; top: number; height: number }[]
+  >((placed, object) => {
+    const last = placed.at(-1);
+    const top = last ? last.top + last.height + CARD_GAP : PAD;
     const height = HEAD_H + ROW_H * object.fields.length + 6;
-    const card = { object, top: y, height };
-    y += height + CARD_GAP;
-    return card;
-  });
-  const cardsHeight = Math.max(y - CARD_GAP + PAD, PAD * 2);
+    return [...placed, { object, top, height }];
+  }, []);
+  const lastCard = cards.at(-1);
+  const cardsHeight = lastCard ? lastCard.top + lastCard.height + PAD : PAD * 2;
   const refsHeight = PAD + refs.length * (REF_H + REF_GAP) - REF_GAP + PAD;
   const height = Math.max(cardsHeight, refsHeight);
-  const top = new Map(cards.map((c) => [c.object.id, c]));
+  const byId = new Map(cards.map((c) => [c.object.id, c]));
   const description = [
     ...objects.map(
       (object) =>
@@ -139,7 +141,7 @@ export function ObjectDiagram({
         {refs.map((ref, i) => {
           const refTop = PAD + i * (REF_H + REF_GAP);
           const midY = refTop + REF_H / 2;
-          const target = ref.to ? top.get(ref.to) : undefined;
+          const target = ref.to ? byId.get(ref.to) : undefined;
           const masked = hidden.includes(ref.name);
           return (
             <g key={ref.name} data-testid={`ref-${ref.name}`}>
