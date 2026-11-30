@@ -102,7 +102,7 @@
         "id": "r-void-dup",
         "name": "Authorize mọi request rồi void các khoản thừa",
         "hint": "Cho từng request chạy với key riêng rồi dọn khoản trùng",
-        "why": "Kết thúc với một authorization còn hiệu lực và một capture, đáp ứng ràng buộc nới lỏng; nhưng nhấn đúp tốn 3 lần gọi nhà cung cấp thay vì 1, trái với ưu tiên."
+        "why": "Kết thúc với một authorization còn hiệu lực và một capture, đáp ứng ràng buộc nới lỏng; nhưng nhấn đúp tốn ba lần gọi nhà cung cấp thay vì một, trái với ưu tiên."
       },
       {
         "id": "r-check",

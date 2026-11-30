@@ -2,7 +2,7 @@
   {
     "id": "P53-clock",
     "title": "Lập kế hoạch cho 45 minutes",
-    "statement": "Một buổi mock cấp mid-level kéo dài 45 minutes và có 8 bước: requirements, estimates, API, data model, high-level design, deep dive, failures và summary. Số liệu từ các bài mock đã được chấm cho thấy câu trả lời dành ít phút hơn mức dưới đây cho một bước thường đạt dưới một nửa số điểm của mục đó: requirements 5, estimates 5, API 2, data model 3, high-level design 6, deep dive 10, failures 5, summary 3. Giữ lại 2 minutes cuối để đối chiếu các hard requirement với thiết kế. Nhóm ưu tiên kế hoạch có deep dive dài nhất.",
+    "statement": "Một buổi mock cấp mid-level kéo dài 45 minutes và có tám bước: requirements, estimates, API, data model, high-level design, deep dive, failures và summary. Số liệu từ các bài mock đã được chấm cho thấy câu trả lời dành ít phút hơn mức dưới đây cho một bước thường đạt dưới một nửa số điểm của mục đó: requirements 5, estimates 5, API 2, data model 3, high-level design 6, deep dive 10, failures 5, summary 3. Giữ lại 2 minutes cuối để đối chiếu các hard requirement với thiết kế. Nhóm ưu tiên kế hoạch có deep dive dài nhất.",
     "examples": [
       "Kế hoạch 5, 5, 3, 4, 8, 10, 5 và 3 minutes cộng với phần kiểm tra 2-minute cuối cùng tổng cộng 45."
     ],

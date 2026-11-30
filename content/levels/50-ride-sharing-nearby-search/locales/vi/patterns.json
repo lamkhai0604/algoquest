@@ -16,13 +16,13 @@
       {
         "id": "c-500",
         "name": "Ô lưới kích thước 500 m",
-        "hint": "2 vòng vươn tới 1 km",
+        "hint": "Hai vòng vươn tới 1 km",
         "why": "Phương án bao phủ đủ bán kính, nằm trong giới hạn lượt đọc và đọc tối đa 688 tài xế, ít hơn 990 của lựa chọn hợp lệ."
       },
       {
         "id": "c-1000",
         "name": "Ô lưới kích thước 1 km",
-        "hint": "1 vòng vươn tới 1 km",
+        "hint": "Một vòng vươn tới 1 km",
         "why": "Phương án đáp ứng mọi ràng buộc cứng (990 không vượt 1,000) với ít lượt đọc ô nhất, nhưng đọc tới 990 tài xế thay vì 688, trái với ưu tiên."
       },
       {
@@ -34,7 +34,7 @@
       {
         "id": "c-2000",
         "name": "Ô lưới kích thước 2 km",
-        "hint": "1 vòng dễ dàng bao phủ bán kính",
+        "hint": "Một vòng dễ dàng bao phủ bán kính",
         "why": "Đọc tới 3,960 tài xế mỗi tìm kiếm, vượt giới hạn 1,000 và vi phạm ràng buộc cứng."
       }
     ]
@@ -63,7 +63,7 @@
         "id": "k-driver-lock",
         "name": "Lock cho từng tài xế, sau đó kiểm tra và cập nhật",
         "hint": "Tạo lease cho tài xế, kiểm tra đang rảnh, đặt offered rồi giải phóng",
-        "why": "Phương án bảo đảm độc quyền và lease tự hết hạn nếu request gặp sự cố, nên đáp ứng mọi ràng buộc cứng; tuy vậy cần 3 round trip thay vì 1, trái với ưu tiên."
+        "why": "Phương án bảo đảm độc quyền và lease tự hết hạn nếu request gặp sự cố, nên đáp ứng mọi ràng buộc cứng; tuy vậy cần ba round trip thay vì một, trái với ưu tiên."
       },
       {
         "id": "k-global-lock",
