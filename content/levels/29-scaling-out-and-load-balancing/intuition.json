@@ -1,11 +1,11 @@
 {
-  "question": "Why does opening more checkouts help most when any cashier can serve any customer?",
+  "question": "Your basket is kept at one cashier's desk, so you must go back to that cashier. Why does opening more checkouts not shorten your wait?",
   "options": [
     "Because more checkouts always cost less than a faster cashier",
-    "Because a customer who must return to one particular cashier cannot be sent to whichever checkout is free",
+    "Because only that cashier has your basket, so you cannot move to a checkout that is free",
     "Because customers prefer the same cashier every time",
     "Because cashiers share one till"
   ],
   "answer": 1,
-  "explanation": "This is stateless scaling. If a server must keep the user's data in its own memory, the balancer has to send that user back to the same server, so a free server cannot help them. Sticky sessions can make this work, but less flexibly. Cost is a separate question."
+  "explanation": "The basket is the user's data kept in one server's memory (a stateful server). Only that server can answer the user, so a free server cannot help. If every cashier could read the basket from a shared place, any checkout could serve you and each new checkout would shorten the line: that is a stateless server reading from a shared store. Sticky sessions (always sending you to the same server) still work, but a free server cannot take your place. Cost is a separate question."
 }
