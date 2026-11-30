@@ -1,0 +1,113 @@
+[
+  {
+    "id": "D53-j1-pet-adoption",
+    "title": "Tin đăng nhận nuôi thú cưng",
+    "prompt": "Trang web nhận nuôi thú cưng cho phép mọi người tìm động vật theo thành phố và loài; trại cứu hộ đăng tin mới, còn người đăng ký nhận email khi có thú cưng phù hợp được đăng. Hãy thiết kế trang web bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trang web nhận nuôi thú cưng: khoảng 20,000 tin đăng (mỗi row khoảng 3 KB; ảnh dùng image service riêng, ngoài phạm vi); buổi tối bận nhất có 1,000 lượt tìm kiếm mỗi giây; trại cứu hộ đăng khoảng 300 tin mỗi ngày và tối đa 5 tin trong mỗi 15 minutes",
+      "Độ trễ đo được ở mức tải này: network time cho request và reply tối đa 30 ms; một database node trả lời tối đa 400 lượt tìm kiếm mỗi giây, mỗi lượt mất 40 ms; cache node trả lời tối đa 20,000 lượt đọc mỗi giây, mỗi lượt mất 2 ms; read replica của database chậm hơn node chính tối đa 5 seconds; với cache expiry 60 seconds, cache trả lời 85% lượt tìm trong buổi tối cao điểm",
+      "Yêu cầu: 95% lượt tìm được trả lời trong 300 ms khi hoạt động bình thường và khi có một thành phần lỗi; tin mới xuất hiện trong kết quả tìm kiếm trong vòng 2 minutes",
+      "Mỗi tin mới được gửi email cho người đăng ký phù hợp, tối đa 2,000 người cho một tin; tìm người nhận mất 1 second; sender gửi 20 email mỗi giây; email của một tin được đưa vào queue thành 20 message, mỗi message chứa 100 email (gửi mất 5 seconds mỗi message)",
+      "Yêu cầu: mọi email được gửi trong vòng 10 minutes kể từ lúc đăng tin, khi hoạt động bình thường và khi có một thành phần lỗi",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (application server, cache node, database read replica hoặc sender) gặp lỗi; server lỗi bị loại khỏi load balancer trong vòng 5 seconds; queue message mà sender nhận nhưng không xác nhận trong 30 seconds được đưa lại queue, sender dừng sẽ khởi động lại trong 60 seconds; queue và database node chính có bản sao và được giả định luôn khả dụng; sweeper có thể quét bảng tin đăng mỗi 10 seconds"
+    ],
+    "scope": [
+      "Một service gồm cache, database và queue",
+      "Ảnh, tài khoản và quy trình nhận nuôi nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Filter được index trong database",
+        "Người đăng ký được tìm bằng indexed query",
+        "Cộng network time 30 ms vào mỗi lượt tìm kiếm"
+      ],
+      "design": "Yêu cầu với ba mục tiêu và mô hình lỗi; 4 database node hoặc 3 node khi có cache; queue và một sender xử lý 10,000 email trong 500 seconds, cộng thời gian dự phòng khi lỗi, vẫn dưới 600; lưu tin, đưa email vào queue và chạy sweeper; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: gửi email ngay trong request đăng tin vì 2,000 email ở tốc độ 20 email/giây mất 100 seconds",
+        "Loại: một database node không cache hoặc replica vì 1,000 lượt tìm kiếm mỗi giây vượt khả năng 400 của mỗi node"
+      ]
+    }
+  },
+  {
+    "id": "D53-j2-exam-submissions",
+    "title": "Nộp bài thi sát hạn",
+    "prompt": "Trang thi của trường nhận 6,000 bài nộp dạng file trước hạn và tự động chấm từng bài. Sinh viên cần nhận biên nhận và kết quả phải sẵn sàng sớm sau hạn nộp. Hãy thiết kế trang web bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trang thi: 6,000 sinh viên nộp file tối đa 200 KB trước hạn; số đo: 40% bài đến đều trong 8 minutes (480 seconds) trước 2 minutes cuối, còn 60% đến đều trong 2 minutes cuối",
+      "Độ trễ đo được ở mức tải này: upload và reply mất tối đa 0.5 seconds trên network; lưu file mất 0.3 s và ghi database mất 0.02 s; một server nhận 40 upload mỗi giây; một database node xử lý 500 lần ghi mỗi giây; object storage nhận được mọi tốc độ và lưu file trên các disk riêng sau khi xác nhận ghi",
+      "Yêu cầu: gửi biên nhận trong 3 seconds từ lúc bắt đầu upload; bài đã có biên nhận không bao giờ bị mất, kể cả khi server chết ngay sau đó; mọi kết quả sẵn sàng trong vòng 30 minutes (1,800 seconds) sau hạn, khi hoạt động bình thường và khi có một thành phần lỗi",
+      "Chấm một bài mất 2 seconds trên một grader (mỗi grader làm một bài một lúc); có thể chạy tùy ý nhiều grader",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server hoặc grader) lỗi; server lỗi bị loại trong 5 seconds; grader dừng được phát hiện sau 30 seconds, bài của nó được giao chấm lại cho grader khác và grader được thay trong 60 seconds; queue có bản sao, được giả định luôn khả dụng và đưa message đã nhận nhưng không xác nhận trong vòng 30 seconds trở lại queue; sweeper có thể quét bảng bài nộp mỗi 10 seconds"
+    ],
+    "scope": [
+      "Một service gồm object storage, database và có thể thêm queue",
+      "Quy định nộp lại, kiểm tra đạo văn và cách chấm nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Upload lặp lại với cùng submission ID chỉ lưu một lần",
+        "Lưu file trước khi lưu row database"
+      ],
+      "design": "Yêu cầu với ba mục tiêu và mô hình lỗi; 30 upload mỗi giây trên một server và một server dự phòng; chỉ gửi biên nhận sau khi file và row đã được lưu; dùng queue để chạy 7 grader khi bài đến hoặc 8 grader sau hạn, tính cả thời gian cho toàn bộ job và phần dự phòng khi lỗi; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: trả biên nhận trước khi lưu file vì server lỗi sẽ làm mất bài đã có biên nhận",
+        "Loại: bắt đầu với 6 grader và mất một grader vì backlog khi đó mất đúng 1,800 seconds, không có dự phòng cho bài bị ảnh hưởng"
+      ]
+    }
+  },
+  {
+    "id": "D53-j3-receipt-scanner",
+    "title": "Ứng dụng quét hóa đơn",
+    "prompt": "Ứng dụng điện thoại cho phép chụp hóa đơn; service trích xuất chữ từ từng ảnh rồi hiển thị kết quả. Hãy thiết kế service bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Ứng dụng quét hóa đơn: 50,000 upload mỗi ngày; giờ nghỉ trưa bận nhất có 10 upload mỗi giây trong 900 seconds (đã đo), tối đa một đợt cao điểm như vậy mỗi ngày và queue trống lúc bắt đầu",
+      "Ảnh có kích thước 3 MB; một worker trích xuất chữ mất 6 seconds (mỗi lần xử lý một ảnh); worker có thể thu nhỏ ảnh trước trong 0.5 seconds, sau đó trích xuất mất 4 seconds và cho cùng nội dung chữ (đã đo)",
+      "Yêu cầu: mọi kết quả sẵn sàng trong 2 minutes (120 seconds) từ lúc upload, gồm cả upload cuối cùng trong giờ nghỉ trưa, khi bình thường và khi có một worker lỗi (tính cả ảnh worker đang xử lý); hóa đơn không bao giờ bị mất; người dùng thấy “processing” cho tới khi có kết quả",
+      "Server nhận 50 upload mỗi giây; object storage nhận mọi tốc độ; queue có bản sao, được giả định luôn khả dụng, giữ message trên disk và giao mỗi message cho một worker; message worker đã nhận nhưng chưa xác nhận trong vòng 30 seconds được đưa lại đầu queue; sweeper có thể quét database mỗi 10 seconds",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server hoặc worker) lỗi; server lỗi bị loại trong 5 seconds"
+    ],
+    "scope": [
+      "Một service gồm object storage, database và queue",
+      "Danh mục, xuất dữ liệu và chính phương pháp trích xuất nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Queue đưa message của worker dừng lại về sau 30 seconds",
+        "Thời gian trích xuất và thu nhỏ như nhau với mọi ảnh"
+      ],
+      "design": "Yêu cầu có mục tiêu 120-second và mô hình lỗi; 1 server cộng một dự phòng; công thức backlog gồm ảnh của worker lỗi (thời gian chờ + 30 + thời gian trích xuất) cần 55 worker hoạt động (chạy 56), hoặc 42 (chạy 43) nếu có bước thu nhỏ; lưu trước khi đưa vào queue và chạy sweeper; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: trích xuất chữ ngay trong upload request vì khoảng 60 tác vụ trích xuất sẽ chạy cùng lúc, mỗi tác vụ giữ upload mở 6 seconds",
+        "Loại: 54 worker vì upload cuối phải chờ 100 seconds và nếu worker của nó lỗi thì tổng cộng mất 136 seconds"
+      ]
+    }
+  },
+  {
+    "id": "D53-j4-class-registration",
+    "title": "Mở đăng ký lớp học",
+    "prompt": "Trường đại học mở đăng ký lớp trực tuyến lúc 8:00. Hàng nghìn sinh viên gửi yêu cầu cùng lúc và mỗi lớp có số ghế cố định. Hãy thiết kế service đăng ký bằng đầy đủ quy trình và bám theo thời gian của buổi mock. Đây là bài mock dành cho junior track.",
+    "facts": [
+      "Trường mở đăng ký cho 600 lớp, mỗi lớp có 30 ghế; lúc mở cửa, 20,000 sinh viên gửi 3,000 request mỗi giây trong 2 minutes (180,000 request, đo ở kỳ trước); request chỉ định một lớp; lớp được ưa chuộng nhất nhận 300 request mỗi giây",
+      "Yêu cầu: lớp không bao giờ có quá 30 sinh viên và một sinh viên không thể đăng ký cùng lớp hai lần; mỗi request được trả lời trong 2 seconds bằng enrolled, full hoặc try-again (lỗi cũng được tính là câu trả lời); câu trả lời enrolled không bao giờ bị thu hồi",
+      "Độ trễ và giới hạn đo được ở mức tải này: network time cả request và reply tối đa 30 ms; database node xử lý 1,500 lần ghi mỗi giây, mỗi lần ghi mất 10 ms; conditional update (chỉ cập nhật row khi điều kiện đúng) là atomic trên một row, một row được cập nhật tối đa 200 lần mỗi giây và unique key từ chối dữ liệu trùng; hashing class ID phân bố tải để node bận nhất nhận tối đa 1.2 lần trung bình; cache node trả lời 20,000 request mỗi giây trong 1 ms",
+      "Chỉ Design B: queue lưu message trên disk trong 10 ms và xử lý 20,000 message mỗi giây; consumer áp dụng 5,000 request mỗi giây trong bộ nhớ cho các lớp nó sở hữu; batch insert tối đa 100 row mất 20 ms và được tính là một lần ghi",
+      "Mô hình lỗi: mỗi lần tối đa một thành phần (server, database node hoặc consumer) lỗi; server lỗi bị loại trong 5 seconds; database standby tiếp quản sau 30 seconds, trong lúc đó request tới lớp của nó nhận try-again trong 2 seconds; consumer khởi động lại trong 10 seconds từ vị trí commit cuối rồi đọc số sinh viên của các lớp từ database",
+      "Ngoài phạm vi: waitlist, rút lớp, điều kiện tiên quyết"
+    ],
+    "scope": [
+      "Một service gồm cache, database và có thể thêm queue",
+      "Waitlist, rút lớp và điều kiện tiên quyết nằm ngoài phạm vi"
+    ],
+    "reference": {
+      "assumptions": [
+        "Mỗi request của sinh viên chỉ ghi danh một lớp",
+        "Request lặp của sinh viên có thể đến sau khi câu trả lời bị mất"
+      ],
+      "design": "Yêu cầu với năm mục tiêu và mô hình lỗi; 6,000 lần ghi mỗi giây trên 5 node, hoặc batch 100 row trên 1 node sau queue; dùng conditional update hoặc một bộ xử lý duy nhất cho mỗi lớp; cờ full cho lớp quá nóng; mô tả lỗi kèm điều kiện.",
+      "alternatives": [
+        "Loại: đọc số lượng rồi mới ghi danh vì hai request có thể cùng lấy ghế cuối",
+        "Loại: cập nhật row đếm cho mỗi request tới lớp nóng nhất vì 300 mỗi giây vượt giới hạn 200 của row"
+      ]
+    }
+  }
+]
