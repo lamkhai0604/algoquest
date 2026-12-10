@@ -1,0 +1,118 @@
+[
+  {
+    "title": "Chuỗi bước cố định",
+    "body": "`generate` là `final`. Nó viết tiêu đề, một dòng cho mỗi giá trị, tổng tùy chọn và chân trang, luôn theo thứ tự này.",
+    "code": "import java.util.List;\n\nabstract class Report {\n    final String generate(List<Integer> values) {\n        StringBuilder out = new StringBuilder(header());\n        for (int v : values) {\n            out.append(line(v));\n        }\n        if (showTotal()) {\n            int total = 0;\n            for (int v : values) {\n                total += v;\n            }\n            out.append(line(total));\n        }\n        return out.append(footer()).toString();\n    }\n\n    abstract String header();\n\n    abstract String line(int value);\n\n    String footer() {\n        return \"\";\n    }\n\n    boolean showTotal() {\n        return false;\n    }\n}\n\nclass TextReport extends Report {\n    String header() {\n        return \"Sales\\n\";\n    }\n\n    String line(int value) {\n        return \"- \" + value + \"\\n\";\n    }\n}\n\nclass CsvReport extends Report {\n    String header() {\n        return \"value\\n\";\n    }\n\n    String line(int value) {\n        return value + \"\\n\";\n    }\n\n    String footer() {\n        return \"end\";\n    }\n\n    boolean showTotal() {\n        return true;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(5, 7);\n        System.out.println(new TextReport().generate(values));\n        System.out.println(new CsvReport().generate(values));\n    }\n}",
+    "lines": [
+      4,
+      17
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "generate",
+          "value": "final"
+        },
+        {
+          "name": "order",
+          "value": "tiêu đề, dòng, tổng, chân trang"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Bước lớp con phải viết",
+    "body": "`header` và `line` là trừu tượng. Lớp cơ sở không thể biết chúng trông thế nào, nên mọi lớp con phải cung cấp.",
+    "lines": [
+      19,
+      21
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "abstract",
+          "value": "header, line"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hook có mặc định",
+    "body": "`footer` trả chuỗi rỗng và `showTotal` trả `false` trừ khi lớp con ghi đè. Lớp con chỉ đổi những gì cần.",
+    "lines": [
+      23,
+      25
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "footer",
+          "value": "rỗng"
+        },
+        {
+          "name": "showTotal",
+          "value": "false"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một lớp con nhỏ",
+    "body": "`TextReport` chỉ viết hai bước bắt buộc. Nó có sẵn vòng lặp, thứ tự và các hook mặc định.",
+    "lines": [
+      32,
+      40
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "header",
+          "value": "Sales"
+        },
+        {
+          "name": "line",
+          "value": "- value"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán báo cáo CSV",
+    "body": "`CsvReport` ghi đè cả hai hook. Dự đoán dòng cuối nó in sau dòng tổng.",
+    "lines": [
+      42,
+      58
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "values",
+          "value": "5, 7"
+        },
+        {
+          "name": "last line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Dòng cuối của báo cáo CSV là gì?",
+        "options": [
+          "`end`",
+          "`12`",
+          "`value`",
+          "Không gì"
+        ],
+        "answer": 0,
+        "explanation": "Sau dòng tổng `12`, `generate` nối `footer()`, và `CsvReport.footer()` trả `end`.",
+        "hides": [
+          "last line"
+        ]
+      }
+    }
+  }
+]

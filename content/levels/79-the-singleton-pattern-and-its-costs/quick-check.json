@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does a Singleton guarantee?",
+    "options": [
+      "Fast access to its data",
+      "One instance with one global access point",
+      "That its data never changes",
+      "That it is safe for any number of threads"
+    ],
+    "answer": 1,
+    "explanation": "A Singleton guarantees one instance and one access point. It does not make the data unchangeable or thread-safe by itself."
+  },
+  {
+    "question": "Why is `Greeter` said to have a hidden dependency?",
+    "options": [
+      "It uses `AppConfig.INSTANCE` without that showing in its constructor or parameters",
+      "It has no methods",
+      "It creates a new `AppConfig` every time",
+      "It is an enum"
+    ],
+    "answer": 0,
+    "explanation": "The dependency is only visible by reading the body, so a reader of the constructor cannot see it and a test cannot replace it."
+  },
+  {
+    "question": "Which situation is the best fit for passing an object in instead of a Singleton?",
+    "options": [
+      "The platform already gives exactly one `Runtime`",
+      "An object that is created once and only read",
+      "A rule that exactly one instance may exist on the whole machine",
+      "A settings object that tests need to change and reset"
+    ],
+    "answer": 3,
+    "explanation": "Tests that change and reset the state need their own copy, and that is easy when the object is passed in."
+  }
+]

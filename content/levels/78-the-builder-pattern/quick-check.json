@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why does `Order` have a private constructor?",
+    "options": [
+      "Java requires it",
+      "So the only way to create an order is through the builder, which checks it",
+      "To make the program faster",
+      "Because the fields are static"
+    ],
+    "answer": 1,
+    "explanation": "A private constructor forces every order through `build()`, which holds the checks."
+  },
+  {
+    "question": "What does `new Order.Builder().size(\"small\").build()` do in this lesson?",
+    "options": [
+      "Creates a small order for nobody",
+      "Prints nothing",
+      "Throws `IllegalStateException` because the customer is missing",
+      "Creates a medium order"
+    ],
+    "answer": 2,
+    "explanation": "The customer is required and has no default, so `build()` throws before an order exists."
+  },
+  {
+    "question": "A class has three plain fields and all are required. Is a builder a good idea?",
+    "options": [
+      "No; a normal constructor is shorter and clear",
+      "Yes; always use a builder",
+      "Yes; builders make code faster",
+      "No; Java does not allow it"
+    ],
+    "answer": 0,
+    "explanation": "A builder pays off with many optional values. For a few required fields it adds a class for no gain."
+  }
+]

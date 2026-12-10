@@ -1,0 +1,122 @@
+[
+  {
+    "title": "One instance",
+    "body": "`AppConfig` is an `enum` with the single constant `INSTANCE`. Java creates it once, so there is exactly one settings object.",
+    "code": "enum AppConfig {\n    INSTANCE;\n\n    private String language = \"en\";\n\n    String language() {\n        return language;\n    }\n\n    void setLanguage(String language) {\n        this.language = language;\n    }\n}\n\nclass Greeter {\n    String greet() {\n        return AppConfig.INSTANCE.language().equals(\"vi\") ? \"Xin chao\" : \"Hello\";\n    }\n}\n\nclass Settings {\n    private String language = \"en\";\n\n    String language() {\n        return language;\n    }\n\n    void setLanguage(String language) {\n        this.language = language;\n    }\n}\n\nclass PassedGreeter {\n    private final Settings settings;\n\n    PassedGreeter(Settings settings) {\n        this.settings = settings;\n    }\n\n    String greet() {\n        return settings.language().equals(\"vi\") ? \"Xin chao\" : \"Hello\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(AppConfig.INSTANCE == AppConfig.INSTANCE);\n        Greeter greeter = new Greeter();\n        System.out.println(greeter.greet());\n        AppConfig.INSTANCE.setLanguage(\"vi\");\n        System.out.println(greeter.greet());\n        // A second \"test\" starts from the same shared state.\n        System.out.println(new Greeter().greet());\n\n        PassedGreeter first = new PassedGreeter(new Settings());\n        Settings other = new Settings();\n        other.setLanguage(\"vi\");\n        PassedGreeter second = new PassedGreeter(other);\n        System.out.println(first.greet());\n        System.out.println(second.greet());\n    }\n}",
+    "lines": [
+      1,
+      13
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "INSTANCE",
+          "value": "one object"
+        },
+        {
+          "name": "language",
+          "value": "en"
+        }
+      ]
+    }
+  },
+  {
+    "title": "A hidden dependency",
+    "body": "`Greeter` takes no parameters but reads `AppConfig.INSTANCE`. Nothing in its constructor says it depends on the settings.",
+    "lines": [
+      15,
+      18
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "reads",
+          "value": "AppConfig.INSTANCE"
+        },
+        {
+          "name": "declared in constructor",
+          "value": "no"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Passing the object in",
+    "body": "`PassedGreeter` receives `Settings` through its constructor. The dependency is visible, and a test can give it any `Settings`.",
+    "lines": [
+      33,
+      38
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "settings",
+          "value": "given from outside"
+        },
+        {
+          "name": "copies",
+          "value": "one per caller"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the new greeter",
+    "body": "The language is changed to `vi` through `INSTANCE`. Then a brand-new `Greeter` greets. Predict what it prints.",
+    "lines": [
+      47,
+      53
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "language set to",
+          "value": "vi"
+        },
+        {
+          "name": "new greeter",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does `new Greeter().greet()` print after `setLanguage(\"vi\")`?",
+        "options": [
+          "`Hello`",
+          "`Xin chao`",
+          "Nothing",
+          "A `NullPointerException`"
+        ],
+        "answer": 1,
+        "explanation": "The new `Greeter` reads the same shared `INSTANCE`, which was already changed to `vi`. This is the cost of global state.",
+        "hides": [
+          "new greeter"
+        ]
+      }
+    }
+  },
+  {
+    "title": "Separate settings, separate results",
+    "body": "Each `PassedGreeter` has its own `Settings`, so one greets in English and the other in Vietnamese. Nothing is shared unless you pass the same object.",
+    "lines": [
+      55,
+      60
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first",
+          "value": "Hello"
+        },
+        {
+          "name": "second",
+          "value": "Xin chao"
+        }
+      ]
+    }
+  }
+]

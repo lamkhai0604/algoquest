@@ -1,0 +1,32 @@
+{
+  "name": "Singleton",
+  "category": "creational",
+  "intent": "Make sure a class has exactly one instance and give one place to get it.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Exactly one instance is a real rule of the problem.",
+    "The object is created once and then only read."
+  ],
+  "skipWhen": [
+    "The object holds data that changes, so the change reaches every user.",
+    "You want to test a class alone with its own copy.",
+    "\"One in this program\" is only a convenience."
+  ],
+  "jdk": {
+    "name": "Runtime",
+    "note": "The Java documentation says there is one `Runtime` per application, obtained with `getRuntime()`, and an application cannot create its own."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S3",
+    "S10",
+    "S11"
+  ],
+  "related": [
+    {
+      "pattern": "Factory",
+      "difference": "A factory creates a new object on request; a Singleton always returns the same one."
+    }
+  ]
+}

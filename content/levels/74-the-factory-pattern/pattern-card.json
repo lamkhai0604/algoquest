@@ -1,0 +1,29 @@
+{
+  "name": "Factory",
+  "category": "creational",
+  "intent": "Create objects in one place so clients depend on an interface and not on concrete classes.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "The class to create depends on input.",
+    "The same if chain that picks a class appears in several places."
+  ],
+  "skipWhen": [
+    "There is one implementation that will not change.",
+    "The choice is already made in one place."
+  ],
+  "jdk": {
+    "name": "List",
+    "note": "The Java documentation calls `List.of` and `List.copyOf` static factory methods. This is the simple static form taught here, not the Factory Method pattern of the classic catalog."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S12"
+  ],
+  "related": [
+    {
+      "pattern": "Builder",
+      "difference": "A factory picks which class to create in one call; a builder assembles one object from many values over several calls."
+    }
+  ]
+}

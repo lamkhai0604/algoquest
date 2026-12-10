@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Which class implements the interface the client expects?",
+    "options": [
+      "`LegacyPrinter`",
+      "`Service`",
+      "`PrinterLogger`",
+      "`Main`"
+    ],
+    "answer": 2,
+    "explanation": "The adapter, `PrinterLogger`, implements `Logger` and forwards to the old class."
+  },
+  {
+    "question": "A wrapper has the same interface as the object inside and adds a timestamp to each message. Which pattern is it?",
+    "options": [
+      "Adapter",
+      "Decorator",
+      "Facade",
+      "Singleton"
+    ],
+    "answer": 1,
+    "explanation": "Same interface plus added behavior is a decorator. An adapter changes the interface."
+  },
+  {
+    "question": "You own both classes and only the method names differ. What is usually best?",
+    "options": [
+      "Write an adapter anyway",
+      "Write a facade",
+      "Write a singleton",
+      "Rename the method so they match"
+    ],
+    "answer": 3,
+    "explanation": "When you control both sides, making them match is simpler than adding a class."
+  }
+]

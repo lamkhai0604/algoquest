@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why is `generate` marked `final`?",
+    "options": [
+      "To make it faster",
+      "So subclasses cannot change the order of the steps",
+      "Because it is abstract",
+      "To allow overriding"
+    ],
+    "answer": 1,
+    "explanation": "`final` keeps the sequence fixed: header, lines, total, footer."
+  },
+  {
+    "question": "A step has a default body that a subclass may override. What is it called here?",
+    "options": [
+      "An interface",
+      "A constructor",
+      "A strategy",
+      "A hook"
+    ],
+    "answer": 3,
+    "explanation": "A hook has a default (often empty) body that a subclass may override. `footer` and `showTotal` are hooks."
+  },
+  {
+    "question": "The report format must be chosen by the user at run time and may change. Which is the better fit?",
+    "options": [
+      "A strategy passed in, because composition can change at run time",
+      "Template Method, because inheritance can change at run time",
+      "A Singleton",
+      "A hook"
+    ],
+    "answer": 0,
+    "explanation": "Inheritance is fixed when the class is written. Choosing at run time is what a strategy is for."
+  }
+]

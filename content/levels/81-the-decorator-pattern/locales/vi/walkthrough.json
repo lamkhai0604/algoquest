@@ -1,0 +1,118 @@
+[
+  {
+    "title": "Interface dùng chung",
+    "body": "`Message` có một phương thức, `text()`. Thông điệp thường và decorator đều là `Message`, nên client không phân biệt được.",
+    "code": "interface Message {\n    String text();\n}\n\nclass PlainMessage implements Message {\n    private final String text;\n\n    PlainMessage(String text) {\n        this.text = text;\n    }\n\n    public String text() {\n        return text;\n    }\n}\n\nclass Cut implements Message {\n    private final Message inner;\n\n    Cut(Message inner) {\n        this.inner = inner;\n    }\n\n    public String text() {\n        String t = inner.text();\n        return t.length() > 5 ? t.substring(0, 5) : t;\n    }\n}\n\nclass Bracket implements Message {\n    private final Message inner;\n\n    Bracket(Message inner) {\n        this.inner = inner;\n    }\n\n    public String text() {\n        return \"[\" + inner.text() + \"]\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Message base = new PlainMessage(\"build passed\");\n        System.out.println(base.text());\n        System.out.println(new Cut(base).text());\n        System.out.println(new Bracket(new Cut(base)).text());\n        System.out.println(new Cut(new Bracket(base)).text());\n    }\n}",
+    "lines": [
+      1,
+      3
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "interface",
+          "value": "Message"
+        },
+        {
+          "name": "method",
+          "value": "text()"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Đối tượng thường",
+    "body": "`PlainMessage` trả về văn bản được đưa cho. Đây là đối tượng mà các decorator sẽ bọc.",
+    "lines": [
+      5,
+      15
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "text",
+          "value": "build passed"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Decorator cắt văn bản",
+    "body": "`Cut` giữ một `Message`, hỏi văn bản của nó và trả năm ký tự đầu. Bản thân nó cũng là `Message`.",
+    "lines": [
+      17,
+      28
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "wraps",
+          "value": "một Message"
+        },
+        {
+          "name": "adds",
+          "value": "giữ 5 ký tự"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Decorator thêm ngoặc",
+    "body": "`Bracket` bọc một `Message` theo cách tương tự và đặt văn bản giữa `[` và `]`.",
+    "lines": [
+      30,
+      40
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "wraps",
+          "value": "một Message"
+        },
+        {
+          "name": "adds",
+          "value": "[ và ]"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán dòng cuối",
+    "body": "Hai decorator được xếp chồng theo hai thứ tự. Dự đoán `new Cut(new Bracket(base)).text()` in gì.",
+    "lines": [
+      42,
+      50
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "Bracket(Cut(base))",
+          "value": "[build]"
+        },
+        {
+          "name": "Cut(Bracket(base))",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`new Cut(new Bracket(base)).text()` in gì?",
+        "options": [
+          "`[build]`",
+          "`build`",
+          "`[build passed]`",
+          "`[buil`"
+        ],
+        "answer": 3,
+        "explanation": "`Bracket` chạy trước và cho `[build passed]`. `Cut` ở ngoài nên giữ năm ký tự đầu: `[buil`.",
+        "hides": [
+          "Cut(Bracket(base))"
+        ]
+      }
+    }
+  }
+]

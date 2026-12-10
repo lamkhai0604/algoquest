@@ -1,0 +1,33 @@
+{
+  "name": "Facade",
+  "category": "structural",
+  "intent": "Give a group of classes one simple interface, so callers do not repeat the same sequence of calls.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Many callers repeat the same calls to several classes.",
+    "You want a clear boundary between layers."
+  ],
+  "skipWhen": [
+    "Only one class is behind it.",
+    "Callers need fine control of each subsystem class.",
+    "The facade starts to hold business rules."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "The sources checked for this course do not point to a JDK class that is clearly a Facade, so none is named. Look for the idea in your own projects instead."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Adapter",
+      "difference": "An adapter converts one class to an expected interface; a facade gives a new, simpler interface to a group."
+    },
+    {
+      "pattern": "Decorator",
+      "difference": "A decorator wraps one object and keeps its interface; a facade is a new interface for several."
+    }
+  ]
+}

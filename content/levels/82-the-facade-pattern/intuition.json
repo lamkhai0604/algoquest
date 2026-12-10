@@ -1,0 +1,11 @@
+{
+  "question": "Five screens each repeat \"reserve, charge, ship\". A new check must now happen before shipping. What does a facade change?",
+  "options": [
+    "The sequence lives in one method, so the new check is added in one place",
+    "Each screen must still be edited",
+    "Shipping becomes faster",
+    "The subsystem classes are deleted"
+  ],
+  "answer": 0,
+  "explanation": "With a facade the sequence has one home. Callers keep calling `placeOrder` and the new check is added once."
+}

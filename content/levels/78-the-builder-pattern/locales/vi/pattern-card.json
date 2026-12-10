@@ -1,0 +1,31 @@
+{
+  "name": "Builder",
+  "category": "creational",
+  "intent": "Tạo từng bước một đối tượng phức tạp, để người gọi đặt tên từng giá trị và đối tượng được kiểm tra một lần ở cuối.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Đối tượng có nhiều giá trị tùy chọn.",
+    "Đối tượng phải hợp lệ và không đổi sau khi tạo.",
+    "Nếu không bạn phải viết nhiều hàm khởi tạo."
+  ],
+  "skipWhen": [
+    "Đối tượng chỉ có hai hoặc ba trường đơn giản.",
+    "Mọi giá trị đều bắt buộc và hàm khởi tạo đã rõ."
+  ],
+  "jdk": {
+    "name": "StringBuilder",
+    "note": "Chỉ liên quan: `append` trả về builder nên các lời gọi nối chuỗi, nhưng nó là vùng đệm văn bản thay đổi được, không phải Builder kinh điển tạo đối tượng hoàn chỉnh."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S9",
+    "S11"
+  ],
+  "related": [
+    {
+      "pattern": "Factory",
+      "difference": "Factory chọn lớp để tạo trong một lời gọi; builder lắp một đối tượng từ nhiều giá trị qua nhiều lời gọi."
+    }
+  ]
+}

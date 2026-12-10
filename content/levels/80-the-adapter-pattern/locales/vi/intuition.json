@@ -1,0 +1,11 @@
+{
+  "question": "Mã của bạn gọi `logger.log(level, message)`, nhưng lớp bạn phải dùng chỉ có `printLine(text)` và bạn không sửa được. Cách đơn giản nhất để giữ nguyên mã của bạn là gì?",
+  "options": [
+    "Viết lại mã để gọi `printLine`",
+    "Viết một lớp nhỏ có hình dạng `Logger` và gọi `printLine` bên trong",
+    "Sao chép `LegacyPrinter` rồi sửa bản sao ở mọi nơi",
+    "Bỏ việc ghi log"
+  ],
+  "answer": 1,
+  "explanation": "Một lớp nhỏ có hình dạng mã bạn mong đợi, chuyển tiếp tới lớp cũ, là adapter. Không phía nào phải đổi."
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "title": "What every state must answer",
+    "body": "`OrderState` lists the actions: `pay`, `ship` and `name`. Each action returns the state the order should be in afterwards.",
+    "code": "interface OrderState {\n    OrderState pay();\n\n    OrderState ship();\n\n    String name();\n}\n\nclass NewState implements OrderState {\n    public OrderState pay() {\n        return new PaidState();\n    }\n\n    public OrderState ship() {\n        System.out.println(\"cannot ship an unpaid order\");\n        return this;\n    }\n\n    public String name() {\n        return \"NEW\";\n    }\n}\n\nclass PaidState implements OrderState {\n    public OrderState pay() {\n        System.out.println(\"already paid\");\n        return this;\n    }\n\n    public OrderState ship() {\n        return new ShippedState();\n    }\n\n    public String name() {\n        return \"PAID\";\n    }\n}\n\nclass ShippedState implements OrderState {\n    public OrderState pay() {\n        System.out.println(\"already paid\");\n        return this;\n    }\n\n    public OrderState ship() {\n        System.out.println(\"already shipped\");\n        return this;\n    }\n\n    public String name() {\n        return \"SHIPPED\";\n    }\n}\n\nclass Order {\n    private OrderState state = new NewState();\n\n    void pay() {\n        state = state.pay();\n    }\n\n    void ship() {\n        state = state.ship();\n    }\n\n    String status() {\n        return state.name();\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Order order = new Order();\n        System.out.println(order.status());\n        order.ship();\n        order.pay();\n        System.out.println(order.status());\n        order.pay();\n        order.ship();\n        System.out.println(order.status());\n        order.ship();\n    }\n}",
+    "lines": [
+      1,
+      7
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "interface",
+          "value": "OrderState"
+        },
+        {
+          "name": "returns",
+          "value": "next state"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The new state",
+    "body": "`NewState.pay()` returns a `PaidState`. `ship()` is not allowed yet: it prints a message and returns `this`, so nothing changes.",
+    "lines": [
+      9,
+      22
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "pay",
+          "value": "goes to PAID"
+        },
+        {
+          "name": "ship",
+          "value": "refused"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The paid state",
+    "body": "`PaidState.ship()` returns a `ShippedState`. A second `pay()` prints `already paid` and stays in the same state.",
+    "lines": [
+      24,
+      37
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "pay",
+          "value": "refused"
+        },
+        {
+          "name": "ship",
+          "value": "goes to SHIPPED"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The context has no if chain",
+    "body": "`Order` holds one `state` and replaces it with whatever the call returns. It does not check what the state is.",
+    "lines": [
+      55,
+      69
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "state",
+          "value": "NewState"
+        },
+        {
+          "name": "if checks",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the repeated payment",
+    "body": "`main` ships an unpaid order, pays, then pays again. Predict what the second `pay()` prints.",
+    "lines": [
+      71,
+      83
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "after first pay",
+          "value": "PAID"
+        },
+        {
+          "name": "second pay",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does the second `order.pay()` print?",
+        "options": [
+          "`cannot ship an unpaid order`",
+          "`already shipped`",
+          "Nothing",
+          "`already paid`"
+        ],
+        "answer": 3,
+        "explanation": "The order is in `PaidState`, and `PaidState.pay()` prints `already paid` and returns `this`.",
+        "hides": [
+          "second pay"
+        ]
+      }
+    }
+  }
+]

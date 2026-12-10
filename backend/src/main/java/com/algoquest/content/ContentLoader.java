@@ -5,6 +5,7 @@ import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelContent;
 import com.algoquest.content.model.LevelInfo;
+import com.algoquest.content.model.PatternCard;
 import com.algoquest.content.model.PatternChallenge;
 import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
@@ -155,6 +156,45 @@ final class ContentLoader {
     }
     if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);
     return Map.copyOf(localized);
+  }
+
+  /** Optional pattern cards, one file per level (D-098). */
+  static Map<Integer, PatternCard> loadPatternCards(
+      ResourcePatternResolver resolver, String base, Map<Integer, LevelContent> canonical) {
+    ContentLoader loader = new ContentLoader(resolver, base);
+    Map<Integer, PatternCard> cards = new TreeMap<>();
+    for (LevelContent level : canonical.values()) {
+      String path = folder(level.info()) + "pattern-card.json";
+      if (!resolver.getResource(loader.base + path).exists()) continue;
+      PatternCard card = loader.read(path, new TypeReference<PatternCard>() {});
+      if (card == null) continue;
+      loader.problems.addAll(ContentValidator.checkPatternCard(path, card));
+      cards.put(level.info().number(), card);
+    }
+    if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);
+    return Map.copyOf(cards);
+  }
+
+  /** Optional Vietnamese pattern cards; an untranslated card keeps its English text. */
+  static Map<Integer, PatternCard> loadVietnamesePatternCards(
+      ResourcePatternResolver resolver,
+      String base,
+      Map<Integer, LevelContent> canonical,
+      Map<Integer, PatternCard> english) {
+    ContentLoader loader = new ContentLoader(resolver, base);
+    Map<Integer, PatternCard> cards = new TreeMap<>();
+    for (LevelContent level : canonical.values()) {
+      PatternCard source = english.get(level.info().number());
+      if (source == null) continue;
+      String path = folder(level.info()) + "locales/vi/pattern-card.json";
+      if (!resolver.getResource(loader.base + path).exists()) continue;
+      PatternCard card = loader.read(path, new TypeReference<PatternCard>() {});
+      if (card == null) continue;
+      loader.problems.addAll(ContentValidator.checkTranslatedPatternCard(path, source, card));
+      cards.put(level.info().number(), card);
+    }
+    if (!loader.problems.isEmpty()) throw new ContentException(loader.problems);
+    return Map.copyOf(cards);
   }
 
   private Map<Integer, LevelContent> loadAll() {

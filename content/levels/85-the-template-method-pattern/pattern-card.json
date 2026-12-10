@@ -1,0 +1,30 @@
+{
+  "name": "Template Method",
+  "category": "behavioral",
+  "intent": "Fix the steps of an algorithm in a base class and let subclasses fill in the steps that differ.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Several classes share one sequence and differ in a few steps.",
+    "Subclasses must not change the order of steps."
+  ],
+  "skipWhen": [
+    "The variation is chosen at run time.",
+    "The hierarchy would become deep for one small step.",
+    "Subclasses need to change the order of steps."
+  ],
+  "jdk": {
+    "name": "AbstractList",
+    "note": "Informal analogy: it is a skeletal implementation, and the documentation says `get` and `size` are enough for an unmodifiable list. The documentation does not name the pattern."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S7"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "Template Method varies a few steps by inheritance inside a fixed sequence; Strategy swaps the whole algorithm by passing in an object."
+    }
+  ]
+}

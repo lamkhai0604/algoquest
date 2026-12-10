@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Singleton đảm bảo điều gì?",
+    "options": [
+      "Truy cập dữ liệu nhanh",
+      "Một thể hiện với một điểm truy cập toàn cục",
+      "Dữ liệu không bao giờ đổi",
+      "An toàn với mọi số luồng"
+    ],
+    "answer": 1,
+    "explanation": "Singleton đảm bảo một thể hiện và một điểm truy cập. Bản thân nó không làm dữ liệu bất biến hay an toàn với luồng."
+  },
+  {
+    "question": "Vì sao nói `Greeter` có phụ thuộc ẩn?",
+    "options": [
+      "Nó dùng `AppConfig.INSTANCE` mà điều đó không hiện ở hàm khởi tạo hay tham số",
+      "Nó không có phương thức",
+      "Nó tạo `AppConfig` mới mỗi lần",
+      "Nó là enum"
+    ],
+    "answer": 0,
+    "explanation": "Phụ thuộc chỉ thấy khi đọc thân hàm, nên người đọc hàm khởi tạo không thấy và bài kiểm thử không thay được."
+  },
+  {
+    "question": "Tình huống nào hợp nhất với việc truyền đối tượng vào thay vì Singleton?",
+    "options": [
+      "Nền tảng đã cho đúng một `Runtime`",
+      "Đối tượng tạo một lần và chỉ đọc",
+      "Quy tắc chỉ một thể hiện trên cả máy",
+      "Đối tượng cấu hình mà bài kiểm thử cần đổi và đặt lại"
+    ],
+    "answer": 3,
+    "explanation": "Bài kiểm thử đổi và đặt lại trạng thái cần bản riêng, và điều đó dễ khi truyền đối tượng vào."
+  }
+]

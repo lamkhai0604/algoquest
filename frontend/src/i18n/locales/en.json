@@ -139,7 +139,7 @@
     "oop": "Object-Oriented Programming",
     "oopGoal": "Optional: classes and objects, encapsulation, abstraction, inheritance and polymorphism, composition, interfaces, and how to design classes for a small system.",
     "designPatterns": "Design Patterns",
-    "designPatternsGoal": "Optional: common object-oriented design patterns, when each one helps, and when it adds needless complexity."
+    "designPatternsGoal": "Optional: eight classic design patterns for beginners, each starting from a real problem, with a clear rule for when to skip it."
   },
   "profile": {
     "back": "Back to the Learning Path",
@@ -661,5 +661,28 @@
     "alternatives": "Alternatives",
     "noXpNote": "Pilot: no XP. Your design is saved so the reviewer can check the AI grading.",
     "answersLeft": "answers left today for this prompt."
+  },
+  "patternCard": {
+    "title": "Pattern card",
+    "intent": "Intent",
+    "alsoKnownAs": "Also known as",
+    "useWhen": "Use it when",
+    "skipWhen": "Skip it when",
+    "jdk": "In the JDK (an analogy, not a claim about the book)",
+    "related": "Do not confuse with",
+    "sources": "Sources",
+    "creational": "Creational",
+    "structural": "Structural",
+    "behavioral": "Behavioral",
+    "catalogTitle": "Pattern catalog",
+    "catalogLead": "Every pattern card in one place. Open a lesson to learn the pattern step by step.",
+    "catalogLink": "Pattern catalog",
+    "all": "All",
+    "filterLabel": "Filter by category",
+    "open": "Open lesson",
+    "locked": "Locked",
+    "loading": "Loading the catalog…",
+    "empty": "No patterns in this category yet.",
+    "back": "Back to the Learning Path"
   }
 }

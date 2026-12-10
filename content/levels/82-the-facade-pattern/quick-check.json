@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does the client in `main` need to know in this lesson?",
+    "options": [
+      "`Inventory`, `Payment` and `Shipping`",
+      "Only `OrderFacade`",
+      "Only `Shipping`",
+      "Nothing at all"
+    ],
+    "answer": 1,
+    "explanation": "The client uses only the facade and its `placeOrder` method."
+  },
+  {
+    "question": "A class gives a simpler entry to a group of three classes. Which pattern is it?",
+    "options": [
+      "Adapter",
+      "Decorator",
+      "Singleton",
+      "Facade"
+    ],
+    "answer": 3,
+    "explanation": "A new, simpler interface to a group of classes is a facade."
+  },
+  {
+    "question": "Which is a warning sign that a facade has gone wrong?",
+    "options": [
+      "It has one method",
+      "It calls three classes in order",
+      "It contains many business rules of its own",
+      "Callers use it"
+    ],
+    "answer": 2,
+    "explanation": "A facade should coordinate. When it holds many rules, it becomes a large class that everything depends on."
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What does each state method return?",
+    "options": [
+      "The state the order should be in afterwards",
+      "The previous state",
+      "Always `null`",
+      "A string"
+    ],
+    "answer": 0,
+    "explanation": "Returning the next state lets `Order` do `state = state.pay()` without an `if`."
+  },
+  {
+    "question": "Who decides when the object moves to a new state in the State pattern?",
+    "options": [
+      "The caller picks any state",
+      "A configuration file",
+      "The object's own state classes, by their rules",
+      "The compiler"
+    ],
+    "answer": 2,
+    "explanation": "In State the state classes return the next state, so the object follows its own rules. In Strategy, the caller picks the algorithm."
+  },
+  {
+    "question": "A switch has two states and one `boolean on` is clear. What is best?",
+    "options": [
+      "Write three state classes",
+      "Keep the `boolean`",
+      "Write a Singleton",
+      "Write a decorator"
+    ],
+    "answer": 1,
+    "explanation": "State pays off when there are several states with different rules. For two simple states a boolean is clearer."
+  }
+]

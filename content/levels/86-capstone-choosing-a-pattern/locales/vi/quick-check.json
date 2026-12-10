@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Năm màn hình lặp lại cùng các lời gọi tới ba lớp theo cùng thứ tự. Mẫu nào phù hợp nhất?",
+    "options": [
+      "Facade",
+      "Singleton",
+      "Decorator",
+      "Builder"
+    ],
+    "answer": 0,
+    "explanation": "Chuỗi lặp qua nhiều lớp là thứ facade gom vào một phương thức."
+  },
+  {
+    "question": "Lớp bên thứ ba có `charge(cents)` còn mã bạn gọi `pay(amount)`. Mẫu nào phù hợp?",
+    "options": [
+      "State",
+      "Command",
+      "Template Method",
+      "Adapter"
+    ],
+    "answer": 3,
+    "explanation": "Lớp làm đúng việc nhưng sai hình dạng, đó là trường hợp của adapter."
+  },
+  {
+    "question": "Bạn cần in một số với hai chữ số thập phân. Lựa chọn tốt nhất là gì?",
+    "options": [
+      "Builder",
+      "Một phương thức thường, không mẫu nào",
+      "Facade",
+      "Một máy trạng thái"
+    ],
+    "answer": 1,
+    "explanation": "Một phương thức thường giải quyết được. Dùng mẫu ở đây chỉ thêm mã."
+  }
+]

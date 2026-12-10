@@ -1,0 +1,11 @@
+{
+  "question": "Báo cáo văn bản và báo cáo CSV đều lặp qua các giá trị và viết tiêu đề cùng một dòng cho mỗi giá trị. Rủi ro khi sao chép vòng lặp vào cả hai lớp là gì?",
+  "options": [
+    "Vòng lặp chạy hai lần",
+    "Java cấm vòng lặp ở hai lớp",
+    "Sửa vòng lặp phải làm ở mọi bản sao, và có thể bỏ sót một bản",
+    "Báo cáo ngắn đi"
+  ],
+  "answer": 2,
+  "explanation": "Mã lặp lại phải sửa ở mọi nơi. Template Method giữ vòng lặp trong một lớp cơ sở."
+}

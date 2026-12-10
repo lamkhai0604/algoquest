@@ -1,0 +1,11 @@
+{
+  "question": "Trình soạn thảo gọi thẳng `doc.text.append(\"Hello\")`. Vì sao khó thêm Undo?",
+  "options": [
+    "Không có gì nhớ việc đã làm, nên không có gì để đảo ngược",
+    "Java không có undo",
+    "`append` quá chậm",
+    "Không đổi được tài liệu"
+  ],
+  "answer": 0,
+  "explanation": "Nếu không có đối tượng ghi lại hành động, thông tin cần để đảo ngược đã mất. Command giữ nó."
+}

@@ -15,6 +15,7 @@ import com.algoquest.game.AttemptService.AttemptResult;
 import com.algoquest.game.GameViews.ActiveTime;
 import com.algoquest.game.GameViews.LessonPage;
 import com.algoquest.game.GameViews.LevelView;
+import com.algoquest.game.GameViews.PatternCardEntry;
 import com.algoquest.game.GameViews.ProblemItem;
 import com.algoquest.game.GameViews.ProblemPage;
 import com.algoquest.game.GameViews.QuickCheckAnswers;
@@ -121,11 +122,19 @@ public class GameService {
     return lesson(userId, number, "en");
   }
 
+  /** Every pattern card in level order. Cards hold no answers, so every player may read them. */
+  public List<PatternCardEntry> patternCards(String locale) {
+    List<PatternCardEntry> entries = new ArrayList<>();
+    catalog.patternCards(locale).forEach((n, card) -> entries.add(new PatternCardEntry(n, card)));
+    return entries;
+  }
+
   @Transactional(readOnly = true)
   public LessonPage lesson(UUID userId, int number, String locale) {
     LevelContent level = openLevel(userId, number);
     LessonView lesson = LessonView.of(level, catalog.lesson(number, locale));
-    return new LessonPage(lesson, quickChecks.done(userId, number));
+    return new LessonPage(
+        lesson, quickChecks.done(userId, number), catalog.patternCard(number, locale));
   }
 
   /**
@@ -319,6 +328,9 @@ public class GameService {
   private LevelState levelState(
       GameRules current, LevelInfo info, Map<Integer, Integer> best, Set<Integer> checked) {
     OptionalInt previous = previousInTrack(info);
+    if (previous.isEmpty() && Tracks.entryTrack(info.track()) != null) {
+      previous = lastLevelOf(Tracks.entryTrack(info.track()));
+    }
     if (!Tracks.hasLevelTests(info.track())) {
       return previous.isEmpty() || checked.contains(previous.getAsInt())
           ? LevelState.OPEN
@@ -335,6 +347,15 @@ public class GameService {
     return catalog.levels().stream()
         .map(LevelContent::info)
         .filter(other -> other.track().equals(info.track()) && other.number() < info.number())
+        .mapToInt(LevelInfo::number)
+        .max();
+  }
+
+  /** The number of the last level of a track, if the track has levels. */
+  private OptionalInt lastLevelOf(String track) {
+    return catalog.levels().stream()
+        .map(LevelContent::info)
+        .filter(other -> other.track().equals(track))
         .mapToInt(LevelInfo::number)
         .max();
   }

@@ -1,0 +1,35 @@
+[
+  {
+    "question": "`Cut` cài đặt interface nào?",
+    "options": [
+      "Interface khác với `PlainMessage`",
+      "Cùng interface `Message` với đối tượng nó bọc",
+      "Không có interface",
+      "`Runnable`"
+    ],
+    "answer": 1,
+    "explanation": "Decorator có cùng interface với thứ nó bọc, nên client không phân biệt được."
+  },
+  {
+    "question": "`new Bracket(new Cut(base)).text()` in gì?",
+    "options": [
+      "`[build]`",
+      "`[buil`",
+      "`build passed`",
+      "`[build passed]`"
+    ],
+    "answer": 0,
+    "explanation": "`Cut` chạy trước và giữ `build`; sau đó `Bracket` thêm ngoặc."
+  },
+  {
+    "question": "Đâu là lý do tốt để tránh decorator?",
+    "options": [
+      "Hành vi là tùy chọn",
+      "Bạn muốn xếp chồng các hành vi",
+      "Chỉ có một tổ hợp cố định, nên lớp thường đơn giản hơn",
+      "Bạn muốn cùng interface"
+    ],
+    "answer": 2,
+    "explanation": "Decorator đáng giá khi tổ hợp thay đổi. Với một tổ hợp cố định nó chỉ thêm lớp."
+  }
+]

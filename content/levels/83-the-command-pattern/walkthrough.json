@@ -1,0 +1,118 @@
+[
+  {
+    "title": "The receiver",
+    "body": "`Document` holds the text. Commands will change it; the editor will not touch it directly.",
+    "code": "import java.util.ArrayDeque;\nimport java.util.Deque;\n\nclass Document {\n    final StringBuilder text = new StringBuilder();\n}\n\ninterface Command {\n    void execute();\n\n    void undo();\n}\n\nclass AppendCommand implements Command {\n    private final Document doc;\n    private final String added;\n\n    AppendCommand(Document doc, String added) {\n        this.doc = doc;\n        this.added = added;\n    }\n\n    public void execute() {\n        doc.text.append(added);\n    }\n\n    public void undo() {\n        doc.text.setLength(doc.text.length() - added.length());\n    }\n}\n\nclass Editor {\n    private final Deque<Command> history = new ArrayDeque<>();\n\n    void run(Command command) {\n        command.execute();\n        history.push(command);\n    }\n\n    void undo() {\n        if (!history.isEmpty()) {\n            history.pop().undo();\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Document doc = new Document();\n        Editor editor = new Editor();\n        editor.run(new AppendCommand(doc, \"Hello\"));\n        editor.run(new AppendCommand(doc, \", world\"));\n        System.out.println(doc.text);\n        editor.undo();\n        System.out.println(doc.text);\n        editor.undo();\n        editor.undo();\n        System.out.println(\"[\" + doc.text + \"]\");\n    }\n}",
+    "lines": [
+      4,
+      6
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "receiver",
+          "value": "Document"
+        },
+        {
+          "name": "text",
+          "value": "(empty)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "An action as an object",
+    "body": "`Command` has two methods: `execute` does the action and `undo` reverses it.",
+    "lines": [
+      8,
+      12
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "methods",
+          "value": "execute, undo"
+        }
+      ]
+    }
+  },
+  {
+    "title": "A command that remembers",
+    "body": "`AppendCommand` keeps the document and the added text. `execute` appends it; `undo` removes the same number of characters from the end.",
+    "lines": [
+      14,
+      30
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "added",
+          "value": "Hello"
+        },
+        {
+          "name": "undo removes",
+          "value": "5 characters"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The history stack",
+    "body": "`Editor.run` executes a command and pushes it on `history`. `undo` pops the last command and calls its `undo`, but only if the stack is not empty.",
+    "lines": [
+      32,
+      45
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "history",
+          "value": "stack"
+        },
+        {
+          "name": "order",
+          "value": "last in, first out"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the last line",
+    "body": "`main` runs two commands and then calls `undo` three times. Predict what the last `println` shows.",
+    "lines": [
+      47,
+      60
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "after 2 commands",
+          "value": "Hello, world"
+        },
+        {
+          "name": "last line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does `System.out.println(\"[\" + doc.text + \"]\")` print at the end?",
+        "options": [
+          "`[Hello]`",
+          "`[]`",
+          "`[Hello, world]`",
+          "An exception"
+        ],
+        "answer": 1,
+        "explanation": "Two commands ran. The first `undo` removes `, world`, the second removes `Hello`, and the third finds an empty history and does nothing. The text is empty: `[]`.",
+        "hides": [
+          "last line"
+        ]
+      }
+    }
+  }
+]

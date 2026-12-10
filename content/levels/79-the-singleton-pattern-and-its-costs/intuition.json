@@ -1,0 +1,11 @@
+{
+  "question": "A test sets the shared `AppConfig` language to Vietnamese. The next test creates a new `Greeter` and expects English. What happens?",
+  "options": [
+    "The new `Greeter` prints English because it is new",
+    "Java resets the enum between tests",
+    "The test may fail, because the shared instance still holds Vietnamese",
+    "The program does not compile"
+  ],
+  "answer": 2,
+  "explanation": "The enum constant lives as long as the program, so the change from the first test is still there. This is why shared mutable state makes tests depend on each other."
+}

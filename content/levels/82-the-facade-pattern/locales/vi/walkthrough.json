@@ -1,0 +1,97 @@
+[
+  {
+    "title": "Ba lớp riêng",
+    "body": "`Inventory`, `Payment` và `Shipping` mỗi lớp làm một việc. Phía gọi dùng trực tiếp sẽ phải biết cả ba và thứ tự của chúng.",
+    "code": "class Inventory {\n    boolean reserve(String item) {\n        System.out.println(\"inventory: reserved \" + item);\n        return true;\n    }\n}\n\nclass Payment {\n    boolean charge(String customer, int cents) {\n        System.out.println(\"payment: charged \" + customer + \" \" + cents);\n        return true;\n    }\n}\n\nclass Shipping {\n    void ship(String customer, String item) {\n        System.out.println(\"shipping: \" + item + \" to \" + customer);\n    }\n}\n\nclass OrderFacade {\n    private final Inventory inventory = new Inventory();\n    private final Payment payment = new Payment();\n    private final Shipping shipping = new Shipping();\n\n    boolean placeOrder(String customer, String item, int cents) {\n        if (!inventory.reserve(item)) {\n            return false;\n        }\n        if (!payment.charge(customer, cents)) {\n            return false;\n        }\n        shipping.ship(customer, item);\n        return true;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderFacade shop = new OrderFacade();\n        boolean ok = shop.placeOrder(\"Ann\", \"book\", 1500);\n        System.out.println(\"done: \" + ok);\n    }\n}",
+    "lines": [
+      1,
+      6
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "classes",
+          "value": "3"
+        },
+        {
+          "name": "order",
+          "value": "giữ hàng, thu tiền, giao"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Facade giữ chuỗi bước",
+    "body": "`OrderFacade` tạo ba đối tượng và gọi chúng theo thứ tự. `placeOrder` là phương thức duy nhất client cần.",
+    "lines": [
+      21,
+      29
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "facade",
+          "value": "OrderFacade"
+        },
+        {
+          "name": "entry point",
+          "value": "placeOrder"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dừng khi một bước thất bại",
+    "body": "Nếu `reserve` hoặc `charge` trả `false`, phương thức trả `false` và các bước sau không chạy. Chỉ giao hàng khi cả hai bước thành công.",
+    "lines": [
+      30,
+      33
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "ship only if",
+          "value": "đã giữ và đã thu"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một lời gọi từ client",
+    "body": "`main` gọi `placeOrder` một lần. Nó không nhắc tên lớp nào của hệ thống con. Dự đoán dòng in sau dòng thanh toán.",
+    "lines": [
+      38,
+      44
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first line",
+          "value": "inventory: reserved book"
+        },
+        {
+          "name": "third line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "Dòng nào được in sau `payment: charged Ann 1500`?",
+        "options": [
+          "`done: true`",
+          "`inventory: reserved book`",
+          "`shipping: book to Ann`",
+          "Không gì"
+        ],
+        "answer": 2,
+        "explanation": "Hai bước trước đều trả `true`, nên facade tới `shipping.ship`, in `shipping: book to Ann`. `done: true` đến sau đó.",
+        "hides": [
+          "third line"
+        ]
+      }
+    }
+  }
+]

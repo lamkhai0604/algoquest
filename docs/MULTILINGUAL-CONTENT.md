@@ -80,6 +80,7 @@ This pilot is proposed for `dev` review; no automatic merge to `main`.
 ## Pattern challenges and design prompts (T-778)
 
 - A level may have `locales/vi/patterns.json` and `locales/vi/designs.json`. They hold the same entries in the same order as the English files.
+- A level with a `pattern-card.json` may have `locales/vi/pattern-card.json`. The pattern name, category, source ids, the JDK class name and the names of related patterns stay as in English; the list sizes match, and an untranslated card falls back to English.
 - Translated: titles, statements, examples, constraints, approach names, hints and reasons, design prompt text, facts, scope, criteria and reference text. Not translated and checked for equality: ids, levels, labels (`best`, `valid`, `unsuitable`), times and spaces, `form`, counts of every list.
 - `GET /api/v1/levels/{number}/patterns?lang=vi` and `GET /api/v1/levels/{number}/designs?lang=vi`, and the single-item and answer endpoints, accept `lang`; a missing or invalid translation falls back to English (a translation that fails validation stops startup, as for lessons). Grading always uses the English answer key and rubric.
 - All System Design levels from Level 28 to Level 53 have both files.

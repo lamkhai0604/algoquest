@@ -1,0 +1,30 @@
+{
+  "name": "Template Method",
+  "category": "behavioral",
+  "intent": "Cố định các bước của thuật toán trong lớp cơ sở và để lớp con điền các bước khác nhau.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Nhiều lớp dùng chung một chuỗi bước và chỉ khác vài bước.",
+    "Lớp con không được đổi thứ tự các bước."
+  ],
+  "skipWhen": [
+    "Biến thể được chọn lúc chạy.",
+    "Hệ thống lớp sẽ sâu chỉ để thay một bước nhỏ.",
+    "Lớp con cần đổi thứ tự các bước."
+  ],
+  "jdk": {
+    "name": "AbstractList",
+    "note": "So sánh không chính thức: đó là bản cài đặt khung, và tài liệu nói chỉ cần `get` và `size` là đủ cho một danh sách không sửa được. Tài liệu không gọi tên mẫu."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S7"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "Template Method thay vài bước bằng kế thừa trong chuỗi cố định; Strategy thay cả thuật toán bằng cách truyền vào một đối tượng."
+    }
+  ]
+}

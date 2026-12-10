@@ -1,0 +1,11 @@
+{
+  "question": "A text report and a CSV report both loop over values and write a header and a line for each. What is the risk of copying the loop into both classes?",
+  "options": [
+    "The loops run twice",
+    "Java forbids loops in two classes",
+    "A fix to the loop must be made in every copy, and one may be missed",
+    "The reports become shorter"
+  ],
+  "answer": 2,
+  "explanation": "Repeated code must be changed everywhere. Template Method keeps the loop in one base class."
+}

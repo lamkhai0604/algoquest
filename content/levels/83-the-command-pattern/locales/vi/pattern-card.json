@@ -1,0 +1,32 @@
+{
+  "name": "Command",
+  "category": "behavioral",
+  "intent": "Biến hành động thành đối tượng để lưu, xếp hàng, chạy sau hoặc hoàn tác.",
+  "alsoKnownAs": [
+    "Action",
+    "Transaction"
+  ],
+  "useWhen": [
+    "Bạn cần hoàn tác hoặc làm lại.",
+    "Bạn muốn xếp hàng, ghi log hoặc phát lại hành động."
+  ],
+  "skipWhen": [
+    "Hành động là lời gọi đơn giản không ai hoàn tác, xếp hàng hay ghi lại.",
+    "Hành động không đảo ngược được mà vẫn cần hoàn tác."
+  ],
+  "jdk": {
+    "name": "Runnable",
+    "note": "So sánh không chính thức: `Runnable` biểu diễn một thao tác không trả kết quả, nên có thể lưu và chạy sau. Tài liệu Java không gọi nó là Command, và nó không có `undo`."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S8"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "Strategy là một cách làm một việc và được thay thế; command là một hành động cùng dữ liệu, được giữ để chạy hoặc hoàn tác."
+    }
+  ]
+}

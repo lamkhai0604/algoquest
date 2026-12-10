@@ -1,0 +1,37 @@
+{
+  "name": "Decorator",
+  "category": "structural",
+  "intent": "Add behavior to an object by wrapping it in another object with the same interface.",
+  "alsoKnownAs": [
+    "Wrapper"
+  ],
+  "useWhen": [
+    "Behavior is optional and can be combined in many ways.",
+    "You want to add behavior to single objects, not the whole class."
+  ],
+  "skipWhen": [
+    "There is only one fixed combination.",
+    "The wrapped class is large and every method would be forwarded by hand.",
+    "You need to change the interface."
+  ],
+  "jdk": {
+    "name": "Collections.unmodifiableList",
+    "note": "The Java Tutorials call the collection wrapper implementations an example of the decorator pattern. `BufferedReader` wrapping a `Reader` is a similar informal analogy."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S5",
+    "S6"
+  ],
+  "related": [
+    {
+      "pattern": "Adapter",
+      "difference": "An adapter changes the interface; a decorator keeps it and adds behavior."
+    },
+    {
+      "pattern": "Facade",
+      "difference": "A facade gives a simpler entry to a group of classes; a decorator wraps one object with the same interface."
+    }
+  ]
+}

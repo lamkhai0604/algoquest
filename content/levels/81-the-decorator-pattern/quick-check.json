@@ -1,0 +1,35 @@
+[
+  {
+    "question": "What interface does `Cut` implement?",
+    "options": [
+      "A different one from `PlainMessage`",
+      "The same `Message` interface as the object it wraps",
+      "No interface",
+      "`Runnable`"
+    ],
+    "answer": 1,
+    "explanation": "A decorator has the same interface as what it wraps, so clients cannot tell the difference."
+  },
+  {
+    "question": "What does `new Bracket(new Cut(base)).text()` print?",
+    "options": [
+      "`[build]`",
+      "`[buil`",
+      "`build passed`",
+      "`[build passed]`"
+    ],
+    "answer": 0,
+    "explanation": "`Cut` runs first and keeps `build`; `Bracket` then adds the brackets."
+  },
+  {
+    "question": "Which is a good reason to avoid a decorator?",
+    "options": [
+      "The behavior is optional",
+      "You want to stack behaviors",
+      "There is one fixed combination, so a plain class is simpler",
+      "You want the same interface"
+    ],
+    "answer": 2,
+    "explanation": "A decorator pays off when combinations vary. For one fixed combination it only adds classes."
+  }
+]

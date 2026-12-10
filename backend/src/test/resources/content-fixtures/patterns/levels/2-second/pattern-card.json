@@ -1,0 +1,11 @@
+{
+  "name": "Builder",
+  "category": "creational",
+  "intent": "Build an object step by step.",
+  "alsoKnownAs": [],
+  "useWhen": ["Many optional values."],
+  "skipWhen": ["Two plain fields."],
+  "jdk": { "name": "StringBuilder", "note": "Related only." },
+  "sources": ["S1", "S2"],
+  "related": [{ "pattern": "Factory", "difference": "A factory picks a class in one call." }]
+}

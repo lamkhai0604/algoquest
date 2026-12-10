@@ -1,0 +1,29 @@
+{
+  "name": "Factory",
+  "category": "creational",
+  "intent": "Tạo đối tượng ở một nơi để client phụ thuộc interface chứ không phụ thuộc lớp cụ thể.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Lớp cần tạo phụ thuộc vào đầu vào.",
+    "Cùng chuỗi if chọn lớp xuất hiện ở nhiều nơi."
+  ],
+  "skipWhen": [
+    "Chỉ có một cách cài đặt và sẽ không đổi.",
+    "Việc chọn vốn đã nằm ở một nơi."
+  ],
+  "jdk": {
+    "name": "List",
+    "note": "Tài liệu Java gọi `List.of` và `List.copyOf` là static factory method. Đây là dạng static đơn giản được dạy ở đây, không phải mẫu Factory Method của bộ mẫu kinh điển."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S12"
+  ],
+  "related": [
+    {
+      "pattern": "Builder",
+      "difference": "Factory chọn lớp để tạo trong một lời gọi; builder lắp một đối tượng từ nhiều giá trị qua nhiều lời gọi."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "question": "A message may need an optional \"cut to five characters\" step and an optional \"add brackets\" step, in any combination. Why is a decorator better than a subclass for each combination?",
+  "options": [
+    "Subclasses are not allowed in Java",
+    "Decorators run faster",
+    "Each option is one small class and combinations are made by wrapping, so the list does not double with every option",
+    "Decorators change the interface so clients adapt"
+  ],
+  "answer": 2,
+  "explanation": "With decorators, n options are n small classes. With one subclass per combination the count doubles with each new option."
+}
