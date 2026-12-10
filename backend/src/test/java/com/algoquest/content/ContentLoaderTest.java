@@ -253,9 +253,7 @@ class ContentLoaderTest {
     Files.createDirectories(level.resolve("locales/vi"));
     Files.writeString(
         level.resolve("locales/vi/pattern-card.json"),
-        english
-            .replace("\"Builder\"", "\"Trình xây dựng\"")
-            .replace("\"a\", \"b\"", "\"a\""));
+        english.replace("\"Builder\"", "\"Trình xây dựng\"").replace("\"a\", \"b\"", "\"a\""));
     Map<Integer, LevelContent> canonical = load();
     var cards = ContentLoader.loadPatternCards(RESOLVER, dir.toUri().toString(), canonical);
 

@@ -24,8 +24,8 @@ public final class Tracks {
   }
 
   /**
-   * The track whose last level must be finished before the first level of this track opens, or
-   * null when the track has no such entry rule (D-097).
+   * The track whose last level must be finished before the first level of this track opens, or null
+   * when the track has no such entry rule (D-097).
    */
   public static String entryTrack(String track) {
     return PATTERNS.equals(track) ? OOP : null;
