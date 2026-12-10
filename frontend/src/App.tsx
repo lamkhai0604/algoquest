@@ -31,6 +31,11 @@ const JsOperatorsPage = lazy(() =>
     default: m.JsOperatorsPage,
   })),
 );
+const PatternCatalogPage = lazy(() =>
+  import("./pages/PatternCatalogPage").then((m) => ({
+    default: m.PatternCatalogPage,
+  })),
+);
 const KnowledgePage = lazy(() =>
   import("./knowledge/KnowledgePage").then((m) => ({
     default: m.KnowledgePage,
@@ -101,6 +106,14 @@ export function AppRoutes() {
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route path="/ui-kit" element={<UiKitPage />} />
+            <Route
+              path="/pattern-catalog"
+              element={
+                <RequireAuth>
+                  <PatternCatalogPage />
+                </RequireAuth>
+              }
+            />
             <Route
               path="/knowledge"
               element={

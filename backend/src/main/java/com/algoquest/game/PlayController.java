@@ -6,6 +6,7 @@ import com.algoquest.game.AttemptService.AttemptResult;
 import com.algoquest.game.GameViews.ActiveTime;
 import com.algoquest.game.GameViews.LessonPage;
 import com.algoquest.game.GameViews.LevelView;
+import com.algoquest.game.GameViews.PatternCardEntry;
 import com.algoquest.game.GameViews.ProblemItem;
 import com.algoquest.game.GameViews.ProblemPage;
 import com.algoquest.game.GameViews.QuickCheckAnswers;
@@ -55,6 +56,11 @@ public class PlayController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void opened(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable int number) {
     game.markOpened(user.id(), number);
+  }
+
+  @GetMapping("/pattern-cards")
+  public List<PatternCardEntry> patternCards(@RequestParam(defaultValue = "en") String lang) {
+    return game.patternCards(lang);
   }
 
   @GetMapping("/levels/{number}/lesson")

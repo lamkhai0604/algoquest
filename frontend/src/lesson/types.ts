@@ -149,6 +149,19 @@ export interface QuickCheckQuestion {
   explanation: string;
 }
 
+/** The summary card shown on a design pattern lesson (D-098). */
+export interface PatternCard {
+  name: string;
+  category: "creational" | "structural" | "behavioral";
+  intent: string;
+  alsoKnownAs: string[];
+  useWhen: string[];
+  skipWhen: string[];
+  jdk: { name: string; note: string };
+  sources: string[];
+  related: { pattern: string; difference: string }[];
+}
+
 export interface Lesson {
   level: number;
   title: string;
@@ -159,6 +172,8 @@ export interface Lesson {
   intuition?: Prediction | null;
   /** Whether this player has finished the quick check (D-041). */
   quickCheckDone: boolean;
+  /** Present on design pattern lessons only. */
+  patternCard?: PatternCard | null;
 }
 
 export interface QuickCheckResult {

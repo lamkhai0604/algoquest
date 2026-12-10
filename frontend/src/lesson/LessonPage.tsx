@@ -24,6 +24,7 @@ import {
 } from "./codeLanguage";
 import { InlineText, MarkdownBlocks } from "./Markdown";
 import { parseMarkdown } from "./parseMarkdown";
+import { PatternCard } from "./PatternCard";
 import { Predict } from "./Predict";
 import type { Answer } from "./Predict";
 import type { Block } from "./parseMarkdown";
@@ -338,6 +339,7 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
         {current === 0 && (
           <div className={styles.split}>
             <div className={styles.main}>
+              {lesson.patternCard && <PatternCard card={lesson.patternCard} />}
               <MarkdownBlocks blocks={sections.understand.slice(0, cut)} />
               {lesson.intuition && (
                 <Predict

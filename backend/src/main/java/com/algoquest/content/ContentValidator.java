@@ -7,6 +7,7 @@ import com.algoquest.content.model.Example;
 import com.algoquest.content.model.Figure;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelInfo;
+import com.algoquest.content.model.PatternCard;
 import com.algoquest.content.model.PatternChallenge;
 import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
@@ -209,19 +210,108 @@ final class ContentValidator {
         problems.add(where + ": summary is missing");
       }
       if (!Tracks.known(level.track())) {
-        problems.add(where + ": track must be one of algorithms, system-design, oop");
+        problems.add(where + ": track must be one of algorithms, system-design, oop, patterns");
       } else if (i > 0
           && !level.track().equals(levels.get(i - 1).track())
           && levels.subList(0, i).stream().anyMatch(l -> level.track().equals(l.track()))) {
         problems.add(where + ": levels of one track must be listed together");
       }
-      if (level.phase() < 1 || level.phase() > 5) {
-        problems.add(where + ": phase must be 1, 2, 3, 4, or 5");
+      if (level.phase() < 1 || level.phase() > 6) {
+        problems.add(where + ": phase must be 1, 2, 3, 4, 5, or 6");
       } else if (i > 0 && level.phase() < levels.get(i - 1).phase()) {
         problems.add(where + ": phase must not go back (levels are listed phase by phase)");
       }
     }
     return problems;
+  }
+
+  private static final java.util.regex.Pattern SOURCE_ID =
+      java.util.regex.Pattern.compile("S([1-9]|1[0-2])");
+
+  /** Shape of a pattern card (D-098). */
+  static List<String> checkPatternCard(String path, PatternCard card) {
+    List<String> problems = new ArrayList<>();
+    if (blank(card.name())) problems.add(path + ": name is required");
+    if (card.category() == null || !PatternCard.CATEGORIES.contains(card.category())) {
+      problems.add(path + ": category must be creational, structural, or behavioral");
+    }
+    if (blank(card.intent())) problems.add(path + ": intent is required");
+    checkTexts(problems, path, "alsoKnownAs", card.alsoKnownAs(), 0, 3);
+    checkTexts(problems, path, "useWhen", card.useWhen(), 1, 4);
+    checkTexts(problems, path, "skipWhen", card.skipWhen(), 1, 4);
+    if (card.jdk() != null && (blank(card.jdk().name()) || blank(card.jdk().note()))) {
+      problems.add(path + ": jdk needs a name and a note");
+    }
+    if (card.sources() == null || card.sources().isEmpty()) {
+      problems.add(path + ": sources needs at least one source id");
+    } else {
+      for (String id : card.sources()) {
+        if (id == null || !SOURCE_ID.matcher(id).matches()) {
+          problems.add(path + ": source id " + id + " must be S1 to S12");
+        }
+      }
+    }
+    List<PatternCard.Related> related = card.related() == null ? List.of() : card.related();
+    if (related.size() > 3) problems.add(path + ": related lists at most 3 patterns");
+    for (PatternCard.Related r : related) {
+      if (r == null || blank(r.pattern()) || blank(r.difference())) {
+        problems.add(path + ": each related pattern needs a name and a difference");
+      }
+    }
+    return problems;
+  }
+
+  private static void checkTexts(
+      List<String> problems, String path, String field, List<String> items, int min, int max) {
+    int size = items == null ? 0 : items.size();
+    if (size < min || size > max) {
+      problems.add(path + ": " + field + " needs " + min + " to " + max + " items");
+      return;
+    }
+    for (int i = 0; i < size; i++) {
+      if (blank(items.get(i))) problems.add(path + ": " + field + " item " + (i + 1) + " is empty");
+    }
+  }
+
+  /** A translated card changes the wording only: names, category, counts and sources stay. */
+  static List<String> checkTranslatedPatternCard(
+      String path, PatternCard english, PatternCard localized) {
+    List<String> issues = new ArrayList<>(checkPatternCard(path, localized));
+    if (!java.util.Objects.equals(english.name(), localized.name())) {
+      issues.add(path + ": name must match English");
+    }
+    if (!java.util.Objects.equals(english.category(), localized.category())) {
+      issues.add(path + ": category must match English");
+    }
+    if (!java.util.Objects.equals(english.sources(), localized.sources())) {
+      issues.add(path + ": sources must match English");
+    }
+    if (size(english.alsoKnownAs()) != size(localized.alsoKnownAs())
+        || size(english.useWhen()) != size(localized.useWhen())
+        || size(english.skipWhen()) != size(localized.skipWhen())) {
+      issues.add(path + ": alsoKnownAs, useWhen and skipWhen counts must match English");
+    }
+    String englishJdk = english.jdk() == null ? null : english.jdk().name();
+    String localizedJdk = localized.jdk() == null ? null : localized.jdk().name();
+    if (!java.util.Objects.equals(englishJdk, localizedJdk)) {
+      issues.add(path + ": jdk must match English (same class name)");
+    }
+    List<PatternCard.Related> a = english.related() == null ? List.of() : english.related();
+    List<PatternCard.Related> b = localized.related() == null ? List.of() : localized.related();
+    if (a.size() != b.size()) {
+      issues.add(path + ": related count must match English");
+    } else {
+      for (int i = 0; i < a.size(); i++) {
+        if (!a.get(i).pattern().equals(b.get(i).pattern())) {
+          issues.add(path + ": related pattern " + (i + 1) + " must match English");
+        }
+      }
+    }
+    return issues;
+  }
+
+  private static int size(List<?> list) {
+    return list == null ? 0 : list.size();
   }
 
   static List<String> checkLesson(String folder, Lesson lesson) {

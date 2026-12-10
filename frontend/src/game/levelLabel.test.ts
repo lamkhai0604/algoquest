@@ -21,10 +21,18 @@ describe("level labels", () => {
   });
 });
 
+describe("design patterns labels", () => {
+  it("counts design pattern levels from 1", () => {
+    expect(levelLabel(78)).toBe("DP 1");
+    expect(levelShort(86)).toBe("DP 9");
+  });
+});
+
 describe("hasLevelTest", () => {
   it("is true for the algorithms track and false for System Design", () => {
     expect(hasLevelTest({ track: "algorithms" })).toBe(true);
     expect(hasLevelTest({ track: "system-design" })).toBe(false);
     expect(hasLevelTest({ track: "oop" })).toBe(false);
+    expect(hasLevelTest({ track: "patterns" })).toBe(false);
   });
 });

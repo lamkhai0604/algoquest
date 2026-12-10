@@ -2,6 +2,7 @@ package com.algoquest.game;
 
 import com.algoquest.content.ContentViews.LessonView;
 import com.algoquest.content.ContentViews.ProblemView;
+import com.algoquest.content.model.PatternCard;
 import com.algoquest.game.domain.LevelState;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import java.util.List;
@@ -53,7 +54,11 @@ public final class GameViews {
       String nextProblemId) {}
 
   /** A lesson and whether this player has finished its quick check (D-041). */
-  public record LessonPage(@JsonUnwrapped LessonView lesson, boolean quickCheckDone) {}
+  public record LessonPage(
+      @JsonUnwrapped LessonView lesson, boolean quickCheckDone, PatternCard patternCard) {}
+
+  /** The pattern card of one level, for the pattern catalog (D-098). */
+  public record PatternCardEntry(int level, PatternCard card) {}
 
   /** The answer to a quick check: the chosen option per question, in order. */
   public record QuickCheckAnswers(List<Integer> answers) {}
