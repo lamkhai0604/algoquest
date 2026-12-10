@@ -1,0 +1,11 @@
+{
+  "question": "Một đồng đội nói: \"Hãy thêm factory, builder và decorator vào đoạn script 40 dòng này cho chuyên nghiệp.\" Câu hỏi đầu tiên tốt nhất là gì?",
+  "options": [
+    "Chúng nằm trong sách nào?",
+    "Mỗi mẫu sẽ gỡ vấn đề nào trong mã này?",
+    "Thêm được bao nhiêu lớp?",
+    "Có gọi nó là framework được không?"
+  ],
+  "answer": 1,
+  "explanation": "Hãy bắt đầu từ nỗi đau. Nếu mẫu không gỡ vấn đề thật nào, nó chỉ thêm mã để đọc."
+}

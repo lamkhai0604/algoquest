@@ -1,0 +1,28 @@
+{
+  "name": "State",
+  "category": "behavioral",
+  "intent": "Let an object change its behavior when its state changes, with one class for each state instead of long if chains.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Behavior depends on state and the same checks repeat in many methods.",
+    "There are clear rules for which action is allowed in which state."
+  ],
+  "skipWhen": [
+    "There are two simple states and one boolean is clear.",
+    "The states hardly differ in behavior."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "The sources checked for this course do not point to a JDK class that is clearly a State pattern, so none is named."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "In State the object moves between states by its own rules; in Strategy the caller picks an interchangeable way to do a job."
+    }
+  ]
+}

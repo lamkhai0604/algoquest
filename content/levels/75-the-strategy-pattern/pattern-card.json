@@ -1,0 +1,33 @@
+{
+  "name": "Strategy",
+  "category": "behavioral",
+  "intent": "Put each way of doing a job in its own class and swap them at run time.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "One job can be done in several ways and the choice varies.",
+    "An if chain picks the algorithm in several places."
+  ],
+  "skipWhen": [
+    "There is one way that will not change.",
+    "The variation is a few steps inside a fixed sequence."
+  ],
+  "jdk": {
+    "name": "Comparator",
+    "note": "Informal analogy: the documentation says comparators can be passed to a sort method to control ordering. It does not name the pattern."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S12"
+  ],
+  "related": [
+    {
+      "pattern": "State",
+      "difference": "In Strategy the caller picks an interchangeable way; in State the object moves between states by its own rules."
+    },
+    {
+      "pattern": "Template Method",
+      "difference": "Template Method varies a few steps by inheritance; Strategy swaps the whole algorithm by passing in an object."
+    }
+  ]
+}

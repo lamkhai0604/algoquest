@@ -1,0 +1,11 @@
+{
+  "question": "Every method of `Order` starts with `if (status.equals(\"NEW\")) ... else if ...`. A fourth status is added. What is the problem?",
+  "options": [
+    "Java does not allow a fourth status",
+    "Every method must be edited, and a missed branch causes a bug",
+    "The strings become slower",
+    "Nothing changes"
+  ],
+  "answer": 1,
+  "explanation": "The same checks are repeated in each method, so a new state touches all of them and one can be forgotten. State puts each state's rules in one class."
+}

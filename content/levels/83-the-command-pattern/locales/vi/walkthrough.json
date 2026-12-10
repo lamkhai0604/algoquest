@@ -1,0 +1,118 @@
+[
+  {
+    "title": "Bên nhận",
+    "body": "`Document` giữ văn bản. Các command sẽ thay đổi nó; trình soạn thảo không đụng trực tiếp.",
+    "code": "import java.util.ArrayDeque;\nimport java.util.Deque;\n\nclass Document {\n    final StringBuilder text = new StringBuilder();\n}\n\ninterface Command {\n    void execute();\n\n    void undo();\n}\n\nclass AppendCommand implements Command {\n    private final Document doc;\n    private final String added;\n\n    AppendCommand(Document doc, String added) {\n        this.doc = doc;\n        this.added = added;\n    }\n\n    public void execute() {\n        doc.text.append(added);\n    }\n\n    public void undo() {\n        doc.text.setLength(doc.text.length() - added.length());\n    }\n}\n\nclass Editor {\n    private final Deque<Command> history = new ArrayDeque<>();\n\n    void run(Command command) {\n        command.execute();\n        history.push(command);\n    }\n\n    void undo() {\n        if (!history.isEmpty()) {\n            history.pop().undo();\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Document doc = new Document();\n        Editor editor = new Editor();\n        editor.run(new AppendCommand(doc, \"Hello\"));\n        editor.run(new AppendCommand(doc, \", world\"));\n        System.out.println(doc.text);\n        editor.undo();\n        System.out.println(doc.text);\n        editor.undo();\n        editor.undo();\n        System.out.println(\"[\" + doc.text + \"]\");\n    }\n}",
+    "lines": [
+      4,
+      6
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "receiver",
+          "value": "Document"
+        },
+        {
+          "name": "text",
+          "value": "(rỗng)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hành động là một đối tượng",
+    "body": "`Command` có hai phương thức: `execute` thực hiện hành động và `undo` đảo ngược nó.",
+    "lines": [
+      8,
+      12
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "methods",
+          "value": "execute, undo"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Command biết nhớ",
+    "body": "`AppendCommand` giữ tài liệu và đoạn chữ đã thêm. `execute` nối nó; `undo` bỏ cùng số ký tự ở cuối.",
+    "lines": [
+      14,
+      30
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "added",
+          "value": "Hello"
+        },
+        {
+          "name": "undo removes",
+          "value": "5 ký tự"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Ngăn xếp lịch sử",
+    "body": "`Editor.run` thực thi command rồi đẩy vào `history`. `undo` lấy command cuối ra và gọi `undo` của nó, nhưng chỉ khi ngăn xếp không rỗng.",
+    "lines": [
+      32,
+      45
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "history",
+          "value": "ngăn xếp"
+        },
+        {
+          "name": "order",
+          "value": "vào sau, ra trước"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán dòng cuối",
+    "body": "`main` chạy hai command rồi gọi `undo` ba lần. Dự đoán `println` cuối in gì.",
+    "lines": [
+      47,
+      60
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "after 2 commands",
+          "value": "Hello, world"
+        },
+        {
+          "name": "last line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`System.out.println(\"[\" + doc.text + \"]\")` ở cuối in gì?",
+        "options": [
+          "`[Hello]`",
+          "`[]`",
+          "`[Hello, world]`",
+          "Một ngoại lệ"
+        ],
+        "answer": 1,
+        "explanation": "Hai command đã chạy. `undo` đầu bỏ `, world`, lần hai bỏ `Hello`, lần ba thấy lịch sử rỗng và không làm gì. Văn bản rỗng: `[]`.",
+        "hides": [
+          "last line"
+        ]
+      }
+    }
+  }
+]

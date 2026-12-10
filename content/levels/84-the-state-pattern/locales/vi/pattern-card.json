@@ -1,0 +1,28 @@
+{
+  "name": "State",
+  "category": "behavioral",
+  "intent": "Cho đối tượng đổi hành vi khi trạng thái đổi, mỗi trạng thái một lớp thay vì chuỗi if dài.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Hành vi phụ thuộc trạng thái và cùng các kiểm tra lặp ở nhiều phương thức.",
+    "Có quy tắc rõ về hành động nào được phép ở trạng thái nào."
+  ],
+  "skipWhen": [
+    "Chỉ có hai trạng thái đơn giản và một boolean đã rõ.",
+    "Các trạng thái gần như không khác hành vi."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "Các nguồn đã kiểm tra cho khóa học này không chỉ ra lớp JDK nào rõ ràng là mẫu State, nên không nêu tên lớp nào."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "Trong State, đối tượng tự di chuyển giữa các trạng thái theo quy tắc riêng; trong Strategy, người gọi chọn một cách thay thế được để làm một việc."
+    }
+  ]
+}

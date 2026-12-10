@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Why is the history a stack?",
+    "options": [
+      "It is faster than a list",
+      "Java requires it",
+      "The most recent command must be undone first",
+      "Commands must be sorted by name"
+    ],
+    "answer": 2,
+    "explanation": "Undo reverses the latest action first, which is last in, first out."
+  },
+  {
+    "question": "What must `AppendCommand` remember so that `undo` works?",
+    "options": [
+      "The name of the editor",
+      "The text it added",
+      "The time of day",
+      "Nothing"
+    ],
+    "answer": 1,
+    "explanation": "It removes exactly as many characters as it added, so it must keep the added text."
+  },
+  {
+    "question": "When is a command object probably not worth it?",
+    "options": [
+      "When you need undo",
+      "When you want to queue actions",
+      "When you want to log actions",
+      "When the action is a simple call nobody will undo, queue or log"
+    ],
+    "answer": 3,
+    "explanation": "A command adds classes. If the action never needs those features, a plain method call is clearer."
+  }
+]

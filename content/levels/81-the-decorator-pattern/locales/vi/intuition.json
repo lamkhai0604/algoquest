@@ -1,0 +1,11 @@
+{
+  "question": "Một thông điệp có thể cần bước tùy chọn \"cắt còn năm ký tự\" và bước tùy chọn \"thêm ngoặc\", kết hợp tùy ý. Vì sao decorator tốt hơn lớp con cho mỗi tổ hợp?",
+  "options": [
+    "Java không cho phép lớp con",
+    "Decorator chạy nhanh hơn",
+    "Mỗi tùy chọn là một lớp nhỏ và tổ hợp tạo bằng cách bọc, nên danh sách không nhân đôi theo mỗi tùy chọn",
+    "Decorator đổi interface để client thích nghi"
+  ],
+  "answer": 2,
+  "explanation": "Với decorator, n tùy chọn là n lớp nhỏ. Với một lớp con cho mỗi tổ hợp, số lượng nhân đôi theo mỗi tùy chọn mới."
+}

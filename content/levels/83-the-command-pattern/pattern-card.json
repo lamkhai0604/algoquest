@@ -1,0 +1,32 @@
+{
+  "name": "Command",
+  "category": "behavioral",
+  "intent": "Turn an action into an object so it can be stored, queued, run later or undone.",
+  "alsoKnownAs": [
+    "Action",
+    "Transaction"
+  ],
+  "useWhen": [
+    "You need undo or redo.",
+    "You want to queue, log or replay actions."
+  ],
+  "skipWhen": [
+    "The action is a simple call nobody will undo, queue or log.",
+    "The action cannot be reversed and undo is required."
+  ],
+  "jdk": {
+    "name": "Runnable",
+    "note": "Informal analogy: `Runnable` represents an operation that returns no result, so it can be stored and run later. The Java documentation does not call it a Command, and it has no `undo`."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S8"
+  ],
+  "related": [
+    {
+      "pattern": "Strategy",
+      "difference": "A strategy is one way to do a job and is swapped; a command is one action with its data, kept to run or undo."
+    }
+  ]
+}

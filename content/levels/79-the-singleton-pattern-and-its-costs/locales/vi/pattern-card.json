@@ -1,0 +1,32 @@
+{
+  "name": "Singleton",
+  "category": "creational",
+  "intent": "Đảm bảo lớp có đúng một thể hiện và cho một nơi duy nhất để lấy nó.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Đúng một thể hiện là quy tắc thật của bài toán.",
+    "Đối tượng được tạo một lần rồi chỉ đọc."
+  ],
+  "skipWhen": [
+    "Đối tượng giữ dữ liệu thay đổi, nên thay đổi lan tới mọi nơi dùng.",
+    "Bạn muốn kiểm thử riêng một lớp với bản riêng.",
+    "\"Một cái trong chương trình này\" chỉ là sự tiện lợi."
+  ],
+  "jdk": {
+    "name": "Runtime",
+    "note": "Tài liệu Java nói mỗi ứng dụng có một `Runtime`, lấy bằng `getRuntime()`, và ứng dụng không thể tự tạo bản khác."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S3",
+    "S10",
+    "S11"
+  ],
+  "related": [
+    {
+      "pattern": "Factory",
+      "difference": "Factory tạo đối tượng mới theo yêu cầu; Singleton luôn trả về cùng một đối tượng."
+    }
+  ]
+}

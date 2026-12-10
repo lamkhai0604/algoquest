@@ -1,0 +1,11 @@
+{
+  "question": "Hàm khởi tạo được gọi như `new Order(\"Ben\", \"large\", true, 2)`. Vấn đề chính builder sửa ở đây là gì?",
+  "options": [
+    "Hàm khởi tạo quá chậm",
+    "Người đọc không biết mỗi giá trị nghĩa là gì, và thêm tùy chọn làm đổi mọi lời gọi",
+    "Java cấm hàm khởi tạo có bốn tham số",
+    "Không in được đơn hàng"
+  ],
+  "answer": 1,
+  "explanation": "Các giá trị không có tên ở nơi gọi, và mỗi tùy chọn mới làm đổi mọi lời gọi. Builder đặt tên cho từng giá trị."
+}

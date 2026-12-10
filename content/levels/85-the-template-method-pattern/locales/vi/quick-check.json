@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao `generate` được đánh dấu `final`?",
+    "options": [
+      "Để nhanh hơn",
+      "Để lớp con không đổi được thứ tự các bước",
+      "Vì nó trừu tượng",
+      "Để cho phép ghi đè"
+    ],
+    "answer": 1,
+    "explanation": "`final` giữ chuỗi cố định: tiêu đề, dòng, tổng, chân trang."
+  },
+  {
+    "question": "Một bước có thân mặc định mà lớp con có thể ghi đè. Ở đây gọi là gì?",
+    "options": [
+      "Một interface",
+      "Một hàm khởi tạo",
+      "Một strategy",
+      "Một hook"
+    ],
+    "answer": 3,
+    "explanation": "Hook có thân mặc định (thường rỗng) mà lớp con có thể ghi đè. `footer` và `showTotal` là hook."
+  },
+  {
+    "question": "Định dạng báo cáo do người dùng chọn lúc chạy và có thể đổi. Cách nào phù hợp hơn?",
+    "options": [
+      "Strategy truyền vào, vì composition đổi được lúc chạy",
+      "Template Method, vì kế thừa đổi được lúc chạy",
+      "Singleton",
+      "Hook"
+    ],
+    "answer": 0,
+    "explanation": "Kế thừa được cố định khi viết lớp. Chọn lúc chạy là việc của strategy."
+  }
+]

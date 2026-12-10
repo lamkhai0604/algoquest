@@ -1,0 +1,37 @@
+{
+  "name": "Decorator",
+  "category": "structural",
+  "intent": "Thêm hành vi cho đối tượng bằng cách bọc nó trong đối tượng khác có cùng interface.",
+  "alsoKnownAs": [
+    "Wrapper"
+  ],
+  "useWhen": [
+    "Hành vi là tùy chọn và kết hợp được theo nhiều cách.",
+    "Bạn muốn thêm hành vi cho từng đối tượng, không phải cả lớp."
+  ],
+  "skipWhen": [
+    "Chỉ có một tổ hợp cố định.",
+    "Lớp được bọc lớn và mọi phương thức phải chuyển tiếp bằng tay.",
+    "Bạn cần đổi interface."
+  ],
+  "jdk": {
+    "name": "Collections.unmodifiableList",
+    "note": "Java Tutorials gọi các cài đặt bọc của collection là ví dụ của mẫu decorator. `BufferedReader` bọc một `Reader` là một so sánh không chính thức tương tự."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S5",
+    "S6"
+  ],
+  "related": [
+    {
+      "pattern": "Adapter",
+      "difference": "Adapter đổi interface; decorator giữ nguyên và thêm hành vi."
+    },
+    {
+      "pattern": "Facade",
+      "difference": "Facade cho cổng vào đơn giản hơn cho một nhóm lớp; decorator bọc một đối tượng với cùng interface."
+    }
+  ]
+}

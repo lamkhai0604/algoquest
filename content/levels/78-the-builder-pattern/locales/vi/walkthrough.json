@@ -1,0 +1,126 @@
+[
+  {
+    "title": "Đối tượng hoàn chỉnh",
+    "body": "`Order` là sản phẩm. Hàm khởi tạo của nó là private và các trường là `final`, nên đơn hàng không thể được tạo dở dang hoặc đổi về sau.",
+    "code": "class Order {\n    private final String customer;\n    private final String size;\n    private final boolean extraCheese;\n    private final int quantity;\n\n    private Order(Builder b) {\n        this.customer = b.customer;\n        this.size = b.size;\n        this.extraCheese = b.extraCheese;\n        this.quantity = b.quantity;\n    }\n\n    public String toString() {\n        return quantity + \" x \" + size + \" pizza for \" + customer\n                + (extraCheese ? \" with extra cheese\" : \"\");\n    }\n\n    static class Builder {\n        private String customer;\n        private String size = \"medium\";\n        private boolean extraCheese = false;\n        private int quantity = 1;\n\n        Builder customer(String customer) {\n            this.customer = customer;\n            return this;\n        }\n\n        Builder size(String size) {\n            this.size = size;\n            return this;\n        }\n\n        Builder extraCheese(boolean extraCheese) {\n            this.extraCheese = extraCheese;\n            return this;\n        }\n\n        Builder quantity(int quantity) {\n            this.quantity = quantity;\n            return this;\n        }\n\n        Order build() {\n            if (customer == null) {\n                throw new IllegalStateException(\"customer is required\");\n            }\n            if (quantity < 1) {\n                throw new IllegalStateException(\"quantity must be at least 1\");\n            }\n            return new Order(this);\n        }\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Order simple = new Order.Builder().customer(\"Ann\").build();\n        Order big = new Order.Builder()\n                .customer(\"Ben\")\n                .size(\"large\")\n                .extraCheese(true)\n                .quantity(2)\n                .build();\n        System.out.println(simple);\n        System.out.println(big);\n        try {\n            new Order.Builder().size(\"small\").build();\n        } catch (IllegalStateException e) {\n            System.out.println(\"error: \" + e.getMessage());\n        }\n    }\n}",
+    "lines": [
+      1,
+      12
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "product",
+          "value": "Order"
+        },
+        {
+          "name": "constructor",
+          "value": "private"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Builder giữ giá trị mặc định",
+    "body": "`Order.Builder` giữ các giá trị đang thu thập. `size`, `extraCheese` và `quantity` bắt đầu với giá trị mặc định; `customer` không có và là bắt buộc.",
+    "lines": [
+      19,
+      25
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "size",
+          "value": "medium"
+        },
+        {
+          "name": "quantity",
+          "value": "1"
+        },
+        {
+          "name": "customer",
+          "value": "null"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Phương thức đặt giá trị nối chuỗi",
+    "body": "Mỗi phương thức lưu một giá trị và trả về `this`, nên người gọi viết được `.size(\"large\").extraCheese(true)` trong một biểu thức.",
+    "lines": [
+      25,
+      45
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "returns",
+          "value": "this"
+        },
+        {
+          "name": "calls",
+          "value": "nối chuỗi"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Kiểm tra lúc build",
+    "body": "`build()` là nơi duy nhất quyết định đơn hàng có hợp lệ không. Thiếu khách hoặc số lượng nhỏ hơn 1 sẽ ném ngoại lệ.",
+    "lines": [
+      45,
+      52
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "customer",
+          "value": "bắt buộc"
+        },
+        {
+          "name": "quantity",
+          "value": "ít nhất 1"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán đơn thứ hai",
+    "body": "Đơn thứ hai đặt cỡ, thêm phô mai và số lượng. Dự đoán `toString` của nó in gì.",
+    "lines": [
+      57,
+      68
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first",
+          "value": "1 x medium pizza for Ann"
+        },
+        {
+          "name": "second",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`System.out.println(big)` in gì?",
+        "options": [
+          "`1 x medium pizza for Ben`",
+          "`2 x large pizza for Ben`",
+          "`2 x large pizza for Ben with extra cheese`",
+          "`error: customer is required`"
+        ],
+        "answer": 2,
+        "explanation": "Builder đã thu thập cỡ `large`, thêm phô mai `true` và số lượng `2`, rồi `toString` thêm `with extra cheese` vì cờ là true.",
+        "hides": [
+          "second"
+        ]
+      }
+    }
+  }
+]

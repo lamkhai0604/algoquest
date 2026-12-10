@@ -1,0 +1,31 @@
+{
+  "name": "Observer",
+  "category": "behavioral",
+  "intent": "Cho bên phát thông báo tới các bên nghe đã đăng ký mà không cần biết họ là ai.",
+  "alsoKnownAs": [
+    "Publish-Subscribe",
+    "Listener"
+  ],
+  "useWhen": [
+    "Nhiều phần phải phản ứng khi một đối tượng thay đổi.",
+    "Bên phát không nên biết các bên nghe."
+  ],
+  "skipWhen": [
+    "Chỉ có một bên nhận cố định: gọi thẳng.",
+    "Thứ tự hoặc thời điểm thông báo phải được kiểm soát chặt."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "Các nguồn đã kiểm tra cho khóa học này không chỉ ra lớp JDK nào để nêu tên, nên không khẳng định lớp nào."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Command",
+      "difference": "Observer phản ứng với thay đổi được báo; command là hành động được lưu để chạy hoặc hoàn tác."
+    }
+  ]
+}

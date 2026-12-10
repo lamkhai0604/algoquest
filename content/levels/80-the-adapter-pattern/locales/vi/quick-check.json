@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Lớp nào cài đặt interface mà client mong đợi?",
+    "options": [
+      "`LegacyPrinter`",
+      "`Service`",
+      "`PrinterLogger`",
+      "`Main`"
+    ],
+    "answer": 2,
+    "explanation": "Adapter, tức `PrinterLogger`, cài đặt `Logger` và chuyển tiếp tới lớp cũ."
+  },
+  {
+    "question": "Một lớp bọc có cùng interface với đối tượng bên trong và thêm mốc thời gian vào mỗi thông điệp. Đó là mẫu nào?",
+    "options": [
+      "Adapter",
+      "Decorator",
+      "Facade",
+      "Singleton"
+    ],
+    "answer": 1,
+    "explanation": "Cùng interface và thêm hành vi là decorator. Adapter đổi interface."
+  },
+  {
+    "question": "Bạn sở hữu cả hai lớp và chỉ khác tên phương thức. Thường cách nào tốt nhất?",
+    "options": [
+      "Vẫn viết adapter",
+      "Viết facade",
+      "Viết singleton",
+      "Đổi tên phương thức cho khớp"
+    ],
+    "answer": 3,
+    "explanation": "Khi bạn kiểm soát cả hai phía, làm chúng khớp đơn giản hơn là thêm một lớp."
+  }
+]

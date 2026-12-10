@@ -1,0 +1,37 @@
+{
+  "name": "Adapter",
+  "category": "structural",
+  "intent": "Let a class with one interface be used where another interface is expected, without changing either.",
+  "alsoKnownAs": [
+    "Wrapper"
+  ],
+  "useWhen": [
+    "A class does the job but its methods do not match.",
+    "You cannot change the existing class.",
+    "You want the client to depend on your own interface."
+  ],
+  "skipWhen": [
+    "You own both classes and can make them match.",
+    "You want to add behavior to the same interface.",
+    "You want a simple entry to many classes."
+  ],
+  "jdk": {
+    "name": "InputStreamReader",
+    "note": "Informal analogy: the documentation calls it a bridge from byte streams to character streams, which is the same idea as an adapter, but the documentation does not use the pattern name."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S4"
+  ],
+  "related": [
+    {
+      "pattern": "Decorator",
+      "difference": "A decorator keeps the same interface and adds behavior; an adapter changes the interface."
+    },
+    {
+      "pattern": "Facade",
+      "difference": "A facade gives a new, simpler entry to a group of classes; an adapter makes one class fit an existing interface."
+    }
+  ]
+}
