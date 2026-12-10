@@ -1,0 +1,18 @@
+[
+  {
+    "number": 1,
+    "slug": "first",
+    "title": "First",
+    "summary": "Last level of the object-oriented track.",
+    "phase": 5,
+    "track": "oop"
+  },
+  {
+    "number": 2,
+    "slug": "second",
+    "title": "Second",
+    "summary": "First design patterns level.",
+    "phase": 6,
+    "track": "patterns"
+  }
+]
