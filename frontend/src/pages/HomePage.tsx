@@ -280,7 +280,6 @@ function PhaseSection({
 }
 
 function LearningPath({ levels }: { levels: Level[] }) {
-  const { t } = useTranslation();
   const current = currentLevel(levels);
   const byPhase = PHASES.map((phase) =>
     levels.filter((level) => level.phase === phase.number),
