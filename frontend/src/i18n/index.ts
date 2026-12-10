@@ -34,7 +34,8 @@ export type TranslationKey =
   | `profileMore.${keyof typeof en.profileMore}`
   | `notes.${keyof typeof en.notes}`
   | `design.${keyof typeof en.design}`
-  | `bankSim.${keyof typeof en.bankSim}`;
+  | `bankSim.${keyof typeof en.bankSim}`
+  | `patternCard.${keyof typeof en.patternCard}`;
 
 export function isLocale(value: string): value is Locale {
   return value === "en" || value === "vi";

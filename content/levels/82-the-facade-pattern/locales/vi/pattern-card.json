@@ -1,0 +1,33 @@
+{
+  "name": "Facade",
+  "category": "structural",
+  "intent": "Cho một nhóm lớp một interface đơn giản, để phía gọi không lặp lại cùng chuỗi lời gọi.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Nhiều nơi lặp lại cùng các lời gọi tới nhiều lớp.",
+    "Bạn muốn ranh giới rõ giữa các tầng."
+  ],
+  "skipWhen": [
+    "Phía sau chỉ có một lớp.",
+    "Phía gọi cần kiểm soát chi tiết từng lớp.",
+    "Facade bắt đầu chứa quy tắc nghiệp vụ."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "Các nguồn đã kiểm tra cho khóa học này không chỉ ra lớp JDK nào rõ ràng là Facade, nên không nêu tên lớp nào. Hãy tìm ý tưởng này trong dự án của chính bạn."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Adapter",
+      "difference": "Adapter chuyển một lớp thành interface mong đợi; facade cho interface mới, đơn giản hơn cho một nhóm."
+    },
+    {
+      "pattern": "Decorator",
+      "difference": "Decorator bọc một đối tượng và giữ interface; facade là interface mới cho nhiều lớp."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Một thể hiện",
+    "body": "`AppConfig` là `enum` với một hằng `INSTANCE`. Java tạo nó một lần, nên chỉ có đúng một đối tượng cấu hình.",
+    "code": "enum AppConfig {\n    INSTANCE;\n\n    private String language = \"en\";\n\n    String language() {\n        return language;\n    }\n\n    void setLanguage(String language) {\n        this.language = language;\n    }\n}\n\nclass Greeter {\n    String greet() {\n        return AppConfig.INSTANCE.language().equals(\"vi\") ? \"Xin chao\" : \"Hello\";\n    }\n}\n\nclass Settings {\n    private String language = \"en\";\n\n    String language() {\n        return language;\n    }\n\n    void setLanguage(String language) {\n        this.language = language;\n    }\n}\n\nclass PassedGreeter {\n    private final Settings settings;\n\n    PassedGreeter(Settings settings) {\n        this.settings = settings;\n    }\n\n    String greet() {\n        return settings.language().equals(\"vi\") ? \"Xin chao\" : \"Hello\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(AppConfig.INSTANCE == AppConfig.INSTANCE);\n        Greeter greeter = new Greeter();\n        System.out.println(greeter.greet());\n        AppConfig.INSTANCE.setLanguage(\"vi\");\n        System.out.println(greeter.greet());\n        // A second \"test\" starts from the same shared state.\n        System.out.println(new Greeter().greet());\n\n        PassedGreeter first = new PassedGreeter(new Settings());\n        Settings other = new Settings();\n        other.setLanguage(\"vi\");\n        PassedGreeter second = new PassedGreeter(other);\n        System.out.println(first.greet());\n        System.out.println(second.greet());\n    }\n}",
+    "lines": [
+      1,
+      13
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "INSTANCE",
+          "value": "một đối tượng"
+        },
+        {
+          "name": "language",
+          "value": "en"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một phụ thuộc ẩn",
+    "body": "`Greeter` không có tham số nhưng đọc `AppConfig.INSTANCE`. Không có gì ở hàm khởi tạo cho biết nó phụ thuộc vào cấu hình.",
+    "lines": [
+      15,
+      18
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "reads",
+          "value": "AppConfig.INSTANCE"
+        },
+        {
+          "name": "declared in constructor",
+          "value": "không"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Truyền đối tượng vào",
+    "body": "`PassedGreeter` nhận `Settings` qua hàm khởi tạo. Phụ thuộc thấy được, và bài kiểm thử có thể đưa cho nó `Settings` bất kỳ.",
+    "lines": [
+      33,
+      38
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "settings",
+          "value": "đưa từ bên ngoài"
+        },
+        {
+          "name": "copies",
+          "value": "một bản cho mỗi nơi gọi"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán bộ chào mới",
+    "body": "Ngôn ngữ được đổi sang `vi` qua `INSTANCE`. Sau đó một `Greeter` hoàn toàn mới chào. Dự đoán nó in gì.",
+    "lines": [
+      47,
+      53
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "language set to",
+          "value": "vi"
+        },
+        {
+          "name": "new greeter",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`new Greeter().greet()` in gì sau `setLanguage(\"vi\")`?",
+        "options": [
+          "`Hello`",
+          "`Xin chao`",
+          "Không gì",
+          "Một `NullPointerException`"
+        ],
+        "answer": 1,
+        "explanation": "`Greeter` mới đọc cùng `INSTANCE` dùng chung, vốn đã đổi sang `vi`. Đây là cái giá của trạng thái toàn cục.",
+        "hides": [
+          "new greeter"
+        ]
+      }
+    }
+  },
+  {
+    "title": "Cấu hình riêng, kết quả riêng",
+    "body": "Mỗi `PassedGreeter` có `Settings` riêng, nên một bộ chào tiếng Anh và bộ kia chào tiếng Việt. Không có gì dùng chung trừ khi bạn truyền cùng một đối tượng.",
+    "lines": [
+      55,
+      60
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first",
+          "value": "Hello"
+        },
+        {
+          "name": "second",
+          "value": "Xin chao"
+        }
+      ]
+    }
+  }
+]

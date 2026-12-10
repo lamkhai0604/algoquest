@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Builder cho cảnh báo",
+    "body": "`Alert` có nội dung bắt buộc và mức độ tùy chọn. `Alert.Builder` đặt giá trị mặc định và kiểm tra nội dung trong `build()`. Mẫu này giải quyết việc tạo cảnh báo.",
+    "code": "class Alert {\n    private final String text;\n    private final String level;\n\n    private Alert(Builder b) {\n        this.text = b.text;\n        this.level = b.level;\n    }\n\n    String text() {\n        return text;\n    }\n\n    String level() {\n        return level;\n    }\n\n    static class Builder {\n        private String text;\n        private String level = \"info\";\n\n        Builder text(String text) {\n            this.text = text;\n            return this;\n        }\n\n        Builder level(String level) {\n            this.level = level;\n            return this;\n        }\n\n        Alert build() {\n            if (text == null) {\n                throw new IllegalStateException(\"text is required\");\n            }\n            return new Alert(this);\n        }\n    }\n}\n\ninterface Sender {\n    String send(Alert alert);\n}\n\nclass ConsoleSender implements Sender {\n    public String send(Alert alert) {\n        return alert.level() + \": \" + alert.text();\n    }\n}\n\nclass TimestampSender implements Sender {\n    private final Sender inner;\n\n    TimestampSender(Sender inner) {\n        this.inner = inner;\n    }\n\n    public String send(Alert alert) {\n        return \"12:00 \" + inner.send(alert);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Alert alert = new Alert.Builder().text(\"disk full\").level(\"warn\").build();\n        Sender plain = new ConsoleSender();\n        Sender stamped = new TimestampSender(plain);\n        System.out.println(plain.send(alert));\n        System.out.println(stamped.send(alert));\n    }\n}",
+    "lines": [
+      1,
+      39
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "problem",
+          "value": "tạo cảnh báo"
+        },
+        {
+          "name": "pattern",
+          "value": "Builder"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Một interface để gửi",
+    "body": "`Sender` có một phương thức, `send`. Bộ gửi nào, thường hay có decorator, cũng là `Sender`.",
+    "lines": [
+      41,
+      43
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "interface",
+          "value": "Sender"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Bộ gửi thường",
+    "body": "`ConsoleSender` trả về mức độ và nội dung: `warn: disk full`.",
+    "lines": [
+      45,
+      49
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "output",
+          "value": "mức độ: nội dung"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Decorator cho việc gửi",
+    "body": "`TimestampSender` bọc một `Sender` bất kỳ, gọi nó và thêm giờ phía trước. Mẫu này giải quyết vấn đề khác với builder: cách gửi cảnh báo.",
+    "lines": [
+      51,
+      61
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "problem",
+          "value": "thêm hành vi khi gửi"
+        },
+        {
+          "name": "pattern",
+          "value": "Decorator"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán dòng có mốc giờ",
+    "body": "Cùng một cảnh báo được gửi bằng bộ gửi thường và bằng bộ gửi có decorator. Dự đoán dòng thứ hai là gì.",
+    "lines": [
+      63,
+      71
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "plain",
+          "value": "warn: disk full"
+        },
+        {
+          "name": "stamped",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`stamped.send(alert)` trả về gì?",
+        "options": [
+          "`warn: disk full`",
+          "`12:00`",
+          "`12:00 warn: disk full`",
+          "`disk full 12:00`"
+        ],
+        "answer": 2,
+        "explanation": "Decorator gọi bộ gửi được bọc, trả `warn: disk full`, rồi thêm `12:00 ` phía trước.",
+        "hides": [
+          "stamped"
+        ]
+      }
+    }
+  }
+]

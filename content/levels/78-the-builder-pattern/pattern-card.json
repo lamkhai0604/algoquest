@@ -1,0 +1,31 @@
+{
+  "name": "Builder",
+  "category": "creational",
+  "intent": "Build a complex object step by step, so the caller names each value and the object is checked once at the end.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "The object has many optional values.",
+    "The object must be valid and unchangeable once created.",
+    "You would otherwise write many constructors."
+  ],
+  "skipWhen": [
+    "The object has two or three plain fields.",
+    "Every value is required and a constructor is already clear."
+  ],
+  "jdk": {
+    "name": "StringBuilder",
+    "note": "Related only: `append` returns the builder so calls chain, but it is a mutable text buffer, not the classic Builder that creates a finished object."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S9",
+    "S11"
+  ],
+  "related": [
+    {
+      "pattern": "Factory",
+      "difference": "A factory chooses which class to create in one call; a builder assembles one object from many values over several calls."
+    }
+  ]
+}

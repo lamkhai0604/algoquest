@@ -614,5 +614,77 @@
     "summary": "Combine classes, interfaces, a factory, a strategy and an observer in one tested program that grows by adding classes.",
     "phase": 5,
     "track": "oop"
+  },
+  {
+    "number": 78,
+    "slug": "the-builder-pattern",
+    "title": "The Builder Pattern",
+    "summary": "Build an object with many optional parts step by step, then check it once at the end.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 79,
+    "slug": "the-singleton-pattern-and-its-costs",
+    "title": "The Singleton Pattern and Its Costs",
+    "summary": "Keep exactly one instance of a class, and learn why passing an object in is often the better choice.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 80,
+    "slug": "the-adapter-pattern",
+    "title": "The Adapter Pattern",
+    "summary": "Make a class with the wrong interface fit the interface your code expects, without changing either side.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 81,
+    "slug": "the-decorator-pattern",
+    "title": "The Decorator Pattern",
+    "summary": "Add behavior to an object by wrapping it in another object with the same interface, in any combination.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 82,
+    "slug": "the-facade-pattern",
+    "title": "The Facade Pattern",
+    "summary": "Give a group of classes one simple entry point, so callers do not repeat the same sequence of calls.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 83,
+    "slug": "the-command-pattern",
+    "title": "The Command Pattern",
+    "summary": "Turn an action into an object so it can be stored, run later and undone.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 84,
+    "slug": "the-state-pattern",
+    "title": "The State Pattern",
+    "summary": "Let an object change its behavior when its state changes, with one class for each state instead of long if chains.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 85,
+    "slug": "the-template-method-pattern",
+    "title": "The Template Method Pattern",
+    "summary": "Fix the steps of an algorithm in a base class and let subclasses fill in the steps that differ.",
+    "phase": 6,
+    "track": "patterns"
+  },
+  {
+    "number": 86,
+    "slug": "capstone-choosing-a-pattern",
+    "title": "Capstone: Choosing a Pattern",
+    "summary": "Start from the problem, ask a few questions, and pick a pattern or none, then combine two patterns in one small program.",
+    "phase": 6,
+    "track": "patterns"
   }
 ]

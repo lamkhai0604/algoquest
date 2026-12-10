@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Interface mà client mong đợi",
+    "body": "`Logger` là interface đích: một mức độ và một thông điệp. Dịch vụ chỉ dùng nó.",
+    "code": "interface Logger {\n    void log(String level, String message);\n}\n\nclass LegacyPrinter {\n    void printLine(String text) {\n        System.out.println(text);\n    }\n}\n\nclass PrinterLogger implements Logger {\n    private final LegacyPrinter printer;\n\n    PrinterLogger(LegacyPrinter printer) {\n        this.printer = printer;\n    }\n\n    public void log(String level, String message) {\n        printer.printLine(\"[\" + level.toUpperCase() + \"] \" + message);\n    }\n}\n\nclass Service {\n    private final Logger logger;\n\n    Service(Logger logger) {\n        this.logger = logger;\n    }\n\n    void run() {\n        logger.log(\"info\", \"service started\");\n        logger.log(\"warn\", \"disk almost full\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Logger logger = new PrinterLogger(new LegacyPrinter());\n        new Service(logger).run();\n    }\n}",
+    "lines": [
+      1,
+      3
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "target",
+          "value": "Logger"
+        },
+        {
+          "name": "method",
+          "value": "log(level, message)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Lớp sai hình dạng",
+    "body": "`LegacyPrinter` in một dòng văn bản bằng `printLine`. Nó không có mức độ, và không được đổi vì chương trình khác đang dùng.",
+    "lines": [
+      5,
+      9
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "adaptee",
+          "value": "LegacyPrinter"
+        },
+        {
+          "name": "method",
+          "value": "printLine(text)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Adapter chuyển đổi",
+    "body": "`PrinterLogger` cài đặt `Logger` và giữ một `LegacyPrinter`. `log` của nó biến mức độ và thông điệp thành một dòng rồi chuyển đi.",
+    "lines": [
+      11,
+      21
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "adapter",
+          "value": "PrinterLogger"
+        },
+        {
+          "name": "forwards to",
+          "value": "printLine"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Client giữ nguyên",
+    "body": "`Service` chỉ được viết dựa trên `Logger`. Nó không nhắc tới `LegacyPrinter` hay `PrinterLogger`.",
+    "lines": [
+      23,
+      34
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "knows",
+          "value": "chỉ Logger"
+        },
+        {
+          "name": "edits needed",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán dòng thứ hai",
+    "body": "`main` nối các phần lại và chạy dịch vụ, ghi log hai lần. Dự đoán lời gọi thứ hai in gì.",
+    "lines": [
+      36,
+      41
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first line",
+          "value": "[INFO] service started"
+        },
+        {
+          "name": "second line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`logger.log(\"warn\", \"disk almost full\")` in gì?",
+        "options": [
+          "`[WARN] disk almost full`",
+          "`warn disk almost full`",
+          "`[warn] disk almost full`",
+          "Không gì, vì `LegacyPrinter` không có phương thức `log`"
+        ],
+        "answer": 0,
+        "explanation": "Adapter viết hoa mức độ, đặt trong ngoặc vuông và chuyển văn bản cho `printLine`.",
+        "hides": [
+          "second line"
+        ]
+      }
+    }
+  }
+]

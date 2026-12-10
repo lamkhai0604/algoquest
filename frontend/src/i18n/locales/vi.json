@@ -139,7 +139,7 @@
     "oop": "Lập trình hướng đối tượng (OOP)",
     "oopGoal": "Tùy chọn: class và object, đóng gói, trừu tượng, kế thừa và đa hình, composition, interface, và cách thiết kế các class cho một hệ thống nhỏ.",
     "designPatterns": "Design Patterns",
-    "designPatternsGoal": "Tùy chọn: các mẫu thiết kế hướng đối tượng phổ biến, khi nào nên dùng và khi nào chỉ làm code phức tạp thêm."
+    "designPatternsGoal": "Tùy chọn: tám mẫu thiết kế kinh điển cho người mới, mỗi mẫu bắt đầu từ một vấn đề thật và có quy tắc rõ về khi nào không nên dùng."
   },
   "profile": {
     "back": "Quay lại lộ trình học",
@@ -661,5 +661,28 @@
     "alternatives": "Phương án khác",
     "noXpNote": "Bản thử nghiệm: không tính XP. Bài làm được lưu để người đánh giá kiểm tra chất lượng chấm của AI.",
     "answersLeft": "lượt làm còn lại hôm nay cho đề này."
+  },
+  "patternCard": {
+    "title": "Thẻ mẫu thiết kế",
+    "intent": "Mục đích",
+    "alsoKnownAs": "Còn gọi là",
+    "useWhen": "Nên dùng khi",
+    "skipWhen": "Không nên dùng khi",
+    "jdk": "Trong JDK (so sánh cho dễ hiểu, không phải khẳng định về sách gốc)",
+    "related": "Đừng nhầm với",
+    "sources": "Nguồn",
+    "creational": "Khởi tạo",
+    "structural": "Cấu trúc",
+    "behavioral": "Hành vi",
+    "catalogTitle": "Danh mục mẫu thiết kế",
+    "catalogLead": "Tất cả thẻ mẫu thiết kế ở một nơi. Mở bài học để học từng bước.",
+    "catalogLink": "Danh mục mẫu thiết kế",
+    "all": "Tất cả",
+    "filterLabel": "Lọc theo nhóm",
+    "open": "Mở bài học",
+    "locked": "Đang khóa",
+    "loading": "Đang tải danh mục…",
+    "empty": "Chưa có mẫu nào trong nhóm này.",
+    "back": "Về Lộ trình học"
   }
 }

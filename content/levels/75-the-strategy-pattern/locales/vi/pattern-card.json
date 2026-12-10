@@ -1,0 +1,33 @@
+{
+  "name": "Strategy",
+  "category": "behavioral",
+  "intent": "Đặt mỗi cách làm một việc vào lớp riêng và thay thế chúng lúc chạy.",
+  "alsoKnownAs": [],
+  "useWhen": [
+    "Một việc làm được theo nhiều cách và lựa chọn thay đổi.",
+    "Một chuỗi if chọn thuật toán ở nhiều nơi."
+  ],
+  "skipWhen": [
+    "Chỉ có một cách và sẽ không đổi.",
+    "Biến thể chỉ là vài bước trong một chuỗi cố định."
+  ],
+  "jdk": {
+    "name": "Comparator",
+    "note": "So sánh không chính thức: tài liệu nói có thể truyền comparator vào phương thức sắp xếp để điều khiển thứ tự. Nó không gọi tên mẫu."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S12"
+  ],
+  "related": [
+    {
+      "pattern": "State",
+      "difference": "Trong Strategy, người gọi chọn một cách thay thế được; trong State, đối tượng tự di chuyển giữa các trạng thái theo quy tắc riêng."
+    },
+    {
+      "pattern": "Template Method",
+      "difference": "Template Method thay vài bước bằng kế thừa; Strategy thay cả thuật toán bằng cách truyền vào một đối tượng."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import com.algoquest.content.model.DesignPrompt;
 import com.algoquest.content.model.DesignTranslation;
 import com.algoquest.content.model.Lesson;
 import com.algoquest.content.model.LevelContent;
+import com.algoquest.content.model.PatternCard;
 import com.algoquest.content.model.PatternChallenge;
 import com.algoquest.content.model.PatternTranslation;
 import com.algoquest.content.model.Problem;
@@ -30,6 +31,8 @@ public class ContentCatalog {
   private final Map<String, ProblemTranslation> vietnameseProblems;
   private final Map<String, PatternTranslation> vietnamesePatterns;
   private final Map<String, DesignTranslation> vietnameseDesigns;
+  private final Map<Integer, PatternCard> patternCards;
+  private final Map<Integer, PatternCard> vietnamesePatternCards;
   private final Map<String, Problem> problemsById = new HashMap<>();
   private final Map<String, PatternChallenge> patternsById = new HashMap<>();
   private final Map<String, DesignPrompt> designsById = new HashMap<>();
@@ -43,6 +46,9 @@ public class ContentCatalog {
     this.vietnameseProblems = ContentLoader.loadVietnameseProblems(resolver, location, levels);
     this.vietnamesePatterns = ContentLoader.loadVietnamesePatterns(resolver, location, levels);
     this.vietnameseDesigns = ContentLoader.loadVietnameseDesigns(resolver, location, levels);
+    this.patternCards = ContentLoader.loadPatternCards(resolver, location, levels);
+    this.vietnamesePatternCards =
+        ContentLoader.loadVietnamesePatternCards(resolver, location, levels, patternCards);
     List<String> duplicates = new ArrayList<>();
     for (LevelContent level : levels.values()) {
       for (Problem problem : level.problems()) {
@@ -80,6 +86,24 @@ public class ContentCatalog {
     return "vi".equalsIgnoreCase(locale)
         ? vietnameseLessons.getOrDefault(number, level.lesson())
         : level.lesson();
+  }
+
+  /** The pattern card of a level, in the requested language when translated, or null. */
+  public PatternCard patternCard(int number, String locale) {
+    PatternCard english = patternCards.get(number);
+    if (english == null) return null;
+    return "vi".equalsIgnoreCase(locale)
+        ? vietnamesePatternCards.getOrDefault(number, english)
+        : english;
+  }
+
+  /** Every pattern card by level number, in level order. */
+  public Map<Integer, PatternCard> patternCards(String locale) {
+    Map<Integer, PatternCard> all = new java.util.TreeMap<>();
+    for (Integer number : patternCards.keySet()) {
+      all.put(number, patternCard(number, locale));
+    }
+    return all;
   }
 
   /** Returns translated public strings only; missing translations use canonical English. */

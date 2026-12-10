@@ -1,0 +1,11 @@
+{
+  "question": "An editor calls `doc.text.append(\"Hello\")` directly. Why is Undo hard to add?",
+  "options": [
+    "Nothing remembers what was done, so there is nothing to reverse",
+    "Java has no undo",
+    "`append` is too slow",
+    "Documents cannot be changed"
+  ],
+  "answer": 0,
+  "explanation": "Without an object that records the action, the information needed to reverse it is gone. A command keeps it."
+}

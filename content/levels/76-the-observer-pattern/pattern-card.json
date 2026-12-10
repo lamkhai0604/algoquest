@@ -1,0 +1,31 @@
+{
+  "name": "Observer",
+  "category": "behavioral",
+  "intent": "Let a publisher notify subscribed listeners without knowing who they are.",
+  "alsoKnownAs": [
+    "Publish-Subscribe",
+    "Listener"
+  ],
+  "useWhen": [
+    "Several parts must react when one object changes.",
+    "The publisher should not know its listeners."
+  ],
+  "skipWhen": [
+    "Only one fixed receiver exists: call it directly.",
+    "The order or timing of notifications must be tightly controlled."
+  ],
+  "jdk": {
+    "name": "None claimed",
+    "note": "The sources checked for this course do not point to a JDK class to name here, so none is claimed."
+  },
+  "sources": [
+    "S1",
+    "S2"
+  ],
+  "related": [
+    {
+      "pattern": "Command",
+      "difference": "An observer reacts to a change it is told about; a command is an action stored to run or undo."
+    }
+  ]
+}

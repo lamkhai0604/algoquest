@@ -1,0 +1,122 @@
+[
+  {
+    "title": "The interface the client expects",
+    "body": "`Logger` is the target interface: a level and a message. The service will use only this.",
+    "code": "interface Logger {\n    void log(String level, String message);\n}\n\nclass LegacyPrinter {\n    void printLine(String text) {\n        System.out.println(text);\n    }\n}\n\nclass PrinterLogger implements Logger {\n    private final LegacyPrinter printer;\n\n    PrinterLogger(LegacyPrinter printer) {\n        this.printer = printer;\n    }\n\n    public void log(String level, String message) {\n        printer.printLine(\"[\" + level.toUpperCase() + \"] \" + message);\n    }\n}\n\nclass Service {\n    private final Logger logger;\n\n    Service(Logger logger) {\n        this.logger = logger;\n    }\n\n    void run() {\n        logger.log(\"info\", \"service started\");\n        logger.log(\"warn\", \"disk almost full\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Logger logger = new PrinterLogger(new LegacyPrinter());\n        new Service(logger).run();\n    }\n}",
+    "lines": [
+      1,
+      3
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "target",
+          "value": "Logger"
+        },
+        {
+          "name": "method",
+          "value": "log(level, message)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The class with the wrong shape",
+    "body": "`LegacyPrinter` prints one line of text with `printLine`. It has no level, and it must not change because other programs use it.",
+    "lines": [
+      5,
+      9
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "adaptee",
+          "value": "LegacyPrinter"
+        },
+        {
+          "name": "method",
+          "value": "printLine(text)"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The adapter translates",
+    "body": "`PrinterLogger` implements `Logger` and holds a `LegacyPrinter`. Its `log` turns a level and a message into one line and forwards it.",
+    "lines": [
+      11,
+      21
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "adapter",
+          "value": "PrinterLogger"
+        },
+        {
+          "name": "forwards to",
+          "value": "printLine"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The client stays unchanged",
+    "body": "`Service` is written against `Logger` only. It never mentions `LegacyPrinter` or `PrinterLogger`.",
+    "lines": [
+      23,
+      34
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "knows",
+          "value": "Logger only"
+        },
+        {
+          "name": "edits needed",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the second line",
+    "body": "`main` connects the pieces and runs the service, which logs twice. Predict what the second call prints.",
+    "lines": [
+      36,
+      41
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first line",
+          "value": "[INFO] service started"
+        },
+        {
+          "name": "second line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What does `logger.log(\"warn\", \"disk almost full\")` print?",
+        "options": [
+          "`[WARN] disk almost full`",
+          "`warn disk almost full`",
+          "`[warn] disk almost full`",
+          "Nothing, because `LegacyPrinter` has no `log` method"
+        ],
+        "answer": 0,
+        "explanation": "The adapter upper-cases the level, wraps it in brackets and passes the text to `printLine`.",
+        "hides": [
+          "second line"
+        ]
+      }
+    }
+  }
+]

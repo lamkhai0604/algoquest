@@ -15,9 +15,14 @@ import { useGame } from "../game/gameContext";
 import type { Level } from "../game/types";
 import game from "./Game.module.css";
 import { translate, useTranslation } from "../i18n";
-import type { Locale } from "../i18n";
+import type { Locale, TranslationKey } from "../i18n";
 import styles from "./Pages.module.css";
-import { OOP_TRACK, SYSTEM_DESIGN_TRACK, levelLabel } from "../game/levelLabel";
+import {
+  OOP_TRACK,
+  PATTERNS_TRACK,
+  SYSTEM_DESIGN_TRACK,
+  levelLabel,
+} from "../game/levelLabel";
 
 /** The three sections of the Learning Path, in order. */
 const PHASES = [
@@ -48,9 +53,13 @@ const PHASES = [
   },
 ] as const;
 
-/** Electives after the phases, not yet open (D-070, D-087). */
+/** Electives after the phases (D-070, D-087, D-097). */
 const ELECTIVES = [
-  { titleKey: "home.designPatterns", goalKey: "home.designPatternsGoal" },
+  {
+    number: 6,
+    titleKey: "home.designPatterns",
+    goalKey: "home.designPatternsGoal",
+  },
 ] as const;
 
 function stateLabel(
@@ -88,7 +97,9 @@ function currentLevel(levels: Level[]): Level | undefined {
     open
       .filter(
         (level) =>
-          level.track !== SYSTEM_DESIGN_TRACK && level.track !== OOP_TRACK,
+          level.track !== SYSTEM_DESIGN_TRACK &&
+          level.track !== OOP_TRACK &&
+          level.track !== PATTERNS_TRACK,
       )
       .at(-1) ?? open.at(-1)
   );
@@ -193,9 +204,11 @@ function LevelTile({ level }: { level: Level }) {
 function PhaseSection({
   phase,
   levels,
+  elective = false,
 }: {
-  phase: (typeof PHASES)[number];
+  phase: { number: number; titleKey: TranslationKey; goalKey: TranslationKey };
   levels: Level[];
+  elective?: boolean;
 }) {
   const { rules } = useGame();
   const { t } = useTranslation();
@@ -207,11 +220,17 @@ function PhaseSection({
   if (playable.length === 0) {
     // Nothing open yet: show the phase header only, no expand, no level list.
     return (
-      <section className={cx(game.phase, game.phaseLocked)}>
+      <section
+        className={cx(game.phase, game.phaseLocked)}
+        aria-label={elective ? t(phase.titleKey) : undefined}
+      >
         <div className={game.phaseSummary}>
           <span className={game.phaseText}>
             <span className={game.phaseTitle}>
-              {t("common.phase")} {phase.number} · {t(phase.titleKey)}
+              {elective
+                ? t("home.elective")
+                : `${t("common.phase")} ${phase.number}`}{" "}
+              · {t(phase.titleKey)}
             </span>
             <span className={game.phaseGoal}>{t(phase.goalKey)}</span>
           </span>
@@ -228,7 +247,10 @@ function PhaseSection({
         </span>
         <span className={game.phaseText}>
           <span className={game.phaseTitle}>
-            {t("common.phase")} {phase.number} · {t(phase.titleKey)}
+            {elective
+              ? t("home.elective")
+              : `${t("common.phase")} ${phase.number}`}{" "}
+            · {t(phase.titleKey)}
           </span>
           <span className={game.phaseGoal}>{t(phase.goalKey)}</span>
         </span>
@@ -236,17 +258,28 @@ function PhaseSection({
           {done} of {playable.length} {t("homeMore.levelsDone")}
         </Badge>
       </summary>
-      <ol className={game.tiles} aria-label={`Phase ${phase.number} levels`}>
+      <ol
+        className={game.tiles}
+        aria-label={
+          elective
+            ? `${t(phase.titleKey)} levels`
+            : `Phase ${phase.number} levels`
+        }
+      >
         {levels.map((level) => (
           <LevelTile key={level.number} level={level} />
         ))}
       </ol>
+      {elective && (
+        <p className={game.note}>
+          <Link to="/pattern-catalog">{t("patternCard.catalogLink")}</Link>
+        </p>
+      )}
     </details>
   );
 }
 
 function LearningPath({ levels }: { levels: Level[] }) {
-  const { t } = useTranslation();
   const current = currentLevel(levels);
   const byPhase = PHASES.map((phase) =>
     levels.filter((level) => level.phase === phase.number),
@@ -262,21 +295,12 @@ function LearningPath({ levels }: { levels: Level[] }) {
         />
       ))}
       {ELECTIVES.map((elective) => (
-        <section
+        <PhaseSection
           key={elective.titleKey}
-          className={cx(game.phase, game.phaseLocked)}
-          aria-label={t(elective.titleKey)}
-        >
-          <div className={game.phaseSummary}>
-            <span className={game.phaseText}>
-              <span className={game.phaseTitle}>
-                {t("home.elective")} · {t(elective.titleKey)}
-              </span>
-              <span className={game.phaseGoal}>{t(elective.goalKey)}</span>
-            </span>
-            <Badge>{t("common.comingSoon")}</Badge>
-          </div>
-        </section>
+          phase={elective}
+          levels={levels.filter((level) => level.phase === elective.number)}
+          elective
+        />
       ))}
     </>
   );

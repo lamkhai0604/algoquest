@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao `Order` có hàm khởi tạo private?",
+    "options": [
+      "Java yêu cầu",
+      "Để cách duy nhất tạo đơn hàng là qua builder, nơi kiểm tra hợp lệ",
+      "Để chương trình nhanh hơn",
+      "Vì các trường là static"
+    ],
+    "answer": 1,
+    "explanation": "Hàm khởi tạo private buộc mọi đơn hàng đi qua `build()`, nơi chứa các kiểm tra."
+  },
+  {
+    "question": "`new Order.Builder().size(\"small\").build()` làm gì trong bài này?",
+    "options": [
+      "Tạo đơn cỡ small cho không ai",
+      "Không in gì",
+      "Ném `IllegalStateException` vì thiếu khách",
+      "Tạo đơn cỡ medium"
+    ],
+    "answer": 2,
+    "explanation": "Khách là bắt buộc và không có mặc định, nên `build()` ném lỗi trước khi đơn hàng tồn tại."
+  },
+  {
+    "question": "Một lớp có ba trường đơn giản và đều bắt buộc. Dùng builder có hay không?",
+    "options": [
+      "Không; hàm khởi tạo thường ngắn và rõ hơn",
+      "Có; luôn dùng builder",
+      "Có; builder làm mã nhanh hơn",
+      "Không; Java không cho phép"
+    ],
+    "answer": 0,
+    "explanation": "Builder đáng giá khi có nhiều giá trị tùy chọn. Với vài trường bắt buộc, nó thêm một lớp mà không có lợi."
+  }
+]

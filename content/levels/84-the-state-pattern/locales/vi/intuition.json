@@ -1,0 +1,11 @@
+{
+  "question": "Mỗi phương thức của `Order` bắt đầu bằng `if (status.equals(\"NEW\")) ... else if ...`. Thêm trạng thái thứ tư. Vấn đề là gì?",
+  "options": [
+    "Java không cho phép trạng thái thứ tư",
+    "Mọi phương thức phải sửa, và nhánh bị bỏ sót gây lỗi",
+    "Chuỗi trở nên chậm hơn",
+    "Không có gì đổi"
+  ],
+  "answer": 1,
+  "explanation": "Cùng các kiểm tra lặp ở mỗi phương thức, nên trạng thái mới đụng tới tất cả và có thể quên một chỗ. State đặt quy tắc của mỗi trạng thái vào một lớp."
+}

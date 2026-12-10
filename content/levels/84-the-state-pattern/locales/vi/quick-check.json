@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Mỗi phương thức của trạng thái trả về gì?",
+    "options": [
+      "Trạng thái mà đơn hàng nên ở sau đó",
+      "Trạng thái trước",
+      "Luôn là `null`",
+      "Một chuỗi"
+    ],
+    "answer": 0,
+    "explanation": "Trả về trạng thái kế tiếp cho phép `Order` làm `state = state.pay()` mà không cần `if`."
+  },
+  {
+    "question": "Trong mẫu State, ai quyết định khi nào đối tượng sang trạng thái mới?",
+    "options": [
+      "Người gọi chọn trạng thái bất kỳ",
+      "Tệp cấu hình",
+      "Chính các lớp trạng thái của đối tượng, theo quy tắc của chúng",
+      "Trình biên dịch"
+    ],
+    "answer": 2,
+    "explanation": "Trong State, các lớp trạng thái trả về trạng thái kế, nên đối tượng theo quy tắc của chính nó. Trong Strategy, người gọi chọn thuật toán."
+  },
+  {
+    "question": "Công tắc có hai trạng thái và một `boolean on` đã rõ. Cách nào tốt nhất?",
+    "options": [
+      "Viết ba lớp trạng thái",
+      "Giữ `boolean`",
+      "Viết Singleton",
+      "Viết decorator"
+    ],
+    "answer": 1,
+    "explanation": "State đáng giá khi có nhiều trạng thái với quy tắc khác nhau. Với hai trạng thái đơn giản, boolean rõ hơn."
+  }
+]

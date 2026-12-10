@@ -205,6 +205,72 @@ class ContentLoaderTest {
   }
 
   @Test
+  void theRealPatternCardsLoadInBothLanguages() {
+    Map<Integer, LevelContent> canonical = ContentLoader.load(RESOLVER, "classpath:content/");
+    var english = ContentLoader.loadPatternCards(RESOLVER, "classpath:content/", canonical);
+    var vietnamese =
+        ContentLoader.loadVietnamesePatternCards(
+            RESOLVER, "classpath:content/", canonical, english);
+
+    assertThat(english).containsKeys(74, 75, 76, 78, 79, 80, 81, 82, 83, 84, 85);
+    assertThat(english).doesNotContainKeys(77, 86);
+    assertThat(vietnamese.keySet()).isEqualTo(english.keySet());
+    assertThat(english.get(78).name()).isEqualTo("Builder");
+    assertThat(vietnamese.get(78).name()).isEqualTo("Builder");
+  }
+
+  @Test
+  void aPatternCardNeedsAKnownCategoryAndSourceIds() throws IOException {
+    Files.writeString(
+        level.resolve("pattern-card.json"),
+        """
+        {"name": "Builder", "category": "magic", "intent": "x", "alsoKnownAs": [],
+         "useWhen": ["a"], "skipWhen": ["b"], "jdk": {"name": "J", "note": "n"},
+         "sources": ["S99"], "related": []}
+        """);
+    Map<Integer, LevelContent> canonical = load();
+
+    List<String> problems =
+        catchThrowableOfType(
+                ContentException.class,
+                () -> ContentLoader.loadPatternCards(RESOLVER, dir.toUri().toString(), canonical))
+            .problems();
+
+    assertThat(problems)
+        .anyMatch(p -> p.contains("category must be creational"))
+        .anyMatch(p -> p.contains("source id S99"));
+  }
+
+  @Test
+  void aTranslatedPatternCardKeepsTheNameAndTheListSizes() throws IOException {
+    String english =
+        """
+        {"name": "Builder", "category": "creational", "intent": "x", "alsoKnownAs": [],
+         "useWhen": ["a", "b"], "skipWhen": ["c"], "jdk": {"name": "J", "note": "n"},
+         "sources": ["S1"], "related": []}
+        """;
+    Files.writeString(level.resolve("pattern-card.json"), english);
+    Files.createDirectories(level.resolve("locales/vi"));
+    Files.writeString(
+        level.resolve("locales/vi/pattern-card.json"),
+        english.replace("\"Builder\"", "\"Trình xây dựng\"").replace("\"a\", \"b\"", "\"a\""));
+    Map<Integer, LevelContent> canonical = load();
+    var cards = ContentLoader.loadPatternCards(RESOLVER, dir.toUri().toString(), canonical);
+
+    List<String> problems =
+        catchThrowableOfType(
+                ContentException.class,
+                () ->
+                    ContentLoader.loadVietnamesePatternCards(
+                        RESOLVER, dir.toUri().toString(), canonical, cards))
+            .problems();
+
+    assertThat(problems)
+        .anyMatch(p -> p.contains("name must match English"))
+        .anyMatch(p -> p.contains("counts must match English"));
+  }
+
+  @Test
   void vietnameseLevelOneLoadsWithCanonicalAnswerIndices() {
     Map<Integer, LevelContent> canonical = ContentLoader.load(RESOLVER, "classpath:content/");
     var localized = ContentLoader.loadVietnameseLessons(RESOLVER, "classpath:content/", canonical);

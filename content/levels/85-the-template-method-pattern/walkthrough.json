@@ -1,0 +1,118 @@
+[
+  {
+    "title": "The fixed sequence",
+    "body": "`generate` is `final`. It writes the header, a line for each value, an optional total and the footer, always in this order.",
+    "code": "import java.util.List;\n\nabstract class Report {\n    final String generate(List<Integer> values) {\n        StringBuilder out = new StringBuilder(header());\n        for (int v : values) {\n            out.append(line(v));\n        }\n        if (showTotal()) {\n            int total = 0;\n            for (int v : values) {\n                total += v;\n            }\n            out.append(line(total));\n        }\n        return out.append(footer()).toString();\n    }\n\n    abstract String header();\n\n    abstract String line(int value);\n\n    String footer() {\n        return \"\";\n    }\n\n    boolean showTotal() {\n        return false;\n    }\n}\n\nclass TextReport extends Report {\n    String header() {\n        return \"Sales\\n\";\n    }\n\n    String line(int value) {\n        return \"- \" + value + \"\\n\";\n    }\n}\n\nclass CsvReport extends Report {\n    String header() {\n        return \"value\\n\";\n    }\n\n    String line(int value) {\n        return value + \"\\n\";\n    }\n\n    String footer() {\n        return \"end\";\n    }\n\n    boolean showTotal() {\n        return true;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(5, 7);\n        System.out.println(new TextReport().generate(values));\n        System.out.println(new CsvReport().generate(values));\n    }\n}",
+    "lines": [
+      4,
+      17
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "generate",
+          "value": "final"
+        },
+        {
+          "name": "order",
+          "value": "header, lines, total, footer"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Steps subclasses must write",
+    "body": "`header` and `line` are abstract. The base class cannot know what they look like, so every subclass supplies them.",
+    "lines": [
+      19,
+      21
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "abstract",
+          "value": "header, line"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Hooks with defaults",
+    "body": "`footer` returns an empty string and `showTotal` returns `false` unless a subclass overrides them. A subclass changes only what it needs.",
+    "lines": [
+      23,
+      25
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "footer",
+          "value": "empty"
+        },
+        {
+          "name": "showTotal",
+          "value": "false"
+        }
+      ]
+    }
+  },
+  {
+    "title": "A small subclass",
+    "body": "`TextReport` writes only the two required steps. It gets the loop, the order and the default hooks for free.",
+    "lines": [
+      32,
+      40
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "header",
+          "value": "Sales"
+        },
+        {
+          "name": "line",
+          "value": "- value"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Predict the CSV report",
+    "body": "`CsvReport` overrides both hooks. Predict the last line it prints after the total.",
+    "lines": [
+      42,
+      58
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "values",
+          "value": "5, 7"
+        },
+        {
+          "name": "last line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What is the last line of the CSV report?",
+        "options": [
+          "`end`",
+          "`12`",
+          "`value`",
+          "Nothing"
+        ],
+        "answer": 0,
+        "explanation": "After the total line `12`, `generate` appends `footer()`, and `CsvReport.footer()` returns `end`.",
+        "hides": [
+          "last line"
+        ]
+      }
+    }
+  }
+]

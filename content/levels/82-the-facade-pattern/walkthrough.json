@@ -1,0 +1,97 @@
+[
+  {
+    "title": "Three separate classes",
+    "body": "`Inventory`, `Payment` and `Shipping` each do one job. A caller that used them directly would have to know all three and their order.",
+    "code": "class Inventory {\n    boolean reserve(String item) {\n        System.out.println(\"inventory: reserved \" + item);\n        return true;\n    }\n}\n\nclass Payment {\n    boolean charge(String customer, int cents) {\n        System.out.println(\"payment: charged \" + customer + \" \" + cents);\n        return true;\n    }\n}\n\nclass Shipping {\n    void ship(String customer, String item) {\n        System.out.println(\"shipping: \" + item + \" to \" + customer);\n    }\n}\n\nclass OrderFacade {\n    private final Inventory inventory = new Inventory();\n    private final Payment payment = new Payment();\n    private final Shipping shipping = new Shipping();\n\n    boolean placeOrder(String customer, String item, int cents) {\n        if (!inventory.reserve(item)) {\n            return false;\n        }\n        if (!payment.charge(customer, cents)) {\n            return false;\n        }\n        shipping.ship(customer, item);\n        return true;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderFacade shop = new OrderFacade();\n        boolean ok = shop.placeOrder(\"Ann\", \"book\", 1500);\n        System.out.println(\"done: \" + ok);\n    }\n}",
+    "lines": [
+      1,
+      6
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "classes",
+          "value": "3"
+        },
+        {
+          "name": "order",
+          "value": "reserve, charge, ship"
+        }
+      ]
+    }
+  },
+  {
+    "title": "The facade owns the sequence",
+    "body": "`OrderFacade` creates the three objects and calls them in order. Its `placeOrder` is the only method clients need.",
+    "lines": [
+      21,
+      29
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "facade",
+          "value": "OrderFacade"
+        },
+        {
+          "name": "entry point",
+          "value": "placeOrder"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Stop when a step fails",
+    "body": "If `reserve` or `charge` returns `false`, the method returns `false` and the later steps do not run. Shipping happens only when both succeeded.",
+    "lines": [
+      30,
+      33
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "ship only if",
+          "value": "reserved and charged"
+        }
+      ]
+    }
+  },
+  {
+    "title": "One call from the client",
+    "body": "`main` calls `placeOrder` once. It never names the subsystem classes. Predict what is printed after the payment line.",
+    "lines": [
+      38,
+      44
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "first line",
+          "value": "inventory: reserved book"
+        },
+        {
+          "name": "third line",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "What is printed after `payment: charged Ann 1500`?",
+        "options": [
+          "`done: true`",
+          "`inventory: reserved book`",
+          "`shipping: book to Ann`",
+          "Nothing"
+        ],
+        "answer": 2,
+        "explanation": "Both earlier steps returned `true`, so the facade reaches `shipping.ship`, which prints `shipping: book to Ann`. `done: true` comes after it.",
+        "hides": [
+          "third line"
+        ]
+      }
+    }
+  }
+]

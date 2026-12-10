@@ -1,0 +1,11 @@
+{
+  "question": "Năm màn hình đều lặp lại \"giữ hàng, thu tiền, giao\". Giờ cần thêm một bước kiểm tra trước khi giao. Facade thay đổi điều gì?",
+  "options": [
+    "Chuỗi bước nằm trong một phương thức, nên bước kiểm tra mới được thêm ở một nơi",
+    "Mỗi màn hình vẫn phải sửa",
+    "Việc giao hàng nhanh hơn",
+    "Các lớp hệ thống con bị xóa"
+  ],
+  "answer": 0,
+  "explanation": "Với facade, chuỗi bước có một chỗ ở duy nhất. Phía gọi vẫn gọi `placeOrder` và bước kiểm tra mới chỉ thêm một lần."
+}

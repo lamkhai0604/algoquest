@@ -1,0 +1,11 @@
+{
+  "question": "Một bài kiểm thử đặt ngôn ngữ của `AppConfig` dùng chung sang tiếng Việt. Bài sau tạo `Greeter` mới và mong đợi tiếng Anh. Điều gì xảy ra?",
+  "options": [
+    "`Greeter` mới in tiếng Anh vì nó mới",
+    "Java đặt lại enum giữa các bài kiểm thử",
+    "Bài kiểm thử có thể hỏng, vì thể hiện dùng chung vẫn giữ tiếng Việt",
+    "Chương trình không biên dịch"
+  ],
+  "answer": 2,
+  "explanation": "Hằng enum tồn tại suốt chương trình, nên thay đổi của bài đầu vẫn còn. Vì vậy trạng thái dùng chung có thể thay đổi làm các bài kiểm thử phụ thuộc nhau."
+}

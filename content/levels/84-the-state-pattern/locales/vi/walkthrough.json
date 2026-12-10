@@ -1,0 +1,122 @@
+[
+  {
+    "title": "Mọi trạng thái phải trả lời gì",
+    "body": "`OrderState` liệt kê các hành động: `pay`, `ship` và `name`. Mỗi hành động trả về trạng thái mà đơn hàng nên ở sau đó.",
+    "code": "interface OrderState {\n    OrderState pay();\n\n    OrderState ship();\n\n    String name();\n}\n\nclass NewState implements OrderState {\n    public OrderState pay() {\n        return new PaidState();\n    }\n\n    public OrderState ship() {\n        System.out.println(\"cannot ship an unpaid order\");\n        return this;\n    }\n\n    public String name() {\n        return \"NEW\";\n    }\n}\n\nclass PaidState implements OrderState {\n    public OrderState pay() {\n        System.out.println(\"already paid\");\n        return this;\n    }\n\n    public OrderState ship() {\n        return new ShippedState();\n    }\n\n    public String name() {\n        return \"PAID\";\n    }\n}\n\nclass ShippedState implements OrderState {\n    public OrderState pay() {\n        System.out.println(\"already paid\");\n        return this;\n    }\n\n    public OrderState ship() {\n        System.out.println(\"already shipped\");\n        return this;\n    }\n\n    public String name() {\n        return \"SHIPPED\";\n    }\n}\n\nclass Order {\n    private OrderState state = new NewState();\n\n    void pay() {\n        state = state.pay();\n    }\n\n    void ship() {\n        state = state.ship();\n    }\n\n    String status() {\n        return state.name();\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Order order = new Order();\n        System.out.println(order.status());\n        order.ship();\n        order.pay();\n        System.out.println(order.status());\n        order.pay();\n        order.ship();\n        System.out.println(order.status());\n        order.ship();\n    }\n}",
+    "lines": [
+      1,
+      7
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "interface",
+          "value": "OrderState"
+        },
+        {
+          "name": "returns",
+          "value": "trạng thái kế"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Trạng thái mới",
+    "body": "`NewState.pay()` trả về `PaidState`. `ship()` chưa được phép: nó in thông báo và trả `this`, nên không có gì đổi.",
+    "lines": [
+      9,
+      22
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "pay",
+          "value": "sang PAID"
+        },
+        {
+          "name": "ship",
+          "value": "bị từ chối"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Trạng thái đã thanh toán",
+    "body": "`PaidState.ship()` trả về `ShippedState`. `pay()` lần hai in `already paid` và giữ nguyên trạng thái.",
+    "lines": [
+      24,
+      37
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "pay",
+          "value": "bị từ chối"
+        },
+        {
+          "name": "ship",
+          "value": "sang SHIPPED"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Context không có chuỗi if",
+    "body": "`Order` giữ một `state` và thay nó bằng giá trị lời gọi trả về. Nó không kiểm tra trạng thái là gì.",
+    "lines": [
+      55,
+      69
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "state",
+          "value": "NewState"
+        },
+        {
+          "name": "if checks",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Dự đoán lần thanh toán lặp lại",
+    "body": "`main` giao một đơn chưa thanh toán, rồi thanh toán, rồi thanh toán lần nữa. Dự đoán `pay()` lần hai in gì.",
+    "lines": [
+      71,
+      83
+    ],
+    "visual": {
+      "cells": [],
+      "vars": [
+        {
+          "name": "after first pay",
+          "value": "PAID"
+        },
+        {
+          "name": "second pay",
+          "value": "?"
+        }
+      ],
+      "predict": {
+        "question": "`order.pay()` lần hai in gì?",
+        "options": [
+          "`cannot ship an unpaid order`",
+          "`already shipped`",
+          "Không gì",
+          "`already paid`"
+        ],
+        "answer": 3,
+        "explanation": "Đơn hàng đang ở `PaidState`, và `PaidState.pay()` in `already paid` rồi trả `this`.",
+        "hides": [
+          "second pay"
+        ]
+      }
+    }
+  }
+]

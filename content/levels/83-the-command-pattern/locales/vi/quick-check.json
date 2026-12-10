@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Vì sao lịch sử là ngăn xếp?",
+    "options": [
+      "Nhanh hơn danh sách",
+      "Java yêu cầu",
+      "Command gần nhất phải được hoàn tác trước",
+      "Command phải xếp theo tên"
+    ],
+    "answer": 2,
+    "explanation": "Hoàn tác đảo ngược hành động mới nhất trước, tức vào sau, ra trước."
+  },
+  {
+    "question": "`AppendCommand` phải nhớ gì để `undo` hoạt động?",
+    "options": [
+      "Tên trình soạn thảo",
+      "Đoạn chữ nó đã thêm",
+      "Giờ trong ngày",
+      "Không gì"
+    ],
+    "answer": 1,
+    "explanation": "Nó bỏ đúng số ký tự đã thêm, nên phải giữ đoạn chữ đã thêm."
+  },
+  {
+    "question": "Khi nào đối tượng command có lẽ không đáng?",
+    "options": [
+      "Khi bạn cần hoàn tác",
+      "Khi bạn muốn xếp hàng hành động",
+      "Khi bạn muốn ghi log hành động",
+      "Khi hành động là lời gọi đơn giản mà không ai hoàn tác, xếp hàng hay ghi lại"
+    ],
+    "answer": 3,
+    "explanation": "Command thêm lớp. Nếu hành động không cần các tính năng đó, gọi phương thức thường rõ hơn."
+  }
+]

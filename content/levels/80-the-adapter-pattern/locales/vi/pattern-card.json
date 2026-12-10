@@ -1,0 +1,37 @@
+{
+  "name": "Adapter",
+  "category": "structural",
+  "intent": "Cho phép dùng lớp có interface này ở nơi mong đợi interface khác, mà không đổi phía nào.",
+  "alsoKnownAs": [
+    "Wrapper"
+  ],
+  "useWhen": [
+    "Một lớp làm đúng việc nhưng phương thức không khớp.",
+    "Bạn không thể đổi lớp có sẵn.",
+    "Bạn muốn client phụ thuộc interface của chính mình."
+  ],
+  "skipWhen": [
+    "Bạn sở hữu cả hai lớp và làm chúng khớp được.",
+    "Bạn muốn thêm hành vi cho cùng interface.",
+    "Bạn muốn một cổng vào đơn giản cho nhiều lớp."
+  ],
+  "jdk": {
+    "name": "InputStreamReader",
+    "note": "So sánh không chính thức: tài liệu gọi nó là cầu nối từ luồng byte sang luồng ký tự, cùng ý với adapter, nhưng tài liệu không dùng tên mẫu."
+  },
+  "sources": [
+    "S1",
+    "S2",
+    "S4"
+  ],
+  "related": [
+    {
+      "pattern": "Decorator",
+      "difference": "Decorator giữ nguyên interface và thêm hành vi; adapter đổi interface."
+    },
+    {
+      "pattern": "Facade",
+      "difference": "Facade cho một cổng vào mới, đơn giản hơn cho một nhóm lớp; adapter làm một lớp khớp interface có sẵn."
+    }
+  ]
+}

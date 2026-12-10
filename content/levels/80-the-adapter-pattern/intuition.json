@@ -1,0 +1,11 @@
+{
+  "question": "Your code calls `logger.log(level, message)`, but the class you must use only has `printLine(text)`, and you cannot edit it. What is the simplest fix that keeps your code unchanged?",
+  "options": [
+    "Rewrite your code to call `printLine`",
+    "Write a small class with the `Logger` shape that calls `printLine` inside",
+    "Copy `LegacyPrinter` and edit the copy everywhere",
+    "Remove the logging"
+  ],
+  "answer": 1,
+  "explanation": "A small class with the shape your code expects, which forwards to the old class, is an adapter. Neither side has to change."
+}

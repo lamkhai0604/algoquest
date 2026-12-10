@@ -1,0 +1,11 @@
+{
+  "question": "A teammate says, \"Let us add a factory, a builder and a decorator to this 40-line script, to be professional.\" What is the best first question?",
+  "options": [
+    "Which book are they from?",
+    "What problem in this code would each one remove?",
+    "How many classes can we add?",
+    "Can we call it a framework?"
+  ],
+  "answer": 1,
+  "explanation": "Start from the pain. If a pattern removes no real problem, it only adds code to read."
+}

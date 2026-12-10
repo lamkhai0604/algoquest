@@ -1,0 +1,35 @@
+[
+  {
+    "question": "Client trong `main` cần biết gì trong bài này?",
+    "options": [
+      "`Inventory`, `Payment` và `Shipping`",
+      "Chỉ `OrderFacade`",
+      "Chỉ `Shipping`",
+      "Không gì cả"
+    ],
+    "answer": 1,
+    "explanation": "Client chỉ dùng facade và phương thức `placeOrder` của nó."
+  },
+  {
+    "question": "Một lớp cho cổng vào đơn giản hơn tới nhóm ba lớp. Đó là mẫu nào?",
+    "options": [
+      "Adapter",
+      "Decorator",
+      "Singleton",
+      "Facade"
+    ],
+    "answer": 3,
+    "explanation": "Interface mới, đơn giản hơn cho một nhóm lớp là facade."
+  },
+  {
+    "question": "Dấu hiệu nào cho thấy facade đang đi sai?",
+    "options": [
+      "Nó có một phương thức",
+      "Nó gọi ba lớp theo thứ tự",
+      "Nó chứa nhiều quy tắc nghiệp vụ riêng",
+      "Phía gọi dùng nó"
+    ],
+    "answer": 2,
+    "explanation": "Facade nên điều phối. Khi nó chứa nhiều quy tắc, nó thành lớp lớn mà mọi thứ phụ thuộc."
+  }
+]
