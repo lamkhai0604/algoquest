@@ -31,6 +31,8 @@ import type { Block } from "./parseMarkdown";
 import { QuickCheck } from "./QuickCheck";
 import type { Lesson } from "./types";
 import { BankAccountSimulation } from "./BankAccountSimulation";
+import { SystemDesignLab } from "./SystemDesignLab";
+import { systemDesignLabFor } from "./systemDesignLabs";
 import { Walkthrough } from "./Walkthrough";
 import { hasLevelTest, levelLabel } from "../game/levelLabel";
 
@@ -374,6 +376,9 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
             <Walkthrough steps={lesson.walkthrough} />
             {lesson.level === BANK_SIMULATION_LEVEL && (
               <BankAccountSimulation />
+            )}
+            {systemDesignLabFor(lesson.level) && (
+              <SystemDesignLab key={lesson.level} level={lesson.level} />
             )}
             {sections.keyTerms && (
               <div className={styles.walkTerms}>

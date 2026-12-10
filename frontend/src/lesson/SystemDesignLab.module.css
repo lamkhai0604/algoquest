@@ -1,0 +1,117 @@
+.lab {
+  display: grid;
+  gap: 0.85rem;
+}
+.kicker {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.scene {
+  overflow: hidden;
+  padding: 0.5rem;
+  border: 1px solid #415876;
+  border-radius: 1rem;
+  color: #ecf5ff;
+  background: radial-gradient(ellipse at 50% 34%, #213856, #0d1629 70%);
+}
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 17rem;
+}
+.grid {
+  fill: none;
+  stroke: #34506f;
+  opacity: 0.6;
+}
+.shadow {
+  fill: #081225;
+}
+.front {
+  fill: #263f5b;
+  stroke: #527294;
+}
+.platform {
+  fill: #315278;
+  stroke: #6383a8;
+}
+.platformTop {
+  fill: #456683;
+}
+.laneA,
+.laneB,
+.activeRoute {
+  fill: none;
+  stroke-linejoin: round;
+}
+.laneA {
+  stroke: #51d4ff;
+  stroke-width: 3;
+}
+.laneB {
+  stroke: #bba1ff;
+  stroke-width: 3;
+}
+.leftNode {
+  fill: #51d4ff;
+}
+.rightNode {
+  fill: #bba1ff;
+}
+.activeRoute {
+  stroke: #f3f9ff;
+  stroke-width: 4;
+  opacity: 0.75;
+}
+.pulse {
+  fill: #f3fbff;
+  filter: drop-shadow(0 0 8px #66dcff);
+}
+.boxFront {
+  fill: #ca8745;
+}
+.boxSide {
+  fill: #9b613c;
+}
+.boxTop {
+  fill: #ffcf7c;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  text-align: center;
+}
+.readouts div {
+  padding: 0.45rem 0.25rem;
+  border: 1px solid #486181;
+  border-radius: 0.65rem;
+  background: #18263d;
+  overflow-wrap: anywhere;
+}
+.readouts dt {
+  color: #b4ccea;
+  font-size: 0.85rem;
+}
+.readouts dd {
+  margin: 0.2rem 0 0;
+  font-weight: 650;
+}
+.caption p {
+  margin: 0.2rem 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .movingBox {
+    display: none;
+  }
+}
