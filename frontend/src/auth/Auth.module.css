@@ -158,3 +158,8 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Shown when the server did not answer: the message and a retry button. */
+.serverDown {
+  display: grid;
+}
