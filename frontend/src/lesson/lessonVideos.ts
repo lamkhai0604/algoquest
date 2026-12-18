@@ -18,6 +18,13 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     lang: "vi",
     duration: "3:58",
   },
+  // SD 2, Scaling Out and Load Balancing
+  29: {
+    src: "/lesson-videos/sd2-scaling-out-and-load-balancing.vi.mp4",
+    poster: "/lesson-videos/sd2-scaling-out-and-load-balancing.webp",
+    lang: "vi",
+    duration: "2:51",
+  },
 };
 
 export function lessonVideoFor(level: number): LessonVideoSource | undefined {
