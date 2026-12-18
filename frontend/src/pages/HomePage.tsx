@@ -234,7 +234,9 @@ function PhaseSection({
             </span>
             <span className={game.phaseGoal}>{t(phase.goalKey)}</span>
           </span>
-          <Badge>{t("common.comingSoon")}</Badge>
+          <span className={game.phaseBadge}>
+            <Badge>{t("common.comingSoon")}</Badge>
+          </span>
         </div>
       </section>
     );
@@ -254,9 +256,11 @@ function PhaseSection({
           </span>
           <span className={game.phaseGoal}>{t(phase.goalKey)}</span>
         </span>
-        <Badge tone="xp">
-          {done} of {playable.length} {t("homeMore.levelsDone")}
-        </Badge>
+        <span className={game.phaseBadge}>
+          <Badge tone="xp">
+            {done}/{playable.length} {t("homeMore.levelsDone")}
+          </Badge>
+        </span>
       </summary>
       <ol
         className={game.tiles}

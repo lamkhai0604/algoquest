@@ -254,6 +254,10 @@ li.levelRow {
   font-size: var(--text-sm);
 }
 
+.phaseBadge {
+  flex: none;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -346,8 +350,23 @@ a.tile:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  /* Two rows on narrow screens: the title and goal use the full width,
+     and the progress badge sits underneath, aligned with the title. */
   .phaseSummary {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
+  }
+
+  .phaseText {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .phaseBadge {
+    flex-basis: 100%;
+    padding-left: calc(28px + var(--space-3));
   }
 
   .tiles {
