@@ -6,11 +6,15 @@ import { Card } from "../components";
 import styles from "./Auth.module.css";
 import { GraphBackground } from "./GraphBackground";
 import { useAuth } from "./authContext";
+import { optionsWait } from "./optionsWait";
 
 const FEATURES = ["auth.feature1", "auth.feature2", "auth.feature3"] as const;
 
 /** Which sign-in methods the server offers (D-062, D-073). */
 type Options = { demo: boolean; oauth: boolean; password: boolean };
+
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function SignInPage() {
   const { t } = useTranslation();
@@ -19,6 +23,7 @@ export function SignInPage() {
   const { state } = useAuth();
   const [options, setOptions] = useState<Options | null>(null);
   const [optionsFailed, setOptionsFailed] = useState(false);
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
@@ -32,13 +37,38 @@ export function SignInPage() {
         ? t("auth.error")
         : null;
   useEffect(() => {
+    let cancelled = false;
     wakeServer();
     // Each sign-in method shows only when the server offers it (D-062, D-073).
-    api
-      .get<Options>("/api/v1/auth/options")
-      .then(setOptions)
-      .catch(() => setOptionsFailed(true));
-  }, []);
+    // Keep asking while the server may still be starting, then offer a retry.
+    const load = async () => {
+      const start = Date.now();
+      for (;;) {
+        try {
+          const loaded = await api.get<Options>("/api/v1/auth/options");
+          if (!cancelled) setOptions(loaded);
+          return;
+        } catch {
+          if (cancelled) return;
+          if (Date.now() - start >= optionsWait.windowMs) {
+            setOptionsFailed(true);
+            return;
+          }
+          await pause(optionsWait.pauseMs);
+          if (cancelled) return;
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [optionsAttempt]);
+
+  const retryOptions = () => {
+    setOptionsFailed(false);
+    setOptionsAttempt((attempt) => attempt + 1);
+  };
   if (state.status === "signed-in") {
     return <Navigate to="/" replace />;
   }
@@ -101,7 +131,18 @@ export function SignInPage() {
         {!options && !optionsFailed && (
           <p className={styles.demoNote}>{t("auth.loadingOptions")}</p>
         )}
-        {optionsFailed && <p className={styles.error}>{t("auth.error")}</p>}
+        {optionsFailed && (
+          <div className={styles.serverDown} role="alert">
+            <p className={styles.error}>{t("auth.serverDown")}</p>
+            <button
+              type="button"
+              className={styles.signInButton}
+              onClick={retryOptions}
+            >
+              {t("auth.retry")}
+            </button>
+          </div>
+        )}
         {options && !options.password && !options.oauth && !options.demo && (
           <p className={styles.error} role="alert">
             {t("auth.noMethods")}

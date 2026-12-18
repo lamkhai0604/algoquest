@@ -245,7 +245,9 @@
     "wrongPassword": "The email or password is wrong.",
     "tooManyAttempts": "Too many wrong attempts. Try again in 15 minutes.",
     "loadingOptions": "Waking the server…",
-    "noMethods": "Sign-in is turned off on the server. The owner needs to set OWNER_EMAIL and OWNER_PASSWORD (at least 12 characters) on the host."
+    "noMethods": "Sign-in is turned off on the server. The owner needs to set OWNER_EMAIL and OWNER_PASSWORD (at least 12 characters) on the host.",
+    "serverDown": "The server did not answer. It may still be starting, or your browser may be blocking it (try turning off content blockers for this site).",
+    "retry": "Try again"
   },
   "misc": {
     "notFound": "Page not found",

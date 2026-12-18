@@ -1,9 +1,10 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { fakeApi, inFourHours, json, ME } from "../test/fakeApi";
 import { renderAt } from "../test/renderApp";
 import { getToken, setSession } from "./session";
+import { optionsWait } from "./optionsWait";
 
 const SIGN_IN = "http://localhost:8080/oauth2/authorization";
 
@@ -141,6 +142,53 @@ describe("sign-in", () => {
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({
       email: "owner@example.com",
       password: "a-long-password",
+    });
+  });
+
+  describe("when the server does not answer", () => {
+    const saved = { ...optionsWait };
+    afterEach(() => Object.assign(optionsWait, saved));
+
+    it("keeps asking while the server starts, then shows the options", async () => {
+      Object.assign(optionsWait, { windowMs: 5_000, pauseMs: 10 });
+      let calls = 0;
+      fakeApi({
+        "GET /api/v1/auth/options": () =>
+          ++calls < 3
+            ? json(500, { title: "Starting" })
+            : json(200, { demo: false, oauth: true, password: false }),
+      });
+      renderAt("/sign-in");
+
+      expect(
+        await screen.findByRole("link", { name: "Continue with Google" }),
+      ).toBeVisible();
+      expect(calls).toBe(3);
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    });
+
+    it("offers a retry after waiting, and the retry loads the options", async () => {
+      Object.assign(optionsWait, { windowMs: 0, pauseMs: 10 });
+      let down = true;
+      fakeApi({
+        "GET /api/v1/auth/options": () =>
+          down
+            ? json(500, { title: "Down" })
+            : json(200, { demo: false, oauth: true, password: false }),
+      });
+      renderAt("/sign-in");
+
+      const retry = await screen.findByRole("button", { name: "Try again" });
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "The server did not answer.",
+      );
+      down = false;
+      await userEvent.click(retry);
+
+      expect(
+        await screen.findByRole("link", { name: "Continue with Google" }),
+      ).toBeVisible();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     });
   });
 
