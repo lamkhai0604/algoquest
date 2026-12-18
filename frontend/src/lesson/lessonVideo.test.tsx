@@ -17,10 +17,12 @@ afterEach(() => {
 });
 
 describe("lesson videos", () => {
-  it("maps every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
-    expect(lessonVideoLevels()).toEqual(
-      Array.from({ length: 26 }, (_, i) => 28 + i),
-    );
+  it("maps Level 15 and every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
+    expect(lessonVideoLevels()).toEqual([
+      15,
+      ...Array.from({ length: 26 }, (_, i) => 28 + i),
+    ]);
+    expect(lessonVideoFor(14)).toBeUndefined();
     expect(lessonVideoFor(27)).toBeUndefined();
     expect(lessonVideoFor(54)).toBeUndefined();
   });
