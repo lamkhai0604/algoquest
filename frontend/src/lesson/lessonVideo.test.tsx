@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 describe("lesson videos", () => {
-  it("maps only SD 1 (Level 28)", () => {
-    expect(lessonVideoLevels()).toEqual([28]);
-    expect(lessonVideoFor(29)).toBeUndefined();
+  it("maps SD 1 and SD 2 (Levels 28 and 29) only", () => {
+    expect(lessonVideoLevels()).toEqual([28, 29]);
+    expect(lessonVideoFor(30)).toBeUndefined();
   });
 
   it("every video and poster exists in public/lesson-videos", () => {
@@ -51,6 +51,15 @@ describe("lesson videos", () => {
     setLocale("vi");
     render(<LessonVideo level={28} />);
     expect(screen.getByText(/Video bài giảng · 3:58/)).toBeInTheDocument();
+  });
+
+  it("renders the SD 2 video with its own length", () => {
+    const { container } = render(<LessonVideo level={29} />);
+    expect(container.querySelector("source")).toHaveAttribute(
+      "src",
+      "/lesson-videos/sd2-scaling-out-and-load-balancing.vi.mp4",
+    );
+    expect(screen.getByText(/Video lesson · 2:51/)).toBeInTheDocument();
   });
 
   it("renders nothing for a level without a video", () => {
