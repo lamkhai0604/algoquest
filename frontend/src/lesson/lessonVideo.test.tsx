@@ -17,9 +17,12 @@ afterEach(() => {
 });
 
 describe("lesson videos", () => {
-  it("maps SD 1 and SD 2 (Levels 28 and 29) only", () => {
-    expect(lessonVideoLevels()).toEqual([28, 29]);
-    expect(lessonVideoFor(30)).toBeUndefined();
+  it("maps every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
+    expect(lessonVideoLevels()).toEqual(
+      Array.from({ length: 26 }, (_, i) => 28 + i),
+    );
+    expect(lessonVideoFor(27)).toBeUndefined();
+    expect(lessonVideoFor(54)).toBeUndefined();
   });
 
   it("every video and poster exists in public/lesson-videos", () => {
@@ -63,7 +66,7 @@ describe("lesson videos", () => {
   });
 
   it("renders nothing for a level without a video", () => {
-    const { container } = render(<LessonVideo level={30} />);
+    const { container } = render(<LessonVideo level={27} />);
     expect(container).toBeEmptyDOMElement();
   });
 });
