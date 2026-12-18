@@ -31,6 +31,7 @@ import type { Block } from "./parseMarkdown";
 import { QuickCheck } from "./QuickCheck";
 import type { Lesson } from "./types";
 import { BankAccountSimulation } from "./BankAccountSimulation";
+import { LessonVideo } from "./LessonVideo";
 import { SystemDesignLab } from "./SystemDesignLab";
 import { systemDesignLabFor } from "./systemDesignLabs";
 import { Walkthrough } from "./Walkthrough";
@@ -341,6 +342,7 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
         {current === 0 && (
           <div className={styles.split}>
             <div className={styles.main}>
+              <LessonVideo level={lesson.level} />
               {lesson.patternCard && <PatternCard card={lesson.patternCard} />}
               <MarkdownBlocks blocks={sections.understand.slice(0, cut)} />
               {lesson.intuition && (

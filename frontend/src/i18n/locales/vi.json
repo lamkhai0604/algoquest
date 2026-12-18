@@ -327,7 +327,9 @@
     "quickCheckDone": "Đã hoàn thành kiểm tra nhanh",
     "quickCheckNote": "Trả lời đúng tất cả câu hỏi để hoàn thành bài học và nhận",
     "quickCheckOnce": "XP một lần.",
-    "quickCheckError": "Chưa lưu được kết quả. Hãy trả lời lại để thử lần nữa."
+    "quickCheckError": "Chưa lưu được kết quả. Hãy trả lời lại để thử lần nữa.",
+    "videoTitle": "Video bài giảng",
+    "videoNote": "Lời đọc tiếng Việt, có phụ đề tiếng Việt. Giọng đọc: ElevenLabs."
   },
   "homeMore": {
     "solved": "bài đã giải.",
