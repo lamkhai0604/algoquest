@@ -327,7 +327,9 @@
     "quickCheckDone": "Quick check complete",
     "quickCheckNote": "Answer every question correctly to finish the lesson and earn",
     "quickCheckOnce": "XP once.",
-    "quickCheckError": "Your result was not saved. Answer again to retry."
+    "quickCheckError": "Your result was not saved. Answer again to retry.",
+    "videoTitle": "Video lesson",
+    "videoNote": "Narrated in Vietnamese, with Vietnamese subtitles. Voice: ElevenLabs."
   },
   "homeMore": {
     "solved": "problems solved.",
