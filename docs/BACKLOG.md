@@ -256,6 +256,7 @@ About two levels per sprint at the standard of Levels 12–21. Planned order: Sp
 | ----- | ------------------------------------------------------------------------------------------ | ------------------- | -------- | ------------------------------------------------------------------------------------------------ |
 | T-605 | Owner-only sign-in with email and password; Google, GitHub and demo sign-in off by default | FR-01, FR-17, D-073 | P1       | Done 2026-11-23: backend and frontend tests; PO review OK. The PO set `OWNER_PASSWORD` on Render |
 | T-795 | Narrated video for SD 1 (Level 28) on the Understand step, with a poster, the voice credit and tests | D-099 | P2 | Done 2026-12-18: frontend tests added; PO review of the video OK |
+| T-796 | Narrated video for SD 2 (Level 29) on the Understand step, with a poster and tests | D-099 | P2 | Done 2026-12-18: frontend tests added; PO review of the video OK |
 
 ## Later (unscheduled)
 
