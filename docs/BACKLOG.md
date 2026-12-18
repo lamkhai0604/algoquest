@@ -260,6 +260,7 @@ About two levels per sprint at the standard of Levels 12–21. Planned order: Sp
 | T-797 | Narrated videos for SD 3 to SD 26 (Levels 30 to 53) on the Understand step, with posters and tests | D-099 | P2 | Done 2026-12-18: frontend tests updated; PO approved producing the remaining videos without per-lesson review |
 | T-798 | Home phase cards on narrow screens: title and goal use the full width, progress badge on a second row; progress shown as done/total | — | P3 | Done 2026-12-18: frontend tests pass; mobile preview shared with the PO |
 | T-799 | Sign-in page keeps asking for the sign-in options for up to 60 seconds while a sleeping backend starts, then shows a clear message and a retry button | — | P2 | Done 2026-12-18: frontend tests added |
+| T-800 | Narrated video for Level 15 (Binary Search), the first algorithm-track video: visuals produced from a shared brief, narration and subtitles added and timed to the visuals | D-099 | P2 | Done 2026-12-18: PO reviewed and approved the video |
 
 ## Later (unscheduled)
 

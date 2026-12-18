@@ -11,6 +11,13 @@ export interface LessonVideoSource {
 }
 
 const VIDEOS: Record<number, LessonVideoSource> = {
+  // Level 15, Binary Search (algorithm track pilot)
+  15: {
+    src: "/lesson-videos/level15-binary-search.vi.mp4",
+    poster: "/lesson-videos/level15-binary-search.webp",
+    lang: "vi",
+    duration: "3:02",
+  },
   // SD 1, How a Request Travels
   28: {
     src: "/lesson-videos/sd1-how-a-request-travels.vi.mp4",
