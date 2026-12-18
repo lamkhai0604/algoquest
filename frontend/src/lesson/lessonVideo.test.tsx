@@ -1,0 +1,60 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { setLocale } from "../i18n";
+import { LessonVideo } from "./LessonVideo";
+import { lessonVideoFor, lessonVideoLevels } from "./lessonVideos";
+
+/** The files the frontend serves under /lesson-videos/. */
+const FILES = new Set(
+  Object.keys(import.meta.glob("../../public/lesson-videos/*.{mp4,webp}")).map(
+    (path) => path.replace("../../public", ""),
+  ),
+);
+
+afterEach(() => {
+  cleanup();
+  setLocale("en");
+});
+
+describe("lesson videos", () => {
+  it("maps only SD 1 (Level 28)", () => {
+    expect(lessonVideoLevels()).toEqual([28]);
+    expect(lessonVideoFor(29)).toBeUndefined();
+  });
+
+  it("every video and poster exists in public/lesson-videos", () => {
+    for (const level of lessonVideoLevels()) {
+      const video = lessonVideoFor(level)!;
+      expect(FILES.has(video.src), video.src).toBe(true);
+      expect(FILES.has(video.poster), video.poster).toBe(true);
+    }
+  });
+
+  it("renders a player with the narration language and the voice credit", () => {
+    const { container } = render(<LessonVideo level={28} />);
+    const video = container.querySelector("video")!;
+    expect(video).toHaveAttribute("controls");
+    expect(video).toHaveAttribute("lang", "vi");
+    expect(video).toHaveAttribute(
+      "poster",
+      "/lesson-videos/sd1-how-a-request-travels.webp",
+    );
+    expect(container.querySelector("source")).toHaveAttribute(
+      "src",
+      "/lesson-videos/sd1-how-a-request-travels.vi.mp4",
+    );
+    expect(screen.getByText(/Video lesson · 3:58/)).toBeInTheDocument();
+    expect(screen.getByText(/ElevenLabs/)).toBeInTheDocument();
+  });
+
+  it("renders the Vietnamese labels", () => {
+    setLocale("vi");
+    render(<LessonVideo level={28} />);
+    expect(screen.getByText(/Video bài giảng · 3:58/)).toBeInTheDocument();
+  });
+
+  it("renders nothing for a level without a video", () => {
+    const { container } = render(<LessonVideo level={30} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
