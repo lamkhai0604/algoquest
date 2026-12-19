@@ -165,6 +165,54 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     subtitles: "en",
     duration: "2:51",
   },
+  // Level 20, Greedy and Intervals
+  20: {
+    src: "/lesson-videos/level20-greedy-and-intervals.vi.mp4",
+    poster: "/lesson-videos/level20-greedy-and-intervals.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:00",
+  },
+  // Level 21, Dynamic Programming Fundamentals
+  21: {
+    src: "/lesson-videos/level21-dynamic-programming-fundamentals.vi.mp4",
+    poster: "/lesson-videos/level21-dynamic-programming-fundamentals.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:56",
+  },
+  // Level 23, 1D and 2D Dynamic Programming
+  23: {
+    src: "/lesson-videos/level23-dynamic-programming-1d-and-2d.vi.mp4",
+    poster: "/lesson-videos/level23-dynamic-programming-1d-and-2d.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:05",
+  },
+  // Level 24, Graph and Grid Problem Solving
+  24: {
+    src: "/lesson-videos/level24-graph-and-grid-problems.vi.mp4",
+    poster: "/lesson-videos/level24-graph-and-grid-problems.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "6:14",
+  },
+  // Level 25, Shortest Path and Topological Sort
+  25: {
+    src: "/lesson-videos/level25-shortest-path-and-topological-sort.vi.mp4",
+    poster: "/lesson-videos/level25-shortest-path-and-topological-sort.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "6:22",
+  },
+  // Level 26, Tries
+  26: {
+    src: "/lesson-videos/level26-tries.vi.mp4",
+    poster: "/lesson-videos/level26-tries.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:02",
+  },
   // SD 1, How a Request Travels
   28: {
     src: "/lesson-videos/sd1-how-a-request-travels.vi.mp4",
