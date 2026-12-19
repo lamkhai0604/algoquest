@@ -261,6 +261,7 @@ About two levels per sprint at the standard of Levels 12–21. Planned order: Sp
 | T-798 | Home phase cards on narrow screens: title and goal use the full width, progress badge on a second row; progress shown as done/total | — | P3 | Done 2026-12-18: frontend tests pass; mobile preview shared with the PO |
 | T-799 | Sign-in page keeps asking for the sign-in options for up to 60 seconds while a sleeping backend starts, then shows a clear message and a retry button | — | P2 | Done 2026-12-18: frontend tests added |
 | T-800 | Narrated video for Level 15 (Binary Search), the first algorithm-track video: visuals produced from a shared brief, narration and subtitles added and timed to the visuals | D-099 | P2 | Done 2026-12-18: PO reviewed and approved the video |
+| T-802 | Narrated videos for Levels 1 to 11, the opening algorithm lessons, with English subtitles over Vietnamese narration; Level 15 re-subtitled in English to match | D-099 | P2 | Done 2026-12-18: PO approved English subtitles on the Level 15 pilot |
 
 ## Later (unscheduled)
 
