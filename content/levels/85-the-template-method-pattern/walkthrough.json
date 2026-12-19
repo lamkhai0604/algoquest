@@ -43,7 +43,7 @@
     "body": "`footer` returns an empty string and `showTotal` returns `false` unless a subclass overrides them. A subclass changes only what it needs.",
     "lines": [
       23,
-      25
+      29
     ],
     "visual": {
       "cells": [],

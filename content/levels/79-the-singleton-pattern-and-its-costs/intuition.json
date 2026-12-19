@@ -7,5 +7,5 @@
     "The program does not compile"
   ],
   "answer": 2,
-  "explanation": "The enum constant lives as long as the program, so the change from the first test is still there. This is why shared mutable state makes tests depend on each other."
+  "explanation": "When both tests run in the same program (the same JVM, with nothing resetting it), the enum constant is the same object, so the change from the first test is still there. This is why shared mutable state makes tests depend on each other."
 }

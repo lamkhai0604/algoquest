@@ -8,7 +8,7 @@
     "Subclasses must not change the order of steps."
   ],
   "skipWhen": [
-    "The variation is chosen at run time.",
+    "The variation must be swapped on the same object at run time.",
     "The hierarchy would become deep for one small step.",
     "Subclasses need to change the order of steps."
   ],

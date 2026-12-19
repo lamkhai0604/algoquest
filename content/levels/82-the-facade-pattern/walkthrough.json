@@ -5,7 +5,7 @@
     "code": "class Inventory {\n    boolean reserve(String item) {\n        System.out.println(\"inventory: reserved \" + item);\n        return true;\n    }\n}\n\nclass Payment {\n    boolean charge(String customer, int cents) {\n        System.out.println(\"payment: charged \" + customer + \" \" + cents);\n        return true;\n    }\n}\n\nclass Shipping {\n    void ship(String customer, String item) {\n        System.out.println(\"shipping: \" + item + \" to \" + customer);\n    }\n}\n\nclass OrderFacade {\n    private final Inventory inventory = new Inventory();\n    private final Payment payment = new Payment();\n    private final Shipping shipping = new Shipping();\n\n    boolean placeOrder(String customer, String item, int cents) {\n        if (!inventory.reserve(item)) {\n            return false;\n        }\n        if (!payment.charge(customer, cents)) {\n            return false;\n        }\n        shipping.ship(customer, item);\n        return true;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderFacade shop = new OrderFacade();\n        boolean ok = shop.placeOrder(\"Ann\", \"book\", 1500);\n        System.out.println(\"done: \" + ok);\n    }\n}",
     "lines": [
       1,
-      6
+      19
     ],
     "visual": {
       "cells": [],
@@ -46,7 +46,7 @@
     "title": "Stop when a step fails",
     "body": "If `reserve` or `charge` returns `false`, the method returns `false` and the later steps do not run. Shipping happens only when both succeeded.",
     "lines": [
-      30,
+      27,
       33
     ],
     "visual": {

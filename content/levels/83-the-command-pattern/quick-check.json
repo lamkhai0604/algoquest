@@ -19,7 +19,7 @@
       "Nothing"
     ],
     "answer": 1,
-    "explanation": "It removes exactly as many characters as it added, so it must keep the added text."
+    "explanation": "In this implementation, `undo` removes exactly as many characters as the command added, so the command keeps the added text. Storing only its length would also work."
   },
   {
     "question": "When is a command object probably not worth it?",

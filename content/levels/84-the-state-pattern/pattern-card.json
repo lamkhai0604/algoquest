@@ -22,7 +22,7 @@
   "related": [
     {
       "pattern": "Strategy",
-      "difference": "In State the object moves between states by its own rules; in Strategy the caller picks an interchangeable way to do a job."
+      "difference": "In State the object moves through a lifecycle by transition rules; in Strategy someone picks an interchangeable way to do a job."
     }
   ]
 }

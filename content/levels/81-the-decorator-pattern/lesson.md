@@ -39,7 +39,7 @@ Do not use it when:
 - There is only one fixed combination: a plain class is simpler.
 - The wrapped class has many methods and the decorator would forward every one by hand.
 - You need to change the interface: that is an adapter.
-- Code checks the exact class of an object (`instanceof`): a wrapper is a different class.
+- Code checks the runtime type of an object (with `instanceof` or `getClass()`): a wrapper is a different object of a different class.
 
 | Pattern | Interface of the wrapper | Purpose |
 |---|---|---|
@@ -131,7 +131,8 @@ The main cost is readability: a long stack is hard to debug, because you must re
 
 ## Edge cases
 
-- A message shorter than five characters passes through `Cut` unchanged.
+- A message of five characters or fewer passes through `Cut` unchanged, so `Cut` returns at most five characters, not always five.
+- `length()` and `substring` count UTF-16 code units. Five units are five letters for this ASCII text, but with emoji or other characters outside the basic range, a cut can split one character in half.
 - Wrapping with no decorator at all gives the plain message: `build passed`.
 - The same decorator can be used twice: `new Cut(new Cut(base))` still gives `build`.
 - A decorator can wrap another decorator, because both are `Message`; that is what makes stacking possible.

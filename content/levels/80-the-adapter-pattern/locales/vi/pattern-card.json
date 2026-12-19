@@ -17,7 +17,7 @@
   ],
   "jdk": {
     "name": "InputStreamReader",
-    "note": "So sánh không chính thức: tài liệu gọi nó là cầu nối từ luồng byte sang luồng ký tự, cùng ý với adapter, nhưng tài liệu không dùng tên mẫu."
+    "note": "Ví dụ tương tự: tài liệu gọi nó là cầu nối từ luồng byte sang luồng ký tự, cùng ý với adapter, nhưng tài liệu không dùng tên mẫu."
   },
   "sources": [
     "S1",

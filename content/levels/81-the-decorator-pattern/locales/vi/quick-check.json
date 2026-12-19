@@ -8,7 +8,7 @@
       "`Runnable`"
     ],
     "answer": 1,
-    "explanation": "Decorator có cùng interface với thứ nó bọc, nên client không phân biệt được."
+    "explanation": "Decorator có cùng interface với thứ nó bọc, nên client dùng nó theo cùng một cách. Kiểu lúc chạy và kết quả vẫn có thể khác."
   },
   {
     "question": "`new Bracket(new Cut(base)).text()` in gì?",

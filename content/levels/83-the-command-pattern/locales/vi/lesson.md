@@ -13,12 +13,12 @@
 - **Receiver (bên nhận).** Đối tượng mà command tác động lên, ở đây là `Document`.
 - **Invoker (bên chạy lệnh).** Đối tượng chạy các command và giữ lịch sử, ở đây là `Editor`.
 - **History (lịch sử).** Ngăn xếp các command đã chạy, cái gần nhất ở trên cùng.
-- **Undo (hoàn tác).** Đảo ngược hiệu quả của command cuối bằng những gì command đó nhớ.
+- **Undo (hoàn tác).** Đảo ngược tác động của command gần nhất bằng những gì command đó nhớ, tức hoàn tác thao tác gần nhất.
 - **Behavioral pattern (mẫu hành vi).** Mẫu về cách các đối tượng chia việc và giao tiếp.
 
 ## [problem-hook] Vấn đề mở đầu
 
-Một trình soạn thảo văn bản nối thêm chữ. Người dùng muốn Undo. Nếu trình soạn thảo gọi thẳng `doc.text.append("Hello")`, không có gì nhớ việc đã làm nên không có gì để đảo ngược. Bạn cũng không thể xếp hàng hay phát lại các hành động.
+Một trình soạn thảo văn bản nối thêm chữ. Người dùng muốn Undo. Nếu trình soạn thảo gọi thẳng `doc.text.append("Hello")`, thiết kế đó không có gì nhớ việc đã làm nên không có gì để đảo ngược. Không có bản ghi nào cho từng hành động thì bạn cũng không xếp hàng hay phát lại chúng được.
 
 Command biến mỗi hành động thành một đối tượng: `AppendCommand(doc, "Hello")`. Trình soạn thảo chạy nó rồi cất vào ngăn xếp. Undo lấy command cuối ra và bảo nó tự đảo ngược.
 
@@ -123,9 +123,9 @@ Hello
 
 ## [complexity] Chi phí và giới hạn
 
-Chạy một command tốn chính hành động đó cộng một lần đẩy vào ngăn xếp. Hoàn tác tốn hành động ngược lại. Với `AppendCommand`, cả hai tỉ lệ với độ dài đoạn chữ thêm.
+Chạy một command tốn chính hành động đó cộng một lần đẩy vào ngăn xếp. Hoàn tác tốn hành động ngược lại. Với `AppendCommand`, nối thêm sẽ chép đoạn chữ mới (và khi bộ đệm phải nới rộng thì đôi khi chép cả văn bản cũ), còn hoàn tác chỉ rút ngắn độ dài nên rất rẻ. Đẩy vào và lấy ra trên `ArrayDeque` tốn O(1) khấu hao.
 
-Lịch sử lớn dần theo mỗi command, nên phiên dài cần giới hạn hoặc cách bỏ command cũ. Hoàn tác chỉ đúng nếu mỗi command thật sự đảo ngược được hiệu quả của chính nó.
+Lịch sử lớn dần theo mỗi command, nên phiên dài cần giới hạn hoặc cách bỏ command cũ. Hoàn tác chỉ đúng nếu mỗi command thật sự đảo ngược được tác động của chính nó.
 
 ## [common-mistakes] Lỗi thường gặp
 
@@ -139,7 +139,7 @@ Lịch sử lớn dần theo mỗi command, nên phiên dài cần giới hạn 
 
 - Hoàn tác trên lịch sử rỗng không làm gì, như `undo` thứ ba cho thấy.
 - Hoàn tác bỏ đúng độ dài đã thêm, nên thêm chuỗi rỗng rồi hoàn tác không đổi gì.
-- Command mới sau một lần hoàn tác nằm trên đỉnh các command trước. Hỗ trợ làm lại cần ngăn xếp thứ hai.
+- Command mới sau một lần hoàn tác nằm trên đỉnh các command trước. Ngăn xếp thứ hai là một cách thường gặp để hỗ trợ làm lại; danh sách lịch sử kèm con trỏ là cách khác.
 - Nếu có thứ khác ngoài command đổi tài liệu, lịch sử hoàn tác không còn khớp với văn bản.
 
 ## [worked-example] Ví dụ giải từng bước

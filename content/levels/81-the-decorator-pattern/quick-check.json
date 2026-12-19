@@ -8,7 +8,7 @@
       "`Runnable`"
     ],
     "answer": 1,
-    "explanation": "A decorator has the same interface as what it wraps, so clients cannot tell the difference."
+    "explanation": "A decorator has the same interface as what it wraps, so clients use it the same way. The runtime type and the result can still differ."
   },
   {
     "question": "What does `new Bracket(new Cut(base)).text()` print?",

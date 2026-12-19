@@ -1,6 +1,6 @@
 [
   {
-    "question": "Mỗi phương thức của trạng thái trả về gì?",
+    "question": "Các phương thức hành động `pay` và `ship` trả về gì?",
     "options": [
       "Trạng thái mà đơn hàng nên ở sau đó",
       "Trạng thái trước",
@@ -19,7 +19,7 @@
       "Trình biên dịch"
     ],
     "answer": 2,
-    "explanation": "Trong State, các lớp trạng thái trả về trạng thái kế, nên đối tượng theo quy tắc của chính nó. Trong Strategy, người gọi chọn thuật toán."
+    "explanation": "Trong bài này, các lớp trạng thái trả về trạng thái kế, nên đơn hàng theo quy tắc chuyển trạng thái của chính nó. Trong Strategy, có người chọn thuật toán."
   },
   {
     "question": "Công tắc có hai trạng thái và một `boolean on` đã rõ. Cách nào tốt nhất?",

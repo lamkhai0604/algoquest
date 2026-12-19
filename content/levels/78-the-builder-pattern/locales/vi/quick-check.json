@@ -3,12 +3,12 @@
     "question": "Vì sao `Order` có hàm khởi tạo private?",
     "options": [
       "Java yêu cầu",
-      "Để cách duy nhất tạo đơn hàng là qua builder, nơi kiểm tra hợp lệ",
+      "Để mã bên ngoài lớp `Order` chỉ tạo được đơn hàng qua builder, nơi kiểm tra hợp lệ",
       "Để chương trình nhanh hơn",
       "Vì các trường là static"
     ],
     "answer": 1,
-    "explanation": "Hàm khởi tạo private buộc mọi đơn hàng đi qua `build()`, nơi chứa các kiểm tra."
+    "explanation": "Với mã bên ngoài lớp `Order`, hàm khởi tạo private để lại `build()` là cách duy nhất tạo đơn hàng, và `build()` chứa các kiểm tra."
   },
   {
     "question": "`new Order.Builder().size(\"small\").build()` làm gì trong bài này?",

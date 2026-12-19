@@ -30,6 +30,6 @@
       "Hook"
     ],
     "answer": 0,
-    "explanation": "Kế thừa được cố định khi viết lớp. Chọn lúc chạy là việc của strategy."
+    "explanation": "Các bước của một lớp con được cố định khi viết lớp. Bạn vẫn chọn được lớp con lúc chạy, nhưng thay định dạng trên cùng một đối tượng mỗi khi người dùng đổi là việc của strategy."
   }
 ]

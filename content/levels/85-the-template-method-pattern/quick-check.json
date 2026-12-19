@@ -30,6 +30,6 @@
       "A hook"
     ],
     "answer": 0,
-    "explanation": "Inheritance is fixed when the class is written. Choosing at run time is what a strategy is for."
+    "explanation": "A subclass's steps are fixed when it is written. You could pick a subclass at run time, but swapping the format on the same object whenever the user changes it is what a strategy is for."
   }
 ]

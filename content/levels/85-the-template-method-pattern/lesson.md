@@ -36,7 +36,7 @@ The card is the template method. Each cake type fills in its own mixing.
 
 Do not use it when:
 
-- The variation is picked at run time or by configuration: a strategy (composition) fits better.
+- The algorithm must be swapped on the same object, independently of everything else: a strategy (composition) fits better. (Picking one existing subclass at run time is still possible with Template Method.)
 - The class hierarchy would become deep only to vary one small step.
 - Subclasses need to change the order of the steps themselves.
 - There is only one implementation and no sign of more.
@@ -45,7 +45,7 @@ Do not use it when:
 |---|---|---|
 | Mechanism | Inheritance: subclasses fill in steps | Composition: an object is passed in |
 | What varies | A few steps inside one fixed sequence | The whole algorithm |
-| When chosen | When the class is written | Can change at run time |
+| When chosen | Steps are fixed per subclass; a subclass can still be picked at run time | The strategy can be swapped on the same object at run time |
 | Control | The base class calls the subclass | The context calls the strategy |
 
 ## Template code
@@ -146,7 +146,7 @@ The cost is design: the base class and its subclasses are tied together. A chang
 - Letting subclasses override the template method itself. Mark it `final` so the order stays fixed.
 - Making every step abstract, so each subclass has to write many methods that are almost always the same. Use hooks with defaults.
 - Calling an overridable step from a constructor, where the subclass is not ready yet.
-- Using inheritance to vary something that should be chosen at run time. A strategy fits better there.
+- Using inheritance to vary something that must be swapped on an existing object. A strategy fits better there.
 - Putting too many steps in the template, so subclasses cannot follow the sequence.
 
 ## Edge cases
@@ -165,9 +165,9 @@ The cost is design: the base class and its subclasses are tied together. A chang
 3. `showTotal()` is `true` for `CsvReport`, so the total `12` is added with `line(12)`.
 4. `footer()` returns `end`.
 
-The text report uses the default `showTotal()` (false) and the default empty `footer`, so it writes only the header and two lines: `Sales`, `- 5`, `- 7`.
+The text report uses the default `showTotal()` (false) and the default empty `footer`, so it writes only the header and two lines: `Sales`, `- 5`, `- 7`. That text already ends with a newline, and `println` adds another, so a blank line follows.
 
-**Answer.** The text report prints three lines; the CSV report prints `value`, `5`, `7`, `12` and `end`.
+**Answer.** The text report prints three lines and then a blank line; the CSV report prints `value`, `5`, `7`, `12` and `end`.
 
 ## Check Your Understanding
 
@@ -189,4 +189,4 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 3. A subclass must implement an abstract step; a hook has a default the subclass may override (Key terms).
 4. The `showTotal` hook returns `true`, so `generate` adds the total line (Template code).
 5. Template Method uses inheritance and fixes the sequence; Strategy passes in an object and swaps the whole algorithm (When to use).
-6. When the variation is chosen at run time or the hierarchy would become deep for one small step (When to use).
+6. When the step must be swapped on an existing object or the hierarchy would become deep for one small step (When to use).

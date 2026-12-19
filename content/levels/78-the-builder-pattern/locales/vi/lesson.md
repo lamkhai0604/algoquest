@@ -9,8 +9,8 @@
 
 ### Thuật ngữ chính
 
-- **Builder.** Đối tượng gom từng phần của một đối tượng khác rồi tạo nó bằng `build()`.
-- **Telescoping constructors (hàm khởi tạo chồng).** Nhiều hàm khởi tạo với số tham số tăng dần, như `Order(a)`, `Order(a, b)` và `Order(a, b, c, d)`. Chúng khó đọc và dễ gọi sai thứ tự.
+- **Builder (mẫu tạo đối tượng theo từng bước).** Đối tượng gom từng phần của một đối tượng khác rồi tạo nó bằng `build()`.
+- **Telescoping constructors (các hàm khởi tạo quá tải với số tham số tăng dần).** Nhiều hàm khởi tạo với số tham số tăng dần, như `Order(a)`, `Order(a, b)` và `Order(a, b, c, d)`. Chúng khó đọc và dễ gọi sai thứ tự.
 - **Fluent interface (giao diện nối chuỗi).** Các phương thức trả về `this` nên có thể gọi liền nhau: `builder.size("large").quantity(2)`.
 - **Immutable object (đối tượng bất biến).** Đối tượng có các trường không đổi sau khi tạo.
 - **Giá trị bắt buộc và tùy chọn.** Giá trị bắt buộc phải có (ở đây là khách hàng); giá trị tùy chọn có mặc định.
@@ -18,7 +18,7 @@
 
 ## [problem-hook] Vấn đề mở đầu
 
-Một tiệm pizza tạo đơn hàng gồm khách, cỡ, thêm phô mai và số lượng. Với hàm khởi tạo thường, lời gọi trông như `new Order("Ben", "large", true, 2)`. Giá trị `true` nào là của trường nào? Thêm tùy chọn thứ năm thì mọi lời gọi đều phải sửa. Cách thông thường là viết một hàm khởi tạo cho mỗi tổ hợp, nhưng số lượng tăng rất nhanh.
+Một tiệm pizza tạo đơn hàng gồm khách, cỡ, thêm phô mai và số lượng. Với hàm khởi tạo thường, lời gọi trông như `new Order("Ben", "large", true, 2)`. Nhìn `true`, bạn có biết nó ứng với tùy chọn nào không? Thêm tùy chọn thứ năm thì phải viết thêm một hàm khởi tạo nữa, hoặc sửa mọi lời gọi. Cách thông thường là viết một hàm khởi tạo cho mỗi tổ hợp, nhưng số lượng tăng rất nhanh.
 
 Builder cho phép người gọi đặt tên từng giá trị khi gán: `.size("large").extraCheese(true)`. Giá trị bỏ qua giữ mặc định, và một lời gọi `build()` kiểm tra toàn bộ đơn hàng trước khi nó tồn tại.
 
@@ -131,7 +131,7 @@ Kết quả:
 error: customer is required
 ```
 
-`Order` có hàm khởi tạo private, nên cách duy nhất để có một đơn hàng là qua `Order.Builder`. Mỗi phương thức đặt giá trị trả về builder, nên các lời gọi nối chuỗi được. `build()` kiểm tra đã có khách và số lượng ít nhất là 1, rồi mới tạo `Order`. Lời gọi thứ ba trong `main` bỏ qua khách, nên `build()` ném lỗi và chương trình in thông báo. Đơn hàng không có phương thức đặt giá trị, nên không đổi được về sau.
+`Order` có hàm khởi tạo private, nên mã bên ngoài lớp `Order` chỉ tạo được đơn hàng qua `Order.Builder`. Mỗi phương thức đặt giá trị trả về builder, nên các lời gọi nối chuỗi được. `build()` kiểm tra đã có khách và số lượng ít nhất là 1, rồi mới tạo `Order`. Lời gọi thứ ba trong `main` bỏ qua khách, nên `build()` ném lỗi và chương trình in thông báo. Đơn hàng không có phương thức đặt giá trị, nên không đổi được về sau.
 
 ## [complexity] Chi phí và giới hạn
 
@@ -152,11 +152,11 @@ Lợi ích là nơi gọi dễ đọc và một chỗ duy nhất để kiểm tr
 - Thiếu giá trị bắt buộc: `build()` ném `IllegalStateException` kèm thông báo rõ, như lời gọi thứ ba.
 - Đặt một giá trị hai lần: lời gọi sau thắng, vì mỗi phương thức ghi đè trường.
 - Không đặt giá trị tùy chọn nào: dùng mặc định, nên `new Order.Builder().customer("Ann").build()` cho một pizza cỡ medium.
-- Dùng lại builder sau `build()`: nó vẫn giữ giá trị, nên `build()` lần hai tạo đơn hàng thứ hai giống hệt.
+- Dùng lại builder sau `build()`: nó vẫn giữ giá trị, nên `build()` lần hai tạo đơn hàng thứ hai có cùng giá trị (là một đối tượng khác; `Order` không ghi đè `equals`).
 
 ## [worked-example] Ví dụ giải từng bước
 
-**Bài toán.** Cho biết `Order.Builder().customer("Ben").size("large").extraCheese(true).quantity(2).build()` tạo ra gì.
+**Bài toán.** Cho biết `new Order.Builder().customer("Ben").size("large").extraCheese(true).quantity(2).build()` tạo ra gì.
 
 1. `customer` đặt `Ben`; `size` đặt `large`; `extraCheese` đặt `true`; `quantity` đặt `2`. Mặc định `medium` và `1` bị ghi đè.
 2. `build()` kiểm tra khách không phải `null` và số lượng ít nhất là 1. Cả hai đều đạt.
@@ -182,8 +182,8 @@ Hãy đóng bài học và tự trả lời từng câu hỏi dưới đây bằ
 
 Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có thể khác; lập luận cần tương ứng.
 
-1. Lời gọi khó đọc, dễ sai thứ tự, và mỗi tùy chọn mới đổi mọi lời gọi (Vấn đề mở đầu).
-2. Để cách duy nhất tạo đơn hàng là qua builder, nơi kiểm tra trước (Mã mẫu).
+1. Lời gọi khó đọc, dễ sai thứ tự, và mỗi tùy chọn mới cần thêm hàm khởi tạo hoặc sửa mọi lời gọi (Vấn đề mở đầu).
+2. Để mã bên ngoài chỉ tạo được đơn hàng qua builder, nơi kiểm tra trước (Mã mẫu).
 3. Trả về `this`, nên các lời gọi nối chuỗi được (Thuật ngữ chính).
 4. Trong `build()`, ở một nơi (Mã mẫu; Chi phí và giới hạn).
 5. Trường giữ giá trị mặc định (Trường hợp biên).

@@ -56,7 +56,7 @@ Each level follows the OOP lesson template and adds a pattern card (section 5). 
 3. A Java 21 sample that compiles and shows its real output.
 4. The costs: what the pattern adds, and a short "do not use it when" section.
 5. The look-alike patterns and the difference in one sentence each (DP 9 collects them).
-6. A quick check of five questions that includes one "which pattern fits this code" item.
+6. A quick check of three questions.
 
 ## 4. Delivery order
 

@@ -43,7 +43,7 @@
     "body": "`footer` trả chuỗi rỗng và `showTotal` trả `false` trừ khi lớp con ghi đè. Lớp con chỉ đổi những gì cần.",
     "lines": [
       23,
-      25
+      29
     ],
     "visual": {
       "cells": [],

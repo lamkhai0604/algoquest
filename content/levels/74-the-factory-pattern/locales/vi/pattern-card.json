@@ -13,7 +13,7 @@
   ],
   "jdk": {
     "name": "List",
-    "note": "Tài liệu Java gọi `List.of` và `List.copyOf` là static factory method. Đây là dạng static đơn giản được dạy ở đây, không phải mẫu Factory Method của bộ mẫu kinh điển."
+    "note": "Tài liệu Java gọi `List.of` và `List.copyOf` là static factory method (phương thức tạo đối tượng tĩnh). Đây là dạng đơn giản được dạy ở đây, không phải mẫu Factory Method của bộ mẫu kinh điển."
   },
   "sources": [
     "S1",
