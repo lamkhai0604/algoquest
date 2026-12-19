@@ -9,18 +9,18 @@
 
 ### Thuật ngữ chính
 
-- **Facade (mặt tiền).** Lớp cung cấp interface nhỏ, đơn giản cho một nhóm lớp.
+- **Facade (mẫu cung cấp điểm truy cập đơn giản vào hệ thống con).** Lớp cung cấp interface nhỏ, đơn giản cho một nhóm lớp.
 - **Subsystem (hệ thống con).** Nhóm lớp phía sau facade, ở đây là `Inventory`, `Payment` và `Shipping`.
 - **Client (phía dùng).** Mã dùng facade thay vì các lớp của hệ thống con.
 - **Orchestration (điều phối).** Gọi nhiều lớp đúng thứ tự và dừng khi một bước thất bại.
-- **Coupling (độ gắn kết).** Mức độ một lớp cần biết về lớp khác. Facade giảm độ gắn kết giữa client và hệ thống con.
+- **Coupling (mức phụ thuộc giữa các lớp).** Mức độ một lớp cần biết về lớp khác. Facade giảm mức phụ thuộc giữa client và hệ thống con.
 - **Structural pattern (mẫu cấu trúc).** Mẫu về cách ghép lớp và đối tượng với nhau.
 
 ## [problem-hook] Vấn đề mở đầu
 
 Để đặt hàng, phía gọi phải giữ hàng trong `Inventory`, thu tiền trong `Payment` rồi mới gọi `Shipping`. Nếu năm màn hình của cửa hàng đều tự viết ba bước đó, một thay đổi (ví dụ thêm một bước kiểm tra trước khi giao) phải sao chép năm lần, và sẽ có một bản sai.
 
-Facade đặt chuỗi bước vào một phương thức, `placeOrder`. Phía gọi chỉ một lời gọi và chỉ cần biết một lớp. Ba lớp của hệ thống con giữ nguyên.
+Facade đặt chuỗi bước vào một phương thức, `placeOrder`. Phía gọi chỉ cần một lời gọi và chỉ cần biết một lớp. Ba lớp của hệ thống con giữ nguyên.
 
 ## [intuition] Cách hiểu trực quan
 
@@ -105,11 +105,11 @@ shipping: book to Ann
 done: true
 ```
 
-`OrderFacade` tạo ba đối tượng của hệ thống con và chỉ công khai `placeOrder`. Phương thức giữ hàng, thu tiền và chỉ giao khi cả hai bước thành công; nếu một bước trả `false`, nó dừng và trả `false`. `main` chỉ một lời gọi và không nhắc `Inventory`, `Payment` hay `Shipping`. Các lớp hệ thống con không biết facade tồn tại, nên vẫn dùng trực tiếp được khi cần.
+`OrderFacade` tạo ba đối tượng của hệ thống con và chỉ công khai `placeOrder`. Phương thức giữ hàng, thu tiền và chỉ giao khi cả hai bước thành công; nếu một bước trả `false`, nó dừng và trả `false`. Trong `main`, chỉ cần một lời gọi và không nhắc `Inventory`, `Payment` hay `Shipping`. Các lớp hệ thống con không biết facade tồn tại, nên vẫn dùng trực tiếp được khi cần.
 
 ## [complexity] Chi phí và giới hạn
 
-Facade thêm một lời gọi phương thức và không thêm việc mới: nó gọi đúng các phương thức mà client lẽ ra đã gọi. Lợi ích là ít nơi biết chuỗi bước hơn.
+Trong ví dụ này, facade làm đúng các bước nghiệp vụ mà client lẽ ra đã gọi, cộng thêm một lời gọi chuyển tiếp và các kiểm tra giữa các bước. Lợi ích là ít nơi biết chuỗi bước hơn.
 
 Cái giá là thêm một lớp và một rủi ro: nếu facade phình ra thành nơi giữ nhiều quy tắc, nó trở thành lớp lớn mà mọi thứ phụ thuộc. Hãy giữ nó mỏng.
 
@@ -123,6 +123,7 @@ Cái giá là thêm một lớp và một rủi ro: nếu facade phình ra thàn
 
 ## [edge-cases] Trường hợp biên
 
+- Trong mã mẫu, cả hai phương thức giả lập luôn trả `true`, nên hai trường hợp thất bại dưới đây là nhánh mã cho phép, không phải nhánh lần chạy này đi qua.
 - Nếu `reserve` trả `false`, `placeOrder` trả `false` ngay và không thu tiền.
 - Nếu `charge` trả `false`, hàng đã được giữ. Hệ thống thật cần cách hủy giữ hàng; mã mẫu này không minh họa.
 - Phía gọi vẫn dùng trực tiếp `Inventory` được khi cần: facade không cấm.

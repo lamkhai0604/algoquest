@@ -109,7 +109,7 @@ done: true
 
 ## Complexity
 
-A facade adds one method call and no new work: it calls the same subsystem methods the client would have called. The benefit is fewer places that know the sequence.
+In this sample the facade performs the same business steps the client would have called, plus one forwarding call and the checks between steps. The benefit is fewer places that know the sequence.
 
 The cost is one more class and a risk: if the facade grows into a place that holds many rules, it becomes a large class that everything depends on. Keep it thin.
 
@@ -123,6 +123,7 @@ The cost is one more class and a risk: if the facade grows into a place that hol
 
 ## Edge cases
 
+- In this sample both stubs always return `true`, so the two failure cases below are paths the code allows, not paths this run takes.
 - If `reserve` returns `false`, `placeOrder` returns `false` at once and no money is charged.
 - If `charge` returns `false`, the item was already reserved. A real system needs a way to undo the reservation; this sample does not show it.
 - Callers can still use `Inventory` directly when they need it: the facade does not forbid it.

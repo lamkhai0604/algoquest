@@ -395,6 +395,207 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     lang: "vi",
     duration: "3:43",
   },
+  // OOP 1, Why Object-Oriented Programming?
+  54: {
+    src: "/lesson-videos/oop1-why-object-oriented-programming.vi.mp4",
+    poster: "/lesson-videos/oop1-why-object-oriented-programming.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:59",
+  },
+  // OOP 2, Classes, Objects, and References
+  55: {
+    src: "/lesson-videos/oop2-classes-objects-and-references.vi.mp4",
+    poster: "/lesson-videos/oop2-classes-objects-and-references.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:36",
+  },
+  // OOP 3, Fields, Methods, and State
+  56: {
+    src: "/lesson-videos/oop3-fields-methods-and-state.vi.mp4",
+    poster: "/lesson-videos/oop3-fields-methods-and-state.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:17",
+  },
+  // OOP 4, Constructors and `this`
+  57: {
+    src: "/lesson-videos/oop4-constructors-and-this.vi.mp4",
+    poster: "/lesson-videos/oop4-constructors-and-this.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:21",
+  },
+  // OOP 5, Encapsulation and Access Modifiers
+  58: {
+    src: "/lesson-videos/oop5-encapsulation-and-access-modifiers.vi.mp4",
+    poster: "/lesson-videos/oop5-encapsulation-and-access-modifiers.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:26",
+  },
+  // OOP 6, Aliasing, Pass-by-Value, and null
+  59: {
+    src: "/lesson-videos/oop6-aliasing-pass-by-value-and-null.vi.mp4",
+    poster: "/lesson-videos/oop6-aliasing-pass-by-value-and-null.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:24",
+  },
+  // OOP 7, Static vs Instance Members, and the Bank Account Milestone
+  60: {
+    src: "/lesson-videos/oop7-static-vs-instance-members.vi.mp4",
+    poster: "/lesson-videos/oop7-static-vs-instance-members.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:18",
+  },
+  // OOP 8, Inheritance and the IS-A Relationship
+  61: {
+    src: "/lesson-videos/oop8-inheritance-and-is-a.vi.mp4",
+    poster: "/lesson-videos/oop8-inheritance-and-is-a.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:27",
+  },
+  // OOP 9, Overriding and `super`
+  62: {
+    src: "/lesson-videos/oop9-overriding-and-super.vi.mp4",
+    poster: "/lesson-videos/oop9-overriding-and-super.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:17",
+  },
+  // OOP 10, Polymorphism and Dynamic Dispatch
+  63: {
+    src: "/lesson-videos/oop10-polymorphism-and-dynamic-dispatch.vi.mp4",
+    poster: "/lesson-videos/oop10-polymorphism-and-dynamic-dispatch.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:27",
+  },
+  // OOP 11, Abstract Classes
+  64: {
+    src: "/lesson-videos/oop11-abstract-classes.vi.mp4",
+    poster: "/lesson-videos/oop11-abstract-classes.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:29",
+  },
+  // OOP 12, Interfaces and Contracts
+  65: {
+    src: "/lesson-videos/oop12-interfaces-and-contracts.vi.mp4",
+    poster: "/lesson-videos/oop12-interfaces-and-contracts.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:52",
+  },
+  // OOP 13, Composition vs Inheritance
+  66: {
+    src: "/lesson-videos/oop13-composition-vs-inheritance.vi.mp4",
+    poster: "/lesson-videos/oop13-composition-vs-inheritance.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:34",
+  },
+  // OOP 14, Object Collections, Lifecycle, and the Game Character Simulator
+  67: {
+    src: "/lesson-videos/oop14-object-collections-and-lifecycle.vi.mp4",
+    poster: "/lesson-videos/oop14-object-collections-and-lifecycle.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:48",
+  },
+  // OOP 15, Associations, Aggregation, and Composition
+  68: {
+    src: "/lesson-videos/oop15-associations-aggregation-and-composition.vi.mp4",
+    poster:
+      "/lesson-videos/oop15-associations-aggregation-and-composition.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:58",
+  },
+  // OOP 16, UML Class Diagrams
+  69: {
+    src: "/lesson-videos/oop16-uml-class-diagrams.vi.mp4",
+    poster: "/lesson-videos/oop16-uml-class-diagrams.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:24",
+  },
+  // DP 1, The Builder Pattern
+  78: {
+    src: "/lesson-videos/dp1-the-builder-pattern.vi.mp4",
+    poster: "/lesson-videos/dp1-the-builder-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:54",
+  },
+  // DP 2, The Singleton Pattern and Its Costs
+  79: {
+    src: "/lesson-videos/dp2-the-singleton-pattern-and-its-costs.vi.mp4",
+    poster: "/lesson-videos/dp2-the-singleton-pattern-and-its-costs.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:08",
+  },
+  // DP 3, The Adapter Pattern
+  80: {
+    src: "/lesson-videos/dp3-the-adapter-pattern.vi.mp4",
+    poster: "/lesson-videos/dp3-the-adapter-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:47",
+  },
+  // DP 4, The Decorator Pattern
+  81: {
+    src: "/lesson-videos/dp4-the-decorator-pattern.vi.mp4",
+    poster: "/lesson-videos/dp4-the-decorator-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:54",
+  },
+  // DP 5, The Facade Pattern
+  82: {
+    src: "/lesson-videos/dp5-the-facade-pattern.vi.mp4",
+    poster: "/lesson-videos/dp5-the-facade-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:44",
+  },
+  // DP 6, The Command Pattern
+  83: {
+    src: "/lesson-videos/dp6-the-command-pattern.vi.mp4",
+    poster: "/lesson-videos/dp6-the-command-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:31",
+  },
+  // DP 7, The State Pattern
+  84: {
+    src: "/lesson-videos/dp7-the-state-pattern.vi.mp4",
+    poster: "/lesson-videos/dp7-the-state-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:39",
+  },
+  // DP 8, The Template Method Pattern
+  85: {
+    src: "/lesson-videos/dp8-the-template-method-pattern.vi.mp4",
+    poster: "/lesson-videos/dp8-the-template-method-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:37",
+  },
+  // DP 9, Capstone: Choosing a Pattern
+  86: {
+    src: "/lesson-videos/dp9-capstone-choosing-a-pattern.vi.mp4",
+    poster: "/lesson-videos/dp9-capstone-choosing-a-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:22",
+  },
 };
 
 export function lessonVideoFor(level: number): LessonVideoSource | undefined {

@@ -14,7 +14,7 @@
   ],
   "jdk": {
     "name": "Runtime",
-    "note": "Tài liệu Java nói mỗi ứng dụng có một `Runtime`, lấy bằng `getRuntime()`, và ứng dụng không thể tự tạo bản khác."
+    "note": "Tài liệu Java nói mỗi ứng dụng có một `Runtime`, lấy bằng `getRuntime()`, và ứng dụng không thể tự tạo một đối tượng `Runtime` khác."
   },
   "sources": [
     "S1",

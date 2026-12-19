@@ -8,7 +8,7 @@
     "Lớp con không được đổi thứ tự các bước."
   ],
   "skipWhen": [
-    "Biến thể được chọn lúc chạy.",
+    "Biến thể cần được thay trên cùng một đối tượng lúc chạy.",
     "Hệ thống lớp sẽ sâu chỉ để thay một bước nhỏ.",
     "Lớp con cần đổi thứ tự các bước."
   ],

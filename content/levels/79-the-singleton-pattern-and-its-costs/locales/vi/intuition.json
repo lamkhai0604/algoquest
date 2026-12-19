@@ -7,5 +7,5 @@
     "Chương trình không biên dịch"
   ],
   "answer": 2,
-  "explanation": "Hằng enum tồn tại suốt chương trình, nên thay đổi của bài đầu vẫn còn. Vì vậy trạng thái dùng chung có thể thay đổi làm các bài kiểm thử phụ thuộc nhau."
+  "explanation": "Khi hai bài chạy trong cùng một chương trình (cùng JVM, không có gì đặt lại), hằng enum vẫn là cùng một đối tượng, nên thay đổi của bài đầu vẫn còn. Vì vậy trạng thái dùng chung có thể thay đổi làm các bài kiểm thử phụ thuộc nhau."
 }

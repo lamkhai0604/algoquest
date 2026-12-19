@@ -5,13 +5,13 @@
 - Nêu vấn đề Template Method giải quyết: nhiều lớp lặp lại cùng chuỗi bước và chỉ khác vài bước.
 - Viết lớp cơ sở có phương thức `final` cố định thứ tự bước, các bước trừu tượng và hook tùy chọn.
 - Thêm lớp con chỉ điền các bước.
-- Phân biệt Template Method với Strategy: kế thừa so với kết hợp (composition).
+- Phân biệt Template Method với Strategy: kế thừa so với composition (kết hợp đối tượng).
 
 ### Thuật ngữ chính
 
 - **Template method (phương thức khuôn mẫu).** Phương thức trong lớp cơ sở gọi một chuỗi bước cố định, trong đó có bước do lớp con cung cấp.
 - **Abstract step (bước trừu tượng).** Bước mà lớp cơ sở khai báo nhưng không cài đặt, ở đây là `header` và `line`.
-- **Hook.** Bước có thân mặc định (thường rỗng) mà lớp con có thể ghi đè, ở đây là `footer` và `showTotal`.
+- **Hook (bước tùy chọn có cài đặt mặc định).** Bước có thân mặc định (thường rỗng) mà lớp con có thể ghi đè, ở đây là `footer` và `showTotal`.
 - **Final method (phương thức final).** Phương thức lớp con không ghi đè được. Nó giữ chuỗi bước cố định.
 - **Inversion of control (đảo ngược điều khiển).** Lớp cơ sở gọi lớp con, không phải ngược lại.
 - **Behavioral pattern (mẫu hành vi).** Mẫu về cách các đối tượng chia việc và giao tiếp.
@@ -36,7 +36,7 @@ Thẻ công thức là phương thức khuôn mẫu. Mỗi loại bánh điền 
 
 Không nên dùng khi:
 
-- Biến thể được chọn lúc chạy hoặc bằng cấu hình: strategy (composition) phù hợp hơn.
+- Thuật toán cần được thay trên cùng một đối tượng, độc lập với phần còn lại: strategy (composition, kết hợp đối tượng) phù hợp hơn. (Với Template Method, vẫn chọn được một lớp con có sẵn lúc chạy.)
 - Hệ thống lớp sẽ sâu chỉ để thay một bước nhỏ.
 - Lớp con cần tự đổi thứ tự các bước.
 - Chỉ có một cách cài đặt và không có dấu hiệu sẽ thêm.
@@ -45,8 +45,8 @@ Không nên dùng khi:
 |---|---|---|
 | Cơ chế | Kế thừa: lớp con điền các bước | Composition: truyền vào một đối tượng |
 | Cái thay đổi | Vài bước trong một chuỗi cố định | Cả thuật toán |
-| Chọn khi nào | Khi viết lớp | Có thể đổi lúc chạy |
-| Điều khiển | Lớp cơ sở gọi lớp con | Context gọi strategy |
+| Chọn khi nào | Các bước cố định theo lớp con; vẫn chọn được lớp con lúc chạy | Có thể thay strategy trên cùng đối tượng lúc chạy |
+| Điều khiển | Lớp cơ sở gọi lớp con | Đối tượng ngữ cảnh gọi Strategy |
 
 ## [template-code] Mã mẫu
 
@@ -146,7 +146,7 @@ Cái giá là thiết kế: lớp cơ sở và các lớp con gắn với nhau. 
 - Cho lớp con ghi đè chính phương thức khuôn mẫu. Hãy đánh dấu `final` để thứ tự cố định.
 - Làm mọi bước đều trừu tượng, nên mỗi lớp con phải viết nhiều phương thức gần như luôn giống nhau. Hãy dùng hook có mặc định.
 - Gọi bước có thể ghi đè từ hàm khởi tạo, khi lớp con chưa sẵn sàng.
-- Dùng kế thừa để thay đổi thứ nên chọn lúc chạy. Strategy phù hợp hơn ở đó.
+- Dùng kế thừa để thay đổi thứ cần hoán đổi trên một đối tượng đã có. Strategy phù hợp hơn ở đó.
 - Đặt quá nhiều bước vào khuôn mẫu, khiến lớp con khó theo dõi chuỗi.
 
 ## [edge-cases] Trường hợp biên
@@ -165,9 +165,9 @@ Cái giá là thiết kế: lớp cơ sở và các lớp con gắn với nhau. 
 3. `showTotal()` là `true` với `CsvReport`, nên tổng `12` được thêm bằng `line(12)`.
 4. `footer()` trả về `end`.
 
-Báo cáo văn bản dùng `showTotal()` mặc định (false) và `footer` rỗng mặc định, nên chỉ viết tiêu đề và hai dòng: `Sales`, `- 5`, `- 7`.
+Báo cáo văn bản dùng `showTotal()` mặc định (false) và `footer` rỗng mặc định, nên chỉ viết tiêu đề và hai dòng: `Sales`, `- 5`, `- 7`. Văn bản đó đã kết thúc bằng xuống dòng, và `println` thêm một lần nữa, nên có một dòng trống theo sau.
 
-**Đáp án.** Báo cáo văn bản in ba dòng; báo cáo CSV in `value`, `5`, `7`, `12` và `end`.
+**Đáp án.** Báo cáo văn bản in ba dòng rồi một dòng trống; báo cáo CSV in `value`, `5`, `7`, `12` và `end`.
 
 ## [check-your-understanding] Nắm vững kiến thức
 
@@ -189,4 +189,4 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 3. Lớp con phải cài đặt bước trừu tượng; hook có mặc định mà lớp con có thể ghi đè (Thuật ngữ chính).
 4. Hook `showTotal` trả `true`, nên `generate` thêm dòng tổng (Mã mẫu).
 5. Template Method dùng kế thừa và cố định chuỗi; Strategy truyền vào một đối tượng và thay cả thuật toán (Khi nào nên dùng).
-6. Khi biến thể chọn lúc chạy hoặc hệ thống lớp sẽ sâu chỉ để thay một bước nhỏ (Khi nào nên dùng).
+6. Khi bước cần hoán đổi trên một đối tượng đã có hoặc hệ thống lớp sẽ sâu chỉ để thay một bước nhỏ (Khi nào nên dùng).

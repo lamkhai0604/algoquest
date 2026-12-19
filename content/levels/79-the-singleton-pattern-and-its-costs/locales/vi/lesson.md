@@ -12,13 +12,13 @@
 - **Singleton.** Lớp có đúng một thể hiện, truy cập được từ mọi nơi trong chương trình.
 - **Global state (trạng thái toàn cục).** Dữ liệu mà mọi đoạn mã đều đọc hoặc đổi được, nên một thay đổi ở nơi này ảnh hưởng mã ở rất xa.
 - **Hidden dependency (phụ thuộc ẩn).** Lớp dùng một thứ (ở đây là `AppConfig.INSTANCE`) mà thứ đó không xuất hiện trong hàm khởi tạo hay tham số.
-- **Dependency injection (truyền phụ thuộc vào).** Đưa cho lớp các đối tượng nó cần từ bên ngoài, thường qua hàm khởi tạo, thay vì để lớp tự tìm.
+- **Dependency injection (truyền đối tượng phụ thuộc từ bên ngoài).** Đưa cho lớp các đối tượng nó cần từ bên ngoài, thường qua hàm khởi tạo, thay vì để lớp tự tìm.
 - **Single-element enum (enum một phần tử).** `enum` chỉ có một hằng. Java tạo hằng đó đúng một lần, cho ra Singleton với rất ít mã.
 - **Creational pattern (mẫu khởi tạo).** Mẫu về cách tạo đối tượng.
 
 ## [problem-hook] Vấn đề mở đầu
 
-Chương trình cần một đối tượng dùng chung, ví dụ cấu hình ứng dụng: ngôn ngữ, giao diện, đường dẫn tệp. Hai bản sẽ không thống nhất. Singleton đảm bảo chỉ có một bản và cho mọi lớp truy cập bằng `AppConfig.INSTANCE`.
+Chương trình cần một đối tượng dùng chung, ví dụ cấu hình ứng dụng: ngôn ngữ, giao diện, đường dẫn tệp. Hai bản sẽ không thống nhất. Singleton đảm bảo chỉ có một thể hiện và cho mã trong chương trình một điểm truy cập chung, `AppConfig.INSTANCE`.
 
 Đó cũng chính là điểm nguy hiểm. Lớp nào cũng đọc hoặc đổi được cấu hình mà không nói ra, và một bài kiểm thử đổi ngôn ngữ sẽ để lại thay đổi đó cho bài kiểm thử sau. Bài này cho thấy mẫu và cái giá của nó, để bạn chọn có chủ đích chứ không theo thói quen.
 
@@ -45,7 +45,7 @@ Không nên dùng khi:
 |---|---|---|
 | Lớp lấy nó bằng cách | `AppConfig.INSTANCE`, từ mọi nơi | Qua hàm khởi tạo |
 | Phụ thuộc có thấy được không? | Không | Có, ngay ở hàm khởi tạo |
-| Kiểm thử dùng được bản khác? | Khó | Dễ |
+| Kiểm thử dùng được đối tượng khác? | Khó | Dễ |
 | Đảm bảo chỉ một thể hiện? | Có | Không, nơi tạo phải chỉ tạo một |
 
 ## [template-code] Mã mẫu
@@ -130,9 +130,9 @@ Xin chao
 
 ## [complexity] Chi phí và giới hạn
 
-Singleton không tốn gì lúc chạy: đọc nó chỉ là truy cập một trường. Cái giá nằm ở thiết kế. Mọi lớp dùng nó đều gắn với đúng một tên toàn cục đó, và mọi thay đổi trạng thái đều thấy được ở khắp nơi.
+Lúc chạy, Singleton rất rẻ: sau khi lớp được khởi tạo ở lần dùng đầu, đọc nó chỉ là truy cập một trường. Cái giá thật nằm ở thiết kế. Mọi lớp dùng nó đều gắn với đúng một tên toàn cục đó, và mọi thay đổi trạng thái đều thấy được ở khắp nơi.
 
-Với nhiều luồng, câu hỏi trở thành thể hiện được tạo thế nào và trạng thái được bảo vệ ra sao. Hằng `enum` được Java tạo một lần khi lớp được nạp, nhưng dữ liệu bên trong vẫn cần cẩn thận nếu nhiều luồng cùng đổi.
+Với nhiều luồng, câu hỏi trở thành thể hiện được tạo thế nào và trạng thái được bảo vệ ra sao. Java tạo hằng `enum` một lần, khi lớp enum được khởi tạo. Điều đó không làm các thay đổi sau này với dữ liệu bên trong trở nên an toàn: nếu nhiều luồng cùng đổi, vẫn cần đồng bộ hóa.
 
 ## [common-mistakes] Lỗi thường gặp
 

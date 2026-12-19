@@ -11,7 +11,7 @@
 
 - **Decorator.** Lớp cài đặt một interface, giữ một đối tượng khác cùng interface, và thêm hành vi trước hoặc sau khi chuyển tiếp cho nó.
 - **Component (thành phần).** Interface dùng chung, ở đây là `Message`.
-- **Concrete component (thành phần cụ thể).** Đối tượng thường làm việc cơ bản, ở đây là `PlainMessage`.
+- **Concrete component (thành phần cụ thể).** Đối tượng cung cấp hành vi cơ bản, ở đây là `PlainMessage`.
 - **Wrapping (bọc).** Giữ một đối tượng khác trong một trường và gọi nó từ phương thức của mình.
 - **Stacking (xếp chồng).** Bọc một decorator trong decorator khác. Lớp ngoài cùng được gọi trước.
 - **Structural pattern (mẫu cấu trúc).** Mẫu về cách ghép lớp và đối tượng với nhau.
@@ -39,7 +39,7 @@ Không nên dùng khi:
 - Chỉ có một tổ hợp cố định: lớp thường đơn giản hơn.
 - Lớp được bọc có nhiều phương thức và decorator phải chuyển tiếp từng cái bằng tay.
 - Bạn cần đổi interface: đó là adapter.
-- Mã kiểm tra đúng lớp của đối tượng (`instanceof`): lớp bọc là lớp khác.
+- Mã kiểm tra kiểu lúc chạy của đối tượng (bằng `instanceof` hoặc `getClass()`): lớp bọc là một đối tượng khác thuộc lớp khác.
 
 | Mẫu | Interface của lớp bọc | Mục đích |
 |---|---|---|
@@ -131,7 +131,8 @@ Chi phí chính là khả năng đọc: chồng dài khó gỡ lỗi vì phải 
 
 ## [edge-cases] Trường hợp biên
 
-- Thông điệp ngắn hơn năm ký tự đi qua `Cut` không đổi.
+- Thông điệp từ năm ký tự trở xuống đi qua `Cut` không đổi, nên `Cut` trả tối đa năm ký tự, không phải lúc nào cũng đủ năm.
+- `length()` và `substring` đếm theo đơn vị UTF-16. Với văn bản ASCII này, năm đơn vị là năm chữ, nhưng với emoji hay ký tự ngoài vùng cơ bản, phép cắt có thể tách đôi một ký tự.
 - Không bọc decorator nào cho ra thông điệp thường: `build passed`.
 - Có thể dùng cùng decorator hai lần: `new Cut(new Cut(base))` vẫn cho `build`.
 - Decorator có thể bọc decorator khác vì cả hai đều là `Message`; đó là điều làm việc xếp chồng khả thi.

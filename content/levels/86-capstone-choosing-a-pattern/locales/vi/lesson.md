@@ -4,16 +4,16 @@
 
 - Bắt đầu từ vấn đề chứ không phải từ tên mẫu.
 - Dùng một danh sách câu hỏi ngắn để chọn giữa các mẫu của phần tùy chọn này, hoặc không chọn mẫu nào.
-- Phân biệt các cặp giống nhau: Adapter, Decorator và Facade; State và Strategy; Template Method và Strategy.
+- Phân biệt các nhóm mẫu dễ nhầm: Adapter, Decorator và Facade; State và Strategy; Template Method và Strategy.
 - Kết hợp hai mẫu, builder và decorator, trong một chương trình nhỏ.
 
 ### Thuật ngữ chính
 
-- **Problem first (vấn đề trước).** Gọi tên nỗi đau (chuỗi `if` lặp, nhiều tham số hàm khởi tạo, một lớp không tương thích) trước khi gọi tên mẫu.
+- **Problem first (vấn đề trước).** Gọi tên vấn đề cụ thể (chuỗi `if` lặp, nhiều tham số hàm khởi tạo, một lớp không tương thích) trước khi gọi tên mẫu.
 - **Pattern name as vocabulary (tên mẫu như từ vựng).** Một từ ngắn hai lập trình viên cùng hiểu, như "decorator", để không phải giải thích cấu trúc mỗi lần.
 - **Over-engineering (thiết kế quá mức).** Thêm cấu trúc mà bài toán không cần. Sự linh hoạt không dùng tới có cái giá về mã và thời gian đọc.
 - **Combining patterns (kết hợp mẫu).** Dùng hai hay nhiều mẫu trong một thiết kế, mỗi mẫu cho vấn đề riêng.
-- **Rule of three (quy tắc ba lần).** Nguyên tắc: chờ vấn đề xuất hiện hai hoặc ba lần rồi mới thêm trừu tượng.
+- **Rule of three (quy tắc ba lần).** Một kinh nghiệm thực hành, không phải quy tắc của Java hay của danh mục mẫu: chờ vấn đề xuất hiện hai hoặc ba lần rồi mới thêm trừu tượng.
 - **Look-alike patterns (mẫu giống nhau).** Các mẫu có sơ đồ lớp gần giống nhưng mục đích khác nhau.
 
 ## [problem-hook] Vấn đề mở đầu
@@ -31,15 +31,15 @@ Các mẫu là hộp đồ nghề. Vấn đề là con ốc.
 ## [when-to-use] Khi nào nên dùng
 
 - Hỏi theo thứ tự này. Kết quả khớp đầu tiên chỉ là ứng viên, không phải mệnh lệnh.
-- **Nỗi đau là về tạo đối tượng?** Nhiều giá trị tùy chọn: Builder (DP 1). Lớp cần tạo phụ thuộc đầu vào: Factory (OOP 21). Đúng một thể hiện là quy tắc: Singleton (DP 2), cần cẩn thận.
-- **Nỗi đau là lớp sai hình dạng?** Tên hoặc kiểu phương thức khác: Adapter (DP 3). Nhiều lời gọi tới nhiều lớp bị lặp ở khắp nơi: Facade (DP 5). Hành vi tùy chọn để thêm hoặc kết hợp trên cùng interface: Decorator (DP 4).
-- **Nỗi đau là về hành vi?** Hành động cần lưu, xếp hàng hoặc hoàn tác: Command (DP 6). Hành vi phụ thuộc trạng thái có quy tắc: State (DP 7). Cùng các bước với vài khác biệt: Template Method (DP 8). Chọn một trong nhiều cách làm một việc: Strategy (OOP 22). Thông báo cho nhiều bên nghe: Observer (OOP 23).
+- **Vấn đề cụ thể là về tạo đối tượng?** Nhiều giá trị tùy chọn: Builder (DP 1). Lớp cần tạo phụ thuộc đầu vào: Factory (OOP 21). Đúng một thể hiện là quy tắc: Singleton (DP 2), cần cẩn thận.
+- **Vấn đề cụ thể là lớp không khớp giao diện?** Tên hoặc kiểu phương thức khác: Adapter (DP 3). Nhiều lời gọi tới nhiều lớp bị lặp ở khắp nơi: Facade (DP 5). Hành vi tùy chọn để thêm hoặc kết hợp trên cùng interface: Decorator (DP 4).
+- **Vấn đề cụ thể là về hành vi?** Hành động cần lưu, xếp hàng hoặc hoàn tác: Command (DP 6). Hành vi phụ thuộc trạng thái có quy tắc: State (DP 7). Cùng các bước với vài khác biệt: Template Method (DP 8). Chọn một trong nhiều cách làm một việc: Strategy (OOP 22). Thông báo cho nhiều bên nghe: Observer (OOP 23).
 
 Không nên dùng khi:
 
 - Vấn đề nhỏ và một phương thức hay lớp thường giải quyết được: hãy viết cái đó.
 - Lý do duy nhất là mẫu có trong sách hoặc trong danh sách tuyển dụng.
-- Bạn không nói được trong một câu mẫu đó gỡ nỗi đau nào.
+- Bạn không nói được trong một câu mẫu đó gỡ vấn đề cụ thể nào.
 - Thay đổi bạn lo chưa từng xảy ra và không có dấu hiệu sẽ xảy ra.
 
 | Nếu bạn thấy... | Hãy xem | Đừng nhầm với |
@@ -138,7 +138,7 @@ Chương trình kết hợp hai mẫu cho hai vấn đề khác nhau. `Alert.Bui
 
 ## [complexity] Chi phí và giới hạn
 
-Mỗi mẫu thêm lớp và tầng gián tiếp, nên cái giá của việc kết hợp là tổng các cái giá. Hai mẫu nhỏ ổn khi mỗi mẫu gỡ một vấn đề thật. Cái giá lộ ra ở thời gian đọc: lập trình viên mới phải theo nhiều tệp hơn để hiểu một hành động.
+Mỗi mẫu thêm lớp và tầng gián tiếp, nên trong ví dụ này, cái giá của việc kết hợp gần bằng hai cái giá cộng lại, vì mỗi mẫu giải một vấn đề riêng. Hai mẫu nhỏ ổn khi mỗi mẫu gỡ một vấn đề thật. Cái giá lộ ra ở thời gian đọc: lập trình viên mới phải theo nhiều tệp hơn để hiểu một hành động.
 
 Một phép thử hữu ích: bạn giải thích được cấu trúc bằng một câu cho mỗi lớp không? Nếu không, thiết kế có lẽ nặng hơn vấn đề.
 
@@ -163,11 +163,11 @@ Một phép thử hữu ích: bạn giải thích được cấu trúc bằng m�
 
 1. "Một màn hình tạo báo cáo với tiêu đề, chân trang tùy chọn, ngày tùy chọn và phông chữ." Nhiều giá trị tùy chọn: **Builder**.
 2. "Ta phải dùng thư viện thanh toán có `charge(cents)` không đổi được; mã ta gọi `pay(amount)`." Sai hình dạng: **Adapter**.
-3. "Năm màn hình đều chạy giữ hàng, thu tiền và giao." Chuỗi lặp qua nhiều lớp: **Facade**.
+3. "Năm màn hình đều lặp lại ba bước: giữ hàng, thu tiền và giao hàng." Chuỗi lặp qua nhiều lớp: **Facade**.
 4. "Một phiếu chuyển từ mở sang đóng, và vài hành động bị từ chối ở vài trạng thái." Quy tắc trạng thái: **State**.
 5. "Ta in một số với hai chữ số thập phân." Một phương thức thường. **Không cần mẫu.**
 
-Trong chương trình, `plain.send(alert)` in `warn: disk full`. `stamped.send(alert)` gọi bộ gửi bên trong và thêm `12:00 `: `12:00 warn: disk full`.
+Trong chương trình, `plain.send(alert)` trả về `warn: disk full`, và `main` in nó ra. `stamped.send(alert)` gọi bộ gửi bên trong và thêm `12:00 ` (tiền tố cố định để minh họa, không phải giờ thật): `12:00 warn: disk full`.
 
 **Đáp án.** Builder, Adapter, Facade, State và không mẫu; cùng hai dòng đầu ra của chương trình.
 

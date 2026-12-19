@@ -19,7 +19,7 @@
       "Không gì"
     ],
     "answer": 1,
-    "explanation": "Nó bỏ đúng số ký tự đã thêm, nên phải giữ đoạn chữ đã thêm."
+    "explanation": "Trong cách cài đặt này, `undo` bỏ đúng số ký tự command đã thêm, nên command giữ đoạn chữ đã thêm. Chỉ lưu độ dài của nó cũng được."
   },
   {
     "question": "Khi nào đối tượng command có lẽ không đáng?",

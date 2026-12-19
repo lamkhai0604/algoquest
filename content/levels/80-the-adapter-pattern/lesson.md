@@ -68,7 +68,7 @@ class PrinterLogger implements Logger {
     }
 
     public void log(String level, String message) {
-        printer.printLine("[" + level.toUpperCase() + "] " + message);
+        printer.printLine("[" + level.toUpperCase(java.util.Locale.ROOT) + "] " + message);
     }
 }
 
@@ -100,7 +100,7 @@ Output:
 [WARN] disk almost full
 ```
 
-`Service` knows only the `Logger` interface. `PrinterLogger` implements `Logger` and holds a `LegacyPrinter`. When `log("info", "service started")` is called, it builds the text `[INFO] service started` by upper-casing the level and calls `printLine`. `LegacyPrinter` is untouched and `Service` is untouched; only `main` knows both pieces and connects them.
+`Service` knows only the `Logger` interface. `PrinterLogger` implements `Logger` and holds a `LegacyPrinter`. When `log("info", "service started")` is called, it builds the text `[INFO] service started` by upper-casing the level and calls `printLine`. Passing `Locale.ROOT` keeps the tag the same on every machine: with the default locale, a Turkish system would turn `info` into `İNFO`. `LegacyPrinter` is untouched and `Service` is untouched; only `main` knows both pieces and connects them.
 
 ## Complexity
 
@@ -118,8 +118,8 @@ If the conversion becomes large or loses information (for example, the old class
 
 ## Edge cases
 
-- The level `"warn"` is turned into `WARN` by `toUpperCase()`; an unknown level such as `"verbose"` would simply print as `[VERBOSE]`.
-- A `null` message would print `[INFO] null`, because string joining writes `null`; the adapter does not check it.
+- The level `"warn"` is turned into `WARN` by `toUpperCase(java.util.Locale.ROOT)`; an unknown level such as `"verbose"` would simply print as `[VERBOSE]`.
+- A `null` message would print `[INFO] null`, because string joining writes `null`; the adapter does not check it. A `null` level throws a `NullPointerException` before anything is printed.
 - The old class could be swapped later: only `PrinterLogger` changes.
 - An adapter can also work in the other direction, adapting your interface to the old class, but this lesson shows the common direction.
 

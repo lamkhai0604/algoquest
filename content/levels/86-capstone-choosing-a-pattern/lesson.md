@@ -13,7 +13,7 @@
 - **Pattern name as vocabulary.** A short word two developers share, such as "decorator", so they do not explain the structure each time.
 - **Over-engineering.** Adding structure that the problem does not need. Unused flexibility has a cost in code and in reading time.
 - **Combining patterns.** Using two or more patterns in one design, each for its own problem.
-- **Rule of three.** A guideline: wait until a problem has appeared two or three times before adding the abstraction.
+- **Rule of three.** A heuristic, not a rule of Java or of the pattern catalog: wait until a problem has appeared two or three times before adding the abstraction.
 - **Look-alike patterns.** Patterns with similar class diagrams but different purposes.
 
 ## Problem hook
@@ -138,7 +138,7 @@ The program combines two patterns for two different problems. `Alert.Builder` so
 
 ## Complexity
 
-Each pattern adds classes and indirection, so the cost of combining them is the sum of their costs. Two small patterns are fine when each removes a real problem. The cost shows up as reading time: a new developer must follow more files to understand one action.
+Each pattern adds classes and indirection, so in this example the cost of combining them is roughly their two costs added together, because each solves a separate problem. Two small patterns are fine when each removes a real problem. The cost shows up as reading time: a new developer must follow more files to understand one action.
 
 A useful check: can you explain the structure in one sentence for each class? If not, the design is probably heavier than the problem.
 
@@ -167,7 +167,7 @@ A useful check: can you explain the structure in one sentence for each class? If
 4. "A ticket moves from open to closed, and some actions are refused in some states." State rules: **State**.
 5. "We print a number with two decimals." A plain method. **No pattern.**
 
-In the program, `plain.send(alert)` prints `warn: disk full`. `stamped.send(alert)` calls the inner sender and adds `12:00 `: `12:00 warn: disk full`.
+In the program, `plain.send(alert)` returns `warn: disk full`, and `main` prints it. `stamped.send(alert)` calls the inner sender and adds `12:00 ` (a fixed demo prefix, not the clock): `12:00 warn: disk full`.
 
 **Answer.** Builder, Adapter, Facade, State and no pattern; and the two output lines of the program.
 

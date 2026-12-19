@@ -3,12 +3,12 @@
     "question": "Why does `Order` have a private constructor?",
     "options": [
       "Java requires it",
-      "So the only way to create an order is through the builder, which checks it",
+      "So code outside `Order` can create orders only through the builder, which checks them",
       "To make the program faster",
       "Because the fields are static"
     ],
     "answer": 1,
-    "explanation": "A private constructor forces every order through `build()`, which holds the checks."
+    "explanation": "Outside `Order`, the private constructor leaves `build()` as the only way to create an order, and `build()` holds the checks."
   },
   {
     "question": "What does `new Order.Builder().size(\"small\").build()` do in this lesson?",

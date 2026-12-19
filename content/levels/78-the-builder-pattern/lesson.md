@@ -18,7 +18,7 @@
 
 ## Problem hook
 
-A pizza shop creates orders with a customer, a size, extra cheese and a quantity. With plain constructors, a call looks like `new Order("Ben", "large", true, 2)`. Which `true` is which? Add a fifth option and every call changes. The usual fix, one constructor for each combination, grows fast.
+A pizza shop creates orders with a customer, a size, extra cheese and a quantity. With plain constructors, a call looks like `new Order("Ben", "large", true, 2)`. Which option does `true` set? Add a fifth option and you need yet another constructor, or every call has to change. The usual fix, one constructor for each combination, grows fast.
 
 A builder lets the caller name each value as it sets it: `.size("large").extraCheese(true)`. Values left out keep a default, and one `build()` call checks the whole order before it exists.
 
@@ -38,7 +38,7 @@ The builder is the order form you fill in one answer at a time. `build()` is the
 Do not use it when:
 
 - The object has two or three plain fields: a normal constructor is shorter and clear.
-- Every value is required: a constructor with named parameters in the right order is enough.
+- Every value is required: a constructor that takes them in order is enough.
 - The object is a plain data holder that changes often: a builder adds a class for no gain.
 - A language feature already gives named parameters and defaults, so the call site is readable without one.
 
@@ -131,7 +131,7 @@ Output:
 error: customer is required
 ```
 
-`Order` has a private constructor, so the only way to get one is through `Order.Builder`. Each setter returns the builder, so calls chain. `build()` checks that a customer was given and that the quantity is at least 1, then creates the `Order`. The third call in `main` skips the customer, so `build()` throws and the program prints the message. The order itself has no setters, so it cannot change later.
+`Order` has a private constructor, so code outside `Order` can create one only through `Order.Builder`. Each setter returns the builder, so calls chain. `build()` checks that a customer was given and that the quantity is at least 1, then creates the `Order`. The third call in `main` skips the customer, so `build()` throws and the program prints the message. The order itself has no setters, so it cannot change later.
 
 ## Complexity
 
@@ -152,11 +152,11 @@ The benefit is readable call sites and one place for validation. For three plain
 - A missing required value: `build()` throws `IllegalStateException` with a clear message, as in the third call.
 - A value set twice: the last call wins, because each setter overwrites the field.
 - No optional values set: defaults apply, so `new Order.Builder().customer("Ann").build()` gives one medium pizza.
-- A builder reused after `build()`: it still holds its values, so a second `build()` makes a second equal order.
+- A builder reused after `build()`: it still holds its values, so a second `build()` makes a second order with the same values (a different object; `Order` does not override `equals`).
 
 ## Worked example
 
-**Problem.** Show what `Order.Builder().customer("Ben").size("large").extraCheese(true).quantity(2).build()` produces.
+**Problem.** Show what `new Order.Builder().customer("Ben").size("large").extraCheese(true).quantity(2).build()` produces.
 
 1. `customer` sets `Ben`; `size` sets `large`; `extraCheese` sets `true`; `quantity` sets `2`. The default `medium` and `1` are overwritten.
 2. `build()` checks that the customer is not `null` and the quantity is at least 1. Both pass.
@@ -182,8 +182,8 @@ Close the lesson and explain each question below in your own words, aloud or in 
 
 Compare after you have tried. Your wording can differ; the reasoning should match.
 
-1. Calls are hard to read and easy to get in the wrong order, and each new option changes every call (Problem hook).
-2. So the only way to create an order is through the builder, which checks it first (Template code).
+1. Calls are hard to read and easy to get in the wrong order, and each new option needs another constructor or a change to every call (Problem hook).
+2. So code outside `Order` creates orders only through the builder, which checks them first (Template code).
 3. It returns `this`, so calls can be chained (Key terms).
 4. In `build()`, in one place (Template code; Complexity).
 5. The field keeps its default value (Edge cases).
