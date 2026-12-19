@@ -265,6 +265,7 @@ About two levels per sprint at the standard of Levels 12–21. Planned order: Sp
 | T-804 | Narrated videos for Levels 12, 13, 14, 16, 17, 18 and 19, the core problem-solving patterns, in the Levels 1 to 11 format (Vietnamese narration, English subtitles) | D-099 | P2 | Done 2026-12-18: visuals from the shared brief; previews shared with the PO |
 | T-806 | Narrated videos for Levels 20, 21, 23, 24, 25 and 26 in the same format; Levels 24 and 25, the hardest graph lessons, run about 6 minutes each with a full step-by-step section per technique | D-099 | P2 | Done 2026-12-18: visuals from the shared brief; previews shared with the PO |
 | T-807 | Level 25 video visuals redrawn as animated graphs: the graph stays on screen and changes with every sentence (relaxations travel along edges, settled vertices change colour, heap, deque and queue panels update); narration and subtitles unchanged | D-099 | P2 | Done 2026-12-18: requested by the PO after reviewing T-806 |
+| T-808 | Redraw the text-card scenes of the Level 10, 11, 18 and 24 videos as animated graphs, grids and bit rows; the clear walkthrough scenes are kept, and narration and subtitles are unchanged | D-099 | P2 | Done 2026-12-18: approved by the PO after the Level 25 redraw |
 
 ## Later (unscheduled)
 
