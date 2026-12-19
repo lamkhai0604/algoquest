@@ -23,7 +23,11 @@ export function LessonVideo({ level }: { level: number }) {
       >
         <source src={video.src} type="video/mp4" />
       </video>
-      <p className={styles.lessonVideoNote}>{t("lessonMore.videoNote")}</p>
+      <p className={styles.lessonVideoNote}>
+        {video.subtitles === "en"
+          ? t("lessonMore.videoNoteEnSubs")
+          : t("lessonMore.videoNote")}
+      </p>
     </figure>
   );
 }

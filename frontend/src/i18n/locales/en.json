@@ -331,7 +331,8 @@
     "quickCheckOnce": "XP once.",
     "quickCheckError": "Your result was not saved. Answer again to retry.",
     "videoTitle": "Video lesson",
-    "videoNote": "Narrated in Vietnamese, with Vietnamese subtitles. Voice: ElevenLabs."
+    "videoNote": "Narrated in Vietnamese, with Vietnamese subtitles. Voice: ElevenLabs.",
+    "videoNoteEnSubs": "Narrated in Vietnamese, with English subtitles. Voice: ElevenLabs."
   },
   "homeMore": {
     "solved": "problems solved.",

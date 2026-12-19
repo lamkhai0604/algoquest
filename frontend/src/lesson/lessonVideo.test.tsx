@@ -17,11 +17,13 @@ afterEach(() => {
 });
 
 describe("lesson videos", () => {
-  it("maps Level 15 and every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
+  it("maps Levels 1 to 11, Level 15 and every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
     expect(lessonVideoLevels()).toEqual([
+      ...Array.from({ length: 11 }, (_, i) => 1 + i),
       15,
       ...Array.from({ length: 26 }, (_, i) => 28 + i),
     ]);
+    expect(lessonVideoFor(12)).toBeUndefined();
     expect(lessonVideoFor(14)).toBeUndefined();
     expect(lessonVideoFor(27)).toBeUndefined();
     expect(lessonVideoFor(54)).toBeUndefined();
@@ -50,6 +52,28 @@ describe("lesson videos", () => {
     );
     expect(screen.getByText(/Video lesson · 3:58/)).toBeInTheDocument();
     expect(screen.getByText(/ElevenLabs/)).toBeInTheDocument();
+  });
+
+  it("notes English subtitles on the algorithm videos and Vietnamese subtitles on SD videos", () => {
+    render(<LessonVideo level={1} />);
+    expect(
+      screen.getByText(
+        "Narrated in Vietnamese, with English subtitles. Voice: ElevenLabs.",
+      ),
+    ).toBeInTheDocument();
+    cleanup();
+    render(<LessonVideo level={15} />);
+    expect(screen.getByText(/with English subtitles/)).toBeInTheDocument();
+    cleanup();
+    render(<LessonVideo level={28} />);
+    expect(screen.getByText(/with Vietnamese subtitles/)).toBeInTheDocument();
+  });
+
+  it("renders the Vietnamese English-subtitle note", () => {
+    setLocale("vi");
+    render(<LessonVideo level={11} />);
+    expect(screen.getByText(/có phụ đề tiếng Anh/)).toBeInTheDocument();
+    expect(screen.getByText(/Video bài giảng · 3:08/)).toBeInTheDocument();
   });
 
   it("renders the Vietnamese labels", () => {

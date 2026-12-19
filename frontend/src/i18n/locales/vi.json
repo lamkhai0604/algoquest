@@ -331,7 +331,8 @@
     "quickCheckOnce": "XP một lần.",
     "quickCheckError": "Chưa lưu được kết quả. Hãy trả lời lại để thử lần nữa.",
     "videoTitle": "Video bài giảng",
-    "videoNote": "Lời đọc tiếng Việt, có phụ đề tiếng Việt. Giọng đọc: ElevenLabs."
+    "videoNote": "Lời đọc tiếng Việt, có phụ đề tiếng Việt. Giọng đọc: ElevenLabs.",
+    "videoNoteEnSubs": "Lời đọc tiếng Việt, có phụ đề tiếng Anh. Giọng đọc: ElevenLabs."
   },
   "homeMore": {
     "solved": "bài đã giải.",
