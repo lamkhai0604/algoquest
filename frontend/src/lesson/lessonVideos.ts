@@ -4,18 +4,109 @@ export interface LessonVideoSource {
   src: string;
   /** Still frame shown before playback starts. */
   poster: string;
-  /** BCP 47 tag of the narration and burnt-in subtitles. */
+  /** BCP 47 tag of the narration. */
   lang: string;
+  /** Language of the burnt-in subtitles; defaults to the narration language. */
+  subtitles?: "vi" | "en";
   /** Length shown next to the title, in minutes and seconds. */
   duration: string;
 }
 
 const VIDEOS: Record<number, LessonVideoSource> = {
+  // Level 1, Big-O and Basics
+  1: {
+    src: "/lesson-videos/level1-big-o-and-basics.vi.mp4",
+    poster: "/lesson-videos/level1-big-o-and-basics.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:21",
+  },
+  // Level 2, Arrays and Strings
+  2: {
+    src: "/lesson-videos/level2-arrays-and-strings.vi.mp4",
+    poster: "/lesson-videos/level2-arrays-and-strings.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:49",
+  },
+  // Level 3, Hashing
+  3: {
+    src: "/lesson-videos/level3-hashing.vi.mp4",
+    poster: "/lesson-videos/level3-hashing.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:42",
+  },
+  // Level 4, Sorting Fundamentals
+  4: {
+    src: "/lesson-videos/level4-sorting-fundamentals.vi.mp4",
+    poster: "/lesson-videos/level4-sorting-fundamentals.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:42",
+  },
+  // Level 5, Linked Lists
+  5: {
+    src: "/lesson-videos/level5-linked-lists.vi.mp4",
+    poster: "/lesson-videos/level5-linked-lists.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:28",
+  },
+  // Level 6, Stack, Queue, Deque
+  6: {
+    src: "/lesson-videos/level6-stack-queue-deque.vi.mp4",
+    poster: "/lesson-videos/level6-stack-queue-deque.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:35",
+  },
+  // Level 7, Recursion, Divide and Conquer
+  7: {
+    src: "/lesson-videos/level7-recursion-divide-and-conquer.vi.mp4",
+    poster: "/lesson-videos/level7-recursion-divide-and-conquer.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:43",
+  },
+  // Level 8, Trees and BST
+  8: {
+    src: "/lesson-videos/level8-trees-and-bst.vi.mp4",
+    poster: "/lesson-videos/level8-trees-and-bst.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:31",
+  },
+  // Level 9, Heap, Priority Queue
+  9: {
+    src: "/lesson-videos/level9-heap-priority-queue.vi.mp4",
+    poster: "/lesson-videos/level9-heap-priority-queue.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:45",
+  },
+  // Level 10, Graph Fundamentals
+  10: {
+    src: "/lesson-videos/level10-graph-fundamentals.vi.mp4",
+    poster: "/lesson-videos/level10-graph-fundamentals.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:57",
+  },
+  // Level 11, Bit Manipulation and Math
+  11: {
+    src: "/lesson-videos/level11-bit-manipulation-and-math.vi.mp4",
+    poster: "/lesson-videos/level11-bit-manipulation-and-math.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:08",
+  },
   // Level 15, Binary Search (algorithm track pilot)
   15: {
     src: "/lesson-videos/level15-binary-search.vi.mp4",
     poster: "/lesson-videos/level15-binary-search.webp",
     lang: "vi",
+    subtitles: "en",
     duration: "3:02",
   },
   // SD 1, How a Request Travels
