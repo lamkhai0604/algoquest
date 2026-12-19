@@ -395,6 +395,78 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     lang: "vi",
     duration: "3:43",
   },
+  // DP 1, The Builder Pattern
+  78: {
+    src: "/lesson-videos/dp1-the-builder-pattern.vi.mp4",
+    poster: "/lesson-videos/dp1-the-builder-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:54",
+  },
+  // DP 2, The Singleton Pattern and Its Costs
+  79: {
+    src: "/lesson-videos/dp2-the-singleton-pattern-and-its-costs.vi.mp4",
+    poster: "/lesson-videos/dp2-the-singleton-pattern-and-its-costs.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:08",
+  },
+  // DP 3, The Adapter Pattern
+  80: {
+    src: "/lesson-videos/dp3-the-adapter-pattern.vi.mp4",
+    poster: "/lesson-videos/dp3-the-adapter-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:47",
+  },
+  // DP 4, The Decorator Pattern
+  81: {
+    src: "/lesson-videos/dp4-the-decorator-pattern.vi.mp4",
+    poster: "/lesson-videos/dp4-the-decorator-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:54",
+  },
+  // DP 5, The Facade Pattern
+  82: {
+    src: "/lesson-videos/dp5-the-facade-pattern.vi.mp4",
+    poster: "/lesson-videos/dp5-the-facade-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:44",
+  },
+  // DP 6, The Command Pattern
+  83: {
+    src: "/lesson-videos/dp6-the-command-pattern.vi.mp4",
+    poster: "/lesson-videos/dp6-the-command-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:31",
+  },
+  // DP 7, The State Pattern
+  84: {
+    src: "/lesson-videos/dp7-the-state-pattern.vi.mp4",
+    poster: "/lesson-videos/dp7-the-state-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:39",
+  },
+  // DP 8, The Template Method Pattern
+  85: {
+    src: "/lesson-videos/dp8-the-template-method-pattern.vi.mp4",
+    poster: "/lesson-videos/dp8-the-template-method-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:37",
+  },
+  // DP 9, Capstone: Choosing a Pattern
+  86: {
+    src: "/lesson-videos/dp9-capstone-choosing-a-pattern.vi.mp4",
+    poster: "/lesson-videos/dp9-capstone-choosing-a-pattern.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:22",
+  },
 };
 
 export function lessonVideoFor(level: number): LessonVideoSource | undefined {

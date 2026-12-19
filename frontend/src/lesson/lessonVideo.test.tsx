@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe("lesson videos", () => {
-  it("maps Levels 1 to 21, 23 to 26 and every System Design lesson, SD 1 to SD 26 (Levels 28 to 53)", () => {
+  it("maps Levels 1 to 21, 23 to 26, every System Design lesson (SD 1 to SD 26, Levels 28 to 53) and every Design Patterns lesson (DP 1 to DP 9, Levels 78 to 86)", () => {
     expect(lessonVideoLevels()).toEqual([
       ...Array.from({ length: 21 }, (_, i) => 1 + i),
       23,
@@ -25,10 +25,13 @@ describe("lesson videos", () => {
       25,
       26,
       ...Array.from({ length: 26 }, (_, i) => 28 + i),
+      ...Array.from({ length: 9 }, (_, i) => 78 + i),
     ]);
     expect(lessonVideoFor(22)).toBeUndefined();
     expect(lessonVideoFor(27)).toBeUndefined();
     expect(lessonVideoFor(54)).toBeUndefined();
+    expect(lessonVideoFor(77)).toBeUndefined();
+    expect(lessonVideoFor(87)).toBeUndefined();
   });
 
   it("every video and poster exists in public/lesson-videos", () => {
