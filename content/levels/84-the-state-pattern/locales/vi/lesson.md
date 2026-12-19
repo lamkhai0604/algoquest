@@ -3,17 +3,17 @@
 ## [objectives] Mục tiêu học tập
 
 - Nêu vấn đề mẫu State giải quyết: các phương thức đầy kiểm tra `if` trên trường trạng thái.
-- Viết interface trạng thái và mỗi trạng thái một lớp, trong đó mỗi phương thức trả về trạng thái kế tiếp.
+- Viết interface trạng thái và mỗi trạng thái một lớp, trong đó các phương thức hành động (`pay` và `ship`) trả về trạng thái kế tiếp.
 - Để context giữ trạng thái hiện tại và chuyển tiếp lời gọi cho nó.
 - Phân biệt State với Strategy: ai thay đổi đối tượng, và vì sao.
 
 ### Thuật ngữ chính
 
-- **State pattern (mẫu trạng thái).** Mỗi trạng thái của đối tượng là một lớp. Đối tượng chuyển tiếp phương thức của mình cho đối tượng trạng thái hiện tại.
+- **State pattern (mẫu trạng thái).** Mỗi trạng thái của đối tượng là một lớp. Đối tượng chuyển lời gọi phương thức cho đối tượng trạng thái hiện tại.
 - **Context (ngữ cảnh).** Đối tượng có hành vi phụ thuộc trạng thái, ở đây là `Order`.
-- **State object (đối tượng trạng thái).** Đối tượng cho một trạng thái, ở đây là `NewState`, `PaidState` và `ShippedState`.
+- **State object (đối tượng trạng thái).** Đối tượng đại diện cho một trạng thái, ở đây là `NewState`, `PaidState` và `ShippedState`.
 - **Transition (chuyển trạng thái).** Bước đi từ trạng thái này sang trạng thái khác, như thanh toán một đơn mới.
-- **Invalid transition (chuyển không hợp lệ).** Hành động không được phép ở trạng thái hiện tại, như giao một đơn chưa thanh toán.
+- **Invalid transition (chuyển trạng thái không hợp lệ).** Hành động không được phép ở trạng thái hiện tại, như giao một đơn chưa thanh toán.
 - **Behavioral pattern (mẫu hành vi).** Mẫu về cách các đối tượng chia việc và giao tiếp.
 
 ## [problem-hook] Vấn đề mở đầu
@@ -38,13 +38,13 @@ Không nên dùng khi:
 
 - Chỉ có hai trạng thái đơn giản và một `boolean` đã rõ.
 - Các trạng thái gần như không khác hành vi: một trường là đủ.
-- Hành vi do người gọi chọn chứ không theo lịch sử riêng của đối tượng: đó là strategy.
+- Bạn đang hoán đổi các cách làm cùng một việc, chứ không đi theo quy tắc vòng đời: đó là strategy.
 
 | | State | Strategy |
 |---|---|---|
-| Ai chọn đối tượng? | Chính đối tượng, khi trạng thái đổi | Người gọi hoặc cấu hình |
+| Ai chọn đối tượng? | Quy tắc chuyển trạng thái, ở bài này nằm trong các lớp trạng thái (ngữ cảnh cũng có thể giữ chúng) | Thường là người gọi hoặc cấu hình |
 | Các đối tượng có biết nhau? | Thường có: trạng thái nêu tên trạng thái kế | Không: chúng độc lập |
-| Điều gì đổi theo thời gian? | Trạng thái hiện tại, khi đang dùng | Thường cố định khi thiết lập đối tượng |
+| Điều gì đổi theo thời gian? | Trạng thái hiện tại, theo vòng đời | Có thể thay strategy, nhưng chỉ khi có người chọn thuật toán khác |
 | Câu hỏi | Giờ tôi làm được gì, và tiếp theo là gì? | Việc này nên làm theo cách nào? |
 
 ## [template-code] Mã mẫu
@@ -201,5 +201,5 @@ Hãy thử trả lời trước rồi mới so sánh. Cách diễn đạt có th
 2. Trạng thái mà đơn hàng nên ở sau đó, thường là `this` (Mã mẫu).
 3. Nếu không, đơn hàng không bao giờ đổi trạng thái (Lỗi thường gặp).
 4. Nó in thông báo và đơn vẫn là mới (Trường hợp biên).
-5. Trong State, đối tượng tự di chuyển giữa các trạng thái theo quy tắc riêng; trong Strategy, người gọi chọn một cách thay thế được (Khi nào nên dùng).
+5. Trong State, đối tượng đi qua một vòng đời theo quy tắc chuyển trạng thái; trong Strategy, ai đó chọn một cách thay thế được để làm một việc (Khi nào nên dùng).
 6. Khi có hai trạng thái đơn giản hoặc các trạng thái gần như không khác nhau (Khi nào nên dùng).

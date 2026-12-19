@@ -13,7 +13,7 @@
   ],
   "jdk": {
     "name": "Comparator",
-    "note": "So sánh không chính thức: tài liệu nói có thể truyền comparator vào phương thức sắp xếp để điều khiển thứ tự. Nó không gọi tên mẫu."
+    "note": "So sánh không chính thức: tài liệu nói có thể truyền comparator (đối tượng quy định cách so sánh) vào phương thức sắp xếp để điều khiển thứ tự. Nó không gọi tên mẫu."
   },
   "sources": [
     "S1",

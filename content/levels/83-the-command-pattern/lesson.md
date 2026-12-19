@@ -18,7 +18,7 @@
 
 ## Problem hook
 
-A text editor appends text. Users want Undo. If the editor calls `doc.text.append("Hello")` directly, nothing remembers what was done, so there is nothing to reverse. You would also not be able to queue actions or replay them.
+A text editor appends text. Users want Undo. If the editor calls `doc.text.append("Hello")` directly, nothing in that design remembers what was done, so there is nothing to reverse. Without some record of each action, you also could not queue or replay them.
 
 A command turns each action into an object: `AppendCommand(doc, "Hello")`. The editor runs it, then keeps it on a stack. Undo pops the last command and asks it to reverse itself.
 
@@ -123,7 +123,7 @@ Hello
 
 ## Complexity
 
-Running a command costs the action itself plus a push on the stack. Undo costs the reverse action. For `AppendCommand`, both are proportional to the length of the added text.
+Running a command costs the action itself plus a push on the stack. Undo costs the reverse action. For `AppendCommand`, appending copies the added text (and growing the buffer can sometimes copy the existing text too), while undo only shortens the length, which is cheap. Pushing and popping on an `ArrayDeque` are amortized O(1).
 
 The history grows with each command, so a long session needs a limit or a way to drop old commands. Undo is correct only if each command can truly reverse its own effect.
 
@@ -139,7 +139,7 @@ The history grows with each command, so a long session needs a limit or a way to
 
 - Undo on an empty history does nothing, as the third `undo` shows.
 - Undo removes exactly the added length, so appending an empty string and undoing it changes nothing.
-- A new command after an undo goes on the stack on top of the earlier ones. Supporting redo needs a second stack.
+- A new command after an undo goes on the stack on top of the earlier ones. A second stack is one common way to support redo; a history list with a cursor is another.
 - If something other than commands changes the document, the undo history no longer matches the text.
 
 ## Worked example

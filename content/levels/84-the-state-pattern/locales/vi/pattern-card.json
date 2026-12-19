@@ -22,7 +22,7 @@
   "related": [
     {
       "pattern": "Strategy",
-      "difference": "Trong State, đối tượng tự di chuyển giữa các trạng thái theo quy tắc riêng; trong Strategy, người gọi chọn một cách thay thế được để làm một việc."
+      "difference": "Trong State, đối tượng đi qua một vòng đời theo quy tắc chuyển trạng thái; trong Strategy, ai đó chọn một cách thay thế được để làm một việc."
     }
   ]
 }

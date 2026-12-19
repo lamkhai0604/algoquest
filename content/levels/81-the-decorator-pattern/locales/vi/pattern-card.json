@@ -16,7 +16,7 @@
   ],
   "jdk": {
     "name": "Collections.unmodifiableList",
-    "note": "Java Tutorials gọi các cài đặt bọc của collection là ví dụ của mẫu decorator. `BufferedReader` bọc một `Reader` là một so sánh không chính thức tương tự."
+    "note": "Java Tutorials gọi các cài đặt lớp bọc cho collection là ví dụ của mẫu decorator. `BufferedReader` bọc một `Reader` là một so sánh không chính thức tương tự."
   },
   "sources": [
     "S1",

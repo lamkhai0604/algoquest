@@ -18,7 +18,7 @@
 
 ## Problem hook
 
-A program needs one shared object, for example the application settings: language, theme, file paths. Two copies would disagree. A Singleton guarantees one copy and lets any class reach it with `AppConfig.INSTANCE`.
+A program needs one shared object, for example the application settings: language, theme, file paths. Two copies would disagree. A Singleton guarantees one instance and gives code across the program one access point, `AppConfig.INSTANCE`.
 
 That is also the danger. Any class can read or change the settings without saying so, and a test that changes the language leaves it changed for the next test. This lesson shows the pattern and its price, so that you choose it on purpose and not by habit.
 
@@ -130,9 +130,9 @@ Xin chao
 
 ## Complexity
 
-A Singleton costs nothing at run time: reading it is a field access. The costs are in design. Every class that uses it is coupled to that one global name, and any change to its state is visible everywhere.
+At run time a Singleton is cheap: after the class is initialized on first use, reading it is a field access. The real costs are in design. Every class that uses it is coupled to that one global name, and any change to its state is visible everywhere.
 
-With threads the question becomes how the instance is created and how its state is protected. An `enum` constant is created once by Java when the class loads, but the data inside it still needs care if several threads change it.
+With threads the question becomes how the instance is created and how its state is protected. Java creates an `enum` constant once, when the enum class is initialized. That does not make later changes to the data inside it safe: if several threads change it, they still need synchronization.
 
 ## Common mistakes
 

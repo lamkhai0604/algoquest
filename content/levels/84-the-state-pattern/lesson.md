@@ -3,7 +3,7 @@
 ## Learning objectives
 
 - State the problem the State pattern solves: methods full of `if` checks on a status field.
-- Write a state interface and one class per state, where each method returns the next state.
+- Write a state interface and one class per state, where the action methods (`pay` and `ship`) return the next state.
 - Let the context hold the current state and forward calls to it.
 - Tell State from Strategy: who changes the object, and why.
 
@@ -38,13 +38,13 @@ Do not use it when:
 
 - There are two simple states and one `boolean` is clear.
 - The states hardly differ in behavior: a field is enough.
-- Behavior is chosen by the caller and not by the object's own history: that is a strategy.
+- You are swapping interchangeable ways to do one job, not following lifecycle rules: that is a strategy.
 
 | | State | Strategy |
 |---|---|---|
-| Who picks the object? | The object itself, as its state changes | The caller or configuration |
+| Who picks the object? | Transition rules, here inside the state classes (the context could own them instead) | Usually the caller or configuration |
 | Do the objects know each other? | Often: a state names the next state | No: they are independent |
-| What changes over time? | The current state, during use | Usually fixed when the object is set up |
+| What changes over time? | The current state, following the lifecycle | The strategy can be swapped, but only when someone chooses a different algorithm |
 | Question | What can I do now, and what comes next? | Which way should this job be done? |
 
 ## Template code
@@ -201,5 +201,5 @@ Compare after you have tried. Your wording can differ; the reasoning should matc
 2. The state the order should be in afterwards, often `this` (Template code).
 3. Otherwise the order never changes state (Common mistakes).
 4. It prints a message and stays new (Edge cases).
-5. In State the object moves between states by its own rules; in Strategy the caller picks an interchangeable way (When to use).
+5. In State the object moves through a lifecycle by transition rules; in Strategy someone picks an interchangeable way to do one job (When to use).
 6. When there are two simple states or the states hardly differ (When to use).

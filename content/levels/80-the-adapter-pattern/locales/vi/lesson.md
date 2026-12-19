@@ -3,22 +3,22 @@
 ## [objectives] Mục tiêu học tập
 
 - Nêu vấn đề adapter giải quyết: hai đoạn mã làm cùng một việc nhưng có hình dạng phương thức khác nhau.
-- Viết adapter cài đặt interface mã của bạn mong đợi và gọi lớp có sẵn bên trong.
-- Giữ nguyên lớp cũ và phía dùng.
+- Viết adapter cài đặt interface (giao diện, tức tập phương thức) mà mã của bạn mong đợi và gọi lớp có sẵn bên trong.
+- Giữ nguyên lớp cũ và client (mã gọi dùng interface đó).
 - Phân biệt adapter, decorator và facade bằng câu hỏi mà mỗi mẫu trả lời.
 
 ### Thuật ngữ chính
 
-- **Adapter (bộ chuyển đổi).** Lớp cài đặt interface mà client mong đợi và chuyển mỗi lời gọi sang một lớp khác có interface khác.
+- **Adapter (mẫu chuyển đổi giao diện).** Lớp cài đặt interface mà client mong đợi và chuyển mỗi lời gọi sang một lớp khác có interface khác.
 - **Target interface (interface đích).** Interface mà mã client dùng, ở đây là `Logger`.
-- **Adaptee (lớp được chuyển đổi).** Lớp có sẵn làm được việc nhưng sai hình dạng, ở đây là `LegacyPrinter`.
-- **Client (phía dùng).** Mã dùng interface đích, ở đây là `Service`.
+- **Adaptee (lớp được chuyển đổi).** Lớp có sẵn làm được việc nhưng không khớp giao diện mà mã gọi cần, ở đây là `LegacyPrinter`.
+- **Client (mã gọi trong cùng chương trình).** Mã dùng interface đích, ở đây là `Service`.
 - **Wrapping (bọc).** Giữ một đối tượng khác trong một trường và chuyển các lời gọi cho nó.
 - **Structural pattern (mẫu cấu trúc).** Mẫu về cách ghép lớp và đối tượng với nhau.
 
 ## [problem-hook] Vấn đề mở đầu
 
-Một dịch vụ ghi thông điệp bằng `logger.log("warn", "disk almost full")`. Công ty đã có `LegacyPrinter` in văn bản bằng `printLine(String)`. Nó chạy được, nhưng không có mức độ và tên phương thức khác, và bạn không được sửa vì chương trình khác đang dùng.
+Một dịch vụ ghi thông điệp bằng `logger.log("warn", "disk almost full")`. Công ty đã có `LegacyPrinter` in văn bản bằng `printLine(String)`. Nó chạy được, nhưng không có mức log và tên phương thức khác, và bạn không được sửa vì chương trình khác đang dùng.
 
 Bạn có thể sửa dịch vụ để gọi thẳng `printLine`, nhưng khi đó dịch vụ bị gắn với lớp cũ. Adapter là một lớp nhỏ trông như `Logger` với dịch vụ và gọi `printLine` bên trong. Không phía nào phải đổi.
 
@@ -68,7 +68,7 @@ class PrinterLogger implements Logger {
     }
 
     public void log(String level, String message) {
-        printer.printLine("[" + level.toUpperCase() + "] " + message);
+        printer.printLine("[" + level.toUpperCase(java.util.Locale.ROOT) + "] " + message);
     }
 }
 
@@ -100,13 +100,13 @@ Kết quả:
 [WARN] disk almost full
 ```
 
-`Service` chỉ biết interface `Logger`. `PrinterLogger` cài đặt `Logger` và giữ một `LegacyPrinter`. Khi gọi `log("info", "service started")`, nó tạo văn bản `[INFO] service started` bằng cách viết hoa mức độ rồi gọi `printLine`. `LegacyPrinter` không bị đổi và `Service` cũng không; chỉ `main` biết cả hai phần và nối chúng lại.
+`Service` chỉ biết interface `Logger`. `PrinterLogger` cài đặt `Logger` và giữ một `LegacyPrinter`. Khi gọi `log("info", "service started")`, nó tạo văn bản `[INFO] service started` bằng cách viết hoa mức log rồi gọi `printLine`. Truyền `Locale.ROOT` giúp nhãn giống nhau trên mọi máy: nếu dùng locale mặc định, máy cài tiếng Thổ Nhĩ Kỳ sẽ biến `info` thành `İNFO`. `LegacyPrinter` không bị đổi và `Service` cũng không; chỉ `main` biết cả hai phần và nối chúng lại.
 
 ## [complexity] Chi phí và giới hạn
 
 Adapter thêm một lời gọi phương thức và một phép chuyển đổi nhỏ cho mỗi lời gọi. Chi phí lúc chạy gần như không đáng kể. Chi phí là thêm một lớp để duy trì, và bạn phải giữ nó khớp với lớp cũ nếu lớp đó đổi.
 
-Nếu phép chuyển đổi lớn hoặc làm mất thông tin (ví dụ lớp cũ không có khái niệm mức độ), adapter phải chọn cách xử lý, và lựa chọn đó nên được ghi lại.
+Nếu phép chuyển đổi lớn hoặc làm mất thông tin (ví dụ lớp cũ không có khái niệm mức log), adapter phải chọn cách xử lý, và lựa chọn đó nên được ghi lại.
 
 ## [common-mistakes] Lỗi thường gặp
 
@@ -114,12 +114,12 @@ Nếu phép chuyển đổi lớn hoặc làm mất thông tin (ví dụ lớp c
 - Để client tự tạo adaptee, khiến phụ thuộc quay lại.
 - Đặt quy tắc nghiệp vụ vào adapter. Việc của nó chỉ là chuyển đổi.
 - Gọi là adapter khi thực ra nó thêm hành vi vào cùng interface. Đó là decorator.
-- Giấu việc mất thông tin: nếu lớp cũ không biểu diễn được mức độ, hãy nói adapter xử lý thế nào.
+- Giấu việc mất thông tin: nếu lớp cũ không biểu diễn được mức log, hãy nói adapter xử lý thế nào.
 
 ## [edge-cases] Trường hợp biên
 
-- Mức `"warn"` thành `WARN` nhờ `toUpperCase()`; mức lạ như `"verbose"` sẽ in thành `[VERBOSE]`.
-- Thông điệp `null` sẽ in `[INFO] null`, vì ghép chuỗi viết ra `null`; adapter không kiểm tra.
+- Mức `"warn"` thành `WARN` nhờ `toUpperCase(java.util.Locale.ROOT)`; mức lạ như `"verbose"` sẽ in thành `[VERBOSE]`.
+- Thông điệp `null` sẽ in `[INFO] null`, vì ghép chuỗi viết ra `null`; adapter không kiểm tra. Mức log `null` thì ném `NullPointerException` trước khi in gì.
 - Có thể đổi lớp cũ sau này: chỉ `PrinterLogger` thay đổi.
 - Adapter cũng có thể làm theo chiều ngược lại, chuyển interface của bạn sang lớp cũ, nhưng bài này trình bày chiều thường gặp.
 

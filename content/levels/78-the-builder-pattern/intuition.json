@@ -2,10 +2,10 @@
   "question": "A constructor is called as `new Order(\"Ben\", \"large\", true, 2)`. What is the main problem a builder fixes here?",
   "options": [
     "The constructor is too slow",
-    "The reader cannot tell what each value means, and adding an option changes every call",
+    "The reader cannot tell what each value means, and adding an option needs another constructor or changes every call",
     "Java forbids constructors with four parameters",
     "The order cannot be printed"
   ],
   "answer": 1,
-  "explanation": "The values have no names at the call site, and each new option changes every call. A builder names each value."
+  "explanation": "The values have no names at the call site, and each new option needs another constructor or a change to every call. A builder names each value."
 }

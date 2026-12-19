@@ -14,7 +14,7 @@
   ],
   "jdk": {
     "name": "StringBuilder",
-    "note": "Chỉ liên quan: `append` trả về builder nên các lời gọi nối chuỗi, nhưng nó là vùng đệm văn bản thay đổi được, không phải Builder kinh điển tạo đối tượng hoàn chỉnh."
+    "note": "Ví dụ có nét tương đồng: `append` trả về builder nên các lời gọi nối chuỗi, nhưng nó là vùng đệm văn bản thay đổi được, không phải Builder kinh điển tạo đối tượng hoàn chỉnh."
   },
   "sources": [
     "S1",

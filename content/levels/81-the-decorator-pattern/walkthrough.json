@@ -1,7 +1,7 @@
 [
   {
     "title": "The shared interface",
-    "body": "`Message` has one method, `text()`. Plain messages and decorators will all be `Message`s, so a client cannot tell them apart.",
+    "body": "`Message` has one method, `text()`. Plain messages and decorators will all be `Message`s, so a client calls them the same way.",
     "code": "interface Message {\n    String text();\n}\n\nclass PlainMessage implements Message {\n    private final String text;\n\n    PlainMessage(String text) {\n        this.text = text;\n    }\n\n    public String text() {\n        return text;\n    }\n}\n\nclass Cut implements Message {\n    private final Message inner;\n\n    Cut(Message inner) {\n        this.inner = inner;\n    }\n\n    public String text() {\n        String t = inner.text();\n        return t.length() > 5 ? t.substring(0, 5) : t;\n    }\n}\n\nclass Bracket implements Message {\n    private final Message inner;\n\n    Bracket(Message inner) {\n        this.inner = inner;\n    }\n\n    public String text() {\n        return \"[\" + inner.text() + \"]\";\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Message base = new PlainMessage(\"build passed\");\n        System.out.println(base.text());\n        System.out.println(new Cut(base).text());\n        System.out.println(new Bracket(new Cut(base)).text());\n        System.out.println(new Cut(new Bracket(base)).text());\n    }\n}",
     "lines": [
       1,
@@ -40,7 +40,7 @@
   },
   {
     "title": "A decorator that cuts",
-    "body": "`Cut` holds a `Message`, asks it for its text, and returns the first five characters. It is itself a `Message`.",
+    "body": "`Cut` holds a `Message`, asks it for its text, and returns at most its first five characters. It is itself a `Message`.",
     "lines": [
       17,
       28

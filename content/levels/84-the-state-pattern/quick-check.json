@@ -1,6 +1,6 @@
 [
   {
-    "question": "What does each state method return?",
+    "question": "What do the action methods `pay` and `ship` return?",
     "options": [
       "The state the order should be in afterwards",
       "The previous state",
@@ -19,7 +19,7 @@
       "The compiler"
     ],
     "answer": 2,
-    "explanation": "In State the state classes return the next state, so the object follows its own rules. In Strategy, the caller picks the algorithm."
+    "explanation": "In this lesson the state classes return the next state, so the order follows its own transition rules. In Strategy, someone chooses the algorithm."
   },
   {
     "question": "A switch has two states and one `boolean on` is clear. What is best?",
