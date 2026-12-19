@@ -101,6 +101,30 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     subtitles: "en",
     duration: "3:08",
   },
+  // Level 12, Two Pointers
+  12: {
+    src: "/lesson-videos/level12-two-pointers.vi.mp4",
+    poster: "/lesson-videos/level12-two-pointers.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:30",
+  },
+  // Level 13, Sliding Window
+  13: {
+    src: "/lesson-videos/level13-sliding-window.vi.mp4",
+    poster: "/lesson-videos/level13-sliding-window.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:32",
+  },
+  // Level 14, Prefix Sum
+  14: {
+    src: "/lesson-videos/level14-prefix-sum.vi.mp4",
+    poster: "/lesson-videos/level14-prefix-sum.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:42",
+  },
   // Level 15, Binary Search (algorithm track pilot)
   15: {
     src: "/lesson-videos/level15-binary-search.vi.mp4",
@@ -108,6 +132,38 @@ const VIDEOS: Record<number, LessonVideoSource> = {
     lang: "vi",
     subtitles: "en",
     duration: "3:02",
+  },
+  // Level 16, Fast and Slow Pointers
+  16: {
+    src: "/lesson-videos/level16-fast-and-slow-pointers.vi.mp4",
+    poster: "/lesson-videos/level16-fast-and-slow-pointers.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:33",
+  },
+  // Level 17, Monotonic Stack
+  17: {
+    src: "/lesson-videos/level17-monotonic-stack.vi.mp4",
+    poster: "/lesson-videos/level17-monotonic-stack.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:53",
+  },
+  // Level 18, DFS and BFS Patterns
+  18: {
+    src: "/lesson-videos/level18-dfs-and-bfs-patterns.vi.mp4",
+    poster: "/lesson-videos/level18-dfs-and-bfs-patterns.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "3:04",
+  },
+  // Level 19, Backtracking
+  19: {
+    src: "/lesson-videos/level19-backtracking.vi.mp4",
+    poster: "/lesson-videos/level19-backtracking.webp",
+    lang: "vi",
+    subtitles: "en",
+    duration: "2:51",
   },
   // SD 1, How a Request Travels
   28: {
